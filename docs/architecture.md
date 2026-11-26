@@ -87,7 +87,8 @@ gca-agents/
 ├── commun/                   socle partagé, sans logique métier propre à un agent
 │   ├── config.py             lit .env et config/*.yaml
 │   ├── contrats.py           modèles Pydantic communs (§4.3)
-│   ├── plateforme.py         client de l'API 8800 + lecture SQL en lecture seule (géométries)
+│   ├── parametres_outils.py  paramètres typés des 9 outils de la plateforme ; schémas pour l'appel d'outils (Q26)
+│   ├── plateforme.py         client de l'API 8800 (géométries des lots : en B06)
 │   ├── llm/                  passerelle locale : ollama.py, sans_ia.py, passerelle.py (repli en cascade)
 │   ├── verificateur/         chiffres.py, sources.py, balises.py, ecriture.py
 │   ├── langue/               detection.py, arabizi.py, normalisation.py, nombres_en_lettres.py
@@ -150,7 +151,9 @@ Ports : plateforme **8800**, Afifa **8810**, Afif **8820**, Ollama **11434**. Af
 - `outil(nom, **params) -> EnveloppeOutil` : appelle `GET /tools/<nom>`, valide la réponse `{tool, data, sources, notes}`, la met en cache 60 s et la garde pour le vérificateur.
 - `chercher(q, agent, code_zone=None, kinds=None, limit=8) -> list[Passage]` : appelle `/search`. Les passages servent **à expliquer et à citer, jamais à donner un chiffre**. Si `tool` est renseigné, le graphe appelle cet outil pour les chiffres.
 - `fraicheur()` et `controles(echecs=True)` : `/freshness` et `/checks`, pour le back-office et pour avertir quand une source est périmée.
-- `geometries_lots(code_zone)` : lecture SQL avec le rôle `afifa_ro` dans `territory.lot_shapes` et `public_lots` (géométrie et numéro du lot, jamais le propriétaire). La carte et la 3D en ont besoin ; c'est permis par AGENTS.md §5 (Q13 propose d'en faire un outil).
+- Avant tout appel, les paramètres passent par les modèles de `commun/parametres_outils.py` : un outil qui n'appartient pas à l'agent est refusé (`OutilNonAutorise`), un paramètre faux aussi (`ParametresInvalides`, dont le message peut être renvoyé au LLM). `schema_outil(nom)` donne le schéma de l'outil au format de l'appel d'outils d'Ollama (Q26).
+- `geometries_lots(code_zone)` (**reporté en B06**, qui en a besoin le premier) : lecture SQL avec le rôle `afifa_ro` dans `territory.lot_shapes` et `public_lots` (géométrie et numéro du lot, jamais le propriétaire). C'est permis par AGENTS.md §5 ; PR-P6 propose d'en faire un outil.
+- Réponses enregistrées pour tester sans la plateforme : `tests/fixtures/plateforme/` (15 cas), à réenregistrer par `outils/enregistrer_fixtures.py` quand la plateforme change ; `pytest -m plateforme` vérifie qu'elles restent fidèles.
 - Panne de la plateforme : erreur typée `PlateformeIndisponible`. Le graphe répond alors « je ne peux pas vérifier ce chiffre maintenant » et donne le contact de l'AFI, sans aucun chiffre.
 
 ### 4.2 Passerelle LLM locale (`commun/llm/`)
