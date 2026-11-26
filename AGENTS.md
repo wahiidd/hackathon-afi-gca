@@ -4,6 +4,13 @@ This repo is the **data platform** of our AFI Agentic Hackathon project (28–29
 current situation as of **26 Nov 2026**. The detailed reference is [README.md](README.md); this file says what you need
 to know before you touch anything, what is decided, what is not, and the rules.
 
+**Latest changes (26 Nov 2026), if you set up before:** `git pull`, then
+- get `resources.zip` from Aziz if your `resources/` lacks `_ocr_raw/` or `fr/05`, `fr/06` (section 3);
+- run `cli doctor` (new): it checks your folders, files, `.env`, Docker and the database (section 4);
+- `run-static` now stops at the first problem instead of loading half the data;
+- Mac/Linux commands are in section 4; Tesseract is found on the PATH (no Windows path needed);
+- after the JORT/TUNEPS update: `cli migrate`, then `cli run chunks`, then `docker restart afi-datapool-scheduler`.
+
 ## 1. The project in short
 
 AFI (Agence Foncière Industrielle, Tunisia) wants two agents. This repo feeds both with **sourced, up-to-date data**.
@@ -47,14 +54,30 @@ AFI (Agence Foncière Industrielle, Tunisia) wants two agents. This repo feeds b
 
 ## 3. What is NOT in this repo (and must never be)
 
-The repo is **private** and holds **code only**. You need these next to it, received privately (not through git):
+The repo is **private** and holds **code only**. The data is **not** shared through Docker or git: each person
+rebuilds the database on their machine (`run-static`, about 30 s) from three ingredients:
+
+| Ingredient | Where it comes from | Must contain |
+|---|---|---|
+| `data-platform/` | `git clone` (this repo) | code, seeds, migrations, tests |
+| `Agentic hackathon/` | AFI's Drive export (762 MB), **file and folder names unchanged** | `Chatbot Dalila/Dalila use case 1/afi.sql`, `.../cahier_charges/` (23 PDFs), the plan and tracker xlsx under `Cycle de vie des marchés publics/` |
+| `resources/` | `resources.zip`, sent privately by Aziz; unzip it as is | `_ocr_raw/` (23 `.txt`, one per zone-spec PDF) and `fr/` (incl. `05_marches_...md`, `06_marches_...md`) |
+
+The default layout puts all three in the same parent folder:
 
 ```
-<your folder>\
-  Agentic hackathon\   AFI's Drive export (762 MB): afi.sql, the 23 zone-spec PDFs, plan and tracker xlsx, penalty docx
-  resources\           our files: _ocr_raw\ (OCR cache of the zone specs, 1.9 MB) and fr\ (spec docs [05], [06])
-  data-platform\       this repo
+<your folder>/
+  Agentic hackathon/
+  resources/
+  data-platform/       this repo
 ```
+
+- If your folders are elsewhere, set `AFI_SOURCE_DIR` and `RESOURCES_DIR` in `.env` (full paths, or paths relative to
+  `data-platform/`). Both the pipelines and the Docker mounts read them.
+- **Do not redo the OCR** of the zone specs: the hand checks in `seed/zone_specs.yaml` refer to the text in `_ocr_raw/`.
+  Without it, `zone_specs` stops with "no OCR text … run inbox_scan (OCR) first".
+- `docs/exigences.md` (the requirements notes) is **not** in the repo yet. One teammate has a copy that still uses the
+  old schema names (`ref`, `juridique`, `docs`, `marches` → now `territory`, `legal`, `knowledge`, `procurement`).
 
 Never commit: `.env`, `afi.sql`, PDFs, xlsx/docx, `resources/_ocr_raw`, `inbox/` contents, any database dump.
 `.gitignore` blocks them; do not force-add. Never make the repo public: the seeds and tests contain AFI-derived
@@ -92,6 +115,26 @@ Done when: **100 tests pass** and http://127.0.0.1:8800/tools answers (some test
 - Change the passwords in `.env` (they only exist on your machine). The DB listens on `localhost:5433`.
 - `cli checks --failed` right after setup shows `scheduler_ran_last_day` failing until the first scheduled run; that's normal.
 - Only **one** scheduler per machine: the Docker one. Do not also run `cli serve`.
+
+**If something fails, run `cli doctor` and read the `fix:` line under each `ERROR`:**
+
+| doctor says | Meaning and fix |
+|---|---|
+| `AFI data folder not found` | The repo is not next to `Agentic hackathon/`. Move it, or set `AFI_SOURCE_DIR` in `.env`. |
+| `<source>: missing <file>` | A file was renamed or is missing in the Drive export. Names must match `sources.yaml` exactly. |
+| `OCR cache not found` / `OCR text missing` | `resources.zip` not unzipped next to the repo (or `RESOURCES_DIR` wrong). Ask Aziz; don't redo the OCR. |
+| `warn resources/fr/05_… missing` | Afif's spec passages won't be searchable. They are in `resources.zip`. |
+| `Docker … not running` / `database not reachable` | Start Docker Desktop, then `docker compose up -d db`; check `DATABASE_URL` in `.env`. |
+| `warn Tesseract not found` | Only needed to OCR a **new** PDF in `inbox/`. Mac: `brew install tesseract tesseract-lang`. |
+
+- `run-static` runs `doctor` first and **stops** on any error, then stops at the **first failed source** (later ones
+  depend on it). Fix it and run `run-static` again; it is safe to re-run. `--force` ignores the doctor (avoid).
+- If Docker was started before the folders were in place, it mounted **empty** folders: fix the layout, then
+  `docker compose up -d --force-recreate scheduler`.
+
+**CLI cheat sheet** (`python -m pipelines.cli <command>`; `.venv\Scripts\python` on Windows, `.venv/bin/python` on Mac/Linux):
+`doctor` · `migrate` · `run-static [--force]` · `run <source_id>` · `event <id> '<json>'` · `freshness` · `checks [--failed]` ·
+`search "<question>"` · `score "<activity>" <place>` · `embed` · `sources`.
 
 ## 5. How to use the data (the contracts)
 
