@@ -316,3 +316,30 @@ def test_search_zone_filter_and_tool_pointer():
     r = search("huilerie interdite", agent="afifa", code_zone="931804", limit=5)
     assert r and all(x["code_zone"] in (None, "931804") for x in r)
     assert r[0]["tool"] == "zone_rules?code_zone=931804"
+
+
+# --- live sources connected 2026-11-26: BCT rates, INS indicators, OSM services ----------------------------------
+def test_exchange_rate_tool():
+    d = _sourced(T.exchange_rate("eur", amount_tnd=1000))
+    assert 2 < float(d["tnd_per_1"]) < 6 and float(d["amount_in_currency"]) > 0
+
+
+def test_region_indicators_in_zone_details():
+    d = _sourced(T.zone_details("930211"))                       # Oueslatia, Kairouan
+    codes = {r["code"] for r in d["region_indicators"]}
+    assert {"population", "unemployment_rate"} <= codes
+    assert all(0 < float(r["value"]) < 100 for r in d["region_indicators"] if r["code"] == "unemployment_rate")
+
+
+def test_bad_zone_location_is_flagged_not_used(cur):
+    assert one(cur, "SELECT count(*) FROM territory.zones WHERE location IS NOT NULL "
+                    "AND NOT territory.zone_location_ok(location)") <= 2
+    d = T.zone_details("930904")["data"]                          # Menzel Bourguiba 2: lon = lat in AFI's data
+    assert d["zone"]["location_ok"] is False
+    near = _sourced(T.search_zones(near="Bizerte", only_available=False, limit=50))["zones"]
+    assert all(z["distance_km"] is None for z in near if z["code_zone"] == "930904")
+
+
+def test_osm_services_nearby(cur):
+    assert one(cur, "SELECT count(*) FROM territory.services s JOIN territory.zones z USING (code_zone) "
+                    "WHERE territory.zone_location_ok(z.location) AND s.distance_km > 150") == 0

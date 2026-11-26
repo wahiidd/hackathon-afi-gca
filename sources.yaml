@@ -194,34 +194,37 @@ live:
     category: legal
     trigger: "cron: 0 7 * * *"
     enabled: false
-    location: https://www.iort.gov.tn
+    location: http://www.iort.gov.tn     # content only reachable through the site's WinDev page scripts: decision pending
     agents: [afifa, afif]
     description: Official Journal, new laws/decrees on procurement, industry, land
   tuneps_notices:
     category: procurement
     trigger: "cron: 0 7 * * *"
     enabled: false
-    location: https://www.tuneps.tn
+    location: https://www.tuneps.tn      # public list only through the app's internal API: decision pending (AFI access?)
     agents: [afif]
     description: public TUNEPS notices filtered on AFI (read-only)
   osm_services:
     category: territory
+    module: osm_services
     trigger: "cron: 0 2 1 * *"
-    enabled: false
+    stale_after: 40 days         # older than this = 'stale' in meta.freshness
     location: https://overpass-api.de
     agents: [afifa]
-    description: monthly refresh of services around each zone (11 categories)
+    description: monthly refresh of the nearest service of 11 categories around each zone (OpenStreetMap, ODbL)
   regional_indicators:
     category: territory
+    module: ins_indicators
     trigger: "cron: 0 2 2 * *"
-    enabled: false
-    location: https://www.ins.tn
+    stale_after: 40 days         # older than this = 'stale' in meta.freshness
+    location: http://dataportal.ins.tn/WebApi/   # INS data portal public API (base C_NSO)
     agents: [afifa]
-    description: monthly regional indicators (fills the empty zone_indicateurs)
+    description: monthly population, active and employed population per governorate, unemployment rate derived (fills the empty zone_indicateurs)
   fx_rates:
     category: knowledge
+    module: bct_rates
     trigger: "cron: 0 9 * * mon-fri"
-    enabled: false
-    location: https://www.bct.gov.tn
+    stale_after: 4 days          # older than this = 'stale' in meta.freshness
+    location: https://www.bct.gov.tn/bct/siteprod/cours.jsp
     agents: [afifa]
-    description: daily exchange rates for foreign investors
+    description: daily BCT average exchange rates (interbank and manual change), informative for foreign investors

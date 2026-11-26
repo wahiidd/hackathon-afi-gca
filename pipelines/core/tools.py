@@ -7,7 +7,7 @@ a few typed arguments (no free SQL from the model), and returns JSON-ready dicts
 
 so the answer can always say where a figure comes from and how fresh it is.
 
-Afifa:  search_zones, zone_details, zone_rules
+Afifa:  search_zones, zone_details, zone_rules, exchange_rate
 Afif:   procedure_for_amount, tender_deadlines, late_penalty
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
@@ -78,7 +78,7 @@ def search_zones(governorate=None, activity=None, min_area_m2=None, regional_dev
             """SELECT z.code_zone, z.name_fr, z.name_ar, g.governorate_fr, g.governorate_ar, z.regional_dev, z.price_m2,
                       z.lots_available, z.largest_available_m2, z.has_zone_spec,
                       ST_Y(z.location) AS lat, ST_X(z.location) AS lon,
-                      CASE WHEN %(lon)s::float IS NULL OR z.location IS NULL THEN NULL
+                      CASE WHEN %(lon)s::float IS NULL OR NOT territory.zone_location_ok(z.location) THEN NULL
                            ELSE round((ST_Distance(z.location::geography,
                                 ST_SetSRID(ST_MakePoint(%(lon)s::float, %(lat)s::float), 4326)::geography) / 1000)::numeric, 1)
                       END AS distance_km,
@@ -114,6 +114,7 @@ def zone_details(code_zone):
         cur.execute("""SELECT z.code_zone, z.name_fr, z.name_ar, g.governorate_fr, g.governorate_ar, z.area_total_m2,
                               z.area_developed_m2, z.regional_dev, z.price_m2, z.lot_count, z.lots_available,
                               z.largest_available_m2, z.has_zone_spec, ST_Y(z.location) lat, ST_X(z.location) lon,
+                              territory.zone_location_ok(z.location) AS location_ok, z.gouv_id,
                               ST_AsGeoJSON(m.extent::geometry)::json AS extent
                        FROM territory.public_zones z JOIN territory.zone_governorates g USING (code_zone)
                        LEFT JOIN territory.map_zones m USING (code_zone) WHERE z.code_zone = %s""", (str(code_zone),))
@@ -126,9 +127,12 @@ def zone_details(code_zone):
         cur.execute("""SELECT label_fr, label_ar, value_text FROM territory.amenities WHERE code_zone = %s
                        ORDER BY id""", (zone["code_zone"],))
         amenities = cur.fetchall()
-        cur.execute("""SELECT DISTINCT ON (category) category, name, distance_km FROM territory.services
+        cur.execute("""SELECT DISTINCT ON (category) category, name, distance_km, origin, source_id FROM territory.services
                        WHERE code_zone = %s ORDER BY category, distance_km NULLS LAST""", (zone["code_zone"],))
         services = cur.fetchall()
+        cur.execute("""SELECT code, label, period, value, unit, derived, note FROM territory.region_indicators_latest
+                       WHERE gouv_id = %s ORDER BY code""", (zone["gouv_id"],))
+        region = cur.fetchall()
         cur.execute("""SELECT id, kind, summary, verified FROM legal.rules WHERE scope = %s ORDER BY kind, id""",
                     ("zone:" + zone["code_zone"],))
         rules = cur.fetchall()
@@ -139,9 +143,13 @@ def zone_details(code_zone):
             procedure = cur.fetchall()
         return _out(cur, "zone_details",
                     {"zone": zone, "available_lots": available, "amenities": amenities, "nearest_services": services,
-                     "rules": rules, "regional_dev_procedure": procedure},
-                    ["afi_dump", "zone_specs", "legal_seed", "afi_map"],
+                     "region_indicators": region, "rules": rules, "regional_dev_procedure": procedure},
+                    ["afi_dump", "zone_specs", "legal_seed", "afi_map", "osm_services", "regional_indicators"],
                     [AVAILABLE_NOTE, "neighbours are shown by sector only (project_sector); owners are never available",
+                     None if zone["location_ok"] or zone["lat"] is None else
+                     "this zone's coordinates are wrong in AFI's data: do not place it on the map or quote distances",
+                     "region_indicators: unemployment_rate is derived by us from INS active/employed population (2016)"
+                     if region else None,
                      None if zone["has_zone_spec"] else "no zone spec on hand: activity bans and deadlines unknown"])
 
 
@@ -174,6 +182,24 @@ def zone_rules(code_zone, activity=None):
                     ["verified = false: read from OCR, say 'check the original' and give the article and page",
                      f"known conflict to mention with deadlines: {conflict['subject']}" if conflict and out["deadlines"]
                      else None])
+
+
+def exchange_rate(currency="EUR", amount_tnd=None, kind="interbank_avg"):
+    """BCT average rate of a currency in TND (latest published day). kind: interbank_avg | manual_change.
+    With amount_tnd: the same amount in that currency. Informative only, never a price commitment."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT rate_date, kind, currency, name, unit, rate_tnd FROM knowledge.fx_rates_latest
+                       WHERE currency = %s AND kind = %s""", (str(currency).upper(), kind))
+        r = cur.fetchone()
+        if not r:
+            raise LookupError(f"no BCT rate for {currency} ({kind})")
+        per_unit = Decimal(str(r["rate_tnd"])) / r["unit"]
+        data = dict(r, tnd_per_1=round(per_unit, 6))
+        if amount_tnd is not None:
+            data["amount_tnd"] = Decimal(str(amount_tnd))
+            data["amount_in_currency"] = round(Decimal(str(amount_tnd)) / per_unit, 2)
+        return _out(cur, "exchange_rate", data, ["fx_rates"],
+                    ["BCT average rate of the day shown (rate_date); banks apply their own rate: informative only"])
 
 
 # --- Afif -------------------------------------------------------------------------------------------
@@ -264,7 +290,7 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
                     ["draft only: a person checks the contract's own rate and validates before anything is applied"])
 
 
-TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, procedure_for_amount, tender_deadlines,
-                                 late_penalty)}
-AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules"],
+TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
+                                 tender_deadlines, late_penalty)}
+AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate"],
                "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty"]}

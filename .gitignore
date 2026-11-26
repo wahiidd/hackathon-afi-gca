@@ -20,3 +20,7 @@ afi.sql
 *.doc
 _ocr_raw/
 *.dump
+
+# scratch
+_*.py
+_*.xml

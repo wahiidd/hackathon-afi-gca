@@ -71,7 +71,7 @@ docker compose up -d db; .venv\Scripts\python -m pipelines.cli migrate; .venv\Sc
 docker compose up -d --build scheduler; .venv\Scripts\python -m pytest -q tests
 ```
 
-Done when: **79 tests pass** and http://127.0.0.1:8800/tools answers.
+Done when: **83 tests pass** and http://127.0.0.1:8800/tools answers.
 - Change the passwords in `.env` (they only exist on your machine). The DB listens on `localhost:5433`.
 - `cli checks --failed` right after setup shows `scheduler_ran_last_day` failing until the first scheduled run; that's normal.
 - Only **one** scheduler per machine: the Docker one. Do not also run `cli serve`.
@@ -86,7 +86,7 @@ Done when: **79 tests pass** and http://127.0.0.1:8800/tools answers.
 | `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties |
 | `GET /search?q=...&agent=afifa\|afif&code_zone=...&kinds=...&limit=8` | Text passages to explain and cite (RAG) |
 | `GET /freshness` | When each source was last refreshed, and its state |
-| `GET /checks?failed_only=true` | The 38 data checks (for the checker agent) |
+| `GET /checks?failed_only=true` | The 42 data checks (for the checker agent) |
 | `POST /events/lot_status`, `POST /events/tender_step` | A plot is sold, a tender changes step |
 
 **Tools** (`pipelines/core/tools.py`). Each returns `{tool, data, sources[{source_id, last_success, data_as_of, state}], notes[]}`.
@@ -95,8 +95,9 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Agent | Tool | Gives |
 |---|---|---|
 | Afifa | `search_zones(governorate, activity, min_area_m2, regional_dev, only_available, near, limit)` | Matching zones: available plots, price, aid status, distance from a place, activity banned or not |
-| Afifa | `zone_details(code_zone)` | Zone figures, map extent (GeoJSON), available plots (no owners), amenities, nearest services, rules, land procedure |
+| Afifa | `zone_details(code_zone)` | Zone figures, map extent (GeoJSON), available plots (no owners), amenities, nearest services (OSM), governorate indicators (INS), rules, land procedure |
 | Afifa | `zone_rules(code_zone, activity)` | Bans, deadlines, urbanism with article, page, PDF, `verified`; verdict `banned` / `not banned in the zone spec` / `unknown: no zone spec` |
+| Afifa | `exchange_rate(currency, amount_tnd, kind)` | BCT average rate of the latest day; optional conversion (informative only) |
 | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range` |
 | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
@@ -117,7 +118,7 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 | Compatibility score | `cli score "usine plastique" Carthage` (`pipelines/core/score_inputs.py`) | Formula and weights |
 | Afif's agent + dashboard | Afif tools, `procurement.*` tables and views, `/search?agent=afif` | LLM, dashboard UI |
 | Checker agent | `/checks`, `/freshness`, `seed/checks.yaml` | What else to check |
-| Data platform | `sources.yaml`, `pipelines/sources/`, `seed/` | New live sources (JORT, TUNEPS, INS, OSM, BCT are declared but not connected) |
+| Data platform | `sources.yaml`, `pipelines/sources/`, `seed/` | JORT and TUNEPS (declared, not connected: see section 8) |
 
 ## 7. How to change things safely
 
@@ -139,4 +140,6 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 - **ONMP** (marchespublics.gov.tn) is fetched without certificate verification because its certificate expired on 16 Nov 2026. This applies to that host only (`NO_TLS_CHECK` in `core/fetch.py`); remove it once the certificate is renewed. Never add other hosts without the team's approval.
 - **Dump pages** were crawled by AFI on 23 Oct 2026; live sources refresh the sites they cover (not FIPA yet).
 - **Holidays**: religious dates are estimates; the calendar covers 2026–2027.
-- **Not connected yet**: JORT, TUNEPS, INS, OSM, BCT. They show as "not connected yet" in `/freshness`.
+- **Connected on 26 Nov 2026**: BCT exchange rates (`fx_rates`, weekdays), INS indicators per governorate (`regional_indicators`, monthly: population 2026, active and employed population 2016, unemployment rate **derived by us** from those), OpenStreetMap nearest services (`osm_services`, monthly, ODbL).
+- **Not connected: JORT and TUNEPS** (shown as "not connected yet" in `/freshness`). JORT's site (iort.gov.tn) serves its texts only through its WinDev page scripts; TUNEPS's public list is only reachable through the app's internal API. Both need a team decision (or official access from AFI) before anyone scripts them. Don't build them without that decision.
+- **Two zones have wrong coordinates in AFI's data**: 930904 Menzel Bourguiba 2 (lon = lat = 37.1468) and 931303 Bounamcha Tataouine (10.0, 32.0). `territory.zone_location_ok()` flags them; tools return no distance for them and `zone_details` warns. Their service distances (from AFI) are wrong too. Question for AFI.

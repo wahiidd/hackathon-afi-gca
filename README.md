@@ -41,7 +41,7 @@ docker compose up -d --build scheduler
 
 - **First run only:** create the virtual environment (`python -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`) and copy `.env.example` to `.env`.
 - `run-static` loads everything from an empty database in about 30 s.
-- `pytest` runs 79 data-level tests.
+- `pytest` runs 83 data-level tests.
 - **The `scheduler` container** runs every live source on its trigger, and keeps running after a reboot (`restart: unless-stopped`).
   - It serves the API on `127.0.0.1:8800` (local only): `GET /freshness`, `GET /search`, `GET /checks`, `GET /jobs`, `POST /events/<id>` and `POST /run/<id>`.
   - Its logs: `docker logs -f afi-datapool-scheduler`.
@@ -76,6 +76,7 @@ docker compose up -d --build scheduler
   | Afifa | `search_zones(governorate, activity, min_area_m2, regional_dev, only_available, near, limit)` | Zones with available plots, price, aid status, distance from a place, and whether the activity is banned. |
   | Afifa | `zone_details(code_zone)` | Figures, map extent, available plots (no owner), amenities, nearest services, rules in short, land procedure in regional-development zones. |
   | Afifa | `zone_rules(code_zone, activity)` | Bans, fence/build deadlines and urbanism values with article, page, PDF and `verified`; verdict `banned`, `not banned in the zone spec` or `unknown: no zone spec`. |
+  | Afifa | `exchange_rate(currency, amount_tnd, kind)` | BCT average rate (interbank or manual change) of the latest published day; optional conversion. Informative only. |
   | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders`, `simplified` or `below_simplified_range` (no rule in our data: ask the team). Flags the HT/TTC question. |
   | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0, J60, J90, J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts. |
   | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Rate × amount × days, capped at 5 %; a draft for a person to validate. |
@@ -83,7 +84,7 @@ docker compose up -d --build scheduler
   The notes carry what the agent must say: unknown price, unverified OCR, open conflicts between sources.
 - **Freshness** (`meta.freshness` or `GET /freshness`): state per source, with `ok`, `stale` (older than its `stale_after`), `failing`, `never loaded` or `not connected yet`.
   - It shows `last_success` (when the pipeline last ran fine) and `data_as_of` (the date of the data itself, e.g. the dump was generated on 13 Nov 2026).
-- **Data checks** (`seed/checks.yaml`, run with `cli checks`, `GET /checks` or `SELECT * FROM meta.run_checks()`): 38 checks (counts, citations, privacy, freshness, scheduler running), each with `error` or `warning` severity.
+- **Data checks** (`seed/checks.yaml`, run with `cli checks`, `GET /checks` or `SELECT * FROM meta.run_checks()`): 42 checks (counts, citations, privacy, freshness, scheduler running), each with `error` or `warning` severity.
   - When AFI sends new data, update the expected numbers there.
 
 Other commands:
@@ -117,7 +118,10 @@ Other commands:
 | `onmp_watch` | legal | weekdays 06:00 | ONMP/HAICOP portal (Afif). Fetched without certificate check: its certificate expired on 16 Nov 2026 (`NO_TLS_CHECK` in `core/fetch.py`; remove when renewed). |
 | `lot_status`, `tender_step` | territory / procurement | event | `POST /events/...` from AFI's app or a person |
 | `inbox_scan` | all | daily 06:30 | Drop folder: new zone-spec PDF (OCR), dump or Excel |
-| `jort`, `tuneps_notices`, `osm_services`, `regional_indicators`, `fx_rates` | various | declared | **Not connected yet**; shown as such in `freshness` |
+| `fx_rates` | knowledge | weekdays 09:00 | BCT average exchange rates (interbank and manual change) → `knowledge.fx_rates` |
+| `regional_indicators` | territory | monthly | INS data portal API (base C_NSO): population, active and employed population per governorate; unemployment rate derived → `territory.region_indicators` |
+| `osm_services` | territory | monthly | One Overpass query for Tunisia; nearest service of 11 categories per zone → `territory.services` (zones with implausible coordinates skipped) |
+| `jort`, `tuneps_notices` | legal / procurement | declared | **Not connected**: JORT only through WinDev page scripts, TUNEPS only through its internal API. Team decision needed. |
 
 ## Things to check before quoting (data gaps)
 
@@ -136,4 +140,6 @@ Other commands:
 - **Unverified zone aliases:** some aliases are assumptions, marked in `seed/vocabulary.yaml` (Kasserine 2, Golaa 1, Bouficha extension, Menzel Temime). Om Laadham is not in `zones`.
 - **Holiday dates:** religious holidays are estimates (`movable = true`). The calendar covers 2026–2027; add 2028 before the end of 2027 (a data check warns when fewer than 8 holidays lie ahead).
 - **Dump pages are a month old:** the 150 pages in AFI's dump were crawled on 23 Oct 2026. The live sources refresh the pages of the sites they cover; FIPA has no live source yet.
+- **Wrong coordinates in AFI's data:** 930904 Menzel Bourguiba 2 (lon = lat) and 931303 Bounamcha Tataouine (10.0, 32.0); see `territory.zone_location_ok()`.
+- **INS indicators:** the latest regional active/employed population is from 2016, so the unemployment rate (derived by us) is a 2016 figure.
 - **Re-run counts:** re-running `afi_dump` rewrites the 5,354 shapes (no key in the dump), so "changed" counts them every time.

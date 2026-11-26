@@ -168,7 +168,11 @@ class Src(Source):
                                                 label_ar=a.get("zc_libelle_arabe"), label_fr=a.get("zc_libelle_francais"),
                                                 distance=_num(a.get("zc_distance")), unit=a.get("zc_unite"),
                                                 value_text=a.get("value")))
+        cur.execute("SELECT id FROM territory.services WHERE source_id = 'osm_services'")
+        live = {r["id"] for r in cur.fetchall()}         # refreshed from OpenStreetMap since: newer than the dump
         for s in t.get("zone_services", []):
+            if int(s["id"]) in live:
+                continue
             up("territory.services", "id", dict(id=int(s["id"]), code_zone=str(s["code_zone"]), category=s.get("categorie"),
                                                name=s.get("nom"), distance_km=_num(s.get("distance_km")),
                                                origin=s.get("source")))
