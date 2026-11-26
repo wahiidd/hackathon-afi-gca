@@ -30,17 +30,17 @@ Every row carries `source_id` and `fetched_at`, so an answer can say "source X, 
 
 ## Run it
 
-**Folder layout first.** The repo folder must sit **next to** AFI's Drive export and our `resources/` folder
-(or set `AFI_SOURCE_DIR` / `RESOURCES_DIR` in `.env` to their full paths):
+**Folder layout first.** The repo folder must sit **next to** AFI's Drive export (or set `AFI_SOURCE_DIR` in `.env`
+to its full path). Our `resources/` folder is inside the repo (`RESOURCES_DIR=resources`):
 
 ```
 <your folder>/
-  Agentic hackathon/   AFI's Drive export, file names unchanged
-  resources/           _ocr_raw/ (23 OCR texts) and fr/ (spec docs 05, 06); private archive from Aziz
+  Agentic hackathon/   AFI's Drive export, file names unchanged (received privately)
   data-platform/       this repo
+    resources/         _ocr_raw/ (23 OCR texts), fr/ en/ ar/ (our notes, spec docs 05, 06), mind map
 ```
 
-If a folder is missing, Docker silently mounts an **empty** one and `zone_specs` fails later. `cli doctor` checks all
+If the Drive export is missing, Docker silently mounts an **empty** folder and the load fails later. `cli doctor` checks all
 of this (folders, the 4 AFI files, the 23 OCR texts, `.env`, Docker, the database) and says how to fix each problem.
 
 Windows (PowerShell):

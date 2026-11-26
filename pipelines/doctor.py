@@ -3,7 +3,7 @@
 Checks, each with the fix to apply:
   - .env exists (copied from .env.example)
   - AFI_SOURCE_DIR (default ../Agentic hackathon, next to the repo) holds every file sources.yaml expects
-  - RESOURCES_DIR (default ../resources) holds the OCR text of each zone-spec PDF (_ocr_raw/<pdf name>.txt)
+  - RESOURCES_DIR (default resources/, in the repo) holds the OCR text of each zone-spec PDF (_ocr_raw/<pdf name>.txt)
     and the spec documents fr/05_*.md and fr/06_*.md
   - Docker answers, and the database accepts connections
 Returns the number of errors (warnings don't count). `run-static` runs it first and stops on any error.
@@ -110,14 +110,14 @@ def doctor():
     # 3. OCR cache: one text per zone-spec PDF (made once with Tesseract; checked by hand for the demo zones)
     ocr = RESOURCES_DIR / "_ocr_raw"
     if not ocr.is_dir():
-        err(f"OCR cache not found: {ocr}", "ask Aziz for the private resources/ archive and unzip it next to the "
-                                           "repo (or set RESOURCES_DIR in .env). Don't redo the OCR: the manual "
+        err(f"OCR cache not found: {ocr}", "resources/ is in the repo now: `git pull`, and set RESOURCES_DIR=resources "
+                                           "in .env (old value: ../resources). Don't redo the OCR: the manual "
                                            "checks in seed/zone_specs.yaml refer to this text.")
     elif pdfs:
         missing = [p.name for p in pdfs if not (ocr / (p.stem + ".txt")).exists()]
         if missing:
             err(f"OCR text missing for {len(missing)} of {len(pdfs)} zone specs (e.g. {missing[0]})",
-                "get the full resources/ archive; zone_specs would stop without them")
+                "`git pull` (resources/_ocr_raw is in the repo); zone_specs would stop without them")
         else:
             ok(f"OCR text for all {len(pdfs)} zone specs")
     else:
@@ -129,7 +129,7 @@ def doctor():
             ok(f"resources/fr/{name}")
         else:
             warn(f"resources/fr/{name} missing: Afif loses these passages in search",
-                 "included in the private resources/ archive")
+                 "`git pull` (resources/fr is in the repo) and check RESOURCES_DIR in .env")
 
     # 5. Docker and the database
     if shutil.which("docker"):

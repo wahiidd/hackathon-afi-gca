@@ -36,7 +36,7 @@ def path_setting(name, default):
 
 
 AFI_SOURCE_DIR = path_setting("AFI_SOURCE_DIR", "../Agentic hackathon")
-RESOURCES_DIR = path_setting("RESOURCES_DIR", "../resources")
+RESOURCES_DIR = path_setting("RESOURCES_DIR", "resources")   # in the repo: OCR cache, spec docs, team notes
 
 
 def connect(url=None):
