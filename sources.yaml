@@ -1,0 +1,227 @@
+# Every data source of the pool, with its category, trigger and owner agent.
+# trigger: manual | event | cron: "<minute> <hour> <day> <month> <day_of_week>"
+# enabled: false = declared but not connected yet (shown as such in meta.freshness)
+# stale_after: live sources only; a last success older than this shows as 'stale' (about 2 missed runs)
+
+static:
+  afi_dump:
+    category: territory
+    module: afi_dump
+    trigger: manual
+    location: "Chatbot Dalila/Dalila use case 1/afi.sql"
+    agents: [afifa]
+    description: AFI's database dump -> zones, lots, shapes, amenities, services, KB, official pages, anonymised questions and needs
+  legal_seed:
+    category: legal
+    module: legal_seed
+    trigger: manual
+    location: seed/legal.yaml
+    agents: [afifa, afif]
+    description: Decree 2014-1039 art. 50 thresholds and art. 51-104 deadlines, penalty rule, tracker rules, conflicts, holidays
+  zone_specs:
+    category: legal
+    module: zone_specs
+    trigger: manual
+    location: "Chatbot Dalila/Dalila use case 1/cahier_charges"
+    agents: [afifa]
+    description: 23 zone specifications (OCR cache in resources/_ocr_raw) -> articles, zone rules (bans, urbanism, deadlines)
+  vocabulary:
+    category: territory
+    module: vocabulary
+    trigger: manual
+    location: seed/
+    agents: [afifa, afif]
+    description: zone aliases, places gazetteer, activity taxonomy, multilingual labels and synonyms
+  annual_plan:
+    category: procurement
+    module: procurement_files
+    trigger: manual
+    location: "Cycle de vie des marchés publics/المخطط التقديري للصفقات تحيين سبتمبر 2026(2).xlsx"
+    agents: [afif]
+    description: 2026 annual procurement plan (26 calls for tenders + 5 consultations)
+  tender_tracker:
+    category: procurement
+    module: procurement_files
+    trigger: manual
+    location: "Cycle de vie des marchés publics/use case 2/- version 1.1.xlsx"
+    agents: [afif]
+    description: AFI tender tracking sheet; deadlines recomputed in SQL (procurement.tender_deadlines)
+  chunks:
+    category: knowledge
+    module: chunks
+    trigger: manual
+    location: knowledge + legal tables
+    agents: [afifa, afif]
+    description: cut long texts into search chunks (vectors added by the embedding model chosen later)
+
+live:
+  # AFI's list "Sources web institutionnelles" (portals to guide investors, find plots, explain procedures).
+  # trigger: cron = time-based; on_event = re-run when an announcement watcher fires (e.g. a minister's decree).
+
+  # 1. Industrial land and availability -> changes daily
+  afi_site:
+    category: territory
+    module: web_pages
+    trigger: "cron: 0 5 * * *"
+    stale_after: 2 days          # older than this = 'stale' in meta.freshness
+    location: https://www.afi.nat.tn
+    site: afi
+    agents: [afifa]
+    description: AFI site (news, zones, offers, auctions), daily
+  afi_map:
+    category: territory
+    module: web_pages
+    trigger: "cron: 0 */6 * * *"
+    stale_after: 1 day          # older than this = 'stale' in meta.freshness
+    location: https://afi.e-industrie.gov.tn
+    site: afi_map
+    agents: [afifa]
+    description: AFI interactive map (plot availability), every 6 hours + lot_status events
+
+  # 2. Investment, benefits and support -> change when the government announces new incentives
+  apii_pages:
+    category: knowledge
+    module: web_pages
+    trigger: "cron: 0 3 * * mon"
+    stale_after: 9 days          # older than this = 'stale' in meta.freshness
+    on_event: [incentives_announcement]
+    location: https://www.tunisieindustrie.nat.tn
+    site: apii
+    agents: [afifa]
+    description: APII (industry and innovation), weekly + on announcement
+  tia_pages:
+    category: knowledge
+    module: web_pages
+    trigger: "cron: 10 3 * * mon"
+    stale_after: 9 days          # older than this = 'stale' in meta.freshness
+    on_event: [incentives_announcement]
+    location: https://tia.gov.tn
+    site: tia
+    agents: [afifa]
+    description: TIA (Tunisia Investment Authority), weekly + on announcement
+  apia_pages:
+    category: knowledge
+    module: web_pages
+    trigger: "cron: 20 3 * * mon"
+    stale_after: 9 days          # older than this = 'stale' in meta.freshness
+    on_event: [incentives_announcement]
+    location: https://www.apia.com.tn
+    site: apia
+    agents: [afifa]
+    description: APIA (agricultural investment), weekly + on announcement
+
+  # 3. Formalities and administrative procedures -> change rarely
+  sicad_pages:
+    category: knowledge
+    module: web_pages
+    trigger: "cron: 0 4 * * sun"
+    stale_after: 9 days          # older than this = 'stale' in meta.freshness
+    on_event: [procedure_announcement]
+    location: http://www.sicad.gov.tn          # SICAD answers on http only (https refused, Nov 2026)
+    site: sicad
+    agents: [afifa]
+    description: SICAD administrative information (127 pages already in the dump), weekly + on announcement
+  formalites_archive:
+    category: knowledge
+    module: web_pages
+    trigger: "cron: 0 4 1 * *"
+    stale_after: 35 days          # older than this = 'stale' in meta.freshness
+    location: https://formalites.industrie.gov.tn
+    site: formalites
+    agents: [afifa]
+    description: industry formalities (archive), monthly
+
+  # announcement watchers: they fire the on_event sources above
+  incentives_announcement:
+    category: legal
+    module: announcements
+    trigger: "cron: 0 7 * * *"
+    stale_after: 2 days          # older than this = 'stale' in meta.freshness
+    location: "news pages of APII, TIA, APIA + Ministry of Industry"
+    fires: incentives_announcement
+    urls: [https://www.tunisieindustrie.nat.tn, https://tia.gov.tn, https://www.apia.com.tn, https://www.industrie.gov.tn]
+    keywords: [décret, incitations, avantages, prime, investissement, منحة, امتيازات, حوافز, أمر]
+    agents: [afifa]
+    description: daily check of the news pages; when a new incentive/decree item appears, re-fetch APII, TIA, APIA
+  procedure_announcement:
+    category: legal
+    module: announcements
+    trigger: "cron: 15 7 * * *"
+    stale_after: 2 days          # older than this = 'stale' in meta.freshness
+    location: "SICAD news + Ministry of Industry"
+    fires: procedure_announcement
+    urls: [http://www.sicad.gov.tn, https://www.industrie.gov.tn]
+    keywords: [procédure, formalité, démarche, إجراء, إجراءات]
+    agents: [afifa]
+    description: daily check for procedure changes; fires SICAD refresh
+
+  # procurement legal watch (Afif)
+  onmp_watch:
+    category: legal
+    module: web_pages
+    trigger: "cron: 0 6 * * mon-fri"
+    stale_after: 4 days          # older than this = 'stale' in meta.freshness
+    location: https://www.marchespublics.gov.tn
+    site: onmp
+    agents: [afif]
+    description: daily watch of the ONMP/HAICOP portal for new texts (working days); fetched without certificate check (expired 16 Nov 2026, see core/fetch.py NO_TLS_CHECK)
+
+  lot_status:
+    category: territory
+    module: events
+    trigger: event
+    location: POST /events/lot_status
+    agents: [afifa]
+    description: a plot is sold / reserved / released -> update territory.lots
+  tender_step:
+    category: procurement
+    module: events
+    trigger: event
+    location: POST /events/tender_step
+    agents: [afif]
+    description: a tender moves to a new step -> update procurement.tenders, recompute alerts
+  inbox_scan:
+    category: legal
+    module: inbox_scan
+    trigger: "cron: 30 6 * * *"
+    stale_after: 2 days          # older than this = 'stale' in meta.freshness
+    location: inbox/
+    agents: [afifa, afif]
+    description: daily scan of the drop folder (new zone-spec PDF, new plan or tracker file, new dump)
+
+  # --- declared, not connected yet --------------------------------------
+  jort:
+    category: legal
+    trigger: "cron: 0 7 * * *"
+    enabled: false
+    location: https://www.iort.gov.tn
+    agents: [afifa, afif]
+    description: Official Journal, new laws/decrees on procurement, industry, land
+  tuneps_notices:
+    category: procurement
+    trigger: "cron: 0 7 * * *"
+    enabled: false
+    location: https://www.tuneps.tn
+    agents: [afif]
+    description: public TUNEPS notices filtered on AFI (read-only)
+  osm_services:
+    category: territory
+    trigger: "cron: 0 2 1 * *"
+    enabled: false
+    location: https://overpass-api.de
+    agents: [afifa]
+    description: monthly refresh of services around each zone (11 categories)
+  regional_indicators:
+    category: territory
+    trigger: "cron: 0 2 2 * *"
+    enabled: false
+    location: https://www.ins.tn
+    agents: [afifa]
+    description: monthly regional indicators (fills the empty zone_indicateurs)
+  fx_rates:
+    category: knowledge
+    trigger: "cron: 0 9 * * mon-fri"
+    enabled: false
+    location: https://www.bct.gov.tn
+    agents: [afifa]
+    description: daily exchange rates for foreign investors

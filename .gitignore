@@ -1,0 +1,22 @@
+# secrets
+.env
+*.env.local
+
+# Python / tools
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# AFI data never goes in the repo (it lives in ../Agentic hackathon and ../resources)
+inbox/*
+!inbox/.gitkeep
+*.sql.gz
+afi.sql
+*.pdf
+*.xlsx
+*.xls
+*.docx
+*.doc
+_ocr_raw/
+*.dump
