@@ -1,0 +1,68 @@
+{
+ "chemin": "/search",
+ "params": {
+  "q": "attestation hypothèque prêt banque",
+  "agent": "afifa",
+  "limit": "3"
+ },
+ "statut": 200,
+ "reponse": [
+  {
+   "id": 624,
+   "doc_kind": "legal_article",
+   "doc_ref": "406",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Cahier des charges de la zone Utique (2019) — Titre IV art. 2 (4), p. 34 : Types d’activités autorisées sous conditions :\nSont également autorisés: - un centre commercial d’une surface couverte ne dépassant pas 600m2 par zone industrielle, - une unité hôtelière par zone industrielle ; - les équipements socio-collectifs (PTT, sièges de banques, jardin d’enfants, ..) ; et les bâtiments privés à utilité publique sous réserve du respect des prescriptions d’implantations. SECTION 2 - CONDITIONS D’OCCUPATION DU SOL :",
+   "title": "Cahier des charges de la zone Utique (2019)",
+   "citation": "Cahier des charges de la zone Utique (2019) — Titre IV art. 2 (4), p. 34",
+   "url": "afi-shared/Chatbot Dalila/Dalila use case 1/cahier_charges/930918__cc-utique-2019-compressed.pdf",
+   "as_of": "2026-11-26T22:18:17.563660+00:00",
+   "verified": false,
+   "code_zone": "930918",
+   "page": 34,
+   "tool": "zone_rules?code_zone=930918",
+   "groups_matched": 1,
+   "rank": 0.0024109622,
+   "concepts": []
+  },
+  {
+   "id": 735,
+   "doc_kind": "legal_article",
+   "doc_ref": "491",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Cahier des charges de la zone Béni Khalled (2017) — Titre II art. 2 (5), p. 34 : Types d’activités autorisées sous conditions :\nSont également autorisés: - un centre commercial d’une surface couverte ne dépassant pas 600m2 par 5 zone industrielle, - une unité hôtelière par zone industrielle ; - les équipements socio-collectifs (PTT, sièges de banques, jardin d’enfants, ..) ; et les bâtiments privés à utilité publique sous réserve du respect des prescriptions d’implantations. SECTION 2 - CONDITIONS D’OCCUPATION DU SOL :",
+   "title": "Cahier des charges de la zone Béni Khalled (2017)",
+   "citation": "Cahier des charges de la zone Béni Khalled (2017) — Titre II art. 2 (5), p. 34",
+   "url": "afi-shared/Chatbot Dalila/Dalila use case 1/cahier_charges/931208__cc-beni-khaled-2017-compressed.pdf",
+   "as_of": "2026-11-26T22:18:17.563660+00:00",
+   "verified": false,
+   "code_zone": "931208",
+   "page": 34,
+   "tool": "zone_rules?code_zone=931208",
+   "groups_matched": 1,
+   "rank": 0.0023972457,
+   "concepts": []
+  },
+  {
+   "id": 1855,
+   "doc_kind": "legal_article",
+   "doc_ref": "1272",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Cahier des charges de la zone Golaa (Kébili) (2015) — Titre I art. 11, p. 27 : Aspect Extérieur\nZone polyfonctionnelle affectée au centre de vie Caractère de la Zone Il s’agir d’une zone affectée au centre de vie et destinés à accueillir des services, des commerces (telles que la restauration, les commerces du voisinage, les petits services, de banques, des sièges sociaux et des sièges d’assurances, un centre de protection civile) permettant la vie sociale, culturelle et récréative du personnel des établissements industriels et l'animation de la zone. SECTION : UTILISATION DU SOL",
+   "title": "Cahier des charges de la zone Golaa (Kébili) (2015)",
+   "citation": "Cahier des charges de la zone Golaa (Kébili) (2015) — Titre I art. 11, p. 27",
+   "url": "afi-shared/Chatbot Dalila/Dalila use case 1/cahier_charges/932117__cc-golaa-kebili-2015.pdf",
+   "as_of": "2026-11-26T22:18:17.563660+00:00",
+   "verified": false,
+   "code_zone": "932117",
+   "page": 27,
+   "tool": "zone_rules?code_zone=932117",
+   "groups_matched": 1,
+   "rank": 0.0023080127,
+   "concepts": []
+  }
+ ]
+}

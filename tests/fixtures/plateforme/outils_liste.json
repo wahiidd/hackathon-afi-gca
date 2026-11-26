@@ -1,0 +1,103 @@
+{
+ "chemin": "/tools",
+ "params": {},
+ "statut": 200,
+ "reponse": {
+  "afifa": [
+   {
+    "name": "search_zones",
+    "params": [
+     "governorate",
+     "activity",
+     "min_area_m2",
+     "regional_dev",
+     "only_available",
+     "near",
+     "limit"
+    ],
+    "doc": "Zones matching the investor's criteria, with available plots, price, aid status and the activity check.\nnear: a place name ('Carthage', 'قرطاج') -> sorted by distance from it."
+   },
+   {
+    "name": "zone_details",
+    "params": [
+     "code_zone"
+    ],
+    "doc": "One zone for the map and the answer: figures, available plots (no owner), amenities, nearest services,\nthe zone's rules in short, and the land procedure in regional-development zones."
+   },
+   {
+    "name": "zone_rules",
+    "params": [
+     "code_zone",
+     "activity"
+    ],
+    "doc": "The zone spec's rules with their article, page and verification: bans, fence/build deadlines, urbanism.\nWith an activity: is it banned here?"
+   },
+   {
+    "name": "exchange_rate",
+    "params": [
+     "currency",
+     "amount_tnd",
+     "kind"
+    ],
+    "doc": "BCT average rate of a currency in TND (latest published day). kind: interbank_avg | manual_change.\nWith amount_tnd: the same amount in that currency. Informative only, never a price commitment."
+   },
+   {
+    "name": "jort_watch",
+    "params": [
+     "topic",
+     "limit"
+    ],
+    "doc": "List recent indexed JORT texts; topic is one of the watch topics."
+   }
+  ],
+  "afif": [
+   {
+    "name": "procedure_for_amount",
+    "params": [
+     "category",
+     "amount_tnd",
+     "tax"
+    ],
+    "doc": "Art. 50 thresholds: which procedure for this purchase? category: works | it_studies_supplies |\nsupplies_other | studies_other. Fixed rule, no AI guess; the HT/TTC question is flagged, never decided."
+   },
+   {
+    "name": "tender_deadlines",
+    "params": [
+     "ref",
+     "row_no",
+     "code_zone",
+     "status",
+     "with_alerts"
+    ],
+    "doc": "Deadlines of the tracked tenders (J0, J60, J90, J120, alert J120-45, evaluation due), computed in SQL."
+   },
+   {
+    "name": "late_penalty",
+    "params": [
+     "amount_ht",
+     "final_amount_ht",
+     "daily_rate",
+     "days_late"
+    ],
+    "doc": "Late penalty = daily_rate × amount HT × days, capped at 5 % of the final amount HT (AFI's rule).\ndaily_rate as a number (0.001) or a fraction string ('1/1000'). A draft for a person to check."
+   },
+   {
+    "name": "tuneps_notices",
+    "params": [
+     "kind",
+     "ref",
+     "limit"
+    ],
+    "doc": "Public AFI TUNEPS notices; no staff names. kind: bid or consultation."
+   },
+   {
+    "name": "jort_watch",
+    "params": [
+     "topic",
+     "limit"
+    ],
+    "doc": "List recent indexed JORT texts; topic is one of the watch topics."
+   }
+  ]
+ }
+}

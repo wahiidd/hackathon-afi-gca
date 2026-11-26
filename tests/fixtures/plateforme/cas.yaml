@@ -1,0 +1,28 @@
+# Réponses de la plateforme enregistrées pour tester sans elle (branche B01).
+# Réenregistrer après un changement de la plateforme : python outils/enregistrer_fixtures.py
+# Les paramètres restent petits (limit) : peu de données de l'AFI dans le dépôt, aucune donnée personnelle
+# (vérifié par tests/commun/test_D_BNF9_fixtures_sans_donnee_personnelle.py).
+
+- {nom: outils_liste, chemin: /tools}
+- {nom: fraicheur, chemin: /freshness}
+- {nom: controles_echecs, chemin: /checks, params: {failed_only: "true"}}
+
+# Les 5 outils d'Afifa
+- {nom: search_zones, chemin: /tools/search_zones, params: {activity: usine plastique, near: Carthage, limit: "2"}}
+- {nom: zone_details, chemin: /tools/zone_details, params: {code_zone: "931208"}}
+- {nom: zone_rules, chemin: /tools/zone_rules, params: {code_zone: "931208", activity: huilerie}}
+- {nom: exchange_rate, chemin: /tools/exchange_rate, params: {currency: EUR, amount_tnd: "100000"}}
+- {nom: jort_watch, chemin: /tools/jort_watch, params: {limit: "3"}}
+
+# Les 5 outils d'Afif (jort_watch est partagé)
+- {nom: procedure_for_amount, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500000", tax: TTC}}
+- {nom: tender_deadlines, chemin: /tools/tender_deadlines, params: {row_no: "8"}}
+- {nom: late_penalty, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "80"}}
+- {nom: tuneps_notices, chemin: /tools/tuneps_notices, params: {limit: "2"}}
+
+# Recherche de passages à citer
+- {nom: recherche_afifa, chemin: /search, params: {q: attestation hypothèque prêt banque, agent: afifa, limit: "3"}}
+- {nom: recherche_afif, chemin: /search, params: {q: délai avis commission de contrôle, agent: afif, limit: "3"}}
+
+# Erreur rendue par la plateforme (HTTP 400)
+- {nom: erreur_zone_inconnue, chemin: /tools/zone_details, params: {code_zone: "000000"}}

@@ -1,0 +1,33 @@
+{
+ "chemin": "/tools/exchange_rate",
+ "params": {
+  "currency": "EUR",
+  "amount_tnd": "100000"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "exchange_rate",
+  "data": {
+   "rate_date": "2026-11-25",
+   "kind": "interbank_avg",
+   "currency": "EUR",
+   "name": "EURO",
+   "unit": 1,
+   "rate_tnd": 3.3973,
+   "tnd_per_1": 3.3973,
+   "amount_tnd": 100000,
+   "amount_in_currency": 29435.14
+  },
+  "sources": [
+   {
+    "source_id": "fx_rates",
+    "last_success": "2026-11-26T22:21:28.198170+00:00",
+    "data_as_of": "2026-11-25T00:00:00+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "BCT average rate of the day shown (rate_date); banks apply their own rate: informative only"
+  ]
+ }
+}
