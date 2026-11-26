@@ -1,0 +1,61 @@
+# Les 8 langues du cahier [01] (IV.3). Les codes de voix régionaux sont ceux du cahier.
+# afif: true = langue d'Afif (arabe, français, tunisien : A-BF01).
+# actif: false coupe une langue sans toucher au code (D-UC16).
+
+langues:
+  - code: tn
+    nom: Tunisien
+    ecritures: [arabe, arabizi]
+    rtl: false              # le sens dépend de l'écriture : arabizi de gauche à droite, lettres arabes de droite à gauche
+    voix_regionale: ar-TN
+    actif: true
+    afif: true
+  - code: fr
+    nom: Français
+    ecritures: [latine]
+    rtl: false
+    voix_regionale: fr-FR
+    actif: true
+    afif: true
+  - code: en
+    nom: English
+    ecritures: [latine]
+    rtl: false
+    voix_regionale: en-US
+    actif: true
+    afif: false
+  - code: ar
+    nom: العربية
+    ecritures: [arabe]
+    rtl: true
+    voix_regionale: ar-SA
+    actif: true
+    afif: true
+  - code: dz
+    nom: Algérien
+    ecritures: [arabe, arabizi]
+    rtl: false
+    voix_regionale: ar-DZ
+    actif: true
+    afif: false
+  - code: ly
+    nom: Libyen
+    ecritures: [arabe, arabizi]
+    rtl: false
+    voix_regionale: ar-LY
+    actif: true
+    afif: false
+  - code: de
+    nom: Deutsch
+    ecritures: [latine]
+    rtl: false
+    voix_regionale: de-DE
+    actif: true
+    afif: false
+  - code: tr
+    nom: Türkçe
+    ecritures: [latine]
+    rtl: false
+    voix_regionale: tr-TR
+    actif: true
+    afif: false

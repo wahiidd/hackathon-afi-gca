@@ -1,0 +1,49 @@
+# Moteurs d'IA et de voix (D-BNF10, D-UC16) : changer un modèle ou une voix se fait ICI, jamais dans le code.
+# Tout est local (D-BNF9) : une adresse qui n'est ni la machine, ni un réseau privé, ni un nom en .local est refusée.
+# Choix et licences : docs/architecture.md §2 ; décisions Q7, Q8, Q20 dans docs/decisions.md.
+
+llm:
+  # Ollama ; la variable OLLAMA_URL du .env remplace cette adresse (ex. le Mac de l'équipe, décision Q3)
+  url: http://127.0.0.1:11434
+  principal:
+    modele: qwen3:8b        # Q20 : 8B par défaut
+    reflexion: false        # Q20 : mode réflexion coupé (réserve : risque R16)
+    temperature: 0.7        # réglages recommandés par Qwen sans réflexion
+    top_p: 0.8
+    top_k: 20
+    min_p: 0.0
+    delai_s: 12
+  secours:
+    modele: qwen3:4b
+    reflexion: false
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    min_p: 0.0
+    delai_s: 8
+
+embeddings:
+  fournisseur: ollama       # ollama | sentence-transformers
+  modele: bge-m3
+
+reconnaissance:             # voix vers texte (D-BF7, D-BNF3)
+  defaut:
+    moteur: whisper_cpp     # whisper_cpp | faster_whisper | vosk
+    modele: large-v3-turbo
+  par_langue:
+    tn:
+      moteur: faster_whisper
+      modele: whisper-tn-ct2
+
+synthese:                   # texte vers voix (D-BF8)
+  moteur: piper
+  voix:                     # langue → voix Piper (la licence de chaque voix est dans sa fiche)
+    fr: fr_FR-siwis-medium
+    en: en_US-lessac-medium
+    ar: ar_JO-kareem-medium
+    de: de_DE-thorsten-medium
+    tr: tr_TR-dfki-medium
+  repli:                    # langue sans voix adaptée → langue de la voix utilisée, repli ANNONCÉ (D-BF8, Q8)
+    tn: ar
+    dz: ar
+    ly: ar

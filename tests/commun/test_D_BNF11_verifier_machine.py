@@ -41,10 +41,11 @@ def test_version_de_python(version, niveau):
     assert vm.verifier_python(version).niveau == niveau
 
 
-@pytest.mark.parametrize("go, attendu", [(24, "8B"), (16, "qwen3:4b"), (8, "factice")])
+@pytest.mark.parametrize("go, attendu", [(24, "m-principal"), (16, "m-secours"), (8, "factice")])
 def test_conseil_selon_la_memoire(go, attendu):
-    """Décision Q3 : qwen3:4b en local seulement à partir de 16 Go ; sinon LLM factice et Ollama du Mac."""
-    resultat = vm.verifier_memoire(go)
+    """Décision Q3 : le modèle de secours en local seulement à partir de 16 Go ; sinon LLM factice et Ollama du Mac.
+    Les noms des modèles viennent de la configuration (D-BNF10), d'où les noms factices ici."""
+    resultat = vm.verifier_memoire(go, principal="m-principal", secours="m-secours")
     assert attendu in resultat.detail
 
 

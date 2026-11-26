@@ -82,7 +82,8 @@ gca-agents/
 │   ├── langues.yaml          les 8 langues : code, écriture, sens d'écriture, voix, repli annoncé
 │   ├── score.yaml            critères, poids et seuil de réorientation du score (D-PRD3, D-PRD4)
 │   ├── afifa.yaml            limites (500 caractères, 20 messages), N sessions pour apprendre, contact AFI
-│   └── afif.yaml             profils de démo, seuils de rappel (paramètres internes, pas des délais légaux)
+│   ├── afif.yaml             profils de démo, seuils de rappel (paramètres internes, pas des délais légaux)
+│   └── services.yaml         adresses de la plateforme, d'Afifa et d'Afif (toutes locales, D-BNF9)
 ├── commun/                   socle partagé, sans logique métier propre à un agent
 │   ├── config.py             lit .env et config/*.yaml
 │   ├── contrats.py           modèles Pydantic communs (§4.3)

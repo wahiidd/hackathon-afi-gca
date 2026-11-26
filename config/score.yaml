@@ -1,0 +1,26 @@
+# Score de compatibilité projet ↔ lieu (D-PRD3) et réorientation (D-PRD4). Décision Q27 ; responsable : P2.
+# La somme des points fait 100. Le calcul est en code (afifa/traitement/score.py, branche B13).
+
+criteres:
+  activite_permise:
+    points: 30
+    source: zone_rules
+    eliminatoire: true      # activité interdite dans le cahier de zone → score 0
+  nature_du_lieu:
+    points: 20
+    source: territory.places, search_zones
+  surface:
+    points: 20
+    source: search_zones.largest_available_m2
+  acces_demande:
+    points: 15
+    source: zone_details.amenities, zone_details.nearest_services
+  aides:
+    points: 10
+    source: search_zones.regional_dev
+  prix:
+    points: 5
+    source: search_zones.price_m2
+
+seuil_reorientation: 50     # sous ce score, Afifa propose de meilleures zones
+nombre_alternatives: 3

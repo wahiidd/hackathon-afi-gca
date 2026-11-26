@@ -69,12 +69,12 @@ def test_une_plateforme_externe_est_refusee(tmp_path, racine):
 
 
 def test_les_mots_de_passe_ne_s_affichent_jamais(racine):
-    secret = "valeur-" + "secrete-123"
-    cfg = charger_config(racine / "config", env={"AFIFA_RO_PASSWORD": secret})
-    assert cfg.secrets.afifa_ro_password.get_secret_value() == secret
-    assert secret not in repr(cfg)
-    assert secret not in str(cfg)
-    assert secret not in cfg.model_dump_json()
+    valeur_test = "valeur-" + "de-test-123"
+    cfg = charger_config(racine / "config", env={"AFIFA_RO_PASSWORD": valeur_test})
+    assert cfg.secrets.afifa_ro_password.get_secret_value() == valeur_test
+    assert valeur_test not in repr(cfg)
+    assert valeur_test not in str(cfg)
+    assert valeur_test not in cfg.model_dump_json()
 
 
 def test_le_fichier_env_est_lu(tmp_path, racine):
