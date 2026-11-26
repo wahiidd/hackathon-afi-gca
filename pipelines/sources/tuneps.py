@@ -51,10 +51,17 @@ class Src(Source):
             p = self._call("POST", path, {"listSort": [], "listCol": [], "pagination": {"offSet": page, "limit": PAGE},
                                           "dataSearch": [{"key": key, "value": BUYER, "specificSearch": "upper_like"}],
                                           "sort": {"nameCol": "publicDt", "direction": "DESC"}})
-            out += p.get("data") or []
+            batch = p.get('data') or []
+            total = p.get('total')
+            if total is None:
+                raise ValueError('TUNEPS pagination total missing')
+            total = int(total)
+            out += batch
             page += 1
-            if len(out) >= (p.get("total") or 0) or not p.get("data") or page > 100:
+            if len(out) >= total:
                 return out
+            if not batch or page > 100:
+                raise ValueError(f'TUNEPS pagination incomplete: {len(out)}/{total}')
 
     def fetch(self):
         bids = self._list("bid/master/data", "bidInstNm")
@@ -106,15 +113,19 @@ class Src(Source):
             cols = ["tuneps_id", "title_fr", "title_ar", "buyer", "published_at", "receipt_end"]
             detail_cols = ["department", "receipt_start", "opening_at", "procedure_type", "business_kind",
                            "execution_place", "financing", "eval_method", "bid_validity_days", "international"]
-            sets = [f"{c} = EXCLUDED.{c}" for c in cols] + \
-                   [f"{c} = coalesce(EXCLUDED.{c}, procurement.tuneps_notices.{c})" if keep else f"{c} = EXCLUDED.{c}"
-                    for c in detail_cols]
-            cur.execute(f"""INSERT INTO procurement.tuneps_notices (kind, ref, mod_seq, {', '.join(cols + detail_cols)},
+            columns = cols + detail_cols
+            values = [f"EXCLUDED.{c}" for c in cols] + [
+                f"coalesce(EXCLUDED.{c}, procurement.tuneps_notices.{c})" if keep else f"EXCLUDED.{c}"
+                for c in detail_cols]
+            sets = [f"{c} = {value}" for c, value in zip(columns, values)]
+            # A list-only refresh has no details: compare the effective merged row, not a partial-row hash.
+            existing = ', '.join(f'procurement.tuneps_notices.{c}' for c in columns)
+            cur.execute(f"""INSERT INTO procurement.tuneps_notices (kind, ref, mod_seq, {', '.join(columns)},
                                                                    source_id, hash)
-                            VALUES (%(kind)s, %(ref)s, %(mod_seq)s, {', '.join(f'%({c})s' for c in cols + detail_cols)},
+                            VALUES (%(kind)s, %(ref)s, %(mod_seq)s, {', '.join(f'%({c})s' for c in columns)},
                                     %(sid)s, %(hash)s)
                             ON CONFLICT (kind, ref, mod_seq) DO UPDATE SET {', '.join(sets)}, hash = EXCLUDED.hash,
                                                                          fetched_at = now()
-                            WHERE procurement.tuneps_notices.hash IS DISTINCT FROM EXCLUDED.hash""", r)
+                            WHERE ROW({existing}) IS DISTINCT FROM ROW({', '.join(values)})""", r)
             changed += cur.rowcount
         return len(rows), changed

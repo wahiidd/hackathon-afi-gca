@@ -41,7 +41,7 @@ docker compose up -d --build scheduler
 
 - **First run only:** create the virtual environment (`python -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`) and copy `.env.example` to `.env`.
 - `run-static` loads everything from an empty database in about 30 s.
-- `pytest` runs 83 data-level tests.
+- `pytest` runs 97 tests, including adapter regressions (some require the loaded local AFI database).
 - **The `scheduler` container** runs every live source on its trigger, and keeps running after a reboot (`restart: unless-stopped`).
   - It serves the API on `127.0.0.1:8800` (local only): `GET /freshness`, `GET /search`, `GET /checks`, `GET /jobs`, `POST /events/<id>` and `POST /run/<id>`.
   - Its logs: `docker logs -f afi-datapool-scheduler`.
@@ -80,11 +80,13 @@ docker compose up -d --build scheduler
   | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders`, `simplified` or `below_simplified_range` (no rule in our data: ask the team). Flags the HT/TTC question. |
   | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0, J60, J90, J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts. |
   | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Rate × amount × days, capped at 5 %; a draft for a person to validate. |
+  | Afif | `tuneps_notices(kind, ref, limit)` | AFI's public TUNEPS notices, without staff names. |
+  | Both | `jort_watch(topic, limit)` | Recent JORT issue titles and extraction status, filtered by topic. |
 
   The notes carry what the agent must say: unknown price, unverified OCR, open conflicts between sources.
 - **Freshness** (`meta.freshness` or `GET /freshness`): state per source, with `ok`, `stale` (older than its `stale_after`), `failing`, `never loaded` or `not connected yet`.
   - It shows `last_success` (when the pipeline last ran fine) and `data_as_of` (the date of the data itself, e.g. the dump was generated on 13 Nov 2026).
-- **Data checks** (`seed/checks.yaml`, run with `cli checks`, `GET /checks` or `SELECT * FROM meta.run_checks()`): 42 checks (counts, citations, privacy, freshness, scheduler running), each with `error` or `warning` severity.
+- **Data checks** (`seed/checks.yaml`, run with `cli checks`, `GET /checks` or `SELECT * FROM meta.run_checks()`): 46 checks (counts, citations, privacy, freshness, JORT extracts and scheduler running), each with `error` or `warning` severity.
   - When AFI sends new data, update the expected numbers there.
 
 Other commands:
@@ -121,9 +123,14 @@ Other commands:
 | `fx_rates` | knowledge | weekdays 09:00 | BCT average exchange rates (interbank and manual change) → `knowledge.fx_rates` |
 | `regional_indicators` | territory | monthly | INS data portal API (base C_NSO): population, active and employed population per governorate; unemployment rate derived → `territory.region_indicators` |
 | `osm_services` | territory | monthly | One Overpass query for Tunisia; nearest service of 11 categories per zone → `territory.services` (zones with implausible coordinates skipped) |
-| `jort`, `tuneps_notices` | legal / procurement | declared | **Not connected**: JORT only through WinDev page scripts, TUNEPS only through its internal API. Team decision needed. |
+| `jort` | legal | daily 07:30 | Latest five IORT issue lists; topic-matching PDF page extracts, unverified and excluded from search until verified. |
+| `tuneps_notices` | procurement | daily 07:45 | AFI public tenders and consultations through TUNEPS's undocumented anonymous portal API; staff names excluded. |
 
 ## Things to check before quoting (data gaps)
+
+- **Existing installations:** after pulling the JORT safety changes, run `python -m pipelines.cli migrate` then `python -m pipelines.cli run chunks` before allowing agents to query `knowledge.chunks` directly. The `/search` API independently rejects stale unverified JORT article chunks, but direct SQL can see stale rows until the rebuild. Restart the scheduler after updating Python code.
+- **JORT watch is not exhaustive:** French title keywords and only the five most recent issues; older issues are not backfilled, and a long outage can leave a gap. IORT uses plain HTTP, so transport authenticity is not guaranteed. The WinDev PDF button may return entire pages containing adjacent texts and personal names: extracts are **not** necessarily the selected text or complete, and are excluded from RAG until a person verifies and isolates the target text. Do not send raw extracts to an external model. Check the original; publication date is not necessarily effective date. If the title at an issue row changes, ingestion stops for reconciliation. `jort_watch` exposes the listing and extraction status, not a verified legal conclusion.
+- **TUNEPS:** the anonymous portal API is undocumented and may change; it is read-only and limited to public AFI notices. Certificate verification stays on with the host-specific intermediate certificate. Listing and pagination are not proof of all procurement data, and the internal tracker remains a separate source.
 
 - **Zone rules come from OCR** (`verified = false`), except what a person checked on the PDF images (`verified:` in `seed/zone_specs.yaml`).
   - **Checked on 2026-11-26 for the 10 demo zones** (Kef extension, Kef Oued Rmal, Ras El Marj, Staftimi, Kasserine, Kastilia, Béni Khalled, Mghira 1/2/3): fence and build deadlines and the activity bans. COS, height and CUF are still unverified.

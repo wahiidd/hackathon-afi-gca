@@ -82,11 +82,14 @@ class Src(Source):
         cur.execute("""SELECT a.id, a.number, a.title, a.body, a.lang, a.subzone, a.verified, a.page, t.id AS text_id,
                               t.title AS ttitle, t.scope, t.kind AS tkind, t.location,
                               coalesce(t.in_force_from::timestamptz, t.fetched_at) AS as_of
-                       FROM legal.articles a JOIN legal.texts t ON t.id=a.text_id WHERE a.valid_to IS NULL""")
+                       FROM legal.articles a JOIN legal.texts t ON t.id=a.text_id
+                       WHERE a.valid_to IS NULL AND (t.scope IS DISTINCT FROM 'jort' OR a.verified)""")
         for a in cur.fetchall():
             agents = ["afifa"] if a["scope"].startswith("zone:") or a["scope"] == "land" else ["afif", "afifa"]
             cite = f"{a['ttitle']} — {a['number']}" + (f" (zone {a['subzone']})" if a["subzone"] else "") \
                 + (f", p. {a['page']}" if a["page"] else "")
+            if a['scope'] == 'jort':
+                cite += f" — {a['location']} (extrait non vérifié ; consulter l'original)"
             head = cite + (f" : {a['title']}" if a["title"] else "")
             body = clean_ocr(a["body"]) if a["tkind"] == "zone_spec" else a["body"]
             zone = a["scope"][5:] if a["scope"].startswith("zone:") else None

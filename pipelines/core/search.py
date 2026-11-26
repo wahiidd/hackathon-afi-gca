@@ -66,6 +66,14 @@ def expand(cur, query):
     return groups, leftover
 
 
+# Reject stale JORT chunks even before the index is rebuilt. The article's current
+# verification state is authoritative, not the possibly outdated chunk flag.
+SAFE_JORT = """NOT EXISTS (
+    SELECT 1 FROM legal.articles a JOIN legal.texts t ON t.id = a.text_id
+    WHERE knowledge.chunks.doc_kind = 'legal_article' AND knowledge.chunks.doc_ref = a.id::text
+      AND t.scope = 'jort' AND (a.verified IS NOT TRUE OR a.valid_to IS NOT NULL))"""
+
+
 def _vector_hits(cur, query, agent, limit, code_zone=None):
     provider, model = setting("EMBED_PROVIDER", "none"), setting("EMBED_MODEL", "")
     if provider == "none":
@@ -75,9 +83,10 @@ def _vector_hits(cur, query, agent, limit, code_zone=None):
         return []
     from .embed import PROVIDERS
     vec = PROVIDERS[provider]([query], model)[0]
-    cur.execute("""SELECT id FROM knowledge.chunks WHERE model_name = %s
+    cur.execute(f"""SELECT id FROM knowledge.chunks WHERE model_name = %s
                      AND (%s::text IS NULL OR %s = ANY(agents))
                      AND (%s::text IS NULL OR code_zone IS NULL OR code_zone = %s)
+                     AND {SAFE_JORT}
                    ORDER BY embedding <=> %s::vector LIMIT %s""",
                 (model, agent, agent, code_zone, code_zone, "[" + ",".join(f"{x:.6f}" for x in vec) + "]", limit))
     return [r["id"] for r in cur.fetchall()]
@@ -109,6 +118,7 @@ def search(query, agent=None, limit=8, kinds=None, code_zone=None):
                       AND (%s::text IS NULL OR %s = ANY(agents))
                       AND (%s::text[] IS NULL OR doc_kind = ANY(%s))
                       AND (%s::text IS NULL OR code_zone IS NULL OR code_zone = %s)
+                      AND {SAFE_JORT}
                     ORDER BY groups_matched DESC, (code_zone IS NOT NULL AND code_zone = %s) DESC,
                              -- same match: the more authoritative source first (law > AFI KB > web page)
                              CASE doc_kind WHEN 'legal_rule' THEN 0 WHEN 'legal_article' THEN 1 WHEN 'kb_qa' THEN 2
@@ -125,7 +135,7 @@ def search(query, agent=None, limit=8, kinds=None, code_zone=None):
             for i, cid in enumerate(vec_ids):
                 fused[cid] = fused.get(cid, 0) + 1 / (60 + i)
             ids = sorted(fused, key=fused.get, reverse=True)[:limit]
-            cur.execute(f"SELECT {COLS} FROM knowledge.chunks WHERE id = ANY(%s)", (ids,))
+            cur.execute(f"SELECT {COLS} FROM knowledge.chunks WHERE id = ANY(%s) AND {SAFE_JORT}", (ids,))
             byid = {r["id"]: r for r in cur.fetchall()}
             ranked = [byid[i] for i in ids if i in byid and (not kinds or byid[i]["doc_kind"] in kinds)]
         concepts = sorted(f"{k}:{v}" for k, v in groups)

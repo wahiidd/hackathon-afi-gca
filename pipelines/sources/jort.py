@@ -55,6 +55,15 @@ def topics_of(title):
     return sorted(k for k, words in TOPICS.items() if any(w in t for w in words))
 
 
+def _pdf_button(page):
+    link = next((a for a in BeautifulSoup(page.content, 'html.parser').find_all('a')
+                 if a.get_text(' ', strip=True) == 'PDF-texte'), None)
+    match = re.search(r"_JSL\(_PAGE_,'(\w+)'", link.get('href', '')) if link else None
+    if not match:
+        raise ValueError('IORT: PDF-texte button not found (layout changed?)')
+    return match.group(1)
+
+
 class Src(Source):
     category = "legal"
 
@@ -125,12 +134,7 @@ class Src(Source):
             issue = self._issue(page)
             if (issue["issue_date"].year, issue["issue_no"]) != (year, no):
                 raise ValueError("IORT: issue list changed during fetch; retry")
-            pdf_link = next((a for a in BeautifulSoup(page.content, "html.parser").find_all("a")
-                             if a.get_text(" ", strip=True) == "PDF-texte"), None)
-            m = re.search(r"_JSL\(_PAGE_,'(\w+)'", pdf_link.get("href", "")) if pdf_link else None
-            if not m:
-                raise ValueError("IORT: PDF-texte button not found (layout changed?)")
-            pdf_btn = m.group(1)  # A6 on the latest-issue page; A11 on past-issue pages
+            pdf_btn = _pdf_button(page)  # A6 on the latest-issue page; A11 on past-issue pages
             for it in issue["items"]:
                 if not it["topics"]:
                     continue

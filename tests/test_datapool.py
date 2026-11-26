@@ -343,3 +343,50 @@ def test_bad_zone_location_is_flagged_not_used(cur):
 def test_osm_services_nearby(cur):
     assert one(cur, "SELECT count(*) FROM territory.services s JOIN territory.zones z USING (code_zone) "
                     "WHERE territory.zone_location_ok(z.location) AND s.distance_km > 150") == 0
+
+
+def test_unverified_jort_pages_not_indexed(cur):
+    assert one(cur, "SELECT count(*) FROM knowledge.chunks c JOIN legal.articles a "
+                    "ON c.doc_kind='legal_article' AND c.doc_ref=a.id::text "
+                    "WHERE a.source_id='jort' AND NOT a.verified") == 0
+
+
+def test_search_blocks_stale_unverified_jort_chunk(cur, monkeypatch):
+    import importlib
+    from contextlib import contextmanager
+    module = importlib.import_module('pipelines.core.search')
+    cur.execute("SELECT id FROM legal.articles WHERE source_id='jort' AND NOT verified AND valid_to IS NULL LIMIT 1")
+    article = cur.fetchone()
+    if not article:
+        pytest.skip('No unverified JORT article loaded')
+    cur.execute('SAVEPOINT jort_search_test')
+    try:
+        cur.execute("""INSERT INTO knowledge.chunks (doc_kind,doc_ref,category,agents,text,hash,verified)
+                       VALUES ('legal_article',%s,'legal',ARRAY['afif'],%s,%s,true) RETURNING id""",
+                    (str(article['id']), 'safetyuniquexxx test', 'test-jort-safety'))
+        chunk_id = cur.fetchone()['id']
+        class ExistingConnection:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            @contextmanager
+            def cursor(self): yield cur
+        monkeypatch.setattr(module, 'connect', lambda: ExistingConnection())
+        monkeypatch.setattr(module, '_vector_hits', lambda *a, **kw: [])
+        assert not module.search('safetyuniquexxx', agent='afif')
+        # Even a stale vector result cannot reintroduce the chunk during fusion.
+        monkeypatch.setattr(module, '_vector_hits', lambda *a, **kw: [chunk_id])
+        assert not module.search('safetyuniquexxx', agent='afif')
+    finally:
+        cur.execute('ROLLBACK TO SAVEPOINT jort_search_test')
+        cur.execute('RELEASE SAVEPOINT jort_search_test')
+
+
+def test_jort_key_accepts_duplicate_titles(cur):
+    cur.execute('SAVEPOINT jort_key_test')
+    try:
+        cur.execute("""INSERT INTO legal.jort_texts (issue_year,issue_no,issue_date,row_no,title)
+                       VALUES (9999,9999,'9999-01-01',1,'same title'), (9999,9999,'9999-01-01',2,'same title')""")
+        assert one(cur, "SELECT count(*) FROM legal.jort_texts WHERE issue_year=9999 AND issue_no=9999") == 2
+    finally:
+        cur.execute('ROLLBACK TO SAVEPOINT jort_key_test')
+        cur.execute('RELEASE SAVEPOINT jort_key_test')

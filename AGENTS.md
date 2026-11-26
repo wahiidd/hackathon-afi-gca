@@ -71,7 +71,7 @@ docker compose up -d db; .venv\Scripts\python -m pipelines.cli migrate; .venv\Sc
 docker compose up -d --build scheduler; .venv\Scripts\python -m pytest -q tests
 ```
 
-Done when: **83 tests pass** and http://127.0.0.1:8800/tools answers.
+Done when: **97 tests pass** and http://127.0.0.1:8800/tools answers (some tests use the loaded AFI data).
 - Change the passwords in `.env` (they only exist on your machine). The DB listens on `localhost:5433`.
 - `cli checks --failed` right after setup shows `scheduler_ran_last_day` failing until the first scheduled run; that's normal.
 - Only **one** scheduler per machine: the Docker one. Do not also run `cli serve`.
@@ -86,7 +86,7 @@ Done when: **83 tests pass** and http://127.0.0.1:8800/tools answers.
 | `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties |
 | `GET /search?q=...&agent=afifa\|afif&code_zone=...&kinds=...&limit=8` | Text passages to explain and cite (RAG) |
 | `GET /freshness` | When each source was last refreshed, and its state |
-| `GET /checks?failed_only=true` | The 42 data checks (for the checker agent) |
+| `GET /checks?failed_only=true` | The 46 data checks (for the checker agent) |
 | `POST /events/lot_status`, `POST /events/tender_step` | A plot is sold, a tender changes step |
 
 **Tools** (`pipelines/core/tools.py`). Each returns `{tool, data, sources[{source_id, last_success, data_as_of, state}], notes[]}`.
@@ -101,6 +101,8 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range` |
 | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
+| Afif | `tuneps_notices(kind, ref, limit)` | AFI public tenders and consultations; no staff names |
+| Both | `jort_watch(topic, limit)` | JORT issue entries and extraction status; keyword-based watch, not an exhaustive legal search |
 
 **Search results** (`knowledge.chunks`) carry `citation`, `url`, `as_of`, `verified`, `lang`, `code_zone`, `page`, `tool`.
 If `verified` is false, say "check the original". If `tool` is set, call that tool for the figures.
@@ -118,7 +120,7 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 | Compatibility score | `cli score "usine plastique" Carthage` (`pipelines/core/score_inputs.py`) | Formula and weights |
 | Afif's agent + dashboard | Afif tools, `procurement.*` tables and views, `/search?agent=afif` | LLM, dashboard UI |
 | Checker agent | `/checks`, `/freshness`, `seed/checks.yaml` | What else to check |
-| Data platform | `sources.yaml`, `pipelines/sources/`, `seed/` | JORT and TUNEPS (declared, not connected: see section 8) |
+| Data platform | `sources.yaml`, `pipelines/sources/`, `seed/` | JORT and TUNEPS connected, with important caveats in section 8 |
 
 ## 7. How to change things safely
 
@@ -141,5 +143,6 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 - **Dump pages** were crawled by AFI on 23 Oct 2026; live sources refresh the sites they cover (not FIPA yet).
 - **Holidays**: religious dates are estimates; the calendar covers 2026–2027.
 - **Connected on 26 Nov 2026**: BCT exchange rates (`fx_rates`, weekdays), INS indicators per governorate (`regional_indicators`, monthly: population 2026, active and employed population 2016, unemployment rate **derived by us** from those), OpenStreetMap nearest services (`osm_services`, monthly, ODbL).
-- **Not connected: JORT and TUNEPS** (shown as "not connected yet" in `/freshness`). JORT's site (iort.gov.tn) serves its texts only through its WinDev page scripts; TUNEPS's public list is only reachable through the app's internal API. Both need a team decision (or official access from AFI) before anyone scripts them. Don't build them without that decision.
+- **JORT upgrade:** run `cli migrate` then `cli run chunks` after pulling, before agents read `knowledge.chunks` directly; restart the scheduler after Python changes. `/search` rejects stale unverified JORT article chunks, but direct SQL can see stale chunks until rebuilt.
+- **JORT and TUNEPS** were connected on 26 Nov after the user approved anonymous public TUNEPS endpoints and the best available JORT method. TUNEPS's undocumented API can change; verification remains enabled with the host's missing intermediate CA. Only public AFI notices are kept, without staff names. JORT replays public WinDev form posts over HTTP; the last five issues are checked, with no older backfill and a title-keyword filter that can miss relevant texts. HTTP is not transport-authenticated. JORT's PDF button may return whole pages containing adjacent texts, not just the selected text. Extracts are unverified, may contain personal names, and are not indexed in RAG until a person verifies and isolates the target text; do not send raw extracts to an external model. They must not be treated as complete or as proof of an effective date. `jort_watch` lists titles and extraction status; check the original. Row identity is issue year, issue number and list position; if a title at a position changes, the source stops for manual reconciliation.
 - **Two zones have wrong coordinates in AFI's data**: 930904 Menzel Bourguiba 2 (lon = lat = 37.1468) and 931303 Bounamcha Tataouine (10.0, 32.0). `territory.zone_location_ok()` flags them; tools return no distance for them and `zone_details` warns. Their service distances (from AFI) are wrong too. Question for AFI.

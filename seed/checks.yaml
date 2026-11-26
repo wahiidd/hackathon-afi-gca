@@ -53,6 +53,12 @@ checks:
   - {id: plan_consultation_rows, category: procurement, op: "=", expected: 5, sql: "SELECT count(*) FROM procurement.plan_2026 WHERE sheet='consultation'", description: "2026 plan: consultations"}
   - {id: tracker_rows, category: procurement, op: "=", expected: 39, sql: "SELECT count(*) FROM procurement.tenders", description: "Tender tracker rows"}
 
+  # --- JORT and TUNEPS ---------------------------------------------------------------
+  - {id: jort_incomplete_relevant, category: legal, op: "=", expected: 0, sql: "SELECT count(*) FROM legal.jort_texts WHERE relevant AND text_id IS NULL", description: "Relevant JORT titles without extracted PDF text (retried on the next run)"}
+  - {id: jort_issue_row_counts, category: legal, op: "=", expected: 0, sql: "SELECT count(*) FROM legal.jort_issues i WHERE i.item_count <> (SELECT count(*) FROM legal.jort_texts t WHERE t.issue_year=i.issue_year AND t.issue_no=i.issue_no)", description: "Stored JORT issue row counts agree with the observed list"}
+  - {id: jort_unverified_in_search, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks c JOIN legal.articles a ON c.doc_kind='legal_article' AND c.doc_ref=a.id::text WHERE a.source_id='jort' AND NOT a.verified", description: "Unverified JORT page extracts must not be indexed as the target text"}
+  - {id: tuneps_notices_loaded, category: procurement, op: ">=", expected: 1, sql: "SELECT count(*) FROM procurement.tuneps_notices", description: "At least one AFI public TUNEPS notice loaded"}
+
   # --- freshness: "our data is up to date" --------------------------------------------
   - {id: live_sources_never_loaded, category: meta, op: "=", expected: 0, sql: "SELECT count(*) FROM meta.freshness WHERE enabled AND kind='live' AND trigger LIKE 'cron:%' AND state IN ('never loaded','failing')", description: "Every connected live source has loaded at least once"}
   - {id: live_sources_stale, category: meta, op: "=", expected: 0, sql: "SELECT count(*) FROM meta.freshness WHERE state = 'stale'", description: "No live source older than its stale_after"}
