@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gca-agents"
+version = "0.1.0"
+description = "Afifa (agente des investisseurs) et Afif (assistant des marchés publics) de l'AFI : équipe GCA, hackathon agentique 2026"
+readme = "README.md"
+requires-python = ">=3.12"
+# Les dépendances s'ajoutent dans la branche qui en a besoin (FastAPI, rdflib, voix…).
+dependencies = [
+    "pydantic>=2.7,<3",
+    "pyyaml>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[tool.setuptools.packages.find]
+include = ["commun*", "outils*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --import-mode=importlib"
+markers = [
+    "plateforme: a besoin de l'API de la plateforme sur 127.0.0.1:8800",
+    "llm: a besoin d'un vrai LLM (Ollama)",
+]

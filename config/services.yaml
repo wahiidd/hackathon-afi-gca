@@ -1,0 +1,14 @@
+# Adresses des services. Tout reste local (D-BNF9).
+
+plateforme:
+  # API de afi-data-platform ; la variable PLATEFORME_URL du .env la remplace
+  url: http://127.0.0.1:8800
+  delai_s: 10
+
+afifa:
+  hote: 127.0.0.1
+  port: 8810
+
+afif:
+  hote: 127.0.0.1           # A-SEC : accès interne uniquement
+  port: 8820

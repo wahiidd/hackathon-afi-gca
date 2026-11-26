@@ -1,0 +1,14 @@
+# Réglages d'Afifa.
+
+conversation:
+  message_max: 500          # F01 du cahier [01]
+  historique_max: 20        # POST /carte/chatbot : 20 messages au plus
+  outils_tours_max: 3       # Q26 : le LLM choisit les outils, 3 tours au plus
+
+apprentissage:
+  sessions_distinctes_min: 3   # D-BNF18 : un ajout exige plusieurs conversations distinctes
+  intervalle_minutes: 10
+
+# Contact de l'AFI (D-BF6, D-BF24, D-PRD7). Décision Q14 : il vient d'une source, jamais de mémoire.
+# Vide tant que la source n'est pas trouvée ; Afifa renvoie alors au site de l'AFI seulement.
+contact_afi: null
