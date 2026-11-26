@@ -189,21 +189,23 @@ live:
     agents: [afifa, afif]
     description: daily scan of the drop folder (new zone-spec PDF, new plan or tracker file, new dump)
 
-  # --- declared, not connected yet --------------------------------------
+  # --- connected on 2026-11-26 -------------------------------------------
   jort:
     category: legal
-    trigger: "cron: 0 7 * * *"
-    enabled: false
-    location: http://www.iort.gov.tn     # content only reachable through the site's WinDev page scripts: decision pending
+    module: jort
+    trigger: "cron: 30 7 * * *"
+    stale_after: 2 days          # older than this = 'stale' in meta.freshness
+    location: http://www.iort.gov.tn     # WinDev site: the visitor's clicks are replayed with plain HTTP (see module)
     agents: [afifa, afif]
-    description: Official Journal, new laws/decrees on procurement, industry, land
+    description: daily, latest Journal Officiel - every text listed, full text of those on procurement, industrial land, investment, regional development
   tuneps_notices:
     category: procurement
-    trigger: "cron: 0 7 * * *"
-    enabled: false
-    location: https://www.tuneps.tn      # public list only through the app's internal API: decision pending (AFI access?)
+    module: tuneps
+    trigger: "cron: 45 7 * * *"
+    stale_after: 2 days          # older than this = 'stale' in meta.freshness
+    location: https://www.tuneps.tn/api2/portail/   # public portal JSON endpoints (anonymous, undocumented; approved 2026-11-26)
     agents: [afif]
-    description: public TUNEPS notices filtered on AFI (read-only)
+    description: daily, AFI's calls for tenders and consultations published on TUNEPS (read-only, no staff names)
   osm_services:
     category: territory
     module: osm_services

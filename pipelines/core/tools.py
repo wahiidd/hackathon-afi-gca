@@ -290,7 +290,42 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
                     ["draft only: a person checks the contract's own rate and validates before anything is applied"])
 
 
+def tuneps_notices(kind=None, ref=None, limit=20):
+    """Public AFI TUNEPS notices; no staff names. kind: bid or consultation."""
+    if kind not in (None, 'bid', 'consultation'):
+        raise ValueError('kind must be bid or consultation')
+    limit = max(1, min(int(limit), 100))
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT kind, ref, mod_seq, tuneps_id, title_fr, title_ar, buyer, department,
+                              published_at, receipt_start, receipt_end, opening_at, procedure_type,
+                              business_kind, execution_place, financing, eval_method, bid_validity_days,
+                              international, fetched_at
+                       FROM procurement.tuneps_notices
+                       WHERE (%s::text IS NULL OR kind=%s) AND (%s::text IS NULL OR ref=%s)
+                       ORDER BY published_at DESC NULLS LAST, ref, mod_seq DESC LIMIT %s""",
+                    (kind, kind, ref, ref, limit))
+        return _out(cur, 'tuneps_notices', cur.fetchall(), ['tuneps_notices'],
+                    ['Public notices only, not the internal tracker; results are limited and may be stale.',
+                     'The anonymous TUNEPS portal API is undocumented and may change.'])
+
+
+def jort_watch(topic=None, limit=20):
+    """List recent indexed JORT texts; topic is one of the watch topics."""
+    topics = {'procurement', 'industrial_land', 'investment', 'regional_development', 'industry'}
+    if topic and topic not in topics:
+        raise ValueError('unknown JORT topic')
+    limit = max(1, min(int(limit), 100))
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT issue_year, issue_no, issue_date, row_no, ministry, title, doc_kind, topics,
+                              relevant, text_id, fetched_at FROM legal.jort_texts
+                       WHERE (%s::text IS NULL OR %s = ANY(topics))
+                       ORDER BY issue_date DESC, row_no LIMIT %s""", (topic, topic, limit))
+        return _out(cur, 'jort_watch', cur.fetchall(), ['jort'],
+                    ['Title keyword watch covers only the latest five issues, not all relevant law.',
+                     'PDF extraction is unverified; consult the official original, and do not infer effective dates.'])
+
+
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
-                                 tender_deadlines, late_penalty)}
-AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate"],
-               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty"]}
+                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch)}
+AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch"],
+               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]}

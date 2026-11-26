@@ -15,11 +15,33 @@ UA = "afi-hackathon-datapool/0.1 (public institutional pages)"
 NO_TLS_CHECK = {"www.marchespublics.gov.tn"}
 
 
+# Hosts whose server sends an incomplete certificate chain: verification stays ON, with the missing (public)
+# intermediate certificate added from pipelines/core/certs/. TUNEPS omits Sectigo's "DV R36" intermediate.
+EXTRA_CA = {"www.tuneps.tn": "sectigo-public-server-auth-ca-dv-r36.pem"}
+_bundles = {}
+
+
+def ca_bundle(host):
+    """certifi's CA list + the intermediate certificate this host forgets to send."""
+    if host not in _bundles:
+        import pathlib
+        import tempfile
+
+        import certifi
+        extra = (pathlib.Path(__file__).parent / "certs" / EXTRA_CA[host]).read_text()
+        f = tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False)
+        f.write(pathlib.Path(certifi.where()).read_text() + "\n" + extra)
+        f.close()
+        _bundles[host] = f.name
+    return _bundles[host]
+
+
 def _verify(url):
     if urllib.parse.urlparse(url).hostname in NO_TLS_CHECK:
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         return False
-    return True
+    host = urllib.parse.urlparse(url).hostname
+    return ca_bundle(host) if host in EXTRA_CA else True
 _robots = {}
 _last = [0.0]
 
@@ -36,6 +58,10 @@ def allowed(url):
             rp.parse([])
         _robots[base] = rp
     return _robots[base].can_fetch(UA, url)
+
+
+def verify_for(url):
+    return _verify(url)
 
 
 def get(url, timeout=20):
