@@ -1,0 +1,6 @@
+# Secrets et environnements locaux (jamais dans Git)
+.env
+.venv/
+var/
+__pycache__/
+.DS_Store
