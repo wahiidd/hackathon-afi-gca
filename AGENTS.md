@@ -1,0 +1,142 @@
+# AGENTS.md: read this first (for the team's coding agents and the team)
+
+This repo is the **data platform** of our AFI Agentic Hackathon project (28–29 Nov 2026). Everything below is the
+current situation as of **26 Nov 2026**. The detailed reference is [README.md](README.md); this file says what you need
+to know before you touch anything, what is decided, what is not, and the rules.
+
+## 1. The project in short
+
+AFI (Agence Foncière Industrielle, Tunisia) wants two agents. This repo feeds both with **sourced, up-to-date data**.
+
+**Afifa: the investor agent** (AFI calls it "Dalila"; we call it Afifa)
+- Chats with investors in FR, AR, EN and Tunisian arabizi, by text and voice.
+- Asks about the project: activity, area, budget, region, access needs.
+- Drives the map: zooms, highlights zones and plots, adds markers and notes. The chat pop-up hides while she acts on the map.
+- Gives a **compatibility score** between the project and a place. When the score is low, she kindly proposes better
+  zones, e.g. a factory in Carthage is a poor fit, so she suggests industrial zones and regional-development zones with more aid.
+- Explains benefits (APII, APIA, TIA), procedures and deadlines (4 months after the allocation letter, fence and build deadlines).
+- Shows a 3D model of the project on the chosen plot, and hands over to an AFI adviser.
+
+**Afif: the internal procurement agent**
+- Imports the annual procurement plan and checks each row against the art. 50 thresholds.
+- Tracks tenders (J0, J60, J90, J120, evaluation +15 days), sends alerts, computes late penalties (capped at 5 %).
+- Answers staff legal questions citing the decree article, and drafts documents for a person to approve.
+- Shows a management dashboard.
+- Scope being discussed: tendering (passation) and the legal watch for real; contract execution as a fictional demo.
+
+**Rules for both agents (non-negotiable):**
+- Give the **source** of every fact (database row, zone-spec article and page, official page) and **when** it was refreshed.
+- Say "I don't know" rather than invent. Never promise a price or an allocation.
+- **Numbers come from the tools only** (section 5), never from a search passage or from the model.
+- Never show personal or contract data. For neighbouring plots, show the sector only.
+- Afif never decides, approves, signs, notifies or pays: everything is a draft for a person.
+- Flag conflicts between sources; never pick one silently.
+- Internal data stays private: no unauthorised external AI on AFI's internal data.
+
+## 2. What is decided and what is not
+
+| Decided (built here) | NOT decided yet (your choice, the data layer works with any) |
+|---|---|
+| PostgreSQL + PostGIS + pgvector, one database `afi` | The LLM (local or external) |
+| Python pipelines + APScheduler in Docker | The embedding model (plug into `pipelines/core/embed.py`, then `cli embed`) |
+| Schemas `territory`, `legal`, `knowledge`, `procurement`, `meta` | The compatibility-score formula and weights (inputs ready: `cli score`) |
+| Data stored **as is** in its original language; the model summarises in the user's language | The 3D model source |
+| A FR/AR/EN/arabizi label index (`territory.labels`, `knowledge.synonyms`) for cross-lingual search | The map library and the UI |
+| Fixed tools for every number; search for text with citations | |
+| Available plot = `LOT_ETAPE = 1 AND LOT_NATURE = 1` (awaiting AFI's confirmation) | |
+
+## 3. What is NOT in this repo (and must never be)
+
+The repo is **private** and holds **code only**. You need these next to it, received privately (not through git):
+
+```
+<your folder>\
+  Agentic hackathon\   AFI's Drive export (762 MB): afi.sql, the 23 zone-spec PDFs, plan and tracker xlsx, penalty docx
+  resources\           our files: _ocr_raw\ (OCR cache of the zone specs, 1.9 MB) and fr\ (spec docs [05], [06])
+  data-platform\       this repo
+```
+
+Never commit: `.env`, `afi.sql`, PDFs, xlsx/docx, `resources/_ocr_raw`, `inbox/` contents, any database dump.
+`.gitignore` blocks them; do not force-add. Never make the repo public: the seeds and tests contain AFI-derived
+facts (internal procurement rules, tracker dates, counts).
+
+## 4. Set up (once, about 5 minutes)
+
+Needs Docker Desktop and Python 3.12.
+
+```powershell
+git clone https://github.com/AzizGh69/afi-data-platform.git data-platform
+cd data-platform; copy .env.example .env; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
+docker compose up -d db; .venv\Scripts\python -m pipelines.cli migrate; .venv\Scripts\python -m pipelines.cli run-static
+docker compose up -d --build scheduler; .venv\Scripts\python -m pytest -q tests
+```
+
+Done when: **79 tests pass** and http://127.0.0.1:8800/tools answers.
+- Change the passwords in `.env` (they only exist on your machine). The DB listens on `localhost:5433`.
+- `cli checks --failed` right after setup shows `scheduler_ran_last_day` failing until the first scheduled run; that's normal.
+- Only **one** scheduler per machine: the Docker one. Do not also run `cli serve`.
+
+## 5. How to use the data (the contracts)
+
+**API** on `http://127.0.0.1:8800` (local only):
+
+| Route | Use it for |
+|---|---|
+| `GET /tools` | List the fixed tools per agent, with their parameters |
+| `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties |
+| `GET /search?q=...&agent=afifa\|afif&code_zone=...&kinds=...&limit=8` | Text passages to explain and cite (RAG) |
+| `GET /freshness` | When each source was last refreshed, and its state |
+| `GET /checks?failed_only=true` | The 38 data checks (for the checker agent) |
+| `POST /events/lot_status`, `POST /events/tender_step` | A plot is sold, a tender changes step |
+
+**Tools** (`pipelines/core/tools.py`). Each returns `{tool, data, sources[{source_id, last_success, data_as_of, state}], notes[]}`.
+The `notes` say what the agent must tell the user (unknown price, unverified OCR, open conflict): pass them on.
+
+| Agent | Tool | Gives |
+|---|---|---|
+| Afifa | `search_zones(governorate, activity, min_area_m2, regional_dev, only_available, near, limit)` | Matching zones: available plots, price, aid status, distance from a place, activity banned or not |
+| Afifa | `zone_details(code_zone)` | Zone figures, map extent (GeoJSON), available plots (no owners), amenities, nearest services, rules, land procedure |
+| Afifa | `zone_rules(code_zone, activity)` | Bans, deadlines, urbanism with article, page, PDF, `verified`; verdict `banned` / `not banned in the zone spec` / `unknown: no zone spec` |
+| Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range` |
+| Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
+| Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
+
+**Search results** (`knowledge.chunks`) carry `citation`, `url`, `as_of`, `verified`, `lang`, `code_zone`, `page`, `tool`.
+If `verified` is false, say "check the original". If `tool` is set, call that tool for the figures.
+
+**Direct SQL**: agents connect with the read-only roles `afifa_ro` / `afif_ro` (passwords in `.env`), never `afi_admin`.
+`afifa_ro` sees `territory.public_*` views, `legal`, `knowledge`, `meta`; `afif_ro` sees `procurement`, `legal`, `meta`.
+Nobody can read `territory.lots_private` (owners, contracts) through an agent role.
+
+## 6. Who works where
+
+| Part | Start from | Open decisions |
+|---|---|---|
+| RAG / Afifa's chat | `/search` + `/tools`; `pipelines/core/search.py` | Embedding model (`embed.py`, `cli embed`), LLM, prompt |
+| Afifa's map + 3D | `zone_details` (extent, centre), `territory.lot_shapes` (plot polygons), `territory.map_zones` | Map library, 3D source, UI |
+| Compatibility score | `cli score "usine plastique" Carthage` (`pipelines/core/score_inputs.py`) | Formula and weights |
+| Afif's agent + dashboard | Afif tools, `procurement.*` tables and views, `/search?agent=afif` | LLM, dashboard UI |
+| Checker agent | `/checks`, `/freshness`, `seed/checks.yaml` | What else to check |
+| Data platform | `sources.yaml`, `pipelines/sources/`, `seed/` | New live sources (JORT, TUNEPS, INS, OSM, BCT are declared but not connected) |
+
+## 7. How to change things safely
+
+- **New tool**: add a function in `pipelines/core/tools.py` returning `_out(...)`, register it in `TOOLS` and `AGENT_TOOLS`, add a test. It appears at `/tools/<name>` automatically.
+- **New source**: a module in `pipelines/sources/` (fetch → parse → load, see `core/source.py`), an entry in `sources.yaml` with trigger and `stale_after`, then `cli run <id>`. If it changes text, re-run `chunks`.
+- **Schema change**: a new numbered file in `db/migrations/` (never edit an applied one), then `cli migrate`.
+- **New AFI data**: drop it in `inbox/` or run the matching source; update the expected numbers in `seed/checks.yaml` in the same commit.
+- **Before pushing**: `pytest -q tests` and `cli checks --failed` must stay green (except the scheduler check on a fresh machine).
+- After changing Python code, restart the API: `docker restart afi-datapool-scheduler`.
+
+## 8. Known gaps and open questions (say them, don't hide them)
+
+- **Availability rule awaits AFI's confirmation.** `LOT_ETAPE = 1 AND LOT_NATURE = 1` matches AFI's public map on 14 zones (894 plots). 75 such plots already have a sold area; zone 88888 seems to duplicate Gabès 931101/931102/931104.
+- **Zone rules come from OCR.** Checked on the PDFs only for the 10 demo zones (deadlines and bans): Kef extension, Kef Oued Rmal, Ras El Marj, Staftimi, Kasserine, Kastilia, Béni Khalled, Mghira 1/2/3. COS, height and CUF are unverified everywhere.
+- **Only 23 of 185 zones have a zone spec.** Elsewhere, bans are unknown (`has_zone_spec = false`).
+- **Prices**: up to 75 zones have no price, so the agent must say it doesn't know. 37 zones have no coordinates.
+- **Decree texts** in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text.
+- **Open conflicts** (in `legal.conflicts`): evaluation in 15 calendar days (AFI's sheet) vs working days (DG note); plan costs HT or TTC; the 4-month rule vs the zone deadlines.
+- **ONMP** (marchespublics.gov.tn) is fetched without certificate verification because its certificate expired on 16 Nov 2026. This applies to that host only (`NO_TLS_CHECK` in `core/fetch.py`); remove it once the certificate is renewed. Never add other hosts without the team's approval.
+- **Dump pages** were crawled by AFI on 23 Oct 2026; live sources refresh the sites they cover (not FIPA yet).
+- **Holidays**: religious dates are estimates; the calendar covers 2026–2027.
+- **Not connected yet**: JORT, TUNEPS, INS, OSM, BCT. They show as "not connected yet" in `/freshness`.

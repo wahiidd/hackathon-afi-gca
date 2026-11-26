@@ -1,5 +1,7 @@
 # AFI data pool: base data + pipelines for Afifa and Afif
 
+> **New here (person or coding agent)? Read [AGENTS.md](AGENTS.md) first**: the situation, setup, contracts, rules and open questions.
+
 One PostgreSQL database (PostGIS for the map, pgvector for future vectors) holds everything both agents read.
 A small Python service keeps each source current on its own trigger. The LLM, the embedding model, the score
 formula, the 3D source and the UI are **not decided yet**; the data layer works with any choice.
@@ -39,7 +41,7 @@ docker compose up -d --build scheduler
 
 - **First run only:** create the virtual environment (`python -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`) and copy `.env.example` to `.env`.
 - `run-static` loads everything from an empty database in about 30 s.
-- `pytest` runs 65 data-level checks.
+- `pytest` runs 79 data-level tests.
 - **The `scheduler` container** runs every live source on its trigger, and keeps running after a reboot (`restart: unless-stopped`).
   - It serves the API on `127.0.0.1:8800` (local only): `GET /freshness`, `GET /search`, `GET /checks`, `GET /jobs`, `POST /events/<id>` and `POST /run/<id>`.
   - Its logs: `docker logs -f afi-datapool-scheduler`.
