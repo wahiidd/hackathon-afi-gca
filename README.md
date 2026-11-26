@@ -30,8 +30,25 @@ Every row carries `source_id` and `fetched_at`, so an answer can say "source X, 
 
 ## Run it
 
+**Folder layout first.** The repo folder must sit **next to** AFI's Drive export and our `resources/` folder
+(or set `AFI_SOURCE_DIR` / `RESOURCES_DIR` in `.env` to their full paths):
+
+```
+<your folder>/
+  Agentic hackathon/   AFI's Drive export, file names unchanged
+  resources/           _ocr_raw/ (23 OCR texts) and fr/ (spec docs 05, 06); private archive from Aziz
+  data-platform/       this repo
+```
+
+If a folder is missing, Docker silently mounts an **empty** one and `zone_specs` fails later. `cli doctor` checks all
+of this (folders, the 4 AFI files, the 23 OCR texts, `.env`, Docker, the database) and says how to fix each problem.
+
+Windows (PowerShell):
+
 ```powershell
+copy .env.example .env; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
 docker compose up -d db
+.venv\Scripts\python -m pipelines.cli doctor
 .venv\Scripts\python -m pipelines.cli migrate
 .venv\Scripts\python -m pipelines.cli run-static
 .venv\Scripts\python -m pytest -q tests
@@ -39,9 +56,25 @@ docker compose up -d --build scheduler
 .venv\Scripts\python -m pipelines.cli checks
 ```
 
-- **First run only:** create the virtual environment (`python -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`) and copy `.env.example` to `.env`.
-- `run-static` loads everything from an empty database in about 30 s.
-- `pytest` runs 97 tests, including adapter regressions (some require the loaded local AFI database).
+Mac / Linux:
+
+```bash
+cp .env.example .env && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+docker compose up -d db
+.venv/bin/python -m pipelines.cli doctor
+.venv/bin/python -m pipelines.cli migrate
+.venv/bin/python -m pipelines.cli run-static
+.venv/bin/python -m pytest -q tests
+docker compose up -d --build scheduler
+.venv/bin/python -m pipelines.cli checks
+```
+
+- The first line is for the first run only.
+- `run-static` runs `doctor` first and **stops** at the first error or failed source (later sources depend on earlier
+  ones); `run-static --force` ignores the doctor's verdict. It loads everything from an empty database in about 30 s.
+- Tesseract is only needed to OCR a **new** zone-spec PDF dropped in `inbox/` (the scheduler image has it).
+  Mac: `brew install tesseract tesseract-lang`; it is found on the PATH, or set `TESSERACT` in `.env`.
+- `pytest` runs 100 tests, including adapter regressions (some require the loaded local AFI database).
 - **The `scheduler` container** runs every live source on its trigger, and keeps running after a reboot (`restart: unless-stopped`).
   - It serves the API on `127.0.0.1:8800` (local only): `GET /freshness`, `GET /search`, `GET /checks`, `GET /jobs`, `POST /events/<id>` and `POST /run/<id>`.
   - Its logs: `docker logs -f afi-datapool-scheduler`.
@@ -117,7 +150,7 @@ Other commands:
 | `sicad_pages` | knowledge | weekly + on announcement | Administrative procedures |
 | `formalites_archive` | knowledge | monthly | formalites.industrie.gov.tn |
 | `incentives_announcement`, `procedure_announcement` | legal | daily | Watch news pages for keywords (décret, incitations, منحة…). A new item re-runs the "on announcement" sources. |
-| `onmp_watch` | legal | weekdays 06:00 | ONMP/HAICOP portal (Afif). Fetched without certificate check: its certificate expired on 16 Nov 2026 (`NO_TLS_CHECK` in `core/fetch.py`; remove when renewed). |
+| `onmp_watch` | legal | weekdays 06:00 | ONMP/HAICOP portal (Afif). Fetched without certificate check: its certificate expired on 16 Nov 2026 (`NO_TLS_CHECK` in `pipelines/core/fetch.py`; remove when renewed). |
 | `lot_status`, `tender_step` | territory / procurement | event | `POST /events/...` from AFI's app or a person |
 | `inbox_scan` | all | daily 06:30 | Drop folder: new zone-spec PDF (OCR), dump or Excel |
 | `fx_rates` | knowledge | weekdays 09:00 | BCT average exchange rates (interbank and manual change) → `knowledge.fx_rates` |

@@ -17,12 +17,18 @@ from ..core.db import RESOURCES_DIR, ROOT, setting
 from ..core.source import Source
 
 INBOX = ROOT / "inbox"
-TESS = setting("TESSERACT", r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+WIN_TESS = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# TESSERACT in .env wins; else `tesseract` on the PATH (Mac: brew install tesseract tesseract-lang; Docker image);
+# else the default Windows install folder.
+TESS = setting("TESSERACT") or shutil.which("tesseract") or WIN_TESS
 
 
 def ocr_pdf(pdf, out_txt):
-    env = dict(os.environ, TESSDATA_PREFIX=setting("TESSDATA_PREFIX",
-                                                   os.path.join(os.environ.get("LOCALAPPDATA", ""), "tessdata")))
+    env = dict(os.environ)
+    tessdata = setting("TESSDATA_PREFIX") or (os.path.join(os.environ["LOCALAPPDATA"], "tessdata")
+                                              if os.name == "nt" and os.environ.get("LOCALAPPDATA") else None)
+    if tessdata:                          # Windows: language files (ara, fra) in a user folder; elsewhere the default
+        env["TESSDATA_PREFIX"] = tessdata
     doc = pymupdf.open(pdf)
     parts = []
     with tempfile.TemporaryDirectory() as tmp:

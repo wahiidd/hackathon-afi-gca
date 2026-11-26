@@ -62,16 +62,33 @@ facts (internal procurement rules, tracker dates, counts).
 
 ## 4. Set up (once, about 5 minutes)
 
-Needs Docker Desktop and Python 3.12.
+Needs Docker Desktop and Python 3.12. **Put the repo next to the two private folders of section 3** (same parent
+folder, names unchanged), or set `AFI_SOURCE_DIR` / `RESOURCES_DIR` in `.env` to their full paths. Otherwise Docker
+mounts empty folders and the load fails. Run `cli doctor` first: it checks the layout, the AFI files, the 23 OCR texts,
+`.env`, Docker and the database, and prints the fix for each problem. `run-static` runs it too and stops at the first
+error or failed source.
+
+Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/AzizGh69/afi-data-platform.git data-platform
 cd data-platform; copy .env.example .env; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
-docker compose up -d db; .venv\Scripts\python -m pipelines.cli migrate; .venv\Scripts\python -m pipelines.cli run-static
+docker compose up -d db; .venv\Scripts\python -m pipelines.cli doctor
+.venv\Scripts\python -m pipelines.cli migrate; .venv\Scripts\python -m pipelines.cli run-static
 docker compose up -d --build scheduler; .venv\Scripts\python -m pytest -q tests
 ```
 
-Done when: **97 tests pass** and http://127.0.0.1:8800/tools answers (some tests use the loaded AFI data).
+Mac / Linux:
+
+```bash
+git clone https://github.com/AzizGh69/afi-data-platform.git data-platform
+cd data-platform && cp .env.example .env && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+docker compose up -d db && .venv/bin/python -m pipelines.cli doctor
+.venv/bin/python -m pipelines.cli migrate && .venv/bin/python -m pipelines.cli run-static
+docker compose up -d --build scheduler && .venv/bin/python -m pytest -q tests
+```
+
+Done when: **100 tests pass** and http://127.0.0.1:8800/tools answers (some tests use the loaded AFI data).
 - Change the passwords in `.env` (they only exist on your machine). The DB listens on `localhost:5433`.
 - `cli checks --failed` right after setup shows `scheduler_ran_last_day` failing until the first scheduled run; that's normal.
 - Only **one** scheduler per machine: the Docker one. Do not also run `cli serve`.
@@ -115,7 +132,7 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 
 | Part | Start from | Open decisions |
 |---|---|---|
-| RAG / Afifa's chat | `/search` + `/tools`; `pipelines/core/search.py` | Embedding model (`embed.py`, `cli embed`), LLM, prompt |
+| RAG / Afifa's chat | `/search` + `/tools`; `pipelines/core/search.py` | Embedding model (`pipelines/core/embed.py`, `cli embed`), LLM, prompt |
 | Afifa's map + 3D | `zone_details` (extent, centre), `territory.lot_shapes` (plot polygons), `territory.map_zones` | Map library, 3D source, UI |
 | Compatibility score | `cli score "usine plastique" Carthage` (`pipelines/core/score_inputs.py`) | Formula and weights |
 | Afif's agent + dashboard | Afif tools, `procurement.*` tables and views, `/search?agent=afif` | LLM, dashboard UI |
@@ -125,7 +142,7 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 ## 7. How to change things safely
 
 - **New tool**: add a function in `pipelines/core/tools.py` returning `_out(...)`, register it in `TOOLS` and `AGENT_TOOLS`, add a test. It appears at `/tools/<name>` automatically.
-- **New source**: a module in `pipelines/sources/` (fetch → parse → load, see `core/source.py`), an entry in `sources.yaml` with trigger and `stale_after`, then `cli run <id>`. If it changes text, re-run `chunks`.
+- **New source**: a module in `pipelines/sources/` (fetch → parse → load, see `pipelines/core/source.py`), an entry in `sources.yaml` with trigger and `stale_after`, then `cli run <id>`. If it changes text, re-run `chunks`.
 - **Schema change**: a new numbered file in `db/migrations/` (never edit an applied one), then `cli migrate`.
 - **New AFI data**: drop it in `inbox/` or run the matching source; update the expected numbers in `seed/checks.yaml` in the same commit.
 - **Before pushing**: `pytest -q tests` and `cli checks --failed` must stay green (except the scheduler check on a fresh machine).
@@ -139,7 +156,7 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 - **Prices**: up to 75 zones have no price, so the agent must say it doesn't know. 37 zones have no coordinates.
 - **Decree texts** in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text.
 - **Open conflicts** (in `legal.conflicts`): evaluation in 15 calendar days (AFI's sheet) vs working days (DG note); plan costs HT or TTC; the 4-month rule vs the zone deadlines.
-- **ONMP** (marchespublics.gov.tn) is fetched without certificate verification because its certificate expired on 16 Nov 2026. This applies to that host only (`NO_TLS_CHECK` in `core/fetch.py`); remove it once the certificate is renewed. Never add other hosts without the team's approval.
+- **ONMP** (marchespublics.gov.tn) is fetched without certificate verification because its certificate expired on 16 Nov 2026. This applies to that host only (`NO_TLS_CHECK` in `pipelines/core/fetch.py`); remove it once the certificate is renewed. Never add other hosts without the team's approval.
 - **Dump pages** were crawled by AFI on 23 Oct 2026; live sources refresh the sites they cover (not FIPA yet).
 - **Holidays**: religious dates are estimates; the calendar covers 2026–2027.
 - **Connected on 26 Nov 2026**: BCT exchange rates (`fx_rates`, weekdays), INS indicators per governorate (`regional_indicators`, monthly: population 2026, active and employed population 2016, unemployment rate **derived by us** from those), OpenStreetMap nearest services (`osm_services`, monthly, ODbL).

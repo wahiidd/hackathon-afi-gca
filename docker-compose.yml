@@ -35,8 +35,10 @@ services:
       SERVE_HOST: 0.0.0.0
     volumes:
       - .:/app                                   # code, sources.yaml, seed/, inbox/
-      - ../Agentic hackathon:/data/afi:ro        # the files AFI shared (read-only)
-      - ../resources:/data/resources             # OCR cache and our processed resources
+      # same paths as the pipelines on the host (.env AFI_SOURCE_DIR / RESOURCES_DIR, relative to this folder).
+      # If a folder is missing, Docker silently creates an EMPTY one: run `cli doctor` first.
+      - ${AFI_SOURCE_DIR:-../Agentic hackathon}:/data/afi:ro   # the files AFI shared (read-only)
+      - ${RESOURCES_DIR:-../resources}:/data/resources         # OCR cache and our processed resources
     ports:
       - "127.0.0.1:8800:8800"                    # local only
     restart: unless-stopped

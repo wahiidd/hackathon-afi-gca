@@ -1,8 +1,9 @@
 """Command line.
 
+  python -m pipelines.cli doctor             check folders, AFI files, OCR cache, .env, Docker, database
   python -m pipelines.cli migrate            apply db/migrations/*.sql + role passwords
   python -m pipelines.cli run <source_id>    run one source now
-  python -m pipelines.cli run-static         load every static source, in order
+  python -m pipelines.cli run-static         doctor, then load every static source in order (stops at the first failure)
   python -m pipelines.cli event <id> '{json}'  fire an event source with a payload
   python -m pipelines.cli freshness          show meta.freshness
   python -m pipelines.cli score <activity> [place]  inputs for the compatibility score
@@ -97,9 +98,20 @@ def main(argv):
         migrate()
     elif cmd == "run":
         return 0 if run(argv[1])["status"] == "success" else 1
+    elif cmd == "doctor":
+        from .doctor import doctor
+        return 1 if doctor() else 0
     elif cmd == "run-static":
-        bad = [s for s in STATIC_ORDER if run(s)["status"] != "success"]
-        return 1 if bad else 0
+        from .doctor import doctor
+        if doctor():
+            print("\nrun-static stopped: fix the errors above first (`--force` to load anyway)")
+            if "--force" not in argv:
+                return 1
+        for s in STATIC_ORDER:
+            if run(s)["status"] != "success":
+                print(f"\nrun-static stopped at '{s}': later sources depend on it. Fix it, then run-static again.")
+                return 1
+        return 0
     elif cmd == "event":
         payload = json.loads(argv[2]) if len(argv) > 2 else {}
         return 0 if run(argv[1], "event", payload)["status"] == "success" else 1
