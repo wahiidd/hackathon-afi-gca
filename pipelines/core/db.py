@@ -4,8 +4,11 @@ import json
 import os
 import pathlib
 
-import psycopg
-from psycopg.rows import dict_row
+try:
+    import psycopg
+    from psycopg.rows import dict_row
+except ImportError:      # packages not installed yet: only `cli doctor` runs, and it reports them
+    psycopg = dict_row = None
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]          # data-platform/
 

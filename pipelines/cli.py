@@ -16,10 +16,14 @@ import json
 import sys
 from zoneinfo import ZoneInfo
 
-from psycopg import sql
+if __name__ == "__main__" and sys.argv[1:2] == ["doctor"]:   # runs before the packages below are installed
+    from .doctor import doctor
+    sys.exit(1 if doctor() else 0)
 
-from .core.db import ROOT, connect, setting
-from .core.registry import get_source, load_conf, sync_sources
+from psycopg import sql  # noqa: E402
+
+from .core.db import ROOT, connect, setting  # noqa: E402
+from .core.registry import get_source, load_conf, sync_sources  # noqa: E402
 
 STATIC_ORDER = ["afi_dump", "legal_seed", "vocabulary", "zone_specs", "annual_plan", "tender_tracker", "chunks"]
 

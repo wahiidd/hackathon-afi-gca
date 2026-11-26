@@ -120,6 +120,7 @@ Done when: **100 tests pass** and http://127.0.0.1:8800/tools answers (some test
 
 | doctor says | Meaning and fix |
 |---|---|
+| `Python packages missing` | Create the `.venv` (Python 3.12) and `pip install -r requirements.txt` into it; run doctor with that `.venv`'s python. |
 | `AFI data folder not found` | The repo is not next to `Agentic hackathon/`. Move it, or set `AFI_SOURCE_DIR` in `.env`. |
 | `<source>: missing <file>` | A file was renamed or is missing in the Drive export. Names must match `sources.yaml` exactly. |
 | `OCR cache not found` / `OCR text missing` | `resources.zip` not unzipped next to the repo (or `RESOURCES_DIR` wrong). Ask Aziz; don't redo the OCR. |

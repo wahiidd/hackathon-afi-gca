@@ -9,14 +9,40 @@ Checks, each with the fix to apply:
 Returns the number of errors (warnings don't count). `run-static` runs it first and stops on any error.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
 
+import importlib.util
+
 from .core.db import AFI_SOURCE_DIR, RESOURCES_DIR, ROOT, connect, setting
-from .core.registry import load_conf
+
+# import name -> requirements.txt name. doctor runs with only the standard library, so it can report these.
+PACKAGES = {"psycopg": "psycopg", "apscheduler": "APScheduler", "bs4": "beautifulsoup4", "fastapi": "fastapi",
+            "uvicorn": "uvicorn", "openpyxl": "openpyxl", "docx": "python-docx", "pymupdf": "pymupdf",
+            "yaml": "PyYAML", "requests": "requests", "shapely": "shapely", "pytest": "pytest"}
+PIP_FIX = ("Windows: .venv\\Scripts\\pip install -r requirements.txt | "
+           "Mac/Linux: .venv/bin/pip install -r requirements.txt (create the .venv first, Python 3.12)")
 
 SPEC_DOCS = ["05_marches_cahier_des_besoins_fonctionnels.md", "06_marches_cahier_des_charges_assistant_ia.md"]
+
+
+def _static_locations():
+    """sources.yaml entries ({id: {kind, location}}); read without PyYAML if it isn't installed yet."""
+    try:
+        from .core.registry import load_conf
+        return load_conf()
+    except ImportError:
+        conf, kind, cur = {}, None, None
+        for line in (ROOT / "sources.yaml").read_text(encoding="utf-8").splitlines():
+            if m := re.match(r"^(\w+):\s*$", line):              # group: static / live / event ...
+                kind, cur = m.group(1), None
+            elif m := re.match(r"^  ([\w-]+):\s*$", line):       # one source
+                cur = conf.setdefault(m.group(1), {"kind": kind, "location": None})
+            elif cur is not None and (m := re.match(r'^\s{4}location:\s*"?([^"#]*?)"?\s*(#.*)?$', line)):
+                cur["location"] = m.group(1).strip()
+        return conf
 
 
 def _line(level, what, fix=None):
@@ -52,6 +78,13 @@ def doctor():
     else:
         err(".env missing", "copy .env.example to .env (Windows: copy .env.example .env | Mac/Linux: cp .env.example .env)")
 
+    # 1b. Python packages (checked without importing them)
+    missing_pkgs = [pip for mod, pip in PACKAGES.items() if importlib.util.find_spec(mod) is None]
+    if missing_pkgs:
+        err(f"Python packages missing: {', '.join(missing_pkgs)}", PIP_FIX)
+    else:
+        ok("Python packages installed")
+
     # 2. AFI's files, as listed in sources.yaml (static sources that read a file or folder)
     layout_fix = ("put the repo NEXT TO AFI's Drive export, e.g. <folder>/Agentic hackathon, <folder>/resources, "
                   "<folder>/data-platform; or set AFI_SOURCE_DIR in .env to the export's full path")
@@ -59,7 +92,7 @@ def doctor():
     if not AFI_SOURCE_DIR.is_dir():
         err(f"AFI data folder not found: {AFI_SOURCE_DIR}", layout_fix)
     else:
-        for sid, c in load_conf().items():
+        for sid, c in _static_locations().items():
             loc = c.get("location") or ""
             if c["kind"] != "static" or not loc or loc.startswith(("seed", "http", "knowledge")):
                 continue
@@ -107,16 +140,21 @@ def doctor():
             err("Docker is installed but not running", "start Docker Desktop")
     else:
         err("Docker not found", "install Docker Desktop")
-    try:
-        with connect() as conn, conn.cursor() as cur:
-            cur.execute("SELECT 1")
-        ok(f"database reachable ({(setting('DATABASE_URL') or '').split('@')[-1]})")
-    except Exception as e:  # noqa: BLE001 - any connection failure is reported, not raised
-        err(f"database not reachable: {type(e).__name__}", "docker compose up -d db (and check DATABASE_URL in .env)")
+    if "psycopg" in missing_pkgs:
+        warn("database check skipped: psycopg is not installed", PIP_FIX)
+    else:
+        try:
+            with connect() as conn, conn.cursor() as cur:
+                cur.execute("SELECT 1")
+            ok(f"database reachable ({(setting('DATABASE_URL') or '').split('@')[-1]})")
+        except Exception as e:  # noqa: BLE001 - any connection failure is reported, not raised
+            err(f"database not reachable: {type(e).__name__}",
+                "docker compose up -d db (and check DATABASE_URL in .env)")
 
     # 6. OCR engine: only needed to read a NEW zone-spec PDF dropped in inbox/
-    from .sources.inbox_scan import TESS
-    if shutil.which(TESS) or os.path.exists(TESS):
+    # same order as pipelines/sources/inbox_scan.py (not imported: it needs pymupdf)
+    tess = setting("TESSERACT") or shutil.which("tesseract") or r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    if shutil.which(tess) or os.path.exists(tess):
         ok("Tesseract found (OCR of new PDFs)")
     else:
         warn("Tesseract not found on this machine", "only needed for new PDFs in inbox/; the scheduler container "
