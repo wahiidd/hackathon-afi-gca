@@ -1,4 +1,7 @@
-# Tests sans plateforme ni Ollama, sur Windows et Mac (D-BNF11 : cinq postes de l'équipe sont sous Windows).
+# Tests sans plateforme ni Ollama (D-BNF11 : la plupart des postes de l'équipe sont sous Windows).
+# - windows-latest : à chaque PR et à chaque push sur main ;
+# - macos-latest : seulement en lancement manuel (Actions > tests > Run workflow), car ses minutes comptent
+#   dix fois sur un dépôt privé ; le poste Mac fait de toute façon tourner la suite complète.
 # Les tests marqués « plateforme » et « llm » ont besoin de services locaux : ils tournent sur le poste Mac.
 # PYTHONUTF8 n'est volontairement PAS activé : un open() sans encoding="utf-8" doit échouer ici, pas chez un équipier.
 name: tests
@@ -13,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest", "macos-latest"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
