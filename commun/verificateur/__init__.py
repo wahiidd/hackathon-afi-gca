@@ -6,9 +6,9 @@
 """
 from commun.verificateur.chiffres import chiffres_de
 from commun.verificateur.ecriture import ecriture_conforme
-from commun.verificateur.faits import GabaritInvalide, TableFaits, formater, remplir
+from commun.verificateur.faits import GabaritInvalide, TableFaits, controler_gabarit, formater, remplir
 from commun.verificateur.sources import ETIQUETTES_RANG, MENTIONS_A_VERIFIER
 from commun.verificateur.verifier import verifier
 
-__all__ = ["ETIQUETTES_RANG", "MENTIONS_A_VERIFIER", "GabaritInvalide", "TableFaits", "chiffres_de",
+__all__ = ["ETIQUETTES_RANG", "MENTIONS_A_VERIFIER", "GabaritInvalide", "TableFaits", "chiffres_de", "controler_gabarit",
            "ecriture_conforme", "formater", "remplir", "verifier"]

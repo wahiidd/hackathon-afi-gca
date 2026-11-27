@@ -40,6 +40,15 @@ def outils(appels: list[tuple[str, dict | str]], contenu: str = "") -> Reponse:
     return repondre
 
 
+def coupee(contenu: str) -> Reponse:
+    """Une réponse arrêtée par le plafond de jetons (done_reason « length ») : le modèle bouclait."""
+    def repondre(corps: dict) -> httpx.Response:
+        return httpx.Response(200, json={
+            "model": corps["model"], "done": True, "done_reason": "length",
+            "message": {"role": "assistant", "content": contenu}, "eval_count": corps["options"]["num_predict"]})
+    return repondre
+
+
 def panne() -> Reponse:
     """Ollama ne répond pas (arrêté, mauvaise adresse)."""
     def repondre(corps: dict) -> httpx.Response:
@@ -73,10 +82,12 @@ class OllamaFactice:
     def __init__(self, scenario: dict[str, list[Reponse]]):
         self.scenario = {modele: list(reponses) for modele, reponses in scenario.items()}
         self.requetes: list[dict] = []
+        self.chemins: list[str] = []
 
     def __call__(self, requete: httpx.Request) -> httpx.Response:
         corps = json.loads(requete.content or b"{}")
         self.requetes.append(corps)
+        self.chemins.append(requete.url.path)
         reponses = self.scenario.get(corps.get("model"))
         if not reponses:
             return absent()(corps)

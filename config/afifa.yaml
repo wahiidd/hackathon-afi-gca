@@ -4,11 +4,16 @@ conversation:
   message_max: 500          # F01 du cahier [01]
   historique_max: 20        # POST /carte/chatbot : 20 messages au plus
   outils_tours_max: 3       # Q26 : le LLM choisit les outils, 3 tours au plus
+  zones_max: 5              # zones demandées à search_zones quand le LLM ne le précise pas
 
 apprentissage:
   sessions_distinctes_min: 3   # D-BNF18 : un ajout exige plusieurs conversations distinctes
   intervalle_minutes: 10
 
 # Contact de l'AFI (D-BF6, D-BF24, D-PRD7). Décision Q14 : il vient d'une source, jamais de mémoire.
-# Vide tant que la source n'est pas trouvée ; Afifa renvoie alors au site de l'AFI seulement.
-contact_afi: null
+# Source trouvée le 27/11/2026 : fiche kb_qa n° 26 de la plateforme (afi_dump, mise à jour le 23/09/2026), qui cite
+# le site officiel de l'AFI. La fiche n° 3 donne le même numéro avec les chiffres à l'envers (docs/a_faire.md).
+contact_afi:
+  texte: "Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)"
+  source: "Base de connaissances de l'AFI, fiche kb_qa n° 26 (site officiel de l'AFI, rubrique « Nos services »), mise à jour le 23/09/2026"
+  url: null

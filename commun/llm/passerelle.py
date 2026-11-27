@@ -10,9 +10,19 @@ Exigences servies :
 - D-BF10, D-BF6 : les critères qu'un appel d'outil ajoute sans que le visiteur les ait dits sont retirés
   (garde_arguments.py) et signalés dans DecisionOutils.notes.
 
-Deux fonctions :
-    passerelle.generer(tache, messages, schema=None, langue="fr", repli=None) -> SortieLLM
-    passerelle.choisir_outils(tache, messages, outils, langue="fr") -> DecisionOutils
+Décision Q29 :
+- `generer(..., valider=f)` : si `f(texte)` rend des raisons de rejet, UN nouvel essai reçoit ces raisons ; au
+  second rejet, réponse sans IA, sans passer par le modèle de secours (il ferait la même erreur, plus lentement) ;
+- `echeance` : une seule échéance pour tout le tour (choix des outils, rédaction), jamais au-delà de llm.budget_s ;
+- `prechauffer()` charge le modèle principal au démarrage.
+
+Fonctions :
+    passerelle.generer(tache, messages, schema=None, langue="fr", repli=None, valider=None, essais=2,
+                       echeance=None) -> SortieLLM
+    passerelle.choisir_outils(tache, messages, outils, langue="fr", echeance=None, vocabulaire=None)
+        -> DecisionOutils
+    passerelle.fin_du_tour(echeance=None) -> float
+    passerelle.prechauffer() -> bool
 """
 from __future__ import annotations
 
@@ -30,15 +40,27 @@ from commun.llm.garde_arguments import garder_appels
 from commun.llm.modeles import AppelOutil, DecisionOutils, Essai, Source, SortieLLM
 from commun.llm.ollama import ClientOllama, LLMIndisponible
 from commun.llm.sans_ia import message_indisponible
+from commun.vocabulaire import Vocabulaire
 
 DELAI_MIN_S = 1.0          # en dessous, un essai n'a aucune chance d'aboutir : on passe au niveau suivant
 BLOC_REFLEXION = re.compile(r"<think>.*?</think>", re.DOTALL)
 CORRECTION_JSON = ("Ta réponse précédente n'était pas un JSON valide pour le schéma demandé. "
                    "Réponds uniquement par ce JSON, sans aucun autre texte.")
+CORRECTION_CONTROLE = ("Contrôle automatique : ta réponse précédente a été refusée pour ces raisons :\n{motifs}\n"
+                       "Réécris toute la réponse en corrigeant ces points. N'écris aucun chiffre en clair : seulement "
+                       "les étiquettes {{F…}} des faits, près de la balise {{Z…}} de leur zone.")
 
 
 class SortieInvalide(Exception):
     """Le modèle a répondu, mais sa réponse est inutilisable (vide, JSON faux, trace de réflexion ouverte)."""
+
+
+class Rejet(SortieInvalide):
+    """La réponse est lisible, mais le contrôle de l'agent la refuse (chiffre inventé, fait mal rattaché…)."""
+
+    def __init__(self, texte: str, motifs: list[str]):
+        super().__init__("; ".join(motifs))
+        self.texte, self.motifs = texte, motifs
 
 
 def nettoyer_reflexion(texte: str) -> str:
@@ -63,13 +85,31 @@ class Passerelle:
 
     # -------------------------------------------------- la cascade
 
+    def fin_du_tour(self, echeance: float | None = None) -> float:
+        """L'heure (horloge monotone) à laquelle tout appel au LLM doit être fini : l'échéance du tour, jamais
+        plus tard que llm.budget_s à partir de maintenant."""
+        fin = self._horloge() + self.moteurs.llm.budget_s
+        return fin if echeance is None else min(fin, echeance)
+
+    def prechauffer(self) -> bool:
+        """Charge le modèle principal en mémoire (décision Q29). Ne lève jamais d'erreur."""
+        try:
+            self._niveaux[0][1].charger()
+            return True
+        except LLMIndisponible:
+            return False
+
     def _cascade(self, messages: list[dict], traiter: Callable[[dict], Any], tentatives: int,
-                 format: dict | None = None, tools: list[dict] | None = None
+                 format: dict | None = None, tools: list[dict] | None = None, echeance: float | None = None,
+                 rejets: list[list[str]] | None = None
                  ) -> tuple[Source, str | None, Any, list[Essai], float]:
-        """Essaie chaque niveau dans le budget. Rend (source, modèle, résultat, essais, durée en ms)."""
+        """Essaie chaque niveau avant l'échéance. Rend (source, modèle, résultat, essais, durée en ms).
+        Un Rejet (refus par le contrôle) compte dans `rejets` : au-delà de `tentatives` rejets, on s'arrête,
+        sans passer au niveau suivant."""
         debut = self._horloge()
-        fin = debut + self.moteurs.llm.budget_s
+        fin = self.fin_du_tour(echeance)
         essais: list[Essai] = []
+        rejets = [] if rejets is None else rejets
         for source, client in self._niveaux:
             modele = client.reglages.modele
             conversation = list(messages)
@@ -85,7 +125,20 @@ class Passerelle:
                     essais.append(Essai(modele=modele, ok=False, erreur=str(e), duree_ms=self._ms(t0)))
                     break                                   # une panne : inutile d'insister, niveau suivant
                 try:
+                    if reponse.get("done_reason") == "length":
+                        raise SortieInvalide(f"réponse coupée au plafond de {client.reglages.max_jetons} jetons")
                     resultat = traiter(reponse["message"])
+                except Rejet as e:
+                    essais.append(Essai(modele=modele, ok=False, erreur=f"rejet : {e}", duree_ms=self._ms(t0),
+                                        jetons=reponse.get("eval_count")))
+                    rejets.append(e.motifs)
+                    if len(rejets) >= tentatives:
+                        return "sans_ia", None, None, essais, self._ms(debut)
+                    motifs = "\n".join(f"- {m}" for m in e.motifs)
+                    conversation = conversation + [{"role": "assistant", "content": e.texte},
+                                                   {"role": "user", "content": CORRECTION_CONTROLE.format(
+                                                       motifs=motifs)}]
+                    continue
                 except SortieInvalide as e:
                     essais.append(Essai(modele=modele, ok=False, erreur=f"sortie invalide : {e}",
                                         duree_ms=self._ms(t0), jetons=reponse.get("eval_count")))
@@ -103,12 +156,17 @@ class Passerelle:
     # -------------------------------------------------- rédaction et sorties structurées
 
     def generer(self, tache: str, messages: list[dict], schema: type[BaseModel] | None = None,
-                langue: str | None = "fr", repli: Callable[[], str] | None = None) -> SortieLLM:
-        """Un texte (ou un objet `schema` validé) ; sans LLM, le texte de `repli()` ou un message poli."""
+                langue: str | None = "fr", repli: Callable[[], str] | None = None,
+                valider: Callable[[str], list[str]] | None = None, essais: int = 2,
+                echeance: float | None = None) -> SortieLLM:
+        """Un texte (ou un objet `schema` validé) ; sans LLM, le texte de `repli()` ou un message poli.
+        `valider(texte)` rend les raisons de refus (liste vide : accepté) ; `essais` rédactions au plus (Q29)."""
         def traiter(message: dict) -> tuple[str, Any]:
             texte = nettoyer_reflexion(message.get("content") or "")
             if not texte:
                 raise SortieInvalide("réponse vide")
+            if valider is not None and (motifs := valider(texte)):
+                raise Rejet(texte, motifs)
             if schema is None:
                 return texte, None
             try:
@@ -116,15 +174,16 @@ class Passerelle:
             except ValidationError as e:
                 raise SortieInvalide(f"JSON non conforme au schéma ({e.error_count()} erreur(s))") from None
 
-        source, modele, resultat, essais, duree = self._cascade(
-            messages, traiter, tentatives=2 if schema else 1,
-            format=schema.model_json_schema() if schema else None)
+        rejets: list[list[str]] = []
+        source, modele, resultat, faits_essais, duree = self._cascade(
+            messages, traiter, tentatives=essais if valider else (2 if schema else 1),
+            format=schema.model_json_schema() if schema else None, echeance=echeance, rejets=rejets)
         if resultat is not None:
             texte, objet = resultat
             return SortieLLM(tache=tache, source=source, texte=texte, objet=objet, modele=modele,
-                             essais=essais, duree_ms=duree)
+                             essais=faits_essais, duree_ms=duree, rejets=rejets)
         return SortieLLM(tache=tache, source="sans_ia", texte=self._texte_sans_ia(repli, langue),
-                         essais=essais, duree_ms=duree)
+                         essais=faits_essais, duree_ms=duree, rejets=rejets)
 
     @staticmethod
     def _texte_sans_ia(repli: Callable[[], str] | None, langue: str | None) -> str:
@@ -140,7 +199,8 @@ class Passerelle:
     # -------------------------------------------------- choix des outils (Q26)
 
     def choisir_outils(self, tache: str, messages: list[dict], outils: list[dict],
-                       langue: str | None = "fr") -> DecisionOutils:
+                       langue: str | None = "fr", echeance: float | None = None,
+                       vocabulaire: Vocabulaire | None = None) -> DecisionOutils:
         """Le LLM choisit parmi `outils` (schémas au format Ollama). Ses arguments passent par la garde : seul ce
         que le visiteur a dit (messages « user ») peut devenir un critère. Sans LLM : source "sans_ia", aucun
         appel, et le graphe applique son plan par règles."""
@@ -169,12 +229,15 @@ class Passerelle:
                 raise SortieInvalide("ni outil ni texte")
             return appels, rejets, texte
 
-        source, modele, resultat, essais, duree = self._cascade(messages, traiter, tentatives=1, tools=outils)
+        source, modele, resultat, essais, duree = self._cascade(messages, traiter, tentatives=1,
+                                                                tools=outils or None, echeance=echeance)
         if resultat is None:
             return DecisionOutils(tache=tache, source="sans_ia", essais=essais, duree_ms=duree)
         appels, rejets, texte = resultat
-        appels, notes = garder_appels(appels, messages, langue)     # D-BF10, D-BF6 : aucun critère inventé
-        return DecisionOutils(tache=tache, source=source, appels=appels, rejets=rejets, notes=notes, texte=texte,
-                              modele=modele, essais=essais, duree_ms=duree)
+        precisions: list[str] = []
+        appels, notes = garder_appels(appels, messages, langue, vocabulaire=vocabulaire,
+                                      precisions=precisions)              # D-BF10, D-BF6 : aucun critère inventé
+        return DecisionOutils(tache=tache, source=source, appels=appels, rejets=rejets, notes=notes,
+                              precisions=precisions, texte=texte, modele=modele, essais=essais, duree_ms=duree)
 
 

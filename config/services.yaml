@@ -5,6 +5,13 @@ plateforme:
   url: http://127.0.0.1:8800
   delai_s: 10
 
+# Base de la plateforme, en lecture seule avec le rôle afifa_ro (AGENTS.md §5) : vocabulaire des activités
+# (décision Q31). Le mot de passe est dans .env (AFIFA_RO_PASSWORD), jamais ici.
+base:
+  hote: 127.0.0.1
+  port: 5433
+  nom: afi
+
 afifa:
   hote: 127.0.0.1
   port: 8810

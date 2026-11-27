@@ -77,6 +77,9 @@ class ModeleLLM(_Strict):
     top_p: float = Field(gt=0, le=1)
     top_k: int = Field(ge=1)
     min_p: float = Field(ge=0, le=1)
+    presence_penalty: float = Field(ge=0, le=2)        # contre les répétitions sans fin (recommandé par Qwen)
+    max_jetons: int = Field(ge=64, le=8192)            # plafond de jetons générés (num_predict)
+    contexte: int = Field(ge=2048, le=32768)           # taille du contexte (num_ctx)
     delai_s: float = Field(gt=0)
 
 
@@ -191,6 +194,7 @@ class Conversation(_Strict):
     message_max: int = Field(gt=0)
     historique_max: int = Field(gt=0)
     outils_tours_max: int = Field(ge=1, le=10)
+    zones_max: int = Field(ge=1, le=50)
 
 
 class Apprentissage(_Strict):
@@ -244,8 +248,22 @@ class Ecoute(_Strict):
         return v
 
 
+class Base(_Strict):
+    """La base PostgreSQL de la plateforme, lue avec un rôle en lecture seule (afifa_ro, afif_ro)."""
+    hote: str
+    port: int = Field(ge=1, le=65535)
+    nom: str = Field(min_length=1)
+
+    @field_validator("hote")
+    @classmethod
+    def _hote_local(cls, v: str) -> str:
+        _exiger_adresse_locale(f"http://{v}")
+        return v
+
+
 class Services(_Strict):
     plateforme: Plateforme
+    base: Base
     afifa: Ecoute
     afif: Ecoute
 

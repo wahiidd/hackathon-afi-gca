@@ -3,6 +3,10 @@
 Lit la liste des cas dans tests/fixtures/plateforme/cas.yaml et écrit un fichier JSON par cas :
     {"chemin": ..., "params": {...}, "statut": 200, "reponse": {...}}
 
+Enregistre aussi le vocabulaire des activités (territory.activities et territory.labels, lus avec le rôle
+afifa_ro) dans tests/fixtures/vocabulaire/activites.json : c'est le vocabulaire de la plateforme, sans donnée
+personnelle. Il sert à la garde des arguments (décision Q31).
+
 À relancer quand la plateforme change (nouvel outil, nouveau champ), puis relancer les tests :
     python outils/enregistrer_fixtures.py
 """
@@ -22,6 +26,7 @@ if str(RACINE) not in sys.path:
 from commun.config import charger_config  # noqa: E402
 
 DOSSIER = RACINE / "tests" / "fixtures" / "plateforme"
+VOCABULAIRE = RACINE / "tests" / "fixtures" / "vocabulaire" / "activites.json"
 
 
 def lire_cas() -> list[dict]:
@@ -39,6 +44,11 @@ def main() -> int:
             (DOSSIER / f"{cas['nom']}.json").write_text(
                 json.dumps(contenu, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print(f"{reponse.status_code}  {cas['nom']}")
+    from commun.vocabulaire import charger_vocabulaire
+    vocabulaire = charger_vocabulaire()
+    VOCABULAIRE.parent.mkdir(parents=True, exist_ok=True)
+    VOCABULAIRE.write_text(vocabulaire.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    print(f"vocabulaire : {len(vocabulaire.activites)} activités")
     return 0
 
 

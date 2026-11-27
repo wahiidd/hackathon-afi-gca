@@ -15,6 +15,9 @@ llm:
     top_p: 0.8
     top_k: 20
     min_p: 0.0
+    presence_penalty: 1.5   # Qwen la conseille contre les répétitions sans fin (essai réel du 27/11 : boucle jusqu'au délai)
+    max_jetons: 450         # ≈ 10 s à 45 jetons/s : une boucle s'arrête avant le délai de 12 s
+    contexte: 8192          # consigne + outils + 20 messages d'historique + faits (≈ 2 000 jetons mesurés au 3e tour)
     delai_s: 12
   secours:
     modele: qwen3:4b
@@ -23,6 +26,9 @@ llm:
     top_p: 0.8
     top_k: 20
     min_p: 0.0
+    presence_penalty: 1.5
+    max_jetons: 450
+    contexte: 8192
     delai_s: 8
 
 embeddings:

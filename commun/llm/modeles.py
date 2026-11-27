@@ -28,6 +28,7 @@ class SortieLLM(BaseModel):
     modele: str | None = None
     essais: list[Essai] = []
     duree_ms: float = 0
+    rejets: list[list[str]] = []     # raisons de chaque rejet par le contrôle (valider), pour le journal (Q29)
 
 
 class AppelOutil(BaseModel):
@@ -42,6 +43,7 @@ class DecisionOutils(BaseModel):
     texte: str | None = None         # le LLM peut répondre (ou poser une question) sans outil
     rejets: list[str] = []           # appels écartés : outil non proposé, arguments illisibles
     notes: list[str] = []            # critères retirés par la garde (garde_arguments.py), à journaliser
+    precisions: list[str] = []       # critères à faire préciser au visiteur (ex. « activity », décision Q31)
     modele: str | None = None
     essais: list[Essai] = []
     duree_ms: float = 0

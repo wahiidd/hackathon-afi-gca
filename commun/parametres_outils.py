@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 CodeZone = str
-MOTIF_CODE_ZONE = r"^\d{5,6}$"            # ex. « 931208 » ; la zone « 88888 » a 5 chiffres
+MOTIF_CODE_ZONE = r"^\d{5,7}$"            # ex. « 931208 » ; « 88888 » a 5 chiffres, « 9310021 » en a 7
 
 
 class _Parametres(BaseModel):
@@ -32,7 +32,7 @@ class SearchZones(_Parametres):
     min_area_m2: int | None = Field(None, ge=0, description="Surface minimale du lot, en m²")
     regional_dev: bool | None = Field(None, description="Seulement les zones de développement régional")
     only_available: bool | None = Field(None, description="Seulement les zones qui ont des lots libres")
-    near: str | None = Field(None, description="Lieu de référence pour trier par distance (ex. Carthage, port de Sfax)")
+    near: str | None = Field(None, description="Ville ou lieu nommé, pour trier par distance (ex. Carthage, Radès, Sfax) ; pas un type de lieu comme « port »")
     limit: int | None = Field(None, ge=1, le=50, description="Nombre de zones au plus")
 
 
