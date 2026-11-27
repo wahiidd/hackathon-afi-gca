@@ -259,14 +259,27 @@ def _entites_ecrites(texte: str, table: TableFaits) -> set[str]:
     return trouvees
 
 
+def _paragraphes(gabarit: str) -> list[str]:
+    """Les paragraphes du gabarit ; une liste annoncée par deux points reste avec sa ligne d'annonce."""
+    paragraphes: list[str] = []
+    for morceau in re.split(r"\n\s*\n", gabarit):
+        premiere = morceau.lstrip("\n").split("\n", 1)[0]
+        if paragraphes and paragraphes[-1].rstrip().endswith((":", "：")) and LIGNE_A_PART.match(premiere):
+            paragraphes[-1] += "\n" + morceau
+        else:
+            paragraphes.append(morceau)
+    return paragraphes
+
+
 def _blocs(gabarit: str, table: TableFaits) -> list[tuple[str, set[str]]]:
     """Les blocs du gabarit et les entités auxquelles chacun se rattache (décision Q30, « même paragraphe ») :
     - dans un paragraphe, chaque ligne de liste ou de tableau est un bloc, avec ses sous-lignes indentées ;
     - une ligne qui écrit sa propre balise se rattache à elle seule ; sinon elle hérite de la dernière balise
       écrite au-dessus d'elle dans le paragraphe (« Ras El Morj ({Z1}) » puis la liste de ses chiffres) ;
-    - le reste du paragraphe forme un bloc rattaché aux balises qu'il écrit."""
+    - le reste du paragraphe forme un bloc rattaché aux balises qu'il écrit ;
+    - une liste séparée par une ligne vide de la ligne qui l'annonce (« …منطقة {Z1}: ») est du même paragraphe."""
     blocs: list[tuple[list[str], set[str]]] = []
-    for paragraphe in re.split(r"\n\s*\n", gabarit):
+    for paragraphe in _paragraphes(gabarit):
         reste: list[str] = []
         derniere: set[str] = set()
         entree: tuple[list[str], set[str]] | None = None

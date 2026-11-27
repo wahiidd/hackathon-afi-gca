@@ -127,3 +127,16 @@ def test_les_choix_en_double_sont_retires(fabriquer):
         texte("Quelle est votre activité ?")]})
     reponse = afifa.repondre(_requete("Un terrain à Sfax"))
     assert reponse.message.count("[[CHOIX:Sardine]]") == 1 and "[[CHOIX:Conserverie]]" in reponse.message
+
+
+def test_le_conseil_d_elargir_garde_le_lieu_et_retire_d_abord_la_surface():
+    """Banc du 27/11 (qwen3:14b) : avec deux appels proposés, le modèle ne faisait que le moins utile (3000 m²
+    partout, sans Sfax). Le conseil propose un seul appel, dans l'ordre d'élargissement du plan par règles."""
+    from afifa.graphe.pipeline import Afifa
+    conseil = Afifa._conseil_elargir({"governorate": "Sfax", "min_area_m2": 3000, "limit": 5})
+    assert conseil.count("search_zones(") == 1
+    assert 'search_zones({"governorate": "Sfax", "limit": 5})' in conseil
+    assert "zones de Sfax" in conseil and "diffère" in conseil
+    conseil = Afifa._conseil_elargir({"governorate": "Sfax", "activity": "textile", "limit": 5})
+    assert 'search_zones({"governorate": "Sfax", "limit": 5})' in conseil
+    assert Afifa._conseil_elargir({"governorate": "Sfax", "limit": 5}) == ""

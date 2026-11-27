@@ -106,3 +106,22 @@ def test_le_nombre_de_zones_trouvees_est_un_fait_sans_entite(zones):
 def test_le_motif_dit_de_retirer_un_chiffre_qui_ne_vient_d_aucun_outil(zones):
     motifs = controler_gabarit("Le délai est de 4 mois.", zones)
     assert motifs and "retire" in motifs[0]
+
+
+@pytest.mark.parametrize("annonce", ["Beni Khalled ({Z}) :", "في بنزرت، وجدنا منطقة {Z}:", "Zone {Z} ："])
+def test_une_liste_annoncee_par_deux_points_apres_une_ligne_vide_appartient_a_l_annonce(zones, annonce):
+    """Mesure finale B07 (qwen3:14b, T-D-BF2-ar-activite-01) : « …منطقة {Z1}: », une ligne vide, puis la liste
+    de ses chiffres. Le même texte revenait au second essai : repli sans IA pour un faux rejet."""
+    t = zones
+    tete = annonce.replace("{Z}", _Z(t, "zone:931208"))
+    gabarit = (f"{tete}\n\n- {_F(t, 'zone:931208', 'price_m2')} DT/m²\n"
+               f"- {_F(t, 'zone:931208', 'lots_available')} lots libres\n\nUne remarque générale.")
+    assert controler_gabarit(gabarit, t) == []
+
+
+def test_sans_deux_points_le_paragraphe_suivant_reste_a_part(zones):
+    t = zones
+    gabarit = f"Voici {_Z(t, 'zone:931208')}.\n\n- {_F(t, 'zone:931208', 'price_m2')} DT/m²"
+    assert controler_gabarit(gabarit, t)
+    faux = f"{_Z(t, 'zone:930508')} :\n\n- {_F(t, 'zone:931208', 'price_m2')} DT/m²"   # liste d'une autre zone
+    assert controler_gabarit(faux, t)

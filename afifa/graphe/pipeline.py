@@ -242,14 +242,21 @@ class Afifa:
 
     @staticmethod
     def _conseil_elargir(arguments: dict) -> str:
-        """Après une recherche vide à plusieurs critères : les appels plus larges à faire (le LLM décide, Q26)."""
+        """Après une recherche vide à plusieurs critères : l'appel plus large à faire (le LLM décide, Q26).
+
+        Un seul appel, dans l'ordre d'élargissement du plan par règles (surface, puis activité, puis gouvernorat) :
+        au banc du 27/11, avec deux appels proposés, le 14B ne faisait que le moins utile (3000 m² partout,
+        sans Sfax) et présentait Gabès comme « la plus proche ».
+        """
         criteres = {k: v for k, v in arguments.items() if k in CRITERES and v is not None}
         if len(criteres) < 2:
             return ""
-        larges = [{**{k: v for k, v in criteres.items() if k != retire}, "limit": arguments.get("limit", 5)}
-                  for retire in ("min_area_m2", "activity", "governorate") if retire in criteres]
-        appels = " et ".join(f"search_zones({json.dumps(a, ensure_ascii=False)})" for a in larges)
-        return f" Avant de répondre, appelle maintenant {appels}, puis présente les zones les plus proches du besoin."
+        retire = next(k for k in ("min_area_m2", "activity", "governorate", "near") if k in criteres)
+        large = {**{k: v for k, v in criteres.items() if k != retire}, "limit": arguments.get("limit", 5)}
+        lieu = large.get("governorate") or large.get("near")
+        presente = f"les zones de {lieu} les plus proches du besoin" if lieu else "les zones les plus proches du besoin"
+        return (f" Avant de répondre, appelle search_zones({json.dumps(large, ensure_ascii=False)}), "
+                f"puis présente {presente} en disant ce qui diffère de la demande.")
 
     # -------------------------------------------------- nœud 7 : contrôle
 
