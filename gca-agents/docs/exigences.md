@@ -129,7 +129,7 @@ Le cahier [01] ne demande **ni** carte pilotée, **ni** score, **ni** 3D. Ces fo
 |---|---|---|---|
 | D-LIV1 | Dépôt avec fichier d'installation, sans clé ni donnée personnelle | `README.md`, `INSTALL.md`, `test_D_BNF9_aucune_cle.py`, `test_D_BNF11_demarrage_documente.py` | en cours (vérifié sur Mac, Windows à faire) : socle installable (B00) ; installation à refaire sur Windows (B63) |
 | D-LIV2 | Démonstration en direct : écrit et voix dans les 8 langues, arabizi compris | `docs/demo.md` (scénario minuté) | à faire |
-| D-LIV3 | Tableau de mesures : erreurs de reconnaissance vocale, temps de réponse, exactitude des chiffres | `docs/mesures.md` (généré par `outils/mesurer.py`) ; `tests/afifa/test_D_LIV3_D_BNF2_mesurer.py` | en cours : `outils/mesurer.py` rejoue le jeu de test et écrit `docs/mesures.md` (date, machine, modèles, commit, seuils Q32) ; `outils/banc_llm.py` écrit `docs/banc_llm.md` ; reste la voix (B18) et Afif |
+| D-LIV3 | Tableau de mesures : erreurs de reconnaissance vocale, temps de réponse, exactitude des chiffres | `docs/mesures.md` (généré par `outils/mesurer.py`) ; `tests/afifa/test_D_LIV3_D_BNF2_mesurer.py` ; étude de comportement `docs/etude_comportement.md` (`outils/etude_comportement.py`, `tests/afifa/test_D_LIV3_etude_comportement.py`) | en cours : `outils/mesurer.py` rejoue le jeu de test et écrit `docs/mesures.md` (date, machine, modèles, commit, seuils Q32) ; `outils/banc_llm.py` écrit `docs/banc_llm.md` ; reste la voix (B18) et Afif |
 | D-LIV4 | Liste des API et modèles, avec licence et coût | `docs/modeles_licences.md` | à faire |
 | D-LIV5 | Note d'une page : limites et travail restant avant la production | `docs/limites.md` | à faire |
 
