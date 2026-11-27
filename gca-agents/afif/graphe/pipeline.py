@@ -30,6 +30,8 @@ from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, 
 from afif.garde import action_reservee, refus
 from afif.graphe import redaction
 from afif.graphe.regles import lire_seuil
+from afif.penalites.chemin import chemin_penalite
+from afif.penalites.regles import DemandePenalite, lire_penalite
 from commun.config import Config, charger_config
 from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
@@ -115,6 +117,8 @@ class Afif:
 
         tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
         try:
+            if (penalite := lire_penalite(requete.message)) is not None:   # B33 : pénalité, sans LLM
+                return chemin_penalite(self, tour, debut, penalite)
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
@@ -123,6 +127,24 @@ class Afif:
             journal.exception("erreur inattendue dans le tour")
             return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "question_juridique",
                                  projet=False)
+
+    # -------------------------------------------------- route typée des pénalités (B33 : A-BF14)
+
+    def calculer_penalite(self, *, montant_ht: float, montant_definitif_ht: float, taux: str | float, jours: int,
+                          langue: str = "fr") -> ReponseAfif:
+        """Un projet de pénalité de retard (POST /afif/penalites), sans LLM. Montants HT."""
+        debut = self._horloge()
+        demande = DemandePenalite(montant_ht=montant_ht, montant_definitif_ht=montant_definitif_ht, taux=taux,
+                                  jours=jours, taxe="HT")
+        # les entrées tapées sont le « message » de l'utilisateur : leur écriture (« 1/1000 ») est permise
+        requete = RequeteAfif(message=f"pénalité de retard : {montant_ht} DT HT, montant définitif "
+                                      f"{montant_definitif_ht} DT HT, taux {taux}, {jours} jours", lang=langue)
+        tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
+        try:
+            return chemin_penalite(self, tour, debut, demande)
+        except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
+            journal.exception("erreur inattendue dans le calcul de pénalité")
+            return self._reponse(tour, debut, message_indisponible(langue), "sans_ia", "penalite", projet=False)
 
     # -------------------------------------------------- 3. chemin par règles (A-BF04)
 

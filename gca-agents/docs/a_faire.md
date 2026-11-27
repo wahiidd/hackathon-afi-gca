@@ -53,3 +53,5 @@
 | 27/11/2026 | B05 | Afif répond en tunisien avec le gabarit français (module langue en B10, réponse trilingue en B38) | A-BF01 |
 | 27/11/2026 | B05 | La citation de l'art. 50 n'a pas de lien (`url`) : la plateforme n'en donne pas pour `legal_seed`. B34 devra l'exiger (`exiger_citation_juridique=True`) quand la plateforme l'aura (Q15) | A-BF02 |
 | 27/11/2026 | B05 | `pytest -m plateforme` : `jort_watch` rend aujourd'hui une liste sans les champs enregistrés (fixture du 26/11) ; réenregistrer les fixtures après vérification de la source JORT | A-ANX1, D-BNF1 |
+| 28/11/2026 | B33 | Pénalités : la réponse est en français pour les trois langues (réponse trilingue en B38) ; faire relire les mots-clés arabes et tunisiens de `afif/penalites/regles.py` et l'action « appliquer_penalite » de `afif/garde.py` | A-BF01, A-BF14, A-BF18 |
+| 28/11/2026 | B33 | Pénalités : le marché et le CCAG ne sont pas dans les données (taux réel, exonérations, suspensions, assiette d'une partie des travaux) ; à brancher sur le suivi d'exécution fictif de B39 | A-BF14, A-BF12 |

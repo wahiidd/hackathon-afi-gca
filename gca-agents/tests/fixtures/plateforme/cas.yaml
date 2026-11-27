@@ -48,3 +48,6 @@
 # Fil d'Afifa sans IA (cas graves de l'étude) : cours seul ; règles d'une zone sans cahier de zone
 - {nom: exchange_rate_eur, chemin: /tools/exchange_rate, params: {currency: EUR}}
 - {nom: zone_rules_sans_cahier, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: usine plastique}}
+
+# B33 : pénalité de retard sous le plafond (20 jours à 1/1000 sur 100 000 DT HT ; le cas plafonné est late_penalty)
+- {nom: late_penalty_sous_plafond, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "20"}}

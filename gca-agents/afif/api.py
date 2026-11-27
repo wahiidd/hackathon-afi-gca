@@ -15,10 +15,12 @@ from fastapi import APIRouter, FastAPI
 
 from afif.communication import chat
 from afif.graphe.pipeline import Afif
+from afif.penalites import routes as penalites_routes
 
 # ---------------------------------------------------------------- routeurs d'Afif : une ligne par branche
 ROUTEURS: list[APIRouter] = [
     chat.routeur,                 # B05 : POST /afif/chat
+    penalites_routes.routeur,     # B33 : POST /afif/penalites
 ]
 # ----------------------------------------------------------------
 

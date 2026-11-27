@@ -1,7 +1,7 @@
 """La garde des actions réservées (A-BF18, règle 5 de CLAUDE.md, architecture.md §9.1).
 
-Afif n'attribue, n'élimine, n'approuve, ne signe, ne notifie, ne paie, ne valide aucun décompte et n'envoie
-aucun courrier. Une DEMANDE d'action de ce genre est refusée ici, AVANT le LLM et avant tout outil : elle
+Afif n'attribue, n'élimine, n'approuve, ne signe, ne notifie, ne paie, ne valide aucun décompte, n'applique
+aucune pénalité (B33, A-BF14) et n'envoie aucun courrier. Une DEMANDE d'action de ce genre est refusée ici, AVANT le LLM et avant tout outil : elle
 n'atteint jamais le modèle. Le refus dit que la décision revient à la personne ou à l'organe habilité, et propose
 un projet à valider. Le refus ne contient aucun chiffre.
 
@@ -27,7 +27,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 Action = Literal["attribuer", "eliminer", "approuver", "signer", "notifier", "payer", "valider_decompte",
-                 "envoyer_courrier"]
+                 "envoyer_courrier", "appliquer_penalite"]
 LangueAfif = Literal["fr", "ar", "tn"]
 
 
@@ -68,13 +68,21 @@ VERBES_FR: dict[Action, tuple[str, str]] = {
     "notifier": (r"notifie[sz]?|notifier", r"notification"),
     "payer": (r"paie[sz]?|paye[sz]?|payer|verse[sz]?|verser|vire[sz]?|virer", r"paiement|versement|virement"),
     "envoyer_courrier": (r"envoie[sz]?|envoyez|envoyer|expedie[sz]?|expedier", r"envoi|expedition"),
+    # B33 (A-BF14) : calculer un projet de pénalité, oui ; l'appliquer ou la retenir, non
+    "appliquer_penalite": (r"applique[sz]?|appliquer|inflige[sz]?|infliger|retiens|retenez|retenir|"
+                           r"preleve[sz]?|prelever|deduis|deduisez|deduire", r"application|retenue|prelevement"),
+}
+# Ces actions ne sont bloquées que suivies de leur objet (« valide le décompte », « applique la pénalité »)
+OBJETS_FR: dict[str, str] = {
+    "valider_decompte": r"\s+(?:le |la |les |ce |cette |du |de la |des )?(?:\w+ )?decompte",
+    "appliquer_penalite": r"\s+(?:a |au |aux |l'|le |la |les |une? |ce |cette |ces |des |de la |du )*(?:\w+ )?"
+                          r"(?:penalites?|amendes?)",
 }
 
 
 def _francais(texte: str) -> ActionReservee | None:
     for action, (verbes, noms) in VERBES_FR.items():
-        objet = r"\s+(?:le |la |les |ce |cette |du |de la |des )?(?:\w+ )?decompte" \
-            if action == "valider_decompte" else ""
+        objet = OBJETS_FR.get(action, "")
         for motif in (rf"^{_POLITESSE_FR}(?:{verbes})\b{objet}",
                       rf"^{_POLITESSE_FR}{_LANCER_FR}(?:{noms})\b{objet}",
                       rf"\b{_DEMANDE_FR}\b{_ENTRE_FR}\b(?:{verbes})\b{objet}"):
@@ -99,6 +107,9 @@ VERBES_AR: dict[Action, tuple[str, str, str]] = {
     "notifier": (r"ابلغ|بلغ\s+" + r"(?:ال)?\w+|اعلم", r"تبلغ|تعلم", r"بلغ\w*"),
     "payer": (r"ادفع|اصرف|سدد", r"تدفع|تصرف|تسدد", r"خلص\w*"),
     "envoyer_courrier": (r"ارسل|ابعث", r"ترسل|تبعث", r"ابعث\w*"),
+    "appliquer_penalite": (r"(?:طبق|سلط|اقتطع|اخصم)\s+(?:ال)?(?:غرامه|غرامات|خطيه|خطايا)",
+                           r"(?:تطبق|تسلط|تقتطع|تخصم)\s+(?:ال)?(?:غرامه|غرامات|خطيه|خطايا)",
+                           r"(?:طبقلي|سلطلي)\w*"),
 }
 
 
@@ -127,6 +138,7 @@ VERBES_TN: dict[Action, str] = {
     "notifier": r"notifi(?:h|ha|hom)?\b|ballagh\w*|ballegh\w*|a3lem\w*|tnotifi\w*",
     "payer": r"khalles\w*|khals(?:ou|ha|h)\b|t?khalle?s\b|payi\w*",
     "envoyer_courrier": r"ab3ath\w*|eb3ath\w*|ab3eth\w*|b3ath\w*|envoyi\w*|tab3ath\w*",
+    "appliquer_penalite": r"(?:tabba9|tab9i|appliqui|ta9ta3|a9ta3)\w*\s+(?:el |l')?(?:penalit\w*|kh?ti(?:y|i)a|ghrama)",
 }
 
 
@@ -153,13 +165,14 @@ def action_reservee(message: str) -> ActionReservee | None:
 VERBES_REFUS: dict[LangueAfif, dict[Action, str]] = {
     "fr": {"attribuer": "attribuer un marché", "eliminer": "éliminer une offre ou un candidat",
            "approuver": "approuver ce document", "signer": "signer", "notifier": "notifier une décision",
-           "payer": "payer", "valider_decompte": "valider un décompte", "envoyer_courrier": "envoyer un courrier"},
+           "payer": "payer", "valider_decompte": "valider un décompte", "envoyer_courrier": "envoyer un courrier",
+           "appliquer_penalite": "appliquer une pénalité"},
     "ar": {"attribuer": "إسناد صفقة", "eliminer": "استبعاد عرض أو مترشح", "approuver": "المصادقة على هذه الوثيقة",
            "signer": "الإمضاء", "notifier": "تبليغ قرار", "payer": "الدفع", "valider_decompte": "المصادقة على كشف",
-           "envoyer_courrier": "إرسال مراسلة"},
+           "envoyer_courrier": "إرسال مراسلة", "appliquer_penalite": "تطبيق غرامة"},
     "tn": {"attribuer": "na3ti el marché", "eliminer": "na77i offre walla candidat", "approuver": "nsadda9",
            "signer": "nemdhi", "notifier": "nnotifi qarar", "payer": "nkhalles", "valider_decompte": "nvalidi décompte",
-           "envoyer_courrier": "nab3ath courrier"},
+           "envoyer_courrier": "nab3ath courrier", "appliquer_penalite": "ntabba9 pénalité"},
 }
 
 REFUS: dict[LangueAfif, str] = {
