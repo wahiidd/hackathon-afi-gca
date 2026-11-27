@@ -41,6 +41,7 @@ class DecisionOutils(BaseModel):
     appels: list[AppelOutil] = []
     texte: str | None = None         # le LLM peut répondre (ou poser une question) sans outil
     rejets: list[str] = []           # appels écartés : outil non proposé, arguments illisibles
+    notes: list[str] = []            # critères retirés par la garde (garde_arguments.py), à journaliser
     modele: str | None = None
     essais: list[Essai] = []
     duree_ms: float = 0
