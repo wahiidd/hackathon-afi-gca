@@ -82,6 +82,8 @@ def test_le_modele_principal_est_precharge():
     passerelle, faux = _passerelle({PRINCIPAL: [texte("")]})
     assert passerelle.prechauffer() is True
     assert faux.requetes[0]["model"] == PRINCIPAL and faux.chemins == ["/api/generate"]
+    # même contexte que les vraies requêtes : sinon Ollama recharge le modèle à la première question
+    assert faux.requetes[0]["options"]["num_ctx"] == MOTEURS.llm.principal.contexte
 
 
 def test_le_prechargement_ne_leve_jamais_d_erreur():

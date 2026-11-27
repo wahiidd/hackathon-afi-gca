@@ -33,7 +33,9 @@ def test_la_requete_porte_les_reglages_de_la_configuration(racine):
     assert requete["model"] == principal.modele
     assert requete["think"] is False and requete["stream"] is False
     assert requete["options"] == {"temperature": principal.temperature, "top_p": principal.top_p,
-                                  "top_k": principal.top_k, "min_p": principal.min_p}
+                                  "top_k": principal.top_k, "min_p": principal.min_p,
+                                  "presence_penalty": principal.presence_penalty,
+                                  "num_predict": principal.max_jetons, "num_ctx": principal.contexte}
     assert requete["keep_alive"] == moteurs.llm.keep_alive
 
 
@@ -63,3 +65,24 @@ def test_un_fournisseur_de_llm_inconnu_est_refuse(tmp_path, racine):
 def test_le_budget_total_ne_depasse_pas_35_s(racine):
     """D-BNF2 : 35 s au plus pour une réponse écrite ; la passerelle en garde une part pour le reste du graphe."""
     assert charger_config(env={}).moteurs.llm.budget_s < 35
+
+
+def test_la_longueur_et_les_repetitions_sont_bornees_par_la_configuration():
+    """Essai réel (27/11) : sans plafond, le modèle peut boucler jusqu'au délai et faire tomber tout le tour."""
+    moteurs = charger_config(env={}).moteurs
+    faux = OllamaFactice({moteurs.llm.principal.modele: [texte("Bonjour")]})
+    Passerelle(moteurs, transport=faux.transport()).generer("test", [{"role": "user", "content": "Bonjour"}])
+    options = faux.requetes[0]["options"]
+    r = moteurs.llm.principal
+    assert options["num_predict"] == r.max_jetons and options["presence_penalty"] == r.presence_penalty
+    assert options["num_ctx"] == r.contexte
+
+
+def test_une_reponse_coupee_au_plafond_est_invalide():
+    from commun.llm.factice import coupee
+    moteurs = charger_config(env={}).moteurs
+    faux = OllamaFactice({moteurs.llm.principal.modele: [coupee("Le m² coûte 3 3 3 3")],
+                          moteurs.llm.secours.modele: [texte("Bonjour")]})
+    sortie = Passerelle(moteurs, transport=faux.transport()).generer("test", [{"role": "user", "content": "x"}])
+    assert sortie.source == "llm_secours" and sortie.texte == "Bonjour"
+    assert any("coupée" in (e.erreur or "") for e in sortie.essais)

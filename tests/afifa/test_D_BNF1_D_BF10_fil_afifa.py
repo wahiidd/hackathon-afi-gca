@@ -99,8 +99,10 @@ def test_une_activite_non_dite_est_retiree_et_le_llm_doit_demander_une_precision
     afifa, faux = fabriquer({PRINCIPAL: [outils([("search_zones", {"activity": "huilerie", **SFAX})]),
                                            texte("Quelle est l'activité de votre projet ?")]})
     reponse = afifa.repondre(_requete("Un terrain à Sfax pour mon projet"))
-    systeme = [m["content"] for m in faux.requetes[1]["messages"] if m["role"] == "system"]
-    assert any("précision" in s and "activité" in s for s in systeme)
+    # Le contrôle parle au LLM par un message « tool » : le gabarit de Qwen3 n'affiche pas un message « system »
+    # au milieu de la conversation, et un message « user » serait pris pour le visiteur par la garde.
+    controle = [m["content"] for m in faux.requetes[1]["messages"] if m["role"] == "tool"]
+    assert any("précision" in s and "activité" in s for s in controle)
     assert reponse.verification.ok
 
 

@@ -127,3 +127,13 @@ def test_les_numeros_d_article_et_les_dates_citees_sont_des_faits(racine):
     t.depuis_enveloppe(_enveloppe(racine, "zone_rules"))
     cles = {f.chemin.rsplit(".", 1)[-1] for f in t.faits}
     assert "article" in cles
+
+
+def test_une_sous_ligne_de_liste_appartient_a_la_ligne_de_sa_zone(table):
+    """Essai réel : le LLM écrit la zone, puis ses chiffres en sous-liste indentée. C'est la même entrée."""
+    gabarit = (f"- {_balise(table, 'zone:931208')} :\n  - {_etiquette(table, 'zone:931208', 'price_m2')} DT/m²\n"
+               f"- {_balise(table, 'zone:930508')} :\n  - {_etiquette(table, 'zone:930508', 'price_m2')} DT/m²")
+    assert controler_gabarit(gabarit, table) == []
+    inverse = (f"- {_balise(table, 'zone:931208')} :\n  - {_etiquette(table, 'zone:930508', 'price_m2')} DT/m²\n"
+               f"- {_balise(table, 'zone:930508')} :\n  - {_etiquette(table, 'zone:931208', 'price_m2')} DT/m²")
+    assert len(controler_gabarit(inverse, table)) == 2

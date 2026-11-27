@@ -20,13 +20,21 @@ cp .env.example .env
 .venv/bin/python -m pytest
 ```
 
+Lancer Afifa (plateforme et Ollama démarrés) puis lui poser une question :
+
+```bash
+.venv/bin/python -m afifa.api
+curl -s -X POST 127.0.0.1:8810/carte/chatbot -H 'Content-Type: application/json' -d '{"message": "terrain 3000 m² à Sfax"}'
+```
+
 ## Où sont les choses
 
 | Dossier | Contenu |
 |---|---|
 | `config/` | **Tous les réglages** : moteurs, langues, score, adresses. On change un modèle ici, jamais dans le code (D-BNF10) |
-| `commun/` | Socle partagé par les deux agents (configuration ; viendront le client de la plateforme, la passerelle LLM et le vérificateur) |
-| `afifa/`, `afif/` | Les deux agents (à venir : branches B04 et B05) |
+| `commun/` | Socle partagé par les deux agents : configuration, client de la plateforme, passerelle LLM avec repli, garde des arguments, vérificateur des chiffres, vocabulaire des activités |
+| `afifa/` | Afifa : API (`api.py`), contrat JSON, graphe (`graphe/pipeline.py`), consignes du LLM |
+| `afif/` | Afif (à venir) |
 | `outils/` | Scripts : `verifier_machine.py` (bilan du poste), `verifier_depot.py` (aucune clé ni fichier interdit dans Git) |
 | `tests/` | Tests nommés d'après les exigences : `test_D_BNF9_…` prouve D-BNF9 |
 | `docs/` | [Matrice des exigences](docs/exigences.md), [architecture](docs/architecture.md), [plan](docs/plan.md), [décisions](docs/decisions.md), [à faire](docs/a_faire.md) |

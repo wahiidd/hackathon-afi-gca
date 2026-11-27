@@ -18,9 +18,11 @@ Règles :
 - un critère non retrouvé est retiré et signalé dans les notes ; un appel qui perd un argument obligatoire est
   retiré en entier (l'agent demandera l'information au visiteur).
 
-Limite connue : une activité traduite par le LLM (« usine plastique » pour « مصنع بلاستيك ») est retirée ;
-le rapprochement entre langues viendra de l'ontologie (D-BF16, D-BF2). Les noms de lieux ci-dessous sont à
-remplacer par `territory.labels` de la plateforme dès qu'un outil les expose (docs/a_faire.md).
+Activité traduite (décision Q31) : quand le LLM écrit l'activité dans une autre langue que le visiteur
+(« usine plastique » pour « مصنع بلاستيك »), on la cherche dans le vocabulaire de la plateforme
+(commun/vocabulaire.py : territory.activities et territory.labels). Si le visiteur a écrit un libellé de la même
+activité, elle est gardée ; sinon elle est retirée et « activity » est ajouté aux précisions à demander au visiteur.
+Les noms de lieux ci-dessous sont à remplacer par `territory.labels` quand le vocabulaire des lieux sera lu.
 """
 from __future__ import annotations
 
@@ -31,6 +33,7 @@ from difflib import SequenceMatcher
 from typing import Any, Literal
 
 from commun.llm.modeles import AppelOutil
+from commun.vocabulaire import Vocabulaire
 from commun.parametres_outils import PARAMETRES
 from commun.verificateur.chiffres import (CHIFFRES_ORIENTAUX, LEXIQUES_PAR_LANGUE, MOTS_NOMBRES, NOMBRE,
                                           _apres_est_un_mot, _interpretations, decimal, lire_chiffres)
@@ -262,11 +265,38 @@ def _nombre(valeur: Any) -> Decimal | None:
 
 # ---------------------------------------------------------------- la garde
 
-def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str | None
+def activite_du_vocabulaire(valeur: str, vocabulaire: Vocabulaire | None) -> str | None:
+    """Le code de l'activité que désigne `valeur`, comme la plateforme la résout : le plus long libellé contenu
+    dans la valeur, ou qui la contient."""
+    if vocabulaire is None:
+        return None
+    v = normaliser(valeur).strip()
+    meilleur: tuple[int, str] | None = None
+    for activite in vocabulaire.activites:
+        for libelle in activite.libelles:
+            l = normaliser(libelle).strip()
+            if l and (_dans(l, v) or _dans(v, l)) and (meilleur is None or len(l) > meilleur[0]):
+                meilleur = (len(l), activite.code)
+    return meilleur[1] if meilleur else None
+
+
+def activite_dite(valeur: str, visiteur: str, vocabulaire: Vocabulaire | None) -> bool:
+    """Le visiteur a-t-il écrit un libellé (dans n'importe quelle langue) de l'activité que désigne `valeur` ?"""
+    code = activite_du_vocabulaire(valeur, vocabulaire)
+    if code is None:
+        return False
+    texte = normaliser(visiteur)
+    libelles = next(a.libelles for a in vocabulaire.activites if a.code == code)
+    return any(_dans(normaliser(l).strip(), texte) for l in libelles if normaliser(l).strip())
+
+
+def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str | None,
+                 vocabulaire: Vocabulaire | None = None, precisions: list[str] | None = None
                  ) -> tuple[AppelOutil | None, list[str]]:
     """L'appel sans ses critères inventés, et les notes qui le disent. None si l'appel perd un argument obligatoire.
 
-    visiteur : ce qu'a écrit le visiteur (messages « user ») ; contexte : toute la conversation, résultats compris."""
+    visiteur : ce qu'a écrit le visiteur (messages « user ») ; contexte : toute la conversation, résultats compris.
+    precisions : liste où ajouter les critères à faire préciser au visiteur (ex. « activity »)."""
     criteres = CRITERES.get(appel.nom, {})
     modele = PARAMETRES.get(appel.nom)
     gardes: dict[str, Any] = {}
@@ -296,8 +326,10 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
                     notes.append(f"{appel.nom} : « {valeur} » est un lieu, déplacé de activity vers near")
                     continue
                 motif = f"« {valeur} » est un lieu, pas une activité"
-            elif not texte_dit(str(valeur), visiteur):
-                motif = "absent du message du visiteur"
+            elif not texte_dit(str(valeur), visiteur) and not activite_dite(str(valeur), visiteur, vocabulaire):
+                motif = "absent du message du visiteur, même dans une autre langue"
+                if precisions is not None and champ not in precisions:
+                    precisions.append(champ)
         elif sorte == "nombre":
             nombres = nombres_dits(visiteur, langue) if nombres is None else nombres
             if (n := _nombre(valeur)) is None or n not in nombres:
@@ -326,7 +358,8 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
     return appel.model_copy(update={"arguments": gardes}), notes
 
 
-def garder_appels(appels: list[AppelOutil], messages: list[dict], langue: str | None
+def garder_appels(appels: list[AppelOutil], messages: list[dict], langue: str | None,
+                  vocabulaire: Vocabulaire | None = None, precisions: list[str] | None = None
                   ) -> tuple[list[AppelOutil], list[str]]:
     """La garde sur tous les appels d'un tour, d'après la conversation envoyée au LLM."""
     def contenu(m: dict) -> str:
@@ -335,7 +368,8 @@ def garder_appels(appels: list[AppelOutil], messages: list[dict], langue: str | 
     contexte = "\n".join(contenu(m) for m in messages)
     gardes, notes = [], []
     for appel in appels:
-        garde, n = garder_appel(appel, visiteur=visiteur, contexte=contexte, langue=langue)
+        garde, n = garder_appel(appel, visiteur=visiteur, contexte=contexte, langue=langue,
+                                vocabulaire=vocabulaire, precisions=precisions)
         notes += n
         if garde is not None:
             gardes.append(garde)

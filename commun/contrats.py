@@ -113,6 +113,7 @@ class Fait(BaseModel):
     source_id: str
     date: datetime | None = None
     verifie: bool | None = None
+    entite: str | None = None                             # « zone:931208 », « lot:5135 », ou None (fait libre, Q30)
 
 
 # ---------------------------------------------------------------- une réponse d'agent et son contrôle (B03)

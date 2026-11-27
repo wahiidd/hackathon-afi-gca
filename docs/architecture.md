@@ -283,6 +283,15 @@ Les résultats sont rendus au LLM sous forme de faits étiquetés (`F1 = 100 DT/
 
 **Critères** que l'on cherche à connaître : activité, surface en m², gouvernorat ou lieu, proximité voulue (port, aéroport, autoroute, gare), budget, préférence pour le développement régional, nombre d'emplois. Les intentions journalisées pour les mesures sont `recherche_terrain`, `proximite`, `qualification_projet`, `procedure`, `aides`, `score_lieu`, `service_afi`, `etude_projet`, `relais_conseiller`, `salutation` et `hors_domaine`. Les cinq premières couvrent les fonctions de D-BF4 ; l'intention se déduit des outils choisis.
 
+**Ce que fait B04** (`afifa/graphe/pipeline.py`, 27/11/2026) :
+- le fil complet ci-dessus, sauf les nœuds 3 (concepts, B16-B17) et la voix ; la langue est une version simple (`graphe/langue.py`, remplacée en B10) ;
+- outils offerts : `search_zones`, `zone_details`, `zone_rules`, `exchange_rate`, plus `orienter_vers_afi` et `poser_question_a_choix` ;
+- les messages de contrôle (critères retirés, précision à demander, recherche plus large après un résultat vide) passent par des messages `tool` : le gabarit de Qwen3 dans Ollama n'affiche pas un `system` au milieu de la conversation, et un `user` serait pris pour le visiteur par la garde ;
+- faits automatiques (Q30) : chaque résultat devient une liste de faits groupés par zone, avec la balise `{Z1}` de la zone ; le dernier message du LLM est le gabarit ; `controler_gabarit` puis `verifier` ; un rejet donne un seul nouvel essai avec ses raisons (Q29), puis la réponse écrite par le code (`graphe/sans_ia.py`) ;
+- le contact de l'AFI (Q14, kb_qa n° 26) est ajouté par le code quand le LLM appelle `orienter_vers_afi`, quand la plateforme est en panne, quand aucune zone n'est trouvée, ou quand aucune donnée n'a été lue et que la réponse n'est pas une question ;
+- sans LLM : `graphe/regles.py` lit la surface, le gouvernorat et l'activité, appelle `search_zones`, puis élargit (sans la surface, puis sans l'activité, puis sans la région) ;
+- réglages ajoutés à `moteurs.yaml` après l'essai réel : `presence_penalty` 1,5, `max_jetons` 450, `contexte` 8 192 (une boucle de répétition faisait tomber le tour entier).
+
 **Score de compatibilité** (`traitement/score.py`, D-PRD3). Les données d'entrée viennent de `score_inputs` de la plateforme ; la formule et les poids sont dans `config/score.yaml`. Proposition de départ (Q27) :
 
 | Critère | Points | Règle | Source |
