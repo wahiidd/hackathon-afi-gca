@@ -1,0 +1,32 @@
+# Ce que outils/suivi_exigences.py ne peut pas lire ailleurs (à tenir à jour à la main, dans la même PR) :
+# étapes en cours, attentes extérieures, ordre des étapes, étapes ajoutées depuis plan.md.
+
+encours: []
+
+ext:
+  - ["#6 #7 #8 #10 #12", "PR d'Aziz : outils deadline, lot_shapes, score_inputs, erreurs 400, recherche et veille, version des textes", "Relues le 27/11 (aucune ne casse Afifa) ; à fusionner par Aziz"]
+  - ["#9", "B05 : fil simple d'Afif", "Aziz : rebase sur main (conflit dans a_faire.md seulement)"]
+  - ["PR-P1", "Embeddings bge-m3 dans la plateforme", "À refaire dans le dépôt unique depuis la branche feat/embeddings-bge-m3 (ancienne PR AzizGh69#1)"]
+  - ["#1 à #4", "Relecture des textes tn, dz, ly, tr par un locuteur", "Locuteurs à trouver"]
+  - ["Q15", "Texte consolidé des décrets 2014-1039 et 2018-416", "La PR #12 expose la version ; le texte du JORT reste à télécharger"]
+  - ["Q22", "Règle « lot libre », HT ou TTC, 15 jours calendaires ou ouvrables", "Questions à l'AFI samedi 14 h"]
+  - ["Q21", "Heure de fin du hackathon", "À confirmer auprès des organisateurs"]
+
+ordre:
+  - ["Cerveau d'Afifa (priorité actuelle)", ["B08", "B13", "B15", "B14", "B10", "B11", "B16", "B17", "B19"]]
+  - ["Front d'Afifa (autres membres de l'équipe)", ["B06", "B12", "B21", "B22", "B18"]]
+  - ["Afif (après validation d'Afifa)", ["B05", "B30", "B31", "B32", "B34", "B33", "B35", "B36", "B37", "B38", "B39"]]
+  - ["Souhaités, selon le temps", ["B50", "B51", "B52", "B53", "B54", "B55", "B56"]]
+  - ["Livrables et démo", ["B60", "B61", "B62", "B63"]]
+
+branches_ajoutees:
+  B08:
+    branche: feat/D-PRD1-etapes-carte
+    exig: D-PRD1, D-BF5
+    liv: "`etapes[]` construit par le code à partir des faits : voler vers une zone, mettre en évidence, poser une note"
+    fini: "Une réponse sur 3 zones donne 3 étapes avec code de zone, centre et note ; aucune géométrie venue du modèle"
+  B09:
+    branche: nfr/D-BNF4-D-BF10-secours-reessai-garde
+    exig: D-BNF4, D-BNF1, D-BF10
+    liv: "Secours `qwen3:4b-instruct`, second essai « réécris autrement », garde gouvernorat → near, élargissement par le code"
+    fini: "Nouvelle mesure des 30 questions : seuils Q32 tenus (≤ 3 % de replis sans IA)"

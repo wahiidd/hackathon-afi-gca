@@ -10,12 +10,13 @@ Pour l'instant, une seule personne. **Priorité : le cerveau d'Afifa**, au nivea
 |---|---|---|---|
 | 1 | B04 | Fil complet d'Afifa, avec le nouvel essai après rejet et l'échéance unique (Q29), les faits automatiques (Q30) et les activités traduites dans la garde (Q31) | — |
 | 2 | B07 | Jeu de test et banc d'essai ; trancher Q20 (8B ou 14B) ; seuils Q32 | **Récapitulatif et validation** |
+| 2 bis | B09, puis B08 | Secours 4B Instruct, second essai « autrement », garde gouvernorat → `near`, élargissement par le code (Q41) ; `etapes[]` pour la carte (Q40) | — |
 | 3 | B13 + B15 | Score, réorientation, aides et démarches (scénarios Carthage et Sami) | — |
 | 4 | B14 | Les 8 services (D-BF22 à D-BF24) | **Récapitulatif et validation** |
 | 5 | B10 + B11 | Langues, arabizi, cohérence entre les 8 langues | — |
 | 6 | B16 + B17 | Ontologie et recherche par le sens | — |
 | 7 | B19 | Apprentissage contrôlé | **Récapitulatif et validation** |
-| ensuite | B06, B12, B18, B21, B22, puis B05, B30+ | Front, mode guide, voix, 3D, adaptatif ; Afif | — |
+| ensuite | B05, B30+ (Afif, après validation d'Afifa, Q43) ; B06, B12, B18, B21, B22 par l'équipe du front | Afif ; front, mode guide, voix, 3D, adaptatif | — |
 
 Règles (Q34) : une branche et une PR par étape, tests d'abord ; fusion dès que les tests et la CI (Windows) sont verts et que le « fini quand » est rempli. Arrêt aussi avant toute décision absente de decisions.md, ou si un test vert devient rouge sans explication.
 
@@ -59,6 +60,8 @@ Colonnes : **Qui** renvoie à la répartition du §4. **Dépend de** : branches 
 | B05 | `feat/A-BF04-A-BF18-fil-afif-simple` | A-BF04, A-BF18 | `POST /afif/chat` : « travaux de 450 000 DT TTC » → `procedure_for_amount` → réponse avec l'article 50, la version et « résumé non vérifié » ; « signe le marché » → refus | Les 2 cas passent en test | B01, B02, B03 | P5 | N1 |
 | B06 | `feat/D-BF5-D-PRD1-front-carte-bulle` | D-BF5, D-PRD1 (base) | Carte MapLibre (zones et lots), bulle, fenêtre de discussion, balises cliquables | Une réponse de B04 s'affiche ; un clic sur `[[ZONE]]` centre la zone ; un clic sur `[[CHOIX]]` envoie le texte | B04 (contrat) | P3 | N1 |
 | B07 | `chore/D-BNF17-jeu-test-mesure` | D-BNF17, D-BNF2, D-LIV3 (outil) | Format du jeu de test, 30 premières questions, `outils/mesurer.py`, `outils/banc_llm.py` | `mesurer.py` produit un premier `mesures.md` ; le banc mesure, réflexion coupée, la vitesse et le **choix des outils** du 8B (défaut) et du 14B, et compare le choix des outils avec et sans réflexion (Q20, R16) | B04 | P2 + P1 | N1 |
+| B08 | `feat/D-PRD1-etapes-carte` | D-PRD1, D-BF5 | `etapes[]` construit par le code à partir des faits (voler vers une zone, mettre en évidence, poser une note) | Une réponse sur 3 zones donne 3 étapes avec code de zone, centre et note ; aucune géométrie venue du modèle | B04 | Wahid | N1 |
+| B09 | `nfr/D-BNF4-D-BF10-secours-reessai-garde` | D-BNF4, D-BNF1, D-BF10 | Secours `qwen3:4b-instruct`, second essai « autrement », garde gouvernorat → `near`, élargissement par le code | Nouvelle mesure des 30 questions : seuils Q32 tenus | B07 | Wahid | N1 |
 
 ### Phase 1 : obligatoires (samedi 28)
 

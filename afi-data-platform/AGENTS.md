@@ -146,7 +146,7 @@ Done when: **100 tests pass** and http://127.0.0.1:8800/tools answers (some test
 | Route | Use it for |
 |---|---|
 | `GET /tools` | List the fixed tools per agent, with their parameters |
-| `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties |
+| `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties. A missing, unknown or badly typed parameter, or an unknown zone/rule, gives HTTP 400 with the reason in `detail` |
 | `GET /search?q=...&agent=afifa\|afif&code_zone=...&kinds=...&limit=8` | Text passages to explain and cite (RAG) |
 | `GET /freshness` | When each source was last refreshed, and its state |
 | `GET /checks?failed_only=true` | The 46 data checks (for the checker agent) |

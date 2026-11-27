@@ -86,6 +86,8 @@ class Tour:
     orienter: bool = False
     panne_plateforme: bool = False
     elargi: bool = False
+    a_elargir: dict | None = None        # recherche vide à élargir si le LLM ne le fait pas (Q41)
+    elargi_par_code: bool = False
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes_visiteur(self) -> list[str]:
@@ -150,7 +152,8 @@ class Afifa:
                                      motifs="\n".join(f"- {m}" for m in motifs))}]
             sortie = self.passerelle.generer("redaction", conversation, langue=tour.langue.code,
                                              valider=lambda g: self._controler(g, tour),
-                                             essais=1 if gabarit is not None else 2, echeance=tour.echeance)
+                                             essais=1 if gabarit is not None else 2, echeance=tour.echeance,
+                                             reessai=gabarit is not None)
             tour.durees["llm"] += sortie.duree_ms
             tour.rejets += sortie.rejets
             if sortie.source == "sans_ia":
@@ -183,6 +186,9 @@ class Afifa:
             if not decision.appels:
                 if controle and not decision.texte:                       # tous les appels ont été retirés
                     conversation.append({"role": "tool", "content": controle})
+                    continue
+                if tour.a_elargir is not None:                            # le LLM n'a pas élargi : le code le fait
+                    self._elargir_par_le_code(tour, conversation)
                     continue
                 return decision.texte, source
             conversation.append({"role": "assistant", "content": decision.texte or "", "tool_calls": [
@@ -236,9 +242,34 @@ class Afifa:
         faits = tour.table.depuis_enveloppe(enveloppe)
         notes = "\n".join(f"Note de l'outil (à dire au visiteur) : {n}" for n in enveloppe.notes)
         vide = ""
-        if nom == "search_zones" and not (enveloppe.data or {}).get("zones"):
-            vide = " Aucune zone." + self._conseil_elargir(arguments)
+        if nom == "search_zones":
+            if (enveloppe.data or {}).get("zones"):
+                tour.a_elargir = None                                     # le LLM a trouvé des zones
+            else:
+                vide = " Aucune zone." + self._conseil_elargir(arguments)
+                if not tour.elargi_par_code:
+                    tour.a_elargir = self._appel_elargi(arguments)
         return f"Résultat de {nom}.{vide}\n{tour.table.pour_llm(faits)}" + (f"\n{notes}" if notes else "")
+
+    def _elargir_par_le_code(self, tour: Tour, conversation: list[dict]) -> None:
+        """Q41 : après une recherche vide, le LLM a voulu répondre sans l'appel élargi conseillé. Le code le fait
+        lui-même (surface retirée, lieu gardé), puis le LLM rédige avec ces résultats au tour suivant."""
+        arguments, tour.a_elargir, tour.elargi_par_code = tour.a_elargir, None, True
+        conversation.append({"role": "assistant", "content": "", "tool_calls": [
+            {"function": {"name": "search_zones", "arguments": arguments}}]})
+        contenu = self._executer("search_zones", dict(arguments), tour)
+        conversation.append({"role": "tool", "tool_name": "search_zones", "content": (
+            "Recherche élargie par le code (ta première recherche n'a rien donné). " + contenu +
+            "\nRédige maintenant ta réponse avec ces zones, en disant ce qui diffère de la demande du visiteur.")})
+
+    @staticmethod
+    def _appel_elargi(arguments: dict) -> dict | None:
+        """L'appel plus large après une recherche vide à plusieurs critères, dans l'ordre du plan par règles."""
+        criteres = {k: v for k, v in arguments.items() if k in CRITERES and v is not None}
+        if len(criteres) < 2:
+            return None
+        retire = next(k for k in ("min_area_m2", "activity", "governorate", "near") if k in criteres)
+        return {**{k: v for k, v in criteres.items() if k != retire}, "limit": arguments.get("limit", 5)}
 
     @staticmethod
     def _conseil_elargir(arguments: dict) -> str:
@@ -248,11 +279,9 @@ class Afifa:
         au banc du 27/11, avec deux appels proposés, le 14B ne faisait que le moins utile (3000 m² partout,
         sans Sfax) et présentait Gabès comme « la plus proche ».
         """
-        criteres = {k: v for k, v in arguments.items() if k in CRITERES and v is not None}
-        if len(criteres) < 2:
+        large = Afifa._appel_elargi(arguments)
+        if large is None:
             return ""
-        retire = next(k for k in ("min_area_m2", "activity", "governorate", "near") if k in criteres)
-        large = {**{k: v for k, v in criteres.items() if k != retire}, "limit": arguments.get("limit", 5)}
         lieu = large.get("governorate") or large.get("near")
         presente = f"les zones de {lieu} les plus proches du besoin" if lieu else "les zones les plus proches du besoin"
         return (f" Avant de répondre, appelle search_zones({json.dumps(large, ensure_ascii=False)}), "
