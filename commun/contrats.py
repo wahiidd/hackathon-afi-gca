@@ -80,7 +80,9 @@ class Citation(BaseModel):
     verifie: bool | None = None
     origine: str                                          # « passage:<id> » ou « outil:<nom>:<source_id> »
     source_a_jour: bool = True                            # False : la source est en panne ou périmée (/freshness)
-    rang: int | None = None                               # Afif (A-BF03) : rang de la source, rempli plus tard
+    rang: int | None = None                               # Afif (A-BF03) : rang de la source (legal.texts.rank)
+    article: str | None = None                            # A-BF02 : article cité
+    version: str | None = None                            # A-BF02 : version du texte applicable
 
     def mention(self) -> str | None:
         """« à vérifier sur l'original » si la source est marquée non vérifiée, sinon rien."""
@@ -111,6 +113,27 @@ class Fait(BaseModel):
     source_id: str
     date: datetime | None = None
     verifie: bool | None = None
+
+
+# ---------------------------------------------------------------- une réponse d'agent et son contrôle (B03)
+
+class ReponseAgent(BaseModel):
+    """Ce qu'un agent s'apprête à envoyer : texte final (étiquettes déjà remplies), faits, citations, notes."""
+    texte: str
+    faits: list[Fait] = []
+    citations: list[Citation] = []
+    notes: list[str] = []                                 # notes des outils, transmises à l'utilisateur
+    source: str = "llm"                                   # llm | llm_secours | sans_ia | base_connaissances
+
+
+class Verification(BaseModel):
+    """Le verdict du vérificateur : la réponse ne sort que si ok est vrai (D-BNF1)."""
+    ok: bool
+    chiffres_controles: int = 0
+    chiffres_rejetes: list[str] = []
+    balises_rejetees: list[str] = []
+    ecriture_ok: bool = True
+    motifs: list[str] = []
 
 
 # ---------------------------------------------------------------- état des sources et contrôles
