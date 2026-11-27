@@ -90,6 +90,7 @@ class LLM(_Strict):
     keep_alive: str = "30m"
     principal: ModeleLLM
     secours: ModeleLLM
+    candidats_banc: list[str] = []              # modèles comparés par outils/banc_llm.py (Q20)
 
     @field_validator("url")
     @classmethod
@@ -131,7 +132,7 @@ class Moteurs(_Strict):
     def noms_de_modeles(self) -> set[str]:
         """Tous les noms de modèles et de voix cités dans la configuration."""
         noms = {self.llm.principal.modele, self.llm.secours.modele, self.embeddings.modele,
-                self.reconnaissance.defaut.modele}
+                self.reconnaissance.defaut.modele, *self.llm.candidats_banc}
         noms |= {m.modele for m in self.reconnaissance.par_langue.values()}
         noms |= set(self.synthese.voix.values())
         return noms

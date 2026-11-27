@@ -8,6 +8,9 @@ llm:
   url: http://127.0.0.1:11434
   budget_s: 25              # temps total pour un appel au LLM, secours compris (D-BNF2 : 35 s pour toute la réponse)
   keep_alive: 30m           # garder le modèle en mémoire : évite un rechargement de plusieurs secondes
+  candidats_banc:           # comparés par outils/banc_llm.py pour trancher Q20 (avec les réglages du principal)
+    - qwen3:14b
+    - qwen3:4b
   principal:
     modele: qwen3:8b        # Q20 : 8B par défaut
     reflexion: false        # Q20 : mode réflexion coupé (réserve : risque R16)

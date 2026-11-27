@@ -58,6 +58,16 @@ NOMS_LANGUES = {"fr": "français", "en": "anglais", "ar": "arabe standard", "tn"
                 "ly": "libyen", "de": "allemand", "tr": "turc"}
 
 
+def conversation_initiale(requete: RequeteChat, langue: LangueDetectee) -> list[dict]:
+    """La consigne (préfixe fixe, pour le cache de contexte d'Ollama), l'historique et le message du visiteur."""
+    nom = NOMS_LANGUES[langue.code]
+    ecriture = {"arabe": "en lettres arabes", "arabizi": "en arabizi (lettres latines et chiffres)",
+                "latine": "en lettres latines"}[langue.ecriture]
+    systeme = f"{CONSIGNE}\nLe visiteur écrit en {nom}, {ecriture} : réponds de la même façon."
+    historique = [m.model_dump() for m in requete.history]
+    return [{"role": "system", "content": systeme}, *historique, {"role": "user", "content": requete.message}]
+
+
 @dataclass
 class Tour:
     """L'état d'un tour de conversation (un message du visiteur)."""
@@ -70,6 +80,9 @@ class Tour:
     choix: list[str] = field(default_factory=list)
     criteres: dict[str, Any] = field(default_factory=dict)
     outils_appeles: list[str] = field(default_factory=list)
+    appels: list[tuple[str, dict]] = field(default_factory=list)      # (outil, arguments après la garde)
+    rejets: list[list[str]] = field(default_factory=list)             # raisons de chaque rejet (Q29, mesures)
+    repli_apres_rejet: bool = False
     orienter: bool = False
     panne_plateforme: bool = False
     elargi: bool = False
@@ -105,14 +118,19 @@ class Afifa:
     # -------------------------------------------------- le tour complet
 
     def repondre(self, requete: RequeteChat) -> ReponseChat:
+        return self.repondre_et_tracer(requete)[0]
+
+    def repondre_et_tracer(self, requete: RequeteChat) -> tuple[ReponseChat, Tour]:
+        """La réponse, et l'état du tour (appels, rejets) pour les mesures (outils/mesurer.py)."""
         debut = self._horloge()
         tour = Tour(requete=requete, langue=detecter(requete.message, requete.lang),
                     echeance=self.passerelle.fin_du_tour())
         try:
-            return self._repondre(tour, debut)
+            return self._repondre(tour, debut), tour
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
-            return self._reponse(tour, debut, self._texte_secours(tour), "sans_ia", VerificationReponse(ok=True))
+            return self._reponse(tour, debut, self._texte_secours(tour), "sans_ia",
+                                 VerificationReponse(ok=True)), tour
 
     def _repondre(self, tour: Tour, debut: float) -> ReponseChat:
         conversation = self._conversation(tour)
@@ -126,6 +144,7 @@ class Afifa:
         motifs = self._controler(gabarit, tour) if gabarit is not None else ["aucune rédaction"]
         if motifs:
             if gabarit is not None:
+                tour.rejets.append(motifs)
                 conversation += [{"role": "assistant", "content": gabarit},
                                  {"role": "user", "content": CORRECTION_CONTROLE.format(
                                      motifs="\n".join(f"- {m}" for m in motifs))}]
@@ -133,7 +152,9 @@ class Afifa:
                                              valider=lambda g: self._controler(g, tour),
                                              essais=1 if gabarit is not None else 2, echeance=tour.echeance)
             tour.durees["llm"] += sortie.duree_ms
+            tour.rejets += sortie.rejets
             if sortie.source == "sans_ia":
+                tour.repli_apres_rejet = bool(tour.rejets)
                 return self._sortie_sans_ia(tour, debut)
             gabarit, source = sortie.texte, sortie.source
 
@@ -142,14 +163,9 @@ class Afifa:
 
     # -------------------------------------------------- nœud 4 : l'agent à outils
 
-    def _conversation(self, tour: Tour) -> list[dict]:
-        langue = NOMS_LANGUES[tour.langue.code]
-        ecriture = {"arabe": "en lettres arabes", "arabizi": "en arabizi (lettres latines et chiffres)",
-                    "latine": "en lettres latines"}[tour.langue.ecriture]
-        systeme = f"{CONSIGNE}\nLe visiteur écrit en {langue}, {ecriture} : réponds de la même façon."
-        historique = [m.model_dump() for m in tour.requete.history]
-        return [{"role": "system", "content": systeme}, *historique,
-                {"role": "user", "content": tour.requete.message}]
+    @staticmethod
+    def _conversation(tour: Tour) -> list[dict]:
+        return conversation_initiale(tour.requete, tour.langue)
 
     def _agent_a_outils(self, tour: Tour, conversation: list[dict]) -> tuple[str | None, str]:
         """Les tours d'outils. Rend (gabarit du LLM ou None, source)."""
@@ -192,6 +208,7 @@ class Afifa:
     def _executer(self, nom: str, arguments: dict, tour: Tour) -> str:
         """Exécute un appel ; rend ce que le LLM en reçoit : des faits étiquetés, ou l'erreur à corriger."""
         tour.outils_appeles.append(nom)
+        tour.appels.append((nom, dict(arguments)))
         if nom == "orienter_vers_afi":
             tour.orienter = True
             return ("Noté : le code ajoutera le contact officiel de l'AFI à ta réponse. Dis simplement que tu ne "

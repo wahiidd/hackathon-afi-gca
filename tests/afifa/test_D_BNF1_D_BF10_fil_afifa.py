@@ -119,3 +119,11 @@ def test_le_secours_prend_le_relais_si_le_principal_tombe(fabriquer):
                                                                texte("Voici une zone à Sfax.")]})
     reponse = afifa.repondre(_requete("Un terrain à Sfax"))
     assert reponse.source == "llm_secours" and reponse.verification.ok
+
+
+def test_les_choix_en_double_sont_retires(fabriquer):
+    afifa, _ = fabriquer({PRINCIPAL: [
+        outils([("poser_question_a_choix", {"question": "?", "choix": ["Sardine", "Sardine", "Conserverie"]})]),
+        texte("Quelle est votre activité ?")]})
+    reponse = afifa.repondre(_requete("Un terrain à Sfax"))
+    assert reponse.message.count("[[CHOIX:Sardine]]") == 1 and "[[CHOIX:Conserverie]]" in reponse.message

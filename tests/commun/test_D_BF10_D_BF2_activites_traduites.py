@@ -80,3 +80,11 @@ def test_le_vocabulaire_se_lit_dans_la_base_en_lecture_seule():
         pytest.skip(f"base de la plateforme injoignable : {type(e).__name__}")
     huilerie = next(a for a in vocabulaire.activites if a.code == "oil_mill")
     assert "معصرة زيتون" in huilerie.libelles and "huilerie" in huilerie.libelles
+
+
+def test_une_activite_inconnue_du_vocabulaire_est_retiree_avec_une_precision(vocabulaire):
+    """Mesure B07 : « projet sardine » est bien dit, mais aucune activité de la plateforme ne correspond ;
+    la plateforme répondrait « unknown activity ». Décision Q31 : retirer ET demander une précision."""
+    appel, notes, precisions = _garder("3andi projet sardine, n7eb terrain f Sfax", "projet sardine", vocabulaire,
+                                       langue="tn")
+    assert appel.arguments == {} and precisions == ["activity"]

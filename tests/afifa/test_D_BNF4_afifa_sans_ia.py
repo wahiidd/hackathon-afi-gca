@@ -44,3 +44,22 @@ def test_sans_llm_et_sans_critere_le_message_poli_et_le_contact(fabriquer):
     reponse = afifa.repondre(_requete("Bonjour"))
     assert reponse.source == "sans_ia" and reponse.verification.ok
     assert CONFIG.afifa.contact_afi.texte in reponse.message
+
+
+def test_apres_deux_rejets_la_reponse_du_code_reprend_le_detail_d_une_zone(fabriquer):
+    from commun.llm.factice import outils, texte
+    principal = CONFIG.moteurs.llm.principal.modele
+    afifa, _ = fabriquer({principal: [outils([("zone_details", {"code_zone": "931208"})]), texte("Prix : 99 DT.")]})
+    reponse = afifa.repondre(_requete("Donne-moi le détail de la zone 931208"))
+    assert reponse.source == "sans_ia" and reponse.verification.ok, reponse.verification.rejets
+    assert "[[ZONE:931208:" in reponse.message and "100 DT/m²" in reponse.message
+
+
+def test_apres_deux_rejets_la_reponse_du_code_reprend_le_change(fabriquer):
+    from commun.llm.factice import outils, texte
+    principal = CONFIG.moteurs.llm.principal.modele
+    afifa, _ = fabriquer({principal: [outils([("exchange_rate", {"currency": "EUR", "amount_tnd": 100000})]),
+                                      texte("Environ 30 000 EUR.")]})
+    reponse = afifa.repondre(_requete("Combien font 100000 dinars en euros ?"))
+    assert reponse.source == "sans_ia" and reponse.verification.ok, reponse.verification.rejets
+    assert "29" in reponse.message and "EUR" in reponse.message
