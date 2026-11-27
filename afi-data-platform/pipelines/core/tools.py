@@ -142,13 +142,14 @@ def zone_details(code_zone):
         cur.execute("""SELECT label_fr, label_ar, value_text FROM territory.amenities WHERE code_zone = %s
                        ORDER BY id""", (zone["code_zone"],))
         amenities = cur.fetchall()
-        cur.execute("""SELECT DISTINCT ON (category) category, name, distance_km, origin, source_id FROM territory.services
+        cur.execute("""SELECT DISTINCT ON (category) category, name, distance_km, origin, source_id,
+                              ST_Y(location) AS lat, ST_X(location) AS lon FROM territory.services
                        WHERE code_zone = %s ORDER BY category, distance_km NULLS LAST""", (zone["code_zone"],))
         services = cur.fetchall()
         cur.execute("""SELECT code, label, period, value, unit, derived, note FROM territory.region_indicators_latest
                        WHERE gouv_id = %s ORDER BY code""", (zone["gouv_id"],))
         region = cur.fetchall()
-        cur.execute("""SELECT id, kind, summary, verified FROM legal.rules WHERE scope = %s ORDER BY kind, id""",
+        cur.execute("""SELECT id, kind, summary, verified, params FROM legal.rules WHERE scope = %s ORDER BY kind, id""",
                     ("zone:" + zone["code_zone"],))
         rules = cur.fetchall()
         procedure = None
@@ -725,10 +726,82 @@ def parse_args(name, items):
     return args
 
 
+def zone_lots_geojson(code_zone):
+    """Plot outlines of one zone as GeoJSON for the map: number, area, availability. Never the owner."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT s.lot_num, COALESCE(l.area_lotted_m2, s.area_m2) AS area_m2,
+                              COALESCE(l.available, false) AS available, l.project_sector,
+                              ST_AsGeoJSON(s.geom, 6)::json AS geometry
+                       FROM territory.lot_shapes s
+                       LEFT JOIN territory.public_lots l USING (code_zone, lot_num)
+                       WHERE s.code_zone = %s""", (str(code_zone),))
+        rows = cur.fetchall()
+        features = [{"type": "Feature", "geometry": r.pop("geometry"), "properties": r} for r in rows]
+        return _out(cur, "zone_lots_geojson", {"type": "FeatureCollection", "features": features},
+                    ["afi_dump"], [AVAILABLE_NOTE, None if rows else "no plot outlines for this zone"])
+
+
+AUCTION_NOTE = ("auction amounts and dates are those AFI publishes on its public map (carte.afi.nat.tn/encheres): "
+                "quote them with the refresh date, never as a promise")
+_AUCTION_COLS = """a.lot_id, a.auction_id, a.code_zone, a.lot_num, a.zone_name_fr, a.zone_name_ar, a.governorate_fr, a.governorate_ar, a.area_m2,
+                   a.opening_price_m2, a.reserve_price, a.deposit, a.total_amount, a.start_date, a.end_date,
+                   a.deposit_deadline, a.bid_opening_date, a.status, a.status_display"""
+
+
+def auctions(status=None, governorate=None, code_zone=None, limit=300):
+    """AFI public auctions: lot, reserve price, deposit, dates and status as AFI publishes them, with the lot's centre
+    (for a map link or a satellite thumbnail). status = a_venir | en_cours | terminee | annulee."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(f"""SELECT {_AUCTION_COLS}, ST_Y(s.centroid) AS lat, ST_X(s.centroid) AS lon
+                        FROM territory.auctions a
+                        LEFT JOIN LATERAL (SELECT centroid FROM territory.lot_shapes x
+                                           WHERE x.code_zone = a.code_zone AND x.lot_num = a.lot_num LIMIT 1) s ON true
+                        WHERE (%(st)s::text IS NULL OR a.status_display = %(st)s)
+                          AND (%(g)s::text IS NULL OR a.governorate_fr ILIKE %(g)s)
+                          AND (%(z)s::text IS NULL OR a.code_zone = %(z)s)
+                        ORDER BY a.start_date DESC NULLS LAST, a.code_zone, a.lot_num
+                        LIMIT %(lim)s""",
+                    {"st": status, "g": governorate, "z": str(code_zone) if code_zone else None, "lim": int(limit)})
+        return _out(cur, "auctions", cur.fetchall(), ["afi_auctions"], [AUCTION_NOTE])
+
+
+def lot_details(code_zone, lot_num):
+    """One plot for the lot sheet: area, availability, neighbours' sector, indicative price (zone price x area),
+    centre, the zone's rules in short, and the auction if the plot is for sale by auction. Never the owner."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT l.lot_id, l.code_zone, l.lot_num, l.area_lotted_m2, l.available, l.project_sector,
+                              z.name_fr AS zone_name_fr, z.price_m2, z.regional_dev, z.has_zone_spec,
+                              ST_Y(s.centroid) AS lat, ST_X(s.centroid) AS lon, s.area_m2 AS shape_area_m2
+                       FROM territory.public_lots l
+                       JOIN territory.public_zones z USING (code_zone)
+                       LEFT JOIN territory.lot_shapes s ON s.code_zone = l.code_zone AND s.lot_num = l.lot_num
+                       WHERE l.code_zone = %s AND l.lot_num = %s LIMIT 1""", (str(code_zone), str(lot_num)))
+        lot = cur.fetchone()
+        if not lot:
+            raise LookupError(f"unknown plot: {code_zone} / {lot_num}")
+        area = lot["area_lotted_m2"] or lot["shape_area_m2"]
+        lot["indicative_price_tnd"] = (float(lot["price_m2"]) * float(area)) if lot["price_m2"] and area else None
+        cur.execute("""SELECT kind, summary, verified, params FROM legal.rules
+                       WHERE scope = %s AND kind IN ('zone_ban', 'zone_obligation', 'zone_urbanism') ORDER BY kind, id""",
+                    ("zone:" + lot["code_zone"],))
+        rules = cur.fetchall()
+        cur.execute(f"SELECT {_AUCTION_COLS} FROM territory.auctions a WHERE a.code_zone = %s AND a.lot_num = %s "
+                    "ORDER BY a.start_date DESC NULLS LAST LIMIT 1", (lot["code_zone"], lot["lot_num"]))
+        auction = cur.fetchone()
+        return _out(cur, "lot_details", {"lot": lot, "rules": rules, "auction": auction},
+                    ["afi_dump", "zone_specs", "afi_auctions"],
+                    [AVAILABLE_NOTE,
+                     "indicative_price_tnd = zone price per m2 x plot area: an order of magnitude, not AFI's price"
+                     if lot["indicative_price_tnd"] else "no zone price on hand: price unknown",
+                     None if lot["has_zone_spec"] else "no zone spec on hand: activity bans and deadlines unknown",
+                     AUCTION_NOTE if auction else None,
+                     "neighbours are shown by sector only (project_sector); owners are never available"])
+
+
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
                                  procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
-                                 onmp_watch, deadline, deadline_rules)}
+                                 onmp_watch, deadline, deadline_rules, zone_lots_geojson, auctions, lot_details)}
 AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
-                         "jort_watch", "deadline", "deadline_rules"],
+                         "jort_watch", "deadline", "deadline_rules", "zone_lots_geojson", "auctions", "lot_details"],
                "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
                         "onmp_watch", "deadline", "deadline_rules"]}

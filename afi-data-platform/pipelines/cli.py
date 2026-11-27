@@ -4,6 +4,7 @@
   python -m pipelines.cli migrate            apply db/migrations/*.sql + role passwords
   python -m pipelines.cli run <source_id>    run one source now
   python -m pipelines.cli run-static         doctor, then load every static source in order (stops at the first failure)
+  python -m pipelines.cli seed-inventory     seed database with 50 zones, 326 lots and amenities from inventory
   python -m pipelines.cli event <id> '{json}'  fire an event source with a payload
   python -m pipelines.cli freshness          show meta.freshness
   python -m pipelines.cli score <activity> [place]  inputs for the compatibility score
@@ -115,6 +116,10 @@ def main(argv):
             if run(s)["status"] != "success":
                 print(f"\nrun-static stopped at '{s}': later sources depend on it. Fix it, then run-static again.")
                 return 1
+        return 0
+    elif cmd == "seed-inventory":
+        from .sources.seed_from_angular import seed
+        seed()
         return 0
     elif cmd == "event":
         payload = json.loads(argv[2]) if len(argv) > 2 else {}

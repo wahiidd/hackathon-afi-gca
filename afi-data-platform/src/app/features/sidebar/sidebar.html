@@ -1,0 +1,11 @@
+<aside class="sidebar" [attr.aria-label]="i18n.tr('Filtres et navigation')">
+  @if (ui.tab() === 'zones') {
+    @if (filters.selected(); as zone) {
+      <app-zone-details [record]="zone" />
+    } @else {
+      <app-search-panel />
+    }
+  } @else {
+    <app-favorites-panel />
+  }
+</aside>

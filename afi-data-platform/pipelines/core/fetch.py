@@ -80,6 +80,21 @@ def get(url, timeout=20):
     return r.text.replace("\x00", "")                                        # PostgreSQL text cannot hold NUL
 
 
+def get_json(url, timeout=30):
+    """Public JSON feed (same politeness rules as get: robots.txt, 1 request/s, our User-Agent)."""
+    if not allowed(url):
+        raise PermissionError(f"robots.txt disallows {url}")
+    wait = 1.0 - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last[0] = time.time()
+    r = requests.get(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=timeout, verify=_verify(url))
+    r.raise_for_status()
+    if "json" not in r.headers.get("Content-Type", ""):
+        raise ValueError(f"not a JSON feed ({r.headers.get('Content-Type', '?')}): {url}")
+    return r.json()
+
+
 def page_text(html):
     soup = BeautifulSoup(html, "html.parser")
     for t in soup(["script", "style", "noscript", "nav", "footer", "header", "form"]):

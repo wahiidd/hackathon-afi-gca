@@ -1,0 +1,86 @@
+<header class="site-header">
+  <div class="site-banner">
+    <img src="images/entete-carte-fr.webp" width="1918" height="173" [attr.alt]="i18n.tr('AFI — Carte interactive : découvrez les zones industrielles en Tunisie — République Tunisienne, Ministère de l’Industrie, des Mines et de l’Énergie')" class="banner-img" />
+  </div>
+
+  <nav class="site-nav" [attr.aria-label]="i18n.tr('Navigation principale')">
+    <div class="nav-left">
+      @if (filters.selected() || ui.tab() === 'favorites' || ui.tab() === 'auctions' || ui.tab() === 'dalila') {
+        <button class="nav-back-btn" type="button" (click)="goBack()">
+          <svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>{{ i18n.tr('Retour') }}</span>
+        </button>
+        <span class="nav-divider">|</span>
+      }
+      <button class="nav-home-btn" type="button" (click)="goHome()">
+        <svg class="home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
+        <span>{{ i18n.t('home') }}</span>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <button class="nav-auctions-btn" [class.is-active]="ui.tab() === 'auctions'" type="button" (click)="showAuctions()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 4 4M5 21l6-6m-2-2 8-8 4 4-8 8zm-3-7 5 5m-8 3 3-3 5 5-3 3z"/></svg>
+        <span>{{ i18n.t('auctions') }}</span>
+      </button>
+
+      <button class="nav-favorites-round" [class.is-active]="ui.tab() === 'favorites'" type="button" [attr.aria-label]="i18n.t('tabFavorites')" (click)="showFavorites()">
+        <svg viewBox="0 0 24 24" [attr.fill]="ui.tab() === 'favorites' ? '#dc2626' : 'none'" [attr.stroke]="ui.tab() === 'favorites' ? '#dc2626' : 'currentColor'" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
+        @if (favorites.codes().length) {
+          <span class="nav-fav-badge">{{ favorites.codes().length }}</span>
+        }
+      </button>
+
+      <!-- Custom Styled Language Dropdown (matches filter style) -->
+      <div class="nav-lang-picker-custom" (click)="$event.stopPropagation()">
+        <button
+          class="lang-trigger-btn"
+          [class.is-open]="langOpen()"
+          type="button"
+          [attr.aria-label]="i18n.tr('Sélectionner la langue')"
+          (click)="toggleLang($event)"
+        >
+          <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+          </svg>
+          <span class="lang-text">{{ i18n.lang().toUpperCase() }}</span>
+          <svg class="chevron-icon" [class.is-open]="langOpen()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+
+        @if (langOpen()) {
+          <div class="lang-dropdown-menu">
+            <div
+              class="lang-option-row"
+              [class.is-selected]="i18n.lang() === 'fr'"
+              (click)="selectLang('fr', $event)"
+            >
+              <span>FR</span>
+            </div>
+            <div
+              class="lang-option-row"
+              [class.is-selected]="i18n.lang() === 'ar'"
+              (click)="selectLang('ar', $event)"
+            >
+              <span>العربية</span>
+            </div>
+            <div
+              class="lang-option-row"
+              [class.is-selected]="i18n.lang() === 'en'"
+              (click)="selectLang('en', $event)"
+            >
+              <span>EN</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <a class="nav-login-link" href="https://carte.afi.nat.tn/" target="_blank" rel="noopener noreferrer">
+        <svg class="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg>
+        <span>{{ i18n.t('login') }}</span>
+      </a>
+    </div>
+  </nav>
+</header>

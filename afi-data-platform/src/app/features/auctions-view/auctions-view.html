@@ -1,0 +1,506 @@
+<div class="auctions-container">
+  <!-- Left Filter Sidebar (matches screenshots 1, 4, 5, 6, 7) -->
+  <aside class="auctions-sidebar" [attr.aria-label]="i18n.tr('Filtres des enchères')">
+    <div class="auctions-filter-card">
+      <h2 class="auctions-filter-title">{{ i18n.tr('Filtres') }}</h2>
+
+      <!-- Search Lot input -->
+      <div class="auction-input-wrap">
+        <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          type="text"
+          class="auction-search-input"
+          [attr.placeholder]="i18n.tr('Rechercher un lot...')"
+          [value]="auctions.searchTerm()"
+          (input)="auctions.searchTerm.set($any($event.target).value)"
+        />
+      </div>
+
+      <!-- Gouvernorat Dropdown (screenshot 6) -->
+      <div class="custom-select-container">
+        <button
+          class="custom-select-trigger"
+          [class.is-open]="govOpen()"
+          (click)="toggleGov($event)"
+          type="button"
+          [attr.aria-label]="i18n.tr('Gouvernorat')"
+        >
+          <div class="trigger-left">
+            <div class="field-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 21s-6-5.33-6-10a6 6 0 0 1 12 0c0 4.67-6 10-6 10z"/>
+                <circle cx="12" cy="11" r="2.5"/>
+              </svg>
+            </div>
+            <span class="trigger-text">{{ auctions.selectedGov() || i18n.tr('Gouvernorat') }}</span>
+          </div>
+          <span class="trigger-arrow">{{ govOpen() ? '▲' : '▼' }}</span>
+        </button>
+
+        @if (govOpen()) {
+          <div class="custom-dropdown-panel" (click)="$event.stopPropagation()">
+            <div class="dropdown-search-box">
+              <input
+                type="text"
+                class="dropdown-search-field"
+                [value]="govSearch()"
+                (input)="govSearch.set($any($event.target).value)"
+                placeholder=""
+              />
+            </div>
+            <div class="dropdown-options-scroll">
+              <div
+                class="dropdown-option-row"
+                [class.is-selected]="!auctions.selectedGov()"
+                (click)="selectGov('', $event)"
+              >
+                <span>{{ i18n.tr('Gouvernorat') }}</span>
+              </div>
+              @for (g of filteredGovList(); track g) {
+                <div
+                  class="dropdown-option-row"
+                  [class.is-selected]="g === auctions.selectedGov()"
+                  (click)="selectGov(g, $event)"
+                >
+                  <span>{{ g }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Toutes les zones Dropdown (screenshot 7) -->
+      <div class="custom-select-container">
+        <button
+          class="custom-select-trigger"
+          [class.is-open]="zoneOpen()"
+          (click)="toggleZone($event)"
+          type="button"
+          [attr.aria-label]="i18n.tr('Toutes les zones')"
+        >
+          <div class="trigger-left">
+            <div class="field-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 21h18M3 7v14M21 7v14M9 3v4M15 3v4M4 7h16M9 11h6M9 15h6"/>
+              </svg>
+            </div>
+            <span class="trigger-text">{{ auctions.selectedZone() || i18n.tr('Toutes les zones') }}</span>
+          </div>
+          <span class="trigger-arrow">{{ zoneOpen() ? '▲' : '▼' }}</span>
+        </button>
+
+        @if (zoneOpen()) {
+          <div class="custom-dropdown-panel" (click)="$event.stopPropagation()">
+            <div class="dropdown-search-box">
+              <input
+                type="text"
+                class="dropdown-search-field"
+                [value]="zoneSearch()"
+                (input)="zoneSearch.set($any($event.target).value)"
+                placeholder=""
+              />
+            </div>
+            <div class="dropdown-options-scroll">
+              <div
+                class="dropdown-option-row"
+                [class.is-selected]="!auctions.selectedZone()"
+                (click)="selectZone('', $event)"
+              >
+                <span>{{ i18n.tr('Toutes les zones') }}</span>
+              </div>
+              @for (z of filteredZoneList(); track z) {
+                <div
+                  class="dropdown-option-row"
+                  [class.is-selected]="z === auctions.selectedZone()"
+                  (click)="selectZone(z, $event)"
+                >
+                  <span>{{ z }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Situation Section with Toggles (screenshot 5) -->
+      <div class="situation-group">
+        <div class="situation-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6"/>
+            <line x1="8" y1="12" x2="21" y2="12"/>
+            <line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/>
+            <line x1="3" y1="12" x2="3.01" y2="12"/>
+            <line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+          <span>{{ i18n.tr('Situation') }}</span>
+        </div>
+
+        <div class="situation-row">
+          <div class="situation-label">
+            <span class="dot-status dot-programme"></span>
+            <span>{{ i18n.tr('Programmé') }}</span>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [checked]="auctions.filterProgramme()"
+              (change)="auctions.filterProgramme.set($any($event.target).checked)"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="situation-row">
+          <div class="situation-label">
+            <span class="dot-status dot-encours"></span>
+            <span>{{ i18n.tr('En cours') }}</span>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [checked]="auctions.filterEnCours()"
+              (change)="auctions.filterEnCours.set($any($event.target).checked)"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="situation-row">
+          <div class="situation-label">
+            <span class="dot-status dot-termine"></span>
+            <span>{{ i18n.tr('Terminé') }}</span>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [checked]="auctions.filterTermine()"
+              (change)="auctions.filterTermine.set($any($event.target).checked)"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <p class="auction-source" [class.is-demo]="auctions.source() === 'demo'">
+          @switch (auctions.source()) {
+            @case ('afi') { {{ i18n.tr('Ventes publiées par l’AFI (carte.afi.nat.tn)') }}{{ auctions.asOf() ? i18n.tr(', mises à jour le ') + (auctions.asOf()! | date:'d MMM y') : '' }}{{ i18n.tr('. Montants indicatifs, non contractuels.') }} }
+            @case ('demo') { {{ i18n.tr('Données d’exemple : la plateforme de données ne répond pas.') }} }
+            @default { {{ i18n.tr('Chargement des ventes de l’AFI…') }} }
+          }
+        </p>
+      </div>
+
+      <!-- Filter Buttons -->
+      <button class="btn-auction-filter" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </svg>
+        <span>{{ i18n.tr('Filtrer') }}</span>
+      </button>
+
+      <button class="btn-auction-reset" type="button" (click)="auctions.resetFilters()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>{{ i18n.tr('Réinitialiser') }}</span>
+      </button>
+
+      <!-- Bottom Card: Voir sur la carte (screenshot 5) -->
+      <button class="card-goto-map" type="button" (click)="goToMap()">
+        <div class="goto-map-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+            <line x1="8" y1="2" x2="8" y2="18"/>
+            <line x1="16" y1="6" x2="16" y2="22"/>
+          </svg>
+        </div>
+        <div class="goto-map-text">
+          <strong>{{ i18n.tr('Voir sur la carte') }}</strong>
+          <small>{{ i18n.tr('Tous les lots sur la carte interactive') }}</small>
+        </div>
+        <svg class="goto-map-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Main Lots Content Area (matches screenshots 1, 2, 3, 4, 8, 9) -->
+  <main class="auctions-main-content">
+    <!-- Top toolbar -->
+    <div class="auctions-top-bar">
+      <h3 class="auctions-count-title">{{ auctions.filteredLots().length }} {{ i18n.tr('lots trouvés') }}</h3>
+
+      <div class="auctions-toolbar-controls">
+        <!-- Display Columns Dropdown (screenshot 3) -->
+        <div class="toolbar-ctrl-group">
+          <span class="ctrl-caption">{{ i18n.tr('Affichage :') }}</span>
+          <div class="custom-select-container dropdown-inline" (click)="$event.stopPropagation()">
+            <button class="inline-select-trigger" type="button" (click)="toggleCols($event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              <span>{{ auctions.displayCols() }} {{ i18n.tr('par ligne') }}</span>
+              <span class="trigger-arrow">{{ colsOpen() ? '▲' : '▼' }}</span>
+            </button>
+            @if (colsOpen()) {
+              <div class="inline-dropdown-menu">
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.displayCols() === 3" (click)="setDisplayCols(3, $event)">{{ i18n.tr('3 par ligne') }}</div>
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.displayCols() === 4" (click)="setDisplayCols(4, $event)">{{ i18n.tr('4 par ligne') }}</div>
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.displayCols() === 6" (click)="setDisplayCols(6, $event)">{{ i18n.tr('6 par ligne') }}</div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Sort By Dropdown (screenshot 2) -->
+        <div class="toolbar-ctrl-group">
+          <span class="ctrl-caption">{{ i18n.tr('Trier par :') }}</span>
+          <div class="custom-select-container dropdown-inline" (click)="$event.stopPropagation()">
+            <button class="inline-select-trigger" type="button" (click)="toggleSort($event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+              </svg>
+              <span>{{ i18n.tr(sortLabel(auctions.sortBy())) }}</span>
+              <span class="trigger-arrow">{{ sortOpen() ? '▲' : '▼' }}</span>
+            </button>
+            @if (sortOpen()) {
+              <div class="inline-dropdown-menu sort-menu">
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.sortBy() === 'recent'" (click)="setSortBy('recent', $event)">{{ i18n.tr('Plus récents') }}</div>
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.sortBy() === 'deadline'" (click)="setSortBy('deadline', $event)">{{ i18n.tr('Date limite') }}</div>
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.sortBy() === 'area_asc'" (click)="setSortBy('area_asc', $event)">{{ i18n.tr('Superficie croissante') }}</div>
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.sortBy() === 'area_desc'" (click)="setSortBy('area_desc', $event)">{{ i18n.tr('Superficie décroissante') }}</div>
+                <div class="inline-dropdown-item" [class.is-selected]="auctions.sortBy() === 'price_asc'" (click)="setSortBy('price_asc', $event)">{{ i18n.tr('Mise à prix croissante') }}</div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- View Mode Buttons (screenshot 1 & 8) -->
+        <div class="view-toggle-buttons">
+          <button
+            class="view-toggle-btn"
+            [class.is-active]="auctions.viewMode() === 'list'"
+            type="button"
+            [attr.aria-label]="i18n.tr('Vue liste')"
+            (click)="auctions.viewMode.set('list')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="8" y1="6" x2="21" y2="6"/>
+              <line x1="8" y1="12" x2="21" y2="12"/>
+              <line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/>
+              <line x1="3" y1="12" x2="3.01" y2="12"/>
+              <line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+          </button>
+          <button
+            class="view-toggle-btn"
+            [class.is-active]="auctions.viewMode() === 'grid'"
+            type="button"
+            [attr.aria-label]="i18n.tr('Vue grille')"
+            (click)="auctions.viewMode.set('grid')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid View Mode (screenshots 1, 4) -->
+    @if (auctions.viewMode() === 'grid') {
+      <div
+        class="auction-lots-grid"
+        [class.cols-3]="auctions.displayCols() === 3"
+        [class.cols-4]="auctions.displayCols() === 4"
+        [class.cols-6]="auctions.displayCols() === 6"
+      >
+        @for (lot of auctions.filteredLots(); track lot.id) {
+          <article class="lot-card-item">
+            <!-- Image / Media Container -->
+            <div class="lot-card-media">
+              @if (lot.photoUrl) {
+                <img [src]="lot.photoUrl" [alt]="lot.zoneName" class="lot-photo" loading="lazy" />
+              } @else {
+                <div class="lot-no-photo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                    <line x1="2" y1="2" x2="22" y2="22" stroke-width="1.5"/>
+                  </svg>
+                  <span>{{ i18n.tr('Aucune photo') }}</span>
+                </div>
+              }
+
+              <!-- Favorite Heart Button -->
+              <button
+                class="lot-fav-button"
+                [class.is-fav]="auctions.isFavorite(lot.id)"
+                type="button"
+                [attr.aria-label]="i18n.tr('Ajouter aux favoris')"
+                (click)="toggleFavorite(lot, $event)"
+              >
+                <svg viewBox="0 0 24 24" [attr.fill]="auctions.isFavorite(lot.id) ? '#dc2626' : 'none'" [attr.stroke]="auctions.isFavorite(lot.id) ? '#dc2626' : 'currentColor'" stroke-width="2">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+                </svg>
+              </button>
+
+              <!-- Area Badge (bottom left of image) -->
+              <div class="lot-badge-area">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                </svg>
+                <span>{{ formatArea(lot.areaM2) }}</span>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="lot-card-body">
+              <div class="lot-zone-row">
+                <span class="lot-zone-label" title="{{ lot.zoneName }} ({{ lot.governorate }})">
+                  {{ i18n.tr('Zone :') }} <strong>{{ lot.zoneName }}</strong> <span class="lot-gov-tag">({{ lot.governorate }})</span>
+                </span>
+                <span
+                  class="lot-status-badge"
+                  [class.status-programme]="lot.status === 'Programmé'"
+                  [class.status-encours]="lot.status === 'En cours'"
+                  [class.status-termine]="lot.status === 'Terminé' || lot.status === 'Annulé'"
+                >
+                  {{ i18n.tr(lot.status) }}
+                </span>
+              </div>
+
+              <div class="lot-number-row">
+                <span class="lot-number-label">
+                  {{ i18n.tr('Lot n° :') }} <strong>{{ lot.lotNum }}</strong>
+                </span>
+                <button
+                  class="btn-locate-lot"
+                  type="button"
+                  [attr.title]="i18n.tr('Localiser sur la carte')"
+                  (click)="locateLotOnMap(lot, $event)"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 0 1 12 0c0 4.67-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    <!-- List View Mode (screenshots 8, 9) -->
+    @if (auctions.viewMode() === 'list') {
+      <div class="auction-lots-list">
+        @for (lot of auctions.filteredLots(); track lot.id) {
+          <article class="lot-list-item">
+            <!-- Left Thumbnail -->
+            <div class="lot-list-media">
+              @if (lot.photoUrl) {
+                <img [src]="lot.photoUrl" [alt]="lot.zoneName" class="lot-photo" loading="lazy" />
+              } @else {
+                <div class="lot-no-photo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                    <line x1="2" y1="2" x2="22" y2="22" stroke-width="1.5"/>
+                  </svg>
+                  <span>{{ i18n.tr('Aucune photo') }}</span>
+                </div>
+              }
+              <button
+                class="lot-fav-button"
+                [class.is-fav]="auctions.isFavorite(lot.id)"
+                type="button"
+                [attr.aria-label]="i18n.tr('Ajouter aux favoris')"
+                (click)="toggleFavorite(lot, $event)"
+              >
+                <svg viewBox="0 0 24 24" [attr.fill]="auctions.isFavorite(lot.id) ? '#dc2626' : 'none'" [attr.stroke]="auctions.isFavorite(lot.id) ? '#dc2626' : 'currentColor'" stroke-width="2">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>
+                </svg>
+              </button>
+              <div class="lot-badge-area">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                </svg>
+                <span>{{ formatArea(lot.areaM2) }}</span>
+              </div>
+            </div>
+
+            <!-- Right Details -->
+            <div class="lot-list-info">
+              <div class="list-top-row">
+                <span class="lot-zone-label">
+                  {{ i18n.tr('Zone :') }} <strong>{{ lot.zoneName }}</strong> <span class="lot-gov-tag">({{ lot.governorate }})</span>
+                </span>
+                <span
+                  class="lot-status-badge"
+                  [class.status-programme]="lot.status === 'Programmé'"
+                  [class.status-encours]="lot.status === 'En cours'"
+                  [class.status-termine]="lot.status === 'Terminé' || lot.status === 'Annulé'"
+                >
+                  {{ i18n.tr(lot.status) }}
+                </span>
+              </div>
+
+              <div class="list-stats-row">
+                <div class="stat-col">
+                  <small>{{ i18n.tr('MISE À PRIX :') }}</small>
+                  <strong>{{ lot.startingPrice ? (lot.startingPrice | number:'1.0-0') + ' ' + i18n.tr('TND') : '—' }}</strong>
+                  @if (lot.pricePerM2) { <small class="lot-sub">{{ lot.pricePerM2 | number:'1.0-0' }} {{ i18n.tr('TND/m² · garantie') }} {{ lot.deposit | number:'1.0-0' }} {{ i18n.tr('TND') }}</small> }
+                </div>
+                <div class="stat-col">
+                  <small>{{ i18n.tr('PARTICIPANT AVANT :') }}</small>
+                  <strong>{{ lot.deadlineDate || '—' }}</strong>
+                </div>
+                <div class="stat-col">
+                  <small>{{ i18n.tr('ENCHÈRE LE :') }}</small>
+                  <strong>{{ lot.auctionDate || '—' }}</strong>
+                </div>
+              </div>
+
+              <div class="list-bottom-row">
+                <span class="lot-number-label">
+                  {{ i18n.tr('Lot n° :') }} <strong>{{ lot.lotNum }}</strong>
+                </span>
+                <button
+                  class="btn-locate-lot"
+                  type="button"
+                  [attr.title]="i18n.tr('Localiser sur la carte')"
+                  (click)="locateLotOnMap(lot, $event)"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 0 1 12 0c0 4.67-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    <!-- Assistant Avatar (bottom right, same as map) -->
+    <div class="map-assistant-bubble auctions-assistant" (click)="openDalila()" [attr.title]="i18n.tr('Discuter avec Dalila, conseillère AFI')">
+      <div class="assistant-bubble-ring">
+        <img src="images/dalila-avatar.webp" [attr.alt]="i18n.tr('Assistante virtuelle Dalila')" class="assistant-img">
+      </div>
+    </div>
+  </main>
+</div>

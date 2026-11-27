@@ -1,0 +1,20 @@
+<dialog #dlg class="settings-dialog" (close)="close()">
+  <form (submit)="save($event)">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">{{ i18n.tr('PARAMÈTRES') }}</p>
+        <h2>{{ i18n.tr('Configurer MapTiler') }}</h2>
+      </div>
+      <button class="icon-button" type="button" [attr.aria-label]="i18n.tr('Fermer')" (click)="close()">×</button>
+    </div>
+    <p class="muted">{{ i18n.tr('La clé est conservée dans le stockage local de ce navigateur et utilisée pour charger le fond de carte MapTiler.') }}</p>
+    <label class="field-label" for="map-key">{{ i18n.tr('Clé API MapTiler') }}</label>
+    <input id="map-key" class="text-input" type="password" autocomplete="off" [attr.placeholder]="i18n.tr('Saisir votre clé')" required [value]="keyValue()" (input)="input($event)">
+    <p class="security-note">{{ i18n.tr('Utilisez une clé limitée au domaine de votre application dans MapTiler Cloud. Une clé utilisée dans le navigateur n’est pas un secret.') }}</p>
+    <div class="dialog-actions">
+      <button class="button button-quiet" type="button" (click)="close()">{{ i18n.tr('Annuler') }}</button>
+      <button class="button button-primary" type="submit">{{ i18n.tr('Enregistrer et afficher') }}</button>
+    </div>
+    <p class="error-message" role="alert">{{ i18n.tr(error()) }}</p>
+  </form>
+</dialog>

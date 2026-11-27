@@ -56,6 +56,8 @@ def build_app(sched=None):
     from fastapi.encoders import jsonable_encoder
 
     app = FastAPI(title="AFI data pool")
+    from fastapi.middleware.gzip import GZipMiddleware
+    app.add_middleware(GZipMiddleware, minimum_size=1000)  # réponses compressées (connexions lentes)
 
     @app.get("/freshness")
     def freshness():

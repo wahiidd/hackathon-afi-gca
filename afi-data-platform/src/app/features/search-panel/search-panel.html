@@ -1,0 +1,213 @@
+<section class="search-panel-card" id="search-panel">
+  <div class="search-panel-header">
+    <div class="search-icon-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m21 21-4.3-4.3"/>
+      </svg>
+    </div>
+    <h2 class="search-panel-title">{{ i18n.t('searchTitle') }}</h2>
+  </div>
+
+  <!-- Custom Searchable Dropdown: Gouvernorat (Matches capture 1) -->
+  <div class="custom-select-container">
+    <button
+      class="custom-select-trigger"
+      [class.is-open]="govOpen()"
+      [disabled]="!ready()"
+      (click)="toggleGov($event)"
+      type="button"
+      [attr.aria-label]="i18n.tr('Gouvernorat')"
+    >
+      <div class="trigger-left">
+        <div class="field-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 21h18M4 18h16M4 10h16M4 6l8-3 8 3M8 10v8M12 10v8M16 10v8"/>
+          </svg>
+        </div>
+        <span class="trigger-text">{{ f.governorate() || i18n.t('governorate') }}</span>
+      </div>
+      <span class="trigger-arrow">{{ govOpen() ? '▲' : '▼' }}</span>
+    </button>
+
+    @if (govOpen()) {
+      <div class="custom-dropdown-panel" (click)="$event.stopPropagation()">
+        <!-- Search input box matching capture 1 -->
+        <div class="dropdown-search-box">
+          <input
+            #govInput
+            type="text"
+            class="dropdown-search-field"
+            [value]="govSearch()"
+            (input)="govSearch.set($any($event.target).value)"
+            placeholder=""
+          />
+        </div>
+
+        <!-- Options list -->
+        <div class="dropdown-options-scroll">
+          <div
+            class="dropdown-option-row"
+            [class.is-selected]="!f.governorate()"
+            (click)="selectGov('', $event)"
+          >
+            <span>{{ i18n.t('governorate') }}</span>
+          </div>
+
+          @for (g of filteredGovernorates(); track g) {
+            <div
+              class="dropdown-option-row"
+              [class.is-selected]="g === f.governorate()"
+              (click)="selectGov(g, $event)"
+            >
+              <span>{{ g }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Custom Searchable Dropdown: Zone industrielle (Matches capture 2) -->
+  <div class="custom-select-container">
+    <button
+      class="custom-select-trigger"
+      [class.is-open]="zoneOpen()"
+      [disabled]="!ready()"
+      (click)="toggleZone($event)"
+      type="button"
+      [attr.aria-label]="i18n.tr('Zone industrielle')"
+    >
+      <div class="trigger-left">
+        <div class="field-icon-wrap pin-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 0 1 12 0c0 4.67-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.5"/>
+          </svg>
+        </div>
+        <span class="trigger-text">{{ selectedZoneName() || i18n.t('industrialZone') }}</span>
+      </div>
+      <span class="trigger-arrow">{{ zoneOpen() ? '▲' : '▼' }}</span>
+    </button>
+
+    @if (zoneOpen()) {
+      <div class="custom-dropdown-panel" (click)="$event.stopPropagation()">
+        <!-- Search input box matching capture 2 -->
+        <div class="dropdown-search-box">
+          <input
+            #zoneInput
+            type="text"
+            class="dropdown-search-field"
+            [value]="zoneSearch()"
+            (input)="zoneSearch.set($any($event.target).value)"
+            placeholder=""
+          />
+        </div>
+
+        <!-- Options list -->
+        <div class="dropdown-options-scroll">
+          <div
+            class="dropdown-option-row"
+            [class.is-selected]="!f.zone()"
+            (click)="selectZone('', $event)"
+          >
+            <span>{{ i18n.t('industrialZone') }}</span>
+          </div>
+
+          @for (z of filteredZones(); track z.code) {
+            <div
+              class="dropdown-option-row"
+              [class.is-selected]="z.code === f.zone()"
+              [class.zone-fin-0]="z.mapData.financialZone === 0"
+              [class.zone-fin-1]="z.mapData.financialZone === 1"
+              [class.zone-fin-2]="z.mapData.financialZone === 2"
+              (click)="selectZone(z.code, $event)"
+            >
+              <span>{{ z.name }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="search-actions-row">
+    <button class="btn-reset" type="button" [disabled]="!ready()" (click)="reset()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+        <path d="M3 3v5h5"/>
+      </svg>
+      <span>{{ i18n.t('reset') }}</span>
+    </button>
+    <button class="btn-filter" type="button" [disabled]="!ready()" (click)="f.apply()">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.586a1 1 0 0 1-.293.707l-6.414 6.414v6.586a1 1 0 0 1-.553.894l-4 2A1 1 0 0 1 9 22v-8.293L2.586 7.293A1 1 0 0 1 2.293 6.586V4z"/>
+      </svg>
+      <span>{{ i18n.t('filter') }}</span>
+    </button>
+  </div>
+
+  <p class="search-counter" aria-live="polite">{{ summary() }}</p>
+
+  <details class="advanced-accordion" [open]="advancedOpen()" (toggle)="advancedOpen.set($any($event.target).open)">
+    <summary class="advanced-summary">
+      <div class="advanced-icon-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
+        </svg>
+      </div>
+      <div class="advanced-labels">
+        <span class="advanced-main-title">{{ i18n.t('advanced') }}</span>
+        <span class="advanced-subtitle">{{ i18n.t('refine') }}</span>
+      </div>
+      <svg class="advanced-chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+
+    <div class="advanced-accordion-body">
+      <div class="adv-group range-group">
+        <div class="adv-label-row">
+          <span>{{ i18n.t('price') }}</span>
+          <output class="range-val">{{ f.priceLabel() }}</output>
+        </div>
+        <div class="range-inputs">
+          <input type="range" min="0" [max]="PRICE_MAX" step="5" [value]="f.priceMin()" [disabled]="!ready()" [attr.aria-label]="i18n.tr('Prix minimum')" (input)="f.setPriceMin(num($event))">
+          <input type="range" min="0" [max]="PRICE_MAX" step="5" [value]="f.priceMax()" [disabled]="!ready()" [attr.aria-label]="i18n.tr('Prix maximum')" (input)="f.setPriceMax(num($event))">
+        </div>
+        <div class="range-scales"><span>0</span><span>{{ PRICE_MAX }}</span></div>
+      </div>
+
+      <div class="adv-group range-group">
+        <div class="adv-label-row">
+          <span>{{ i18n.t('area') }}</span>
+          <output class="range-val">{{ f.areaLabel() }}</output>
+        </div>
+        <div class="range-inputs">
+          <input type="range" min="0" [max]="AREA_MAX" step="250" [value]="f.areaMin()" [disabled]="!ready()" [attr.aria-label]="i18n.tr('Superficie minimum')" (input)="f.setAreaMin(num($event))">
+          <input type="range" min="0" [max]="AREA_MAX" step="250" [value]="f.areaMax()" [disabled]="!ready()" [attr.aria-label]="i18n.tr('Superficie maximum')" (input)="f.setAreaMax(num($event))">
+        </div>
+        <div class="range-scales"><span>0</span><span>16 K</span></div>
+      </div>
+
+      <div class="adv-group">
+        <span class="adv-group-title">{{ i18n.t('financial') }}</span>
+        <div class="adv-options-list">
+          @for (option of financialOptions; track option.value) {
+            <label class="adv-option-label">
+              <input type="checkbox" [checked]="f.financialZones().includes(option.value)" [disabled]="!ready()" (change)="f.toggleFinancialZone(option.value)">
+              <span>{{ i18n.tr(option.label) }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="adv-group">
+        <span class="adv-group-title">{{ i18n.t('saleType') }}</span>
+        <div class="adv-segmented" role="group" [attr.aria-label]="i18n.tr('Type de vente')">
+          <button type="button" [class.is-active]="f.saleType() === 'all'" [attr.aria-pressed]="f.saleType() === 'all'" (click)="f.saleType.set('all')">{{ i18n.t('saleAll') }}</button>
+          <button type="button" [class.is-active]="f.saleType() === 'direct'" [attr.aria-pressed]="f.saleType() === 'direct'" (click)="f.saleType.set('direct')">{{ i18n.t('saleDirect') }}</button>
+          <button type="button" [class.is-active]="f.saleType() === 'auction'" [attr.aria-pressed]="f.saleType() === 'auction'" (click)="f.saleType.set('auction')">{{ i18n.t('saleAuction') }}</button>
+        </div>
+      </div>
+    </div>
+  </details>
+</section>

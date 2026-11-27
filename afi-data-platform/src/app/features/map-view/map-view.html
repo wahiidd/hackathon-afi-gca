@@ -1,0 +1,211 @@
+<section class="map-area-container" [attr.aria-label]="i18n.tr('Carte interactive de la Tunisie')">
+  <!-- Map container with rounded corners -->
+  <div class="map-card-wrapper">
+    <div #mapEl id="map" role="application" [attr.aria-label]="i18n.tr('Carte des zones d’investissement tunisiennes')"></div>
+
+    <!-- Zone detail floating header on top of the map (Capture 4) -->
+    @if (filters.selected(); as zone) {
+      <div class="map-zone-banner">
+        <div class="zone-banner-left">
+          <div class="zone-banner-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 20h20M6 20V10l6-4v14M12 10l6-4v14M18 10l2-1.33V20"/>
+            </svg>
+          </div>
+          <div class="zone-banner-text">
+            <h2 class="zone-banner-title">{{ i18n.tr('Zone industrielle') }} {{ zone.name }}</h2>
+            <p class="zone-banner-gov">{{ i18n.tr('Gouvernorat') }} {{ zone.governorate }}</p>
+          </div>
+        </div>
+
+        <div class="zone-banner-right">
+          <div class="mode-switch" role="tablist" [attr.aria-label]="i18n.tr('Mode d’affichage de la zone')">
+            <button role="tab" type="button" [class.is-active]="activeMode() === 'lotissement'" (click)="setMode('lotissement')" [attr.title]="i18n.tr('Plan de lotissement')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>{{ i18n.tr('Plan') }}</span>
+            </button>
+            <button role="tab" type="button" [class.is-active]="activeMode() === 'indicateurs'" (click)="setMode('indicateurs')" [attr.title]="i18n.tr('Indicateurs')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>{{ i18n.tr('Indicateurs') }}</span>
+            </button>
+            <button role="tab" type="button" [class.is-active]="activeMode() === '3d' && !actions.immersive()" (click)="setMode('3d')" [attr.title]="i18n.tr('Vue 3D des lots')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg><span>{{ i18n.tr('3D') }}</span>
+            </button>
+            <button role="tab" type="button" [class.is-active]="actions.immersive()" (click)="satellite()" [attr.title]="i18n.tr('Survol satellite')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m13 7 4-4 4 4-4 4zM3 17l4-4 4 4-4 4zM7 13l6-6M10 16l1 1M16 10l1 1"/></svg><span>{{ i18n.tr('Satellite') }}</span>
+            </button>
+            <button role="tab" type="button" class="seg-walk" (click)="openExplorer()" [attr.title]="i18n.tr('Visite à pied (vue jeu)')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="m9 22 1.5-7L8 13V9l4-2 4 2 1 4M14 22l-1-5"/></svg><span>{{ i18n.tr('À pied') }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- POI Pills row (Capture 4) -->
+      <div class="map-poi-pills">
+        <button class="poi-pill" [class.is-active]="selectedPoi() === 'aeroport'" (click)="togglePoi('aeroport')" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+          <span>{{ i18n.tr('Aéroport') }}</span>
+        </button>
+        <button class="poi-pill" [class.is-active]="selectedPoi() === 'port'" (click)="togglePoi('port')" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M12 10V4"/></svg>
+          <span>{{ i18n.tr('Port') }}</span>
+        </button>
+        <button class="poi-pill" [class.is-active]="selectedPoi() === 'gare'" (click)="togglePoi('gare')" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16M12 3v8M8 19l-3 3M16 19l3 3"/></svg>
+          <span>{{ i18n.tr('Gare Ferroviaire') }}</span>
+        </button>
+        <button class="poi-pill" [class.is-active]="selectedPoi() === 'autoroute'" (click)="togglePoi('autoroute')" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 19 4-14M16 5l4 14M12 5v2M12 11v2M12 17v2"/></svg>
+          <span>{{ i18n.tr('Autoroute') }}</span>
+        </button>
+        <button class="poi-pill" [class.is-active]="selectedPoi() === 'gp'" (click)="togglePoi('gp')" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 19 4-14M16 5l4 14M12 8v8"/></svg>
+          <span>{{ i18n.tr('GP') }}</span>
+        </button>
+      </div>
+    }
+
+    <!-- Map controls (top left, matching capture) -->
+    <div class="map-controls-group">
+      @if (filters.governorate() && !filters.selected()) {
+        <button class="map-ctrl-chip" type="button" (click)="clearGovernorate()">
+          + {{ filters.governorate() }}
+        </button>
+      }
+      <div class="map-buttons-stack">
+        <button class="map-tile-btn" type="button" [attr.aria-label]="i18n.tr('Zoom avant')" (click)="zoomIn()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+
+        <button class="map-tile-btn" type="button" [attr.aria-label]="i18n.tr('Zoom arrière')" (click)="zoomOut()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+
+        <button class="map-tile-btn" type="button" [attr.aria-label]="i18n.tr('Plein écran')" (click)="toggleFullscreen()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9V6a2 2 0 0 1 2-2h3"/>
+            <path d="M15 4h3a2 2 0 0 1 2 2v3"/>
+            <path d="M4 15v3a2 2 0 0 0 2 2h3"/>
+            <path d="M15 20h3a2 2 0 0 0 2-2v-3"/>
+          </svg>
+        </button>
+
+        <button class="map-tile-btn" type="button" [attr.aria-label]="i18n.tr('Couches de carte')" (click)="toggleLayers()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <path d="m2 12 10 5 10-5"/>
+            <path d="m2 17 10 5 10-5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Légende Dropdown Button (top right) -->
+    <div class="map-legend-container">
+      <button class="map-legend-pill" type="button" (click)="legendOpen.set(!legendOpen())">
+        <span>{{ i18n.tr('Légende') }}</span>
+        <svg class="chevron-icon" [class.is-open]="legendOpen()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+      @if (legendOpen()) {
+        <div class="map-legend-popover">
+          <h4 class="legend-popover-title">{{ i18n.tr('Légende') }}</h4>
+          <ul class="legend-list">
+            <li><span class="legend-color-dot dot-no-inc"></span> {{ i18n.tr('Sans avantages') }}</li>
+            <li><span class="legend-color-dot dot-zone-1"></span> {{ i18n.tr('Zone 1 (65%)') }}</li>
+            <li><span class="legend-color-dot dot-zone-2"></span> {{ i18n.tr('Zone 2 (85%)') }}</li>
+          </ul>
+        </div>
+      }
+    </div>
+
+    <!-- Scale Bar (bottom left) -->
+    <div class="map-scale-bar">
+      <span>{{ filters.selected() ? '300 m' : '50 km' }}</span>
+    </div>
+
+    <!-- ===== 3D (vue de haut + visite à pied) ===== -->
+    @if (activeMode() === '3d' && actions.lotsShown()) {
+      <div class="map-3d-card glass">
+        <span class="eyebrow">{{ i18n.tr('Zone en 3D') }}</span>
+        <ul class="swatches">
+          <li><span class="sw sw-free"></span>{{ i18n.tr('Lot disponible') }}</li>
+          <li><span class="sw sw-taken"></span>{{ i18n.tr('Lot attribué') }}</li>
+          <li><span class="sw sw-sel"></span>{{ i18n.tr('Lot sélectionné') }}</li>
+          <li><span class="sw sw-gabarit"></span>{{ i18n.tr('Gabarit max du cahier') }}</li>
+          <li><span class="sw sw-building"></span>{{ i18n.tr('Bâtiment indicatif') }}</li>
+        </ul>
+        <div class="card-actions">
+          @if (!actions.immersive()) {
+            <button class="pill" type="button" (click)="actions.enterImmersive()">{{ i18n.tr('🛰 Survol satellite') }}</button>
+          }
+          <button class="pill" type="button" [class.on]="actions.servicesShown()" (click)="actions.toggleServices()">
+            {{ i18n.tr(actions.servicesShown() ? 'Masquer les services' : 'Services proches') }}
+          </button>
+          <button class="pill primary" type="button" (click)="openExplorer()">{{ i18n.tr('🎮 Visite à pied') }}</button>
+        </div>
+        <p class="card-hint">{{ i18n.tr('Cliquez sur un lot pour y poser un bâtiment.') }}</p>
+      </div>
+    }
+
+    @if (actions.loading()) {
+      <div class="map-loading glass glass-dark" role="status"><span class="map-spinner"></span>{{ i18n.tr('Chargement de la zone…') }}</div>
+    }
+
+    @if (actions.project(); as p) {
+      <div class="map-project glass">
+        <header><strong>{{ i18n.tr('Lot') }} {{ p.lot }}</strong><span>{{ i18n.tr('bâtiment indicatif') }}</span></header>
+        <div class="stat-row">
+          <div class="stat"><b>{{ p.height }} m</b><small>{{ i18n.tr('hauteur') }}</small></div>
+          <div class="stat"><b>{{ p.maxHeight }} m</b><small>{{ i18n.tr('max cahier') }}</small></div>
+          <div class="stat"><b>{{ (p.cos * 100).toFixed(0) }} %</b><small>{{ i18n.tr('emprise') }}</small></div>
+        </div>
+        <input type="range" min="3" [max]="p.maxHeight" step="0.5" [value]="p.height" (input)="heightInput($event)" [attr.aria-label]="i18n.tr('Hauteur du bâtiment')">
+        <div class="row">
+          <button class="pill" type="button" [class.on]="actions.rotating()" (click)="actions.toggleRotation()">{{ i18n.tr(actions.rotating() ? '⏸ Pause' : '⟳ Tourner') }}</button>
+          <button class="pill" type="button" (click)="openExplorer()">{{ i18n.tr('🎮 Y entrer') }}</button>
+          <button class="pill" type="button" (click)="actions.clear()">✕</button>
+        </div>
+        <p class="fine">{{ i18n.tr('Règles issues de l’OCR, non vérifiées. Hangar 3D indicatif.') }}</p>
+      </div>
+    }
+
+    @if (actions.immersive()) {
+      <div class="map-hud glass glass-dark">
+        <span class="hud-title"><span class="live"></span>{{ i18n.tr('Survol satellite') }}</span>
+        <span class="keys"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> {{ i18n.tr('bouger ·') }} <kbd>A</kbd><kbd>E</kbd> {{ i18n.tr('tourner ·') }} <kbd>R</kbd><kbd>F</kbd> {{ i18n.tr('altitude') }}</span>
+        @if (actions.touring()) {
+          <button class="pill ghost-dark" type="button" (click)="actions.stopTour()">{{ i18n.tr('⏸ Arrêter') }}</button>
+        } @else {
+          <button class="pill primary" type="button" (click)="actions.startTour()">{{ i18n.tr('▶ Visite guidée') }}</button>
+        }
+        <button class="pill ghost-dark" type="button" (click)="actions.exitImmersive()">{{ i18n.tr('✕ Quitter') }}</button>
+      </div>
+    }
+
+    <!-- Assistant Dalila Floating Avatar (bottom right, matching screenshot) -->
+    <div class="map-assistant-bubble" (click)="openDalila()" [attr.title]="i18n.tr('Discuter avec Dalila, conseillère AFI')">
+      <div class="assistant-bubble-ring">
+        <img src="images/dalila-avatar.webp" [attr.alt]="i18n.tr('Assistante virtuelle Dalila')" class="assistant-img">
+      </div>
+    </div>
+  </div>
+  @if (actions.selectedLot(); as sel) {
+    <app-lot-sheet [code]="sel.code" [lotNum]="sel.lot"
+                   (closed)="actions.selectedLot.set(null)"
+                   (show3d)="lotIn3d(sel.code, sel.lot)"
+                   (walk)="walkLot(sel.code, sel.lot)" />
+  }
+
+  @if (explorer(); as ex) {
+    @defer (on immediate) {
+      <app-zone-explorer [code]="ex.code" [projectLot]="ex.lot" (closed)="explorer.set(null)" />
+    } @loading {
+      <div class="ze-boot"><div class="map-loading glass glass-dark"><span class="map-spinner"></span>{{ i18n.tr('Chargement de la visite 3D…') }}</div></div>
+    }
+  }
+</section>

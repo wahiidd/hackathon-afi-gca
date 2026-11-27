@@ -420,3 +420,22 @@ def test_jort_key_accepts_duplicate_titles(cur):
     finally:
         cur.execute('ROLLBACK TO SAVEPOINT jort_key_test')
         cur.execute('RELEASE SAVEPOINT jort_key_test')
+
+
+def test_zone_lots_geojson_hides_owners():
+    d = _sourced(T.zone_lots_geojson("932119"))
+    assert d["type"] == "FeatureCollection" and d["features"]
+    assert set(d["features"][0]["properties"]) == {"lot_num", "area_m2", "available", "project_sector"}
+
+
+def test_auctions_tool_has_no_personal_fields():
+    d = _sourced(T.auctions(limit=5))
+    if d:  # empty until the afi_auctions source has run
+        assert {"reserve_price", "deposit", "status_display", "code_zone", "lot_num"} <= set(d[0])
+        assert not {"deja_participe", "depot_ouvert"} & set(d[0])
+
+
+def test_lot_details_hides_owners():
+    d = _sourced(T.lot_details("932119", "36"))
+    assert d["lot"]["lot_num"] == "36" and "owner" not in str(d["lot"]).lower()
+    assert "promoteur" not in str(d).lower()

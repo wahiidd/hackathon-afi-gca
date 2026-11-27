@@ -1,0 +1,556 @@
+{
+  "source": "https://carte.afi.nat.tn/zones-marqueurs",
+  "retrievedAt": "2026-11-27",
+  "zones": [
+    {
+      "id": "930211",
+      "coordinates": [
+        9.602175,
+        35.856284
+      ],
+      "financialZone": 2,
+      "totalLots": 19,
+      "availableLots": 17,
+      "auctionLots": 0
+    },
+    {
+      "id": "930301",
+      "coordinates": [
+        10.210051414,
+        36.84995915
+      ],
+      "financialZone": 0,
+      "totalLots": 159,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930302",
+      "coordinates": [
+        10.1076459655,
+        37.054826236
+      ],
+      "financialZone": 0,
+      "totalLots": 29,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930303",
+      "coordinates": [
+        10.192438513488705,
+        36.900075639393684
+      ],
+      "financialZone": 0,
+      "totalLots": 145,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930403",
+      "coordinates": [
+        10.07284133,
+        36.785954533
+      ],
+      "financialZone": 0,
+      "totalLots": 29,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930508",
+      "coordinates": [
+        9.900159556,
+        36.72240754
+      ],
+      "financialZone": 0,
+      "totalLots": 38,
+      "availableLots": 37,
+      "auctionLots": 0
+    },
+    {
+      "id": "930601",
+      "coordinates": [
+        10.66872,
+        35.78293
+      ],
+      "financialZone": 0,
+      "totalLots": 57,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930602",
+      "coordinates": [
+        10.661682,
+        35.791285
+      ],
+      "financialZone": 0,
+      "totalLots": 145,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930607",
+      "coordinates": [
+        10.3826564225,
+        36.1084356105
+      ],
+      "financialZone": 0,
+      "totalLots": 128,
+      "availableLots": 2,
+      "auctionLots": 0
+    },
+    {
+      "id": "930704",
+      "coordinates": [
+        10.734486167,
+        35.633128681
+      ],
+      "financialZone": 0,
+      "totalLots": 54,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930900",
+      "coordinates": [
+        9.232005,
+        37.062625
+      ],
+      "financialZone": 2,
+      "totalLots": 65,
+      "availableLots": 57,
+      "auctionLots": 0
+    },
+    {
+      "id": "930902",
+      "coordinates": [
+        9.5355409595,
+        37.075500542
+      ],
+      "financialZone": 2,
+      "totalLots": 23,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930915",
+      "coordinates": [
+        11.018135421,
+        35.494584391
+      ],
+      "financialZone": 0,
+      "totalLots": 103,
+      "availableLots": 3,
+      "auctionLots": 0
+    },
+    {
+      "id": "930918",
+      "coordinates": [
+        10.002812351,
+        37.067428489
+      ],
+      "financialZone": 0,
+      "totalLots": 58,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "930920",
+      "coordinates": [
+        10.45755,
+        36.287042
+      ],
+      "financialZone": 0,
+      "totalLots": 15,
+      "availableLots": 2,
+      "auctionLots": 0
+    },
+    {
+      "id": "931005",
+      "coordinates": [
+        10.737370044,
+        35.128540705
+      ],
+      "financialZone": 1,
+      "totalLots": 34,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "931006",
+      "coordinates": [
+        10.697919241,
+        34.6632480005
+      ],
+      "financialZone": 0,
+      "totalLots": 150,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "931009",
+      "coordinates": [
+        10.458913796,
+        34.511343942
+      ],
+      "financialZone": 0,
+      "totalLots": 32,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "931011",
+      "coordinates": [
+        10.385851878,
+        34.9616855025
+      ],
+      "financialZone": 1,
+      "totalLots": 19,
+      "availableLots": 2,
+      "auctionLots": 0
+    },
+    {
+      "id": "931100",
+      "coordinates": [
+        10.479672,
+        32.965344
+      ],
+      "financialZone": 2,
+      "totalLots": 16,
+      "availableLots": 1,
+      "auctionLots": 0
+    },
+    {
+      "id": "931103",
+      "coordinates": [
+        10.432752182151761,
+        33.388148988752405
+      ],
+      "financialZone": 2,
+      "totalLots": 88,
+      "availableLots": 25,
+      "auctionLots": 0
+    },
+    {
+      "id": "931206",
+      "coordinates": [
+        10.199865,
+        36.360963
+      ],
+      "financialZone": 1,
+      "totalLots": 76,
+      "availableLots": 4,
+      "auctionLots": 0
+    },
+    {
+      "id": "931208",
+      "coordinates": [
+        10.622340469,
+        36.6298367295
+      ],
+      "financialZone": 0,
+      "totalLots": 47,
+      "availableLots": 19,
+      "auctionLots": 0
+    },
+    {
+      "id": "931300",
+      "coordinates": [
+        8.766316809053187,
+        35.210720869917985
+      ],
+      "financialZone": 2,
+      "totalLots": 50,
+      "availableLots": 24,
+      "auctionLots": 0
+    },
+    {
+      "id": "931301",
+      "coordinates": [
+        8.768764719554769,
+        35.20761928299687
+      ],
+      "financialZone": 2,
+      "totalLots": 36,
+      "availableLots": 4,
+      "auctionLots": 0
+    },
+    {
+      "id": "931402",
+      "coordinates": [
+        10.115099638,
+        35.698475361
+      ],
+      "financialZone": 2,
+      "totalLots": 88,
+      "availableLots": 1,
+      "auctionLots": 0
+    },
+    {
+      "id": "931403",
+      "coordinates": [
+        9.556874338,
+        35.3891585095
+      ],
+      "financialZone": 2,
+      "totalLots": 43,
+      "availableLots": 13,
+      "auctionLots": 0
+    },
+    {
+      "id": "931500",
+      "coordinates": [
+        8.794649920197159,
+        36.568776926183155
+      ],
+      "financialZone": 2,
+      "totalLots": 53,
+      "availableLots": 19,
+      "auctionLots": 0
+    },
+    {
+      "id": "931501",
+      "coordinates": [
+        8.764006578,
+        36.474311418
+      ],
+      "financialZone": 2,
+      "totalLots": 33,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "9315043",
+      "coordinates": [
+        8.7530887185,
+        36.9320314285
+      ],
+      "financialZone": 2,
+      "totalLots": 41,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "931606",
+      "coordinates": [
+        9.666767528,
+        36.53731878
+      ],
+      "financialZone": 2,
+      "totalLots": 27,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "931704",
+      "coordinates": [
+        9.330016239,
+        36.332437316
+      ],
+      "financialZone": 2,
+      "totalLots": 35,
+      "availableLots": 12,
+      "auctionLots": 0
+    },
+    {
+      "id": "931705",
+      "coordinates": [
+        9.199026,
+        35.851182
+      ],
+      "financialZone": 2,
+      "totalLots": 10,
+      "availableLots": 1,
+      "auctionLots": 0
+    },
+    {
+      "id": "931706",
+      "coordinates": [
+        9.6582093725,
+        36.347310545
+      ],
+      "financialZone": 2,
+      "totalLots": 52,
+      "availableLots": 21,
+      "auctionLots": 0
+    },
+    {
+      "id": "931803",
+      "coordinates": [
+        9.1433385985,
+        36.2763050605
+      ],
+      "financialZone": 2,
+      "totalLots": 31,
+      "availableLots": 20,
+      "auctionLots": 0
+    },
+    {
+      "id": "931804",
+      "coordinates": [
+        8.710288,
+        36.154295
+      ],
+      "financialZone": 2,
+      "totalLots": 19,
+      "availableLots": 7,
+      "auctionLots": 0
+    },
+    {
+      "id": "9318300",
+      "coordinates": [
+        8.6273375045,
+        36.105628507
+      ],
+      "financialZone": 2,
+      "totalLots": 29,
+      "availableLots": 6,
+      "auctionLots": 0
+    },
+    {
+      "id": "931897",
+      "coordinates": [
+        9.392405937,
+        35.235550954
+      ],
+      "financialZone": 2,
+      "totalLots": 33,
+      "availableLots": 14,
+      "auctionLots": 0
+    },
+    {
+      "id": "931899",
+      "coordinates": [
+        9.399814746,
+        35.111004971
+      ],
+      "financialZone": 2,
+      "totalLots": 80,
+      "availableLots": 76,
+      "auctionLots": 0
+    },
+    {
+      "id": "931900",
+      "coordinates": [
+        9.543495,
+        35.105758
+      ],
+      "financialZone": 2,
+      "totalLots": 74,
+      "availableLots": 1,
+      "auctionLots": 0
+    },
+    {
+      "id": "932108",
+      "coordinates": [
+        9.112179821,
+        35.2248462575
+      ],
+      "financialZone": 2,
+      "totalLots": 11,
+      "availableLots": 1,
+      "auctionLots": 0
+    },
+    {
+      "id": "932109",
+      "coordinates": [
+        9.208184291,
+        36.736557331
+      ],
+      "financialZone": 2,
+      "totalLots": 31,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "932112",
+      "coordinates": [
+        10.8190418515,
+        36.582061751
+      ],
+      "financialZone": 0,
+      "totalLots": 13,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "932114",
+      "coordinates": [
+        8.18939764748751,
+        33.95757436338735
+      ],
+      "financialZone": 2,
+      "totalLots": 78,
+      "availableLots": 11,
+      "auctionLots": 0
+    },
+    {
+      "id": "932117",
+      "coordinates": [
+        9.0227928685,
+        33.4946474325
+      ],
+      "financialZone": 2,
+      "totalLots": 48,
+      "availableLots": 8,
+      "auctionLots": 0
+    },
+    {
+      "id": "932119",
+      "coordinates": [
+        10.61601052422014,
+        35.56780335615772
+      ],
+      "financialZone": 0,
+      "totalLots": 54,
+      "availableLots": 54,
+      "auctionLots": 0
+    },
+    {
+      "id": "932128",
+      "coordinates": [
+        9.014327,
+        33.757856
+      ],
+      "financialZone": 0,
+      "totalLots": 1,
+      "availableLots": 0,
+      "auctionLots": 0
+    },
+    {
+      "id": "932132",
+      "coordinates": [
+        10.148426284,
+        35.815844734
+      ],
+      "financialZone": 2,
+      "totalLots": 80,
+      "availableLots": 51,
+      "auctionLots": 0
+    },
+    {
+      "id": "88888",
+      "coordinates": [
+        10.071711,
+        33.916558
+      ],
+      "financialZone": 0,
+      "totalLots": 336,
+      "availableLots": 159,
+      "auctionLots": 0
+    },
+    {
+      "id": "9302051",
+      "coordinates": [
+        10.222439,
+        36.731847
+      ],
+      "financialZone": 0,
+      "totalLots": 43,
+      "availableLots": 0,
+      "auctionLots": 0
+    }
+  ]
+}

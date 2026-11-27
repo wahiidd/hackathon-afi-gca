@@ -1,0 +1,258 @@
+<section class="zone-sidebar-content">
+  <!-- Recherche Lot industriel card -->
+  <div class="zone-search-card">
+    <div class="search-panel-header">
+      <div class="search-icon-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <h2 class="search-panel-title">{{ i18n.tr('Recherche Lot industriel') }}</h2>
+    </div>
+
+    <!-- Custom styled Lots dropdown matching filter style -->
+    <div class="custom-select-container">
+      <button
+        class="custom-select-trigger"
+        [class.is-open]="lotsOpen()"
+        (click)="toggleLots($event)"
+        type="button"
+        [attr.aria-label]="i18n.tr('Lots')"
+      >
+        <div class="trigger-left">
+          <div class="field-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+            </svg>
+          </div>
+          <span class="trigger-text">{{ lotValue() !== '' ? i18n.tr('Lot {n}', { n: lotValue() + 1 }) : i18n.tr('Lots') }}</span>
+        </div>
+        <span class="trigger-arrow">{{ lotsOpen() ? '▲' : '▼' }}</span>
+      </button>
+
+      @if (lotsOpen()) {
+        <div class="custom-dropdown-panel" (click)="$event.stopPropagation()">
+          <div class="dropdown-options-scroll">
+            <div
+              class="dropdown-option-row"
+              [class.is-selected]="lotValue() === ''"
+              (click)="selectLot('', $event)"
+            >
+              <span>{{ i18n.tr('Lots') }}</span>
+            </div>
+            @for (lot of record().currentLots; track $index) {
+              <div
+                class="dropdown-option-row"
+                [class.is-selected]="lotValue() === $index.toString()"
+                (click)="selectLot($index.toString(), $event)"
+              >
+                <span>{{ i18n.tr('Lot') }} {{ lot.numero || ($index + 1) }}</span>
+              </div>
+            }
+            @for (lot of record().historicLots; track $index) {
+              <div
+                class="dropdown-option-row"
+                [class.is-selected]="lotValue() === ('h' + $index)"
+                (click)="selectLot('h' + $index, $event)"
+              >
+                <span>{{ i18n.tr('Lot') }} {{ lot.numero || ($index + 1) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="search-actions-row">
+      <button class="btn-reset" type="button" (click)="resetLot()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>{{ i18n.tr('Réinitialiser') }}</span>
+      </button>
+      <button class="btn-filter" type="button" (click)="applyLot()">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.586a1 1 0 0 1-.293.707l-6.414 6.414v6.586a1 1 0 0 1-.553.894l-4 2A1 1 0 0 1 9 22v-8.293L2.586 7.293A1 1 0 0 1 2.293 6.586V4z"/>
+        </svg>
+        <span>{{ i18n.tr('Filtrer') }}</span>
+      </button>
+    </div>
+
+    @if (lotView(); as lot) {
+      <div class="selected-lot-box">
+        <h3 class="lot-box-title">{{ lot.title }}</h3>
+        @if (lot.area) { <p class="lot-box-item"><strong>{{ i18n.tr('Superficie :') }}</strong> {{ lot.area }}</p> }
+        @if (lot.price) { <p class="lot-box-item"><strong>{{ i18n.tr('Prix :') }}</strong> {{ lot.price }}</p> }
+        @if (lot.details) { <p class="lot-box-details">{{ lot.details }}</p> }
+      </div>
+    }
+  </div>
+
+  <!-- Accordion: Plateforme AFI Data -->
+  @if (platformDetails(); as res) {
+    <details class="zone-accordion" open>
+      <summary class="zone-accordion-summary">
+        <div class="accordion-badge-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4M12 8h.01"/>
+          </svg>
+        </div>
+        <span class="accordion-title">{{ i18n.tr('Plateforme AFI · Données vérifiées') }}</span>
+        <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/></svg>
+      </summary>
+
+      <div class="zone-cards-grid">
+        <div class="stat-card">
+          <span class="stat-card-label">{{ i18n.tr('Lots disponibles') }}</span>
+          <div class="stat-card-body">
+            <span class="stat-card-icon icon-maintenance">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </span>
+            <span class="stat-card-val val-teal">{{ res.data.zone.lots_available }} / {{ res.data.zone.lot_count }}</span>
+          </div>
+          <span class="stat-card-unit">{{ i18n.tr('lots') }}</span>
+        </div>
+
+        @if (res.data.zone.price_m2) {
+          <div class="stat-card">
+            <span class="stat-card-label">{{ i18n.tr('Prix indicatif') }}</span>
+            <div class="stat-card-body">
+              <span class="stat-card-icon icon-gas">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+              </span>
+              <span class="stat-card-val val-orange">{{ res.data.zone.price_m2 }}</span>
+            </div>
+            <span class="stat-card-unit">{{ i18n.tr('TND / m²') }}</span>
+          </div>
+        }
+
+        @if (res.data.zone.area_total_m2) {
+          <div class="stat-card">
+            <span class="stat-card-label">{{ i18n.tr('Superficie totale') }}</span>
+            <div class="stat-card-body">
+              <span class="stat-card-icon icon-electric">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3h18v18H3z"/></svg>
+              </span>
+              <span class="stat-card-val val-green">{{ res.data.zone.area_total_m2 }}</span>
+            </div>
+            <span class="stat-card-unit">{{ i18n.tr('m²') }}</span>
+          </div>
+        }
+      </div>
+    </details>
+  }
+
+  <!-- Accordion 1: Commodités -->
+  <details class="zone-accordion" open>
+    <summary class="zone-accordion-summary">
+      <div class="accordion-badge-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <span class="accordion-title">{{ i18n.tr('Commodités') }}</span>
+      <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/></svg>
+    </summary>
+
+    <div class="zone-cards-grid">
+      @for (card of amenityCards(); track $index) {
+        <div class="stat-card">
+          <span class="stat-card-label">{{ card.label }}</span>
+          <div class="stat-card-body">
+            <span class="stat-card-icon" [ngClass]="'icon-' + card.type">
+              @switch (card.type) {
+                @case ('electric') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                }
+                @case ('water') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v6m0 0a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0v-4a4 4 0 0 1 4-4zm-6-2h12"/></svg>
+                }
+                @case ('gas') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                }
+                @case ('phone') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                }
+                @case ('maintenance') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                }
+                @default {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                }
+              }
+            </span>
+            <span class="stat-card-val" [ngClass]="card.colorClass">{{ card.value }}</span>
+          </div>
+          @if (card.unit) {
+            <span class="stat-card-unit">{{ card.unit }}</span>
+          }
+        </div>
+      }
+    </div>
+  </details>
+
+  <!-- Accordion 2: À proximité -->
+  <details class="zone-accordion" open>
+    <summary class="zone-accordion-summary">
+      <div class="accordion-badge-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      </div>
+      <span class="accordion-title">{{ i18n.tr('À proximité') }}</span>
+      <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/></svg>
+    </summary>
+
+    <div class="zone-cards-grid">
+      @for (card of proximityCards(); track $index) {
+        <div class="stat-card">
+          <span class="stat-card-label">{{ card.label }}</span>
+          <div class="stat-card-body">
+            <span class="stat-card-icon" [ngClass]="'icon-' + card.type">
+              @switch (card.type) {
+                @case ('highway') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 19 4-14M16 5l4 14M12 5v2M12 11v2M12 17v2"/></svg>
+                }
+                @case ('gp') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 19 4-14M16 5l4 14M12 8v8"/></svg>
+                }
+                @case ('plane') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+                }
+                @case ('train') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16M12 3v8M8 19l-3 3M16 19l3 3M8 15h.01M16 15h.01"/></svg>
+                }
+                @case ('ship') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M12 10V4"/></svg>
+                }
+              }
+            </span>
+            <span class="stat-card-val" [ngClass]="card.colorClass">{{ card.value }}</span>
+          </div>
+          <span class="stat-card-unit">{{ card.sub }}</span>
+        </div>
+      }
+    </div>
+  </details>
+
+  <!-- Accordion 3: Documents -->
+  <details class="zone-accordion" open>
+    <summary class="zone-accordion-summary">
+      <div class="accordion-badge-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <span class="accordion-title">{{ i18n.tr('Documents') }}</span>
+      <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/></svg>
+    </summary>
+
+    <div class="zone-doc-card">
+      <div class="pdf-box" aria-hidden="true">
+        <svg class="pdf-file-icon" viewBox="0 0 24 24" fill="#e11d48">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8" fill="#fda4af"/>
+          <text x="6" y="17" fill="white" font-size="6" font-weight="900" font-family="sans-serif">PDF</text>
+        </svg>
+      </div>
+      <span class="doc-name">{{ i18n.tr('Cahier des charges') }}</span>
+    </div>
+  </details>
+</section>

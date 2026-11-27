@@ -1,72 +1,118 @@
-# AFI data pool: base data + pipelines for Afifa and Afif
+# Carte Interactive des Zones Industrielles & Plateforme de Données AFI
 
-> **New here (person or coding agent)? Read [AGENTS.md](AGENTS.md) first**: the situation, setup, contracts, rules and open questions.
+Projet complet unifié réunissant le **frontend Angular (carte interactive)** et le **backend de données AFI (PostgreSQL 16 + PostGIS + FastAPI / Scheduler)**.
 
-One PostgreSQL database (PostGIS for the map, pgvector for future vectors) holds everything both agents read.
-A small Python service keeps each source current on its own trigger. The LLM, the embedding model, the score
-formula, the 3D source and the UI are **not decided yet**; the data layer works with any choice.
+---
 
-## The 5 data categories (one database schema each)
+## Architecture Globale
 
-| Schema | In one sentence | Main tables | Read by |
-|---|---|---|---|
-| `territory` | Where things are | `zones` (185), `lots` (6,579, public columns), `lot_shapes` (5,354 polygons), `amenities`, `services`, `places`, `activities`, `zone_aliases`, `labels` | Afifa (Afif: zone link) |
-| `legal` | What the rules are, with the article that says so | `texts`, `articles` (as is, versioned), `rules` (threshold, deadline, zone_ban, zone_obligation, zone_urbanism, penalty, procedure_step), `conflicts`, `holidays` | **both** |
-| `knowledge` | What Afifa knows and learns | `kb_qa`, `official_pages`, `chunks` (search index), `synonyms`, `questions` + `needs` (anonymised), `learned_additions` | Afifa (Afif: legal chunks) |
-| `procurement` | What AFI buys and where each tender stands | `plan_2026`, `tenders`, view `tender_deadlines`, `alerts`, `penalty_cases` | Afif |
-| `meta` | Where each fact came from and how fresh it is | `sources`, `pipeline_runs`, view `freshness` | both |
-
-Every row carries `source_id` and `fetched_at`, so an answer can say "source X, updated on …".
-
-**Privacy:**
-- Plot owners, contracts and investor ids live only in `territory.lots_private`, which no agent role can read.
-- Afifa's role (`afifa_ro`) sees `public_*` views, `legal`, `knowledge` and `meta`.
-- Afif's role (`afif_ro`) sees `procurement`, `legal` and `meta`.
-- User questions and needs are anonymised on load.
-
-**Languages:**
-- Data is stored **as is**, in its original language.
-- `territory.labels` and `knowledge.synonyms` are a FR/AR/EN/arabizi **index**, not a translation. That's why "oil mill", "huilerie", "معصرة" and "ma3sra" find the same rules and the same pages.
-
-## Run it
-
-**Folder layout first.** The repo folder must sit **next to** AFI's Drive export (or set `AFI_SOURCE_DIR` in `.env`
-to its full path). Our `resources/` folder is inside the repo (`RESOURCES_DIR=resources`):
-
-```
-<your folder>/
-  Agentic hackathon/   AFI's Drive export, file names unchanged (received privately)
-  data-platform/       this repo
-    resources/         _ocr_raw/ (23 OCR texts), fr/ en/ ar/ (our notes, spec docs 05, 06), mind map
+```text
+carte-afi-angular/
+├── src/                          # Frontend Angular 22
+│   ├── app/
+│   │   ├── core/                 # Modèles, services (inventaire, filtres, i18n, data-platform)
+│   │   ├── features/             # Composants (recherche, carte, détails de zone, favoris)
+│   │   ├── layout/               # Header (bannière officielle, sélecteur de langue), Footer
+│   │   └── shared/               # Boutons favoris, utilitaires
+│   └── styles.css                # Styles conformes aux maquettes officielles AFI
+│
+├── public/                       # Ressources statiques frontend (GeoJSON cadastral, inventaire)
+│
+├── db/                           # Schémas et migrations PostgreSQL
+│   └── migrations/               # 001 à 012 (territory, legal, knowledge, procurement, meta)
+│
+├── docker/                       # Dockerfiles PostgreSQL (PostGIS+pgvector) et Scheduler
+│
+├── pipelines/                    # Backend Python / Pipelines de données
+│   ├── cli.py                    # Interface en ligne de commande (doctor, migrate, seed, serve)
+│   ├── core/                     # Outils agents (zone_details, search_zones), BD, FastAPI
+│   └── sources/                  # Adaptateurs de sources (inventaire, juridique, marchés, BCT)
+│
+├── seed/                         # Données d'amorçage (vocabulaire, règles, vérifications)
+├── resources/                    # Documents de référence, OCR et spécifications
+├── docker-compose.yml            # Orchestration des conteneurs DB (port 5433) et Scheduler (port 8800)
+├── proxy.conf.json               # Relais /api vers http://127.0.0.1:8800
+└── package.json                  # Scripts de démarrage frontend & backend
 ```
 
-If the Drive export is missing, Docker silently mounts an **empty** folder and the load fails later. `cli doctor` checks all
-of this (folders, the 4 AFI files, the 23 OCR texts, `.env`, Docker, the database) and says how to fix each problem.
+---
 
-Windows (PowerShell):
+## Démarrage Rapide
+
+### Prérequis
+- **Docker Desktop** actif (pour la base de données et l'API)
+- **Node.js 20+** et **npm**
+- **Python 3.11+**
+
+---
+
+### Étape 1 : Démarrer la Base de Données et l'API Backend
+
+Depuis la racine du projet (`C:\3 eme BI\hackathon\carte-afi-angular`) :
 
 ```powershell
-copy .env.example .env; python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
-docker compose up -d db
-.venv\Scripts\python -m pipelines.cli doctor
-.venv\Scripts\python -m pipelines.cli migrate
-.venv\Scripts\python -m pipelines.cli run-static
-.venv\Scripts\python -m pytest -q tests
-docker compose up -d --build scheduler
-.venv\Scripts\python -m pipelines.cli checks
+# 1. Lancer les conteneurs PostgreSQL (port 5433) et Scheduler FastAPI (port 8800)
+docker compose up -d
+
+# 2. Vérifier que les conteneurs sont actifs
+docker ps
 ```
 
-Mac / Linux:
+Pour initialiser ou rafraîchir les données :
+```powershell
+# Initialiser l'environnement virtuel Python (si exécuté hors Docker)
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+
+# Appliquer les migrations de base de données
+.\.venv\Scripts\python -m pipelines.cli migrate
+
+# Amorcer les 50 zones, 326 lots et commodités
+.\.venv\Scripts\python -m pipelines.cli seed-inventory
+
+# Vérifier la fraîcheur des données
+.\.venv\Scripts\python -m pipelines.cli freshness
+```
+
+---
+
+### Étape 2 : Démarrer l'Application Frontend Angular
+
+Dans un second terminal :
+
+```powershell
+# Lancer le serveur de développement avec proxy automatique vers le backend
+npm start
+```
+
+L'application est accessible sur : **http://localhost:4200**
+
+---
+
+## Endpoints de l'API Backend (port 8800)
+
+L'API FastAPI s'exécute sur `http://127.0.0.1:8800` (et est relayée automatiquement via le préfixe `/api` par le serveur Angular) :
+
+| Méthode | URL | Description |
+|---|---|---|
+| `GET` | `/freshness` | État de fraîcheur de toutes les sources de données |
+| `GET` | `/tools/zone_details?code_zone=930301` | Détails complets d'une zone (lots, commodités, règles) |
+| `GET` | `/tools/search_zones?governorate=Ariana` | Recherche filtrée de zones |
+| `GET` | `/search?q=huilerie&agent=afifa` | Recherche cross-lingue (FR/AR/EN) |
+| `GET` | `/checks` | 46 tests de qualité des données |
+
+---
+
+## Commandes Utiles (`package.json`)
 
 ```bash
-cp .env.example .env && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-docker compose up -d db
-.venv/bin/python -m pipelines.cli doctor
-.venv/bin/python -m pipelines.cli migrate
-.venv/bin/python -m pipelines.cli run-static
-.venv/bin/python -m pytest -q tests
-docker compose up -d --build scheduler
-.venv/bin/python -m pipelines.cli checks
+npm start                # Lance l'application Angular en mode dev (port 4200)
+npm run build            # Compile l'application pour production
+npm run backend:up       # Démarre les conteneurs Docker (DB + Scheduler)
+npm run backend:down     # Arrête les conteneurs Docker
+npm run backend:migrate  # Applique les migrations SQL
+npm run backend:seed     # Charge les zones et lots dans la BD
+npm run backend:freshness# Affiche le statut des pipelines
 ```
 
 - The first line is for the first run only.
