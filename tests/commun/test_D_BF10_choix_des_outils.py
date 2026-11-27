@@ -27,11 +27,13 @@ def test_les_outils_sont_proposes_au_llm():
 
 
 def test_plusieurs_appels_dans_un_meme_tour():
+    # le code de zone vient d'un résultat d'outil précédent : la garde (garde_arguments.py) l'accepte
+    messages = [{"role": "tool", "content": '{"zones": [{"code_zone": "931208"}]}'}, *MESSAGES]
     passerelle, _ = _passerelle({PRINCIPAL: [outils([
         ("search_zones", {"min_area_m2": 3000, "near": "port"}),
         ("zone_details", '{"code_zone": "931208"}'),             # arguments en texte JSON : acceptés aussi
     ])]})
-    decision = passerelle.choisir_outils("agent_outils", MESSAGES, OUTILS, langue="fr")
+    decision = passerelle.choisir_outils("agent_outils", messages, OUTILS, langue="fr")
     assert decision.source == "llm"
     assert [(a.nom, a.arguments) for a in decision.appels] == [
         ("search_zones", {"min_area_m2": 3000, "near": "port"}), ("zone_details", {"code_zone": "931208"})]

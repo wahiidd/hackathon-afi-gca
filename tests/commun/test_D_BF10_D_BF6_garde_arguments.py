@@ -63,8 +63,14 @@ def test_un_gouvernorat_ecrit_autrement_par_le_visiteur_est_garde(message, langu
     assert appel.arguments == {"governorate": "Sfax"} and notes == []
 
 
-def test_un_lieu_de_reference_avec_un_mot_en_plus_est_retire():
+def test_un_lieu_de_reference_avec_un_lieu_en_plus_est_ramene_a_ce_qui_a_ete_dit():
+    """Essai réel : « près d'un port » devient near="port de Sfax". On garde « port », on retire « Sfax »."""
     appel, notes = _garder("Un terrain près du port", "search_zones", {"near": "port de Sfax"})
+    assert appel.arguments == {"near": "port"} and any("Sfax" in n for n in notes)
+
+
+def test_un_lieu_de_reference_sans_rien_de_dit_est_retire():
+    appel, notes = _garder("Un terrain de 3000 m2", "search_zones", {"near": "port de Sfax"})
     assert appel.arguments == {} and notes
 
 
@@ -82,8 +88,21 @@ def test_une_activite_dite_par_le_visiteur_est_gardee():
 
 
 def test_un_lieu_n_est_pas_une_activite():
-    appel, notes = _garder("Un lot près de l'aéroport", "search_zones", {"activity": "aéroport"})
+    appel, notes = _garder("Un lot pour une huilerie", "search_zones", {"activity": "aéroport"})
     assert appel.arguments == {} and any("lieu" in n for n in notes)
+
+
+def test_un_lieu_donne_comme_activite_devient_le_lieu_de_reference():
+    """Essai réel (qwen3:8b) : « près d'un port » arrive en activity="port", sans near. Le visiteur l'a bien dit :
+    on le garde comme lieu de référence plutôt que de le perdre."""
+    appel, notes = _garder("Lot de 3000 m² près d'un port", "search_zones", {"activity": "port", "min_area_m2": 3000})
+    assert appel.arguments == {"min_area_m2": 3000, "near": "port"}
+    assert any("near" in n for n in notes)
+
+
+def test_un_lieu_donne_comme_activite_ne_remplace_pas_le_lieu_deja_donne():
+    appel, _ = _garder("Près du port de Bizerte", "search_zones", {"activity": "port", "near": "Bizerte"})
+    assert appel.arguments == {"near": "Bizerte"}
 
 
 def test_une_activite_absente_du_message_est_retiree():
@@ -159,6 +178,18 @@ def test_un_critere_dit_plus_tot_dans_la_conversation_est_garde():
     decision = _choisir("Il me faut 3000 m2", [("search_zones", {"governorate": "Monastir", "min_area_m2": 3000})],
                         historique=historique)
     assert decision.appels[0].arguments == {"governorate": "Monastir", "min_area_m2": 3000}
+
+
+@pytest.mark.parametrize("message, garde", [
+    ("Lot de 3000 m² près d'un port", False),                   # essai réel : regional_dev=true ajouté seul
+    ("Une zone de développement régional, svp", True),
+    ("أبحث عن منطقة تنمية جهوية", True),
+    ("Is it a regional development area?", True),
+])
+def test_le_filtre_developpement_regional_doit_etre_demande(message, garde):
+    appel, notes = _garder(message, "search_zones", {"regional_dev": True})
+    assert (appel.arguments == {"regional_dev": True}) is garde
+    assert bool(notes) is not garde
 
 
 def test_les_reglages_de_l_outil_ne_sont_pas_des_criteres():

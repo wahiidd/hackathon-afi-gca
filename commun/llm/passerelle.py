@@ -6,7 +6,9 @@ Exigences servies :
 - D-BNF10 : modèles et réglages lus dans config/moteurs.yaml ; aucun nom de modèle ici ;
 - D-BNF9 : seulement des adresses locales (vérifiées par la configuration et par ClientOllama) ;
 - Q26 : choisir_outils() laisse le LLM choisir ses outils (appel d'outils d'Ollama) ;
-- R16 : les traces de réflexion (<think>) sont retirées ; une trace non fermée rend la sortie invalide.
+- R16 : les traces de réflexion (<think>) sont retirées ; une trace non fermée rend la sortie invalide ;
+- D-BF10, D-BF6 : les critères qu'un appel d'outil ajoute sans que le visiteur les ait dits sont retirés
+  (garde_arguments.py) et signalés dans DecisionOutils.notes.
 
 Deux fonctions :
     passerelle.generer(tache, messages, schema=None, langue="fr", repli=None) -> SortieLLM
@@ -24,6 +26,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from commun.config import Moteurs, charger_config
+from commun.llm.garde_arguments import garder_appels
 from commun.llm.modeles import AppelOutil, DecisionOutils, Essai, Source, SortieLLM
 from commun.llm.ollama import ClientOllama, LLMIndisponible
 from commun.llm.sans_ia import message_indisponible
@@ -138,8 +141,9 @@ class Passerelle:
 
     def choisir_outils(self, tache: str, messages: list[dict], outils: list[dict],
                        langue: str | None = "fr") -> DecisionOutils:
-        """Le LLM choisit parmi `outils` (schémas au format Ollama). Sans LLM : source "sans_ia", aucun appel,
-        et le graphe applique son plan par règles."""
+        """Le LLM choisit parmi `outils` (schémas au format Ollama). Ses arguments passent par la garde : seul ce
+        que le visiteur a dit (messages « user ») peut devenir un critère. Sans LLM : source "sans_ia", aucun
+        appel, et le graphe applique son plan par règles."""
         proposes = {o["function"]["name"] for o in outils}
 
         def traiter(message: dict) -> tuple[list[AppelOutil], list[str], str | None]:
@@ -169,7 +173,8 @@ class Passerelle:
         if resultat is None:
             return DecisionOutils(tache=tache, source="sans_ia", essais=essais, duree_ms=duree)
         appels, rejets, texte = resultat
-        return DecisionOutils(tache=tache, source=source, appels=appels, rejets=rejets, texte=texte,
+        appels, notes = garder_appels(appels, messages, langue)     # D-BF10, D-BF6 : aucun critère inventé
+        return DecisionOutils(tache=tache, source=source, appels=appels, rejets=rejets, notes=notes, texte=texte,
                               modele=modele, essais=essais, duree_ms=duree)
 
 
