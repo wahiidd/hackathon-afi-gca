@@ -15,10 +15,12 @@ from fastapi import APIRouter, FastAPI
 
 from afif.communication import chat
 from afif.graphe.pipeline import Afif
+from afif.plan import routes as plan_routes
 
 # ---------------------------------------------------------------- routeurs d'Afif : une ligne par branche
 ROUTEURS: list[APIRouter] = [
     chat.routeur,                 # B05 : POST /afif/chat
+    plan_routes.routeur,          # B31 : GET /afif/plan-2026/controle
 ]
 # ----------------------------------------------------------------
 

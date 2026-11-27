@@ -1,0 +1,1717 @@
+{
+ "lignes": [
+  {
+   "id": "ao-1",
+   "sheet": "ao",
+   "row_no": 1,
+   "subject": "أشغال تكملة تهيئة المنطقة الصناعية السبيخة 02",
+   "cost_kdt": 11500.0,
+   "duration_days": 360,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "فيفري 2026",
+     "month": "2026-02-01"
+    },
+    "start": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "opening": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "publication": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "announcement": {
+     "text": "مارس 2026",
+     "month": "2026-03-01"
+    },
+    "notification": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "purchasing_committee": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "procurement_committee_answer": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    }
+   },
+   "code_zone": "932132",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-2",
+   "sheet": "ao",
+   "row_no": 2,
+   "subject": "مهمة إدارة و تنسيق و مراقبة أشغال تكملة تهيئة المنطقة الصناعية السبيخة 02",
+   "cost_kdt": 70.0,
+   "duration_days": 360,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "فيفري 2026",
+     "month": "2026-02-01"
+    },
+    "start": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "opening": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "publication": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "announcement": {
+     "text": "مارس 2026",
+     "month": "2026-03-01"
+    },
+    "notification": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "purchasing_committee": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "procurement_committee_answer": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    }
+   },
+   "code_zone": "932132",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-3",
+   "sheet": "ao",
+   "row_no": 3,
+   "subject": "أشغال تركيز شبكة الهندسة المدنية للألياف البصرية بالمناطق الصناعية القصرين 2 و  3",
+   "cost_kdt": 400.0,
+   "duration_days": 150,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "مارس  2026",
+     "month": "2026-03-01"
+    },
+    "start": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "opening": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "publication": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "announcement": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "notification": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "purchasing_committee": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "procurement_committee_answer": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "referral_procurement_committee": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    }
+   },
+   "code_zone": "931300",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-4",
+   "sheet": "ao",
+   "row_no": 4,
+   "subject": "أشغال تهيئة المنطقة الصناعية المحرس 2",
+   "cost_kdt": 4000.0,
+   "duration_days": 360,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "مارس  2026",
+     "month": "2026-03-01"
+    },
+    "start": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "opening": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "publication": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "announcement": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "notification": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "purchasing_committee": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "procurement_committee_answer": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "referral_procurement_committee": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    }
+   },
+   "code_zone": "9310090",
+   "issues": [
+    "funding typed in method column: 'ميزانية الوكالة'",
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-5",
+   "sheet": "ao",
+   "row_no": 5,
+   "subject": "مهمة إدارة و تنسيق و مراقبة أشغال تهيئة المنطقة الصناعية المحرس 02",
+   "cost_kdt": 70.0,
+   "duration_days": 360,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "مارس  2026",
+     "month": "2026-03-01"
+    },
+    "start": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "opening": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "publication": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "announcement": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "notification": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "purchasing_committee": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "procurement_committee_answer": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "referral_procurement_committee": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    }
+   },
+   "code_zone": "9310090",
+   "issues": [
+    "funding typed in method column: 'ميزانية الوكالة'",
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-6",
+   "sheet": "ao",
+   "row_no": 6,
+   "subject": "أشغال تكملة تهيئة المنطقة الصناعية الكاف توسعة",
+   "cost_kdt": 1121.0,
+   "duration_days": 180,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "مارس  2026",
+     "month": "2026-03-01"
+    },
+    "start": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "opening": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "publication": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "announcement": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "notification": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "purchasing_committee": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "procurement_committee_answer": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "referral_procurement_committee": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    }
+   },
+   "code_zone": "931804",
+   "issues": [
+    "funding typed in method column: 'ميزانية الدولة'",
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-7",
+   "sheet": "ao",
+   "row_no": 7,
+   "subject": "دراسة تهيئة المنطقة الصناعية الروماني",
+   "cost_kdt": 150.0,
+   "duration_days": 120,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "مارس 2026",
+     "month": "2026-03-01"
+    },
+    "start": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "opening": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "publication": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "announcement": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "notification": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "purchasing_committee": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "procurement_committee_answer": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "referral_procurement_committee": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    }
+   },
+   "code_zone": "932122",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-8",
+   "sheet": "ao",
+   "row_no": 8,
+   "subject": "دراسة تهيئة المنطقة الصناعية منزل تميم الملاعبي",
+   "cost_kdt": 80.0,
+   "duration_days": 45,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "start": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "opening": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "publication": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "announcement": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "notification": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "purchasing_committee": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "procurement_committee_answer": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "referral_procurement_committee": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    }
+   },
+   "code_zone": "930505",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-9",
+   "sheet": "ao",
+   "row_no": 9,
+   "subject": "أشغال تركيز شبكة الهندسة المدنية للألياف البصرية بالمنطقة الصناعية الڤلعة 1",
+   "cost_kdt": 240.0,
+   "duration_days": 110,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932117",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-10",
+   "sheet": "ao",
+   "row_no": 10,
+   "subject": "أشغال تهيئة المنطقة الصناعية كندار 02",
+   "cost_kdt": 9205.0,
+   "duration_days": 630,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "start": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "opening": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "publication": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "announcement": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "notification": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "purchasing_committee": {
+     "text": "جويلية وأوت 2026",
+     "month": "2026-07-01"
+    },
+    "procurement_committee_answer": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "referral_procurement_committee": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    }
+   },
+   "code_zone": "930613",
+   "issues": [
+    "purchasing_committee: month range, first month kept",
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-11",
+   "sheet": "ao",
+   "row_no": 11,
+   "subject": "مهمة إدارة و تنسيق و مراقبة أشغال تهيئة المنطقة الصناعية كندار 02",
+   "cost_kdt": 90.0,
+   "duration_days": 630,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "start": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "opening": {
+     "text": "جويلية 2026",
+     "month": "2026-07-01"
+    },
+    "publication": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "announcement": {
+     "text": "جوان 2026",
+     "month": "2026-06-01"
+    },
+    "notification": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "purchasing_committee": {
+     "text": "جويلية وأوت 2026",
+     "month": "2026-07-01"
+    },
+    "procurement_committee_answer": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    },
+    "referral_procurement_committee": {
+     "text": "أوت 2026",
+     "month": "2026-08-01"
+    }
+   },
+   "code_zone": "930613",
+   "issues": [
+    "purchasing_committee: month range, first month kept",
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-12",
+   "sheet": "ao",
+   "row_no": 12,
+   "subject": "أشغال تكملة تهيئة القسط الاول  و تركيز الشبكة الخارجية للمياه المستعملة بالمنطقة الصناعية جندوبة الإرتياح المنطقة الصناعية الإرتياح 2",
+   "cost_kdt": 4000.0,
+   "duration_days": 360,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "931500",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-13",
+   "sheet": "ao",
+   "row_no": 13,
+   "subject": "مهمة إدارة و تنسيق و مراقبة شغال تكملة تهيئة القسط الاول  و تركيز الشبكة الخارجية للمياه المستعملة بالمنطقة الصناعية جندوبة الإرتياح المنطقة الصناعية الإرتياح 2",
+   "cost_kdt": 90.0,
+   "duration_days": 360,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "931500",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-14",
+   "sheet": "ao",
+   "row_no": 14,
+   "subject": "أشغال تكملة التهيئة  والشبكة الخارجية لتصريف المياه المستعملة  بالمنطقة الصناعية أم العظام",
+   "cost_kdt": 7500.0,
+   "duration_days": 630,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": null,
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-15",
+   "sheet": "ao",
+   "row_no": 15,
+   "subject": "مهمة إدارة و تنسيق و مراقبة أشغال شغال تكملة التهيئة  والشبكة الخارجية لتصريف المياه المستعملة  بالمنطقة الصناعية أم العظام",
+   "cost_kdt": 180.0,
+   "duration_days": 630,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": null,
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-16",
+   "sheet": "ao",
+   "row_no": 16,
+   "subject": "دراسة تهيئة المنطقة الصناعية بقرمبالية",
+   "cost_kdt": 150.0,
+   "duration_days": 150,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "930501",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-17",
+   "sheet": "ao",
+   "row_no": 17,
+   "subject": "دراسة بناء محلين صناعيين بكل من العقبة و السبيخة",
+   "cost_kdt": 120.0,
+   "duration_days": 90,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932132",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-18",
+   "sheet": "ao",
+   "row_no": 18,
+   "subject": "أشغال تهيئة المنطقة الصناعية برأس المرج",
+   "cost_kdt": 13000.0,
+   "duration_days": 540,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi_foreign",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932119",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-19",
+   "sheet": "ao",
+   "row_no": 19,
+   "subject": "مهمة إدارة و تنسيق و مراقبة أشغال تهيئة المنطقة الصناعية برأس المرج",
+   "cost_kdt": 110.0,
+   "duration_days": 540,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932119",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-20",
+   "sheet": "ao",
+   "row_no": 20,
+   "subject": "دراسة تهيئة المنطقة المنطقة الصناعية المغيرة 5",
+   "cost_kdt": 220.0,
+   "duration_days": 150,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932131",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-21",
+   "sheet": "ao",
+   "row_no": 21,
+   "subject": "دراسة تهيئة المنطقة الصناعية بن خلاد (توسعة)",
+   "cost_kdt": 130.0,
+   "duration_days": 135,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "931208",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-22",
+   "sheet": "ao",
+   "row_no": 22,
+   "subject": "إنجاز مشروع نموذجي بالمنطقة الصناعية بالعقبة  بإعتماد تكنولوجيا الطاقة الشمسية",
+   "cost_kdt": 430.0,
+   "duration_days": 130,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "930403",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-23",
+   "sheet": "ao",
+   "row_no": 23,
+   "subject": "أشغال تهيئة المنطقة الصناعية استفطيمي قسط اول (50هك)",
+   "cost_kdt": 7870.0,
+   "duration_days": 630,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932128",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-24",
+   "sheet": "ao",
+   "row_no": 24,
+   "subject": "مهمة إدارة و تنسيق و مراقبة أشغال تهيئة المنطقة الصناعية استفطيمي قسط اول (50هك)",
+   "cost_kdt": 120.0,
+   "duration_days": 630,
+   "method": "call_for_tenders",
+   "procedure": "ordinary",
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "start": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "opening": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "notification": {
+     "text": "ديسمبر 2027",
+     "month": "2027-12-01"
+    },
+    "purchasing_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932128",
+   "issues": [
+    "planned dates not in order",
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-25",
+   "sheet": "ao",
+   "row_no": 25,
+   "subject": "دراسة الشبكة الخارجية  للمياه المستعملة بالمنطقة الصناعية رأس المرج",
+   "cost_kdt": 60.0,
+   "duration_days": 70,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "publication": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "announcement": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "procurement_committee_answer": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "referral_procurement_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    }
+   },
+   "code_zone": "932119",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "ao-26",
+   "sheet": "ao",
+   "row_no": 26,
+   "subject": "أشغال تركيز شبكة الهندسة المدنية للألياف البصرية بالمنطقة الصناعية بقابس3",
+   "cost_kdt": 300.0,
+   "duration_days": 120,
+   "method": "call_for_tenders",
+   "procedure": "simplified",
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "start": {
+     "text": "مارس 2027",
+     "month": "2027-03-01"
+    },
+    "opening": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "publication": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "announcement": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "notification": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "purchasing_committee": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "procurement_committee_answer": {
+     "text": "حانفي 2027",
+     "month": "2027-01-01"
+    },
+    "referral_procurement_committee": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    }
+   },
+   "code_zone": "931104",
+   "issues": [
+    "procurement_committee_answer: typo 'حانفي' read as جانفي",
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "cs-1",
+   "sheet": "consultation",
+   "row_no": 1,
+   "subject": "الدراسة المرورية للمنطقة الصناعية المغيرة 5",
+   "cost_kdt": 30.0,
+   "duration_days": 30,
+   "method": null,
+   "procedure": null,
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "مارس 2026",
+     "month": "2026-03-01"
+    },
+    "start": {
+     "text": "ماي 2026",
+     "month": "2026-05-01"
+    },
+    "opening": {
+     "text": "أفريل  2026",
+     "month": "2026-04-01"
+    },
+    "ceo_opinion": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "publication": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "announcement": {
+     "text": "مارس 2026",
+     "month": "2026-03-01"
+    },
+    "notification": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "referral_ceo": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    },
+    "purchasing_committee": {
+     "text": "أفريل 2026",
+     "month": "2026-04-01"
+    }
+   },
+   "code_zone": "932131",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "cs-2",
+   "sheet": "consultation",
+   "row_no": 2,
+   "subject": "دراسة التجارب الأرضية للمنطقة الصناعية جعفر  رواد",
+   "cost_kdt": 30.0,
+   "duration_days": 30,
+   "method": null,
+   "procedure": null,
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "opening": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "ceo_opinion": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "referral_ceo": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "purchasing_committee": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    }
+   },
+   "code_zone": "930406",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "cs-3",
+   "sheet": "consultation",
+   "row_no": 3,
+   "subject": "أشغال تركيز شبكة التنوير العمومي بالمنطقة الصناعية بوفيشة توسعة",
+   "cost_kdt": 130.0,
+   "duration_days": 120,
+   "method": null,
+   "procedure": null,
+   "funding": "afi",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "opening": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "ceo_opinion": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "referral_ceo": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "purchasing_committee": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    }
+   },
+   "code_zone": "930920",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "cs-4",
+   "sheet": "consultation",
+   "row_no": 4,
+   "subject": "أشغال تركيز شبكة الهندسة المدنية للألياف البصرية بالمنطقة الصناعية بسجنان",
+   "cost_kdt": 80.0,
+   "duration_days": 100,
+   "method": null,
+   "procedure": null,
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "سبتمبر 2026",
+     "month": "2026-09-01"
+    },
+    "start": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "opening": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "ceo_opinion": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "publication": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "announcement": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    },
+    "notification": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "referral_ceo": {
+     "text": "نوفمبر 2026",
+     "month": "2026-11-01"
+    },
+    "purchasing_committee": {
+     "text": "أكتوبر 2026",
+     "month": "2026-10-01"
+    }
+   },
+   "code_zone": "930900",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  },
+  {
+   "id": "cs-5",
+   "sheet": "consultation",
+   "row_no": 5,
+   "subject": "أشغال تركيز الهندسة المدنية للألياف البصرية بالمنطقة الصناعية بكستيليا",
+   "cost_kdt": 100.0,
+   "duration_days": 100,
+   "method": null,
+   "procedure": null,
+   "funding": "state",
+   "planned": {
+    "specs": {
+     "text": "ديسمبر 2026",
+     "month": "2026-12-01"
+    },
+    "start": {
+     "text": "فيفري 2027",
+     "month": "2027-02-01"
+    },
+    "opening": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "ceo_opinion": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "publication": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "announcement": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "notification": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "referral_ceo": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    },
+    "purchasing_committee": {
+     "text": "جانفي 2027",
+     "month": "2027-01-01"
+    }
+   },
+   "code_zone": "932114",
+   "issues": [
+    "cost: excl./incl. tax not stated"
+   ],
+   "source_id": "annual_plan",
+   "fetched_at": "2026-11-27T18:15:15.984992Z"
+  }
+ ],
+ "lu_le": "2026-11-27T18:15:15.984992Z"
+}
