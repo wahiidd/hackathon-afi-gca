@@ -114,9 +114,11 @@ docker compose up -d --build scheduler
   | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0, J60, J90, J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts. |
   | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Rate × amount × days, capped at 5 %; a draft for a person to validate. |
   | Afif | `tuneps_notices(kind, ref, limit)` | AFI's public TUNEPS notices, without staff names. |
+  | Afif | `onmp_watch(since, kind, limit)` | ONMP/HAICOP portal watch (A-ANX1): pages new or changed since a date (default 7 days) with link, kind, title, reference, buyer, publication date, `review_status: to_review`; or `result: no new publication detected`. The first run is the baseline, never news; winners' names are never read. |
   | Both | `jort_watch(topic, limit)` | Recent JORT issue titles and extraction status, filtered by topic. |
 
   The notes carry what the agent must say: unknown price, unverified OCR, open conflicts between sources.
+- **Search and AFI's services**: a question naming one of AFI's services (labels of kind `service` in `seed/vocabulary.yaml`: land status certificate, mortgage certificate, final deed, leasing sale authorisation, certified copy, release, auction, plot acquisition) or the topics documents, procedure, contact, company creation, investment declaration, puts AFI's own Q&A (`kb_qa`) first for Afifa.
 - **Freshness** (`meta.freshness` or `GET /freshness`): state per source, with `ok`, `stale` (older than its `stale_after`), `failing`, `never loaded` or `not connected yet`.
   - It shows `last_success` (when the pipeline last ran fine) and `data_as_of` (the date of the data itself, e.g. the dump was generated on 13 Nov 2026).
 - **Data checks** (`seed/checks.yaml`, run with `cli checks`, `GET /checks` or `SELECT * FROM meta.run_checks()`): 46 checks (counts, citations, privacy, freshness, JORT extracts and scheduler running), each with `error` or `warning` severity.

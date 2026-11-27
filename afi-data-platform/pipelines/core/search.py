@@ -21,7 +21,14 @@ STOP = {"the", "and", "for", "les", "des", "une", "dans", "pour", "avec", "est",
         "veux", "are", "there", "any", "which", "where", "est-ce", "une", "aux", "par", "pas", "mon", "ma",
         "do", "does", "is", "to", "of", "in", "a", "an", "my", "i", "on", "it", "be", "with", "from", "this",
         "في", "من", "على", "ما", "هل", "كيف", "عن", "الى", "إلى", "ou", "et", "le", "la", "du", "de", "en", "un"}
-STRONG = {"activity", "place", "zone", "ban_category"}       # what makes a result specific to the question
+STRONG = {"activity", "place", "zone", "ban_category", "service"}   # what makes a result specific to the question
+# A question about one of AFI's services or about a procedure (D-BF22, D-BF23): AFI's own Q&A (kb_qa) answers it
+# best, so for Afifa a kb_qa chunk then counts one group more and comes first among equals (PR-P2).
+SERVICE_TOPICS = {"documents", "procedure", "contact", "company_creation", "investment_declaration"}
+
+
+def is_service_question(groups):
+    return any(k == "service" or (k == "topic" and v in SERVICE_TOPICS) for k, v in groups)
 
 
 def _tokens(text):
@@ -106,10 +113,13 @@ def search(query, agent=None, limit=8, kinds=None, code_zone=None):
         if leftover:
             weighted.append((1, _tsq(leftover)))
         weighted = [(w, q) for w, q in weighted if q]
+        service = is_service_question(groups) and agent != "afif"
         ranked = []
         if weighted:
             any_q = " | ".join(f"({q})" for _, q in weighted)
             score = " + ".join(f"{w} * (tsv @@ to_tsquery('simple', %s))::int" for w, _ in weighted)
+            if service:
+                score += " + (doc_kind = 'kb_qa')::int"
             cur.execute(
                 f"""SELECT {COLS}, ({score}) AS groups_matched,
                            ts_rank(tsv, to_tsquery('simple', %s), 1) AS rank
@@ -119,13 +129,14 @@ def search(query, agent=None, limit=8, kinds=None, code_zone=None):
                       AND (%s::text[] IS NULL OR doc_kind = ANY(%s))
                       AND (%s::text IS NULL OR code_zone IS NULL OR code_zone = %s)
                       AND {SAFE_JORT}
-                    ORDER BY groups_matched DESC, (code_zone IS NOT NULL AND code_zone = %s) DESC,
+                    ORDER BY groups_matched DESC, (%s AND doc_kind = 'kb_qa') DESC,
+                             (code_zone IS NOT NULL AND code_zone = %s) DESC,
                              -- same match: the more authoritative source first (law > AFI KB > web page)
                              CASE doc_kind WHEN 'legal_rule' THEN 0 WHEN 'legal_article' THEN 1 WHEN 'kb_qa' THEN 2
                                            WHEN 'official_page' THEN 3 ELSE 4 END, rank DESC
                     LIMIT %s""",
-                [q for _, q in weighted] + [any_q, any_q, agent, agent, kinds, kinds, code_zone, code_zone, code_zone,
-                                            limit * 3])
+                [q for _, q in weighted] + [any_q, any_q, agent, agent, kinds, kinds, code_zone, code_zone, service,
+                                            code_zone, limit * 3])
             ranked = cur.fetchall()
         vec_ids = _vector_hits(cur, query, agent, limit * 3, code_zone)
         if vec_ids:                                       # reciprocal rank fusion of text and vector results
