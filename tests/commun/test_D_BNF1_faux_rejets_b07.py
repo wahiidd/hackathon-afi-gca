@@ -87,3 +87,22 @@ def test_un_chiffre_en_clair_de_la_zone_de_son_bloc_est_accepte(zones):
     assert controler_gabarit(f"{_Z(t, 'zone:931208')} : 100 DT/m².", t) == []
     assert controler_gabarit(f"{_Z(t, 'zone:931208')} : 120 DT/m².", t)          # 120 est le prix de l'autre zone
     assert controler_gabarit(f"{_Z(t, 'zone:931208')} : 90 DT/m².", t)           # 90 n'existe nulle part
+
+
+def test_la_numerotation_d_une_liste_n_est_pas_un_chiffre(zones):
+    t = zones
+    gabarit = (f"1. {_Z(t, 'zone:931208')} : {_F(t, 'zone:931208', 'price_m2')} DT/m²\n"
+               f"2) {_Z(t, 'zone:930508')} : {_F(t, 'zone:930508', 'price_m2')} DT/m²")
+    assert controler_gabarit(gabarit, t) == []
+
+
+def test_le_nombre_de_zones_trouvees_est_un_fait_sans_entite(zones):
+    """Q30 : les totaux sont des faits sans entité. « ثلاث مناطق », « 2 zones » viennent alors d'un outil."""
+    nombre = zones.trouver(None, "nombre_de_zones")
+    assert nombre.valeur == 2
+    assert controler_gabarit("J'ai trouvé 2 zones.", zones) == []
+
+
+def test_le_motif_dit_de_retirer_un_chiffre_qui_ne_vient_d_aucun_outil(zones):
+    motifs = controler_gabarit("Le délai est de 4 mois.", zones)
+    assert motifs and "retire" in motifs[0]

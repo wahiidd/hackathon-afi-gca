@@ -31,7 +31,7 @@ if str(RACINE) not in sys.path:
 
 from afifa.communication.contrat import CodeLangue, ReponseChat, RequeteChat  # noqa: E402
 from commun.config import Config, charger_config  # noqa: E402
-from commun.llm.garde_arguments import normaliser  # noqa: E402
+from commun.llm.garde_arguments import GROUPES_LIEUX, normaliser  # noqa: E402
 
 JEU = RACINE / "tests" / "jeu_test" / "afifa"
 SORTIE = RACINE / "docs" / "mesures.md"
@@ -75,11 +75,14 @@ def charger_jeu(dossier: Path = JEU) -> list[Question]:
 # ---------------------------------------------------------------- évaluer une réponse
 
 def correspond(obtenu: Any, attendu: Any) -> bool:
-    """Même valeur, aux accents, à la casse et à l'écriture des nombres près."""
+    """Même valeur, aux accents, à la casse et à l'écriture des nombres près ; « بنزرت » et « Bizerte » sont le
+    même gouvernorat (la plateforme résout les deux)."""
     try:
         return Decimal(str(obtenu)) == Decimal(str(attendu))
     except (InvalidOperation, ValueError):
-        return normaliser(str(obtenu)).strip() == normaliser(str(attendu)).strip()
+        pass
+    o, a = normaliser(str(obtenu)).strip(), normaliser(str(attendu)).strip()
+    return o == a or any(o in variantes and a in variantes for variantes in GROUPES_LIEUX.values())
 
 
 def criteres_trouves(appels: list[tuple[str, dict]], criteres: dict[str, Any]) -> list[str]:

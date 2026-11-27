@@ -89,7 +89,7 @@ def test_un_fait_ecrit_pres_de_la_balise_de_sa_zone_passe(table):
 def test_le_prix_de_la_zone_2_sous_la_zone_1_est_refuse(table):
     gabarit = f"{_balise(table, 'zone:931208')} : {_etiquette(table, 'zone:930508', 'price_m2')} DT/m²."
     motifs = controler_gabarit(gabarit, table)
-    assert motifs and "930508" in motifs[0]
+    assert motifs and "Sidi Achour" in motifs[0]          # le nom, pas l'identifiant (le LLM le recopiait)
 
 
 def test_un_fait_de_zone_sans_aucune_balise_est_refuse(table):

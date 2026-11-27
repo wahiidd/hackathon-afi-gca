@@ -83,7 +83,7 @@ class _Permis:
                         self.libelles.add(feuille)
 
         for f in reponse.faits:
-            self._ajouter_valeur(f.valeur)
+            self._ajouter_valeur(f.valeur, langue)
             if f.date:
                 self.dates.add(f.date.date())
         for c in reponse.citations:
@@ -94,13 +94,15 @@ class _Permis:
                     self._ajouter_texte(morceau, langue)
         self._ajouter_texte(message_visiteur, langue)
 
-    def _ajouter_valeur(self, valeur: Any) -> None:
+    def _ajouter_valeur(self, valeur: Any, langue: str = "fr") -> None:
         if (d := _en_date(valeur)) is not None:
             self.dates.add(d)
         elif isinstance(valeur, str) and (m := FRACTION_SEULE.match(valeur)) and int(m.group(2)):
             self.valeurs.add(decimal(Decimal(m.group(1)) / Decimal(m.group(2))))
         elif (v := decimal(valeur)) is not None:
             self.valeurs.add(v)
+        elif isinstance(valeur, str):                      # fait texte : « Titre II art. 1 (5) » (B07)
+            self._ajouter_texte(valeur, langue)
 
     def _ajouter_texte(self, texte: str, langue: str) -> None:
         dates, reste = lire_dates(nettoyer_pour_lecture(texte, set()))

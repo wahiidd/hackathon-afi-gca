@@ -215,7 +215,7 @@ class Afifa:
                     "sais pas, sans écrire de numéro ni d'adresse.")
         if nom == "poser_question_a_choix":
             choix = [str(c).replace("[", "").replace("]", "").strip()[:60] for c in arguments.get("choix") or []]
-            tour.choix = [c for c in choix if c][:5]
+            tour.choix = list(dict.fromkeys(c for c in choix if c))[:5]        # sans doublon (mesure B07)
             return "Les boutons de choix seront ajoutés par le code : écris seulement la question."
         if nom == "search_zones":
             arguments.setdefault("limit", self.config.afifa.conversation.zones_max)
