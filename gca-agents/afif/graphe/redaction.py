@@ -10,6 +10,7 @@ import re
 
 from commun.contrats import Citation, EnveloppeOutil, Fait
 from commun.verificateur import formater
+from commun.verificateur.sources import ETIQUETTES_RANG
 
 CATEGORIES = {
     "fr": {"works": "Travaux", "it_studies_supplies": "Études et fournitures informatiques",
@@ -54,12 +55,20 @@ def bloc_sources(citations: list[Citation], enveloppes: list[EnveloppeOutil], la
     lignes: list[str] = []
     ar = _langue_gabarit(langue) == "ar"
     for c in citations:
-        if ar:
-            lignes.append(f"[Réglementaire] الفصل {c.article} من {c.citation}، النسخة: {c.version}.")
+        etiquette = ETIQUETTES_RANG.get(c.rang if c.rang is not None else RANG_DECRET, "[Réglementaire]")
+        decret = c.rang in (None, RANG_DECRET) and c.article and c.article[:1].isdigit()
+        if not decret:                     # note interne, tableau de suivi, règle sans article (B30, A-BF03)
+            lignes.append(f"{etiquette} {c.citation}" + (f", « {c.article} »" if c.article else "")
+                          + (f", {'النسخة' if ar else 'version'} : {c.version}" if c.version else "") + ".")
+        elif ar:
+            lignes.append(f"{etiquette} الفصل {c.article} من {c.citation}، النسخة: {c.version}.")
         else:
-            lignes.append(f"[Réglementaire] Article {c.article} du {c.citation[0].lower()}{c.citation[1:]}, "
+            lignes.append(f"{etiquette} Article {c.article} du {c.citation[0].lower()}{c.citation[1:]}, "
                           f"version : {c.version}.")
-        if c.verifie is False:
+        if c.verifie is False and not decret:
+            lignes.append("غير متحقق منه في الوثيقة الأصلية: يجب التحقق منه في النص الأصلي." if ar else
+                          "Non vérifié sur le document original : à vérifier sur l'original.")
+        elif c.verifie is False:
             lignes.append("ملخص غير متحقق منه: نص الفصل مأخوذ من كراس شروط المساعد الذكي للوكالة، وليس من الرائد "
                           "الرسمي؛ يجب التحقق منه في النص الأصلي." if ar else
                           "Résumé non vérifié : le texte de l'article vient du cahier des charges de l'assistant de "

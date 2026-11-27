@@ -8,6 +8,7 @@ Les nœuds, dans l'ordre :
 2. garde A-BF18 (afif/garde.py) : une action réservée est refusée tout de suite, sans LLM ni outil ;
 3. règles : si la catégorie ET le montant sont lus (graphe/regles.py), `procedure_for_amount` est appelé
    directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
+   si un délai est reconnu (delais/lecture.py), `deadline` (ou `deadline_rules`) est appelé de même (A-ANX2, B30) ;
 4. sinon, agent à outils : le LLM choisit parmi les SEULS outils d'Afif, `outils_tours_max` tours au plus (Q26) ;
    il écrit un gabarit avec les étiquettes {Fn} ;
 5. contrôle : controler_gabarit puis verifier (D-BNF1, A-BF02) ; un rejet donne UN nouvel essai avec ses
@@ -23,9 +24,12 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
+from afif.delais import redaction as redaction_delais
+from afif.delais.lecture import DemandeDelai, lire_delai
+from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
 from afif.garde import action_reservee, refus
 from afif.graphe import redaction
@@ -42,6 +46,8 @@ from commun.verificateur.sources import MENTIONS_A_VERIFIER
 journal = logging.getLogger("afif")
 CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
 OUTILS_AFIF = ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]
+# Outils appelés par le code seulement (chemins par règles), jamais proposés au LLM : décision Q48
+OUTILS_CODE = ["deadline", "deadline_rules"]
 TYPES = {"procedure_for_amount": "seuil_art50", "tender_deadlines": "delai", "late_penalty": "penalite",
          "tuneps_notices": "suivi_ao", "jort_watch": "veille"}
 ARABIZI = re.compile(r"\b[a-z]*[2356789][a-z]+\b|\b[a-z]+[2356789][a-z]*\b", re.IGNORECASE)
@@ -89,9 +95,10 @@ class Tour:
 
 class Afif:
     def __init__(self, config: Config, passerelle: Passerelle, plateforme: ClientPlateforme,
-                 horloge: Callable[[], float] = time.monotonic):
+                 horloge: Callable[[], float] = time.monotonic, aujourd_hui: Callable[[], date] = date.today):
         self.config, self.passerelle, self.plateforme = config, passerelle, plateforme
         self._horloge = horloge
+        self.aujourd_hui = aujourd_hui                      # date du jour : « aujourd'hui », situation d'une échéance
         self.outils = [schema_outil(n) for n in OUTILS_AFIF]
 
     @classmethod
@@ -118,6 +125,9 @@ class Afif:
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
+            delai = lire_delai(requete.message, self.aujourd_hui())
+            if delai.reconnue:                                            # 3 bis. délai (A-ANX2), sans LLM
+                return self._chemin_delai(tour, debut, delai, self.aujourd_hui())
             return self._chemin_llm(tour, debut)                          # 4. LLM
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
@@ -141,6 +151,73 @@ class Afif:
         if demande.taxe is None:
             texte = texte.replace("\n", "\n" + redaction.note_taxe_inconnue(tour.langue) + "\n", 1)
         return self._reponse(tour, debut, texte, "sans_ia", "seuil_art50", projet=True, details=details)
+
+    # -------------------------------------------------- 3 bis. chemin des délais (A-ANX2, B30)
+
+    def delai(self, regle: str, declencheur: date | None, unite: str | None = None,
+              a_la_date: date | None = None) -> ReponseAfif:
+        """Le délai d'une règle depuis la date de son déclencheur, sans LLM (route typée GET /afif/delais/calcul)."""
+        debut = self._horloge()
+        message = f"Délai {regle}" + (f" depuis le {declencheur.isoformat()}" if declencheur else "") + (
+            f" ; situation au {a_la_date.isoformat()}" if a_la_date else "")
+        tour = Tour(requete=RequeteAfif(message=message, lang="fr"), langue="fr", echeance=0)
+        demande = DemandeDelai(regles=[regle], declencheur=declencheur, unite=unite)
+        return self._chemin_delai(tour, debut, demande, a_la_date or self.aujourd_hui())
+
+    def _chemin_delai(self, tour: Tour, debut: float, demande: DemandeDelai, a_la_date: date) -> ReponseAfif:
+        referentiel = charger_referentiel()
+        details: dict = {"regles": demande.regles, "declencheur": demande.declencheur,
+                         "unite_demandee": demande.unite}
+        if len(demande.regles) == 1 and demande.declencheur is not None:
+            params = {"rule_id": demande.regles[0], "trigger_date": demande.declencheur.isoformat()}
+            if demande.unite:
+                params["unit_override"] = demande.unite
+            retour = self._executer("deadline", params, tour, par_le_code=True)
+            if not tour.enveloppes:
+                details["erreur"] = "regle_inconnue" if "unknown deadline rule" in retour else "plateforme"
+                return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "delai",
+                                     projet=False, details=details)
+            enveloppe = tour.enveloppes[-1]
+            d = enveloppe.data
+            fiche = referentiel.fiche(d["rule_id"], (d.get("rule") or {}).get("document_kind"))
+            faits = [f for f in tour.table.faits if f.appel_id == enveloppe.appel_id]
+            if (c := redaction_delais.citation_delai(d.get("rule") or {}, enveloppe, fiche, d.get("verified"))):
+                tour.citations.append(c)
+            gabarit, etat = redaction_delais.gabarit_calcul(enveloppe, faits, fiche, a_la_date,
+                                                            self.config.afif.alertes.rappel_jours_avant)
+            details.update({"calcul": {
+                "regle": d["rule_id"], "categorie": fiche.categorie, "libelle_categorie":
+                    LIBELLES_CATEGORIE[fiche.categorie], "phase": fiche.phase, "declencheur": fiche.declencheur,
+                "piece": fiche.piece, "responsable": fiche.responsable, "echeance": d.get("due_date"),
+                "unite": d.get("unit"), "unite_de_la_regle": d.get("rule_unit"), "statut": d.get("status"),
+                "detail": d.get("calculation"), "jalons": d.get("milestones"), "conflits": d.get("conflicts") or [],
+                "situation": etat, "a_la_date": a_la_date}})
+        else:
+            self._executer("deadline_rules", {"scope": redaction_delais.portee(demande.regles)}, tour,
+                          par_le_code=True)
+            if not tour.enveloppes:
+                details["erreur"] = "plateforme"
+                return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "delai",
+                                     projet=False, details=details)
+            enveloppe = tour.enveloppes[-1]
+            indices = [i for i, r in enumerate(enveloppe.data) if r.get("rule_id") in demande.regles]
+            if not indices:
+                details["erreur"] = "regle_inconnue"
+                return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "delai",
+                                     projet=False, details=details)
+            fiches = [referentiel.fiche(enveloppe.data[i]["rule_id"]) for i in indices]
+            faits = [f for f in tour.table.faits if f.appel_id == enveloppe.appel_id]
+            if len(indices) == 1:
+                r = enveloppe.data[indices[0]]
+                if (c := redaction_delais.citation_delai(r, enveloppe, fiches[0], r.get("verified"))):
+                    tour.citations.append(c)
+                gabarit = redaction_delais.gabarit_regle(enveloppe, faits, indices[0], fiches[0],
+                                                         demander_date=demande.declencheur is None)
+            else:
+                gabarit = redaction_delais.gabarit_choix(enveloppe, faits, indices, fiches)
+        texte = remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
+            tour.citations, tour.enveloppes, tour.langue)
+        return self._reponse(tour, debut, texte, "sans_ia", "delai", projet=True, details=details)
 
     def _texte_par_le_code(self, tour: Tour) -> str:
         """La réponse écrite par le code à partir des résultats de procedure_for_amount (règles ou repli)."""
@@ -204,10 +281,11 @@ class Afif:
                 conversation.append({"role": "tool", "content": contenu, "tool_name": appel.nom})
         return None, source
 
-    def _executer(self, nom: str, arguments: dict, tour: Tour) -> str:
-        """Appelle un outil d'Afif ; rend ce que le LLM en reçoit : faits étiquetés, ou l'erreur à corriger."""
+    def _executer(self, nom: str, arguments: dict, tour: Tour, par_le_code: bool = False) -> str:
+        """Appelle un outil d'Afif ; rend ce que le LLM en reçoit : faits étiquetés, ou l'erreur à corriger.
+        `par_le_code` : appel d'un chemin par règles, qui peut aussi utiliser OUTILS_CODE (jamais le LLM)."""
         tour.outils_appeles.append(nom)
-        if nom not in OUTILS_AFIF:
+        if nom not in OUTILS_AFIF and not (par_le_code and nom in OUTILS_CODE):
             return f"Erreur : « {nom} » n'est pas un outil d'Afif. Outils permis : {', '.join(OUTILS_AFIF)}."
         t0 = self._horloge()
         try:

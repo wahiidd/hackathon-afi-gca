@@ -53,3 +53,7 @@
 | 27/11/2026 | B05 | Afif répond en tunisien avec le gabarit français (module langue en B10, réponse trilingue en B38) | A-BF01 |
 | 27/11/2026 | B05 | La citation de l'art. 50 n'a pas de lien (`url`) : la plateforme n'en donne pas pour `legal_seed`. B34 devra l'exiger (`exiger_citation_juridique=True`) quand la plateforme l'aura (Q15) | A-BF02 |
 | 27/11/2026 | B05 | `pytest -m plateforme` : `jort_watch` rend aujourd'hui une liste sans les champs enregistrés (fixture du 26/11) ; réenregistrer les fixtures après vérification de la source JORT | A-ANX1, D-BNF1 |
+| 28/11/2026 | B30 | Réponses de délais en français seulement : gabarits arabes (et tunisien) à écrire avec B38 ; mots arabes de `donnees/afif/referentiel_delais.yaml` et mois arabes de `afif/delais/lecture.py` à faire relire | A-BF01, A-ANX2 |
+| 28/11/2026 | B30 | Responsables des délais (`responsable` du référentiel) marqués « à confirmer » : à faire valider par l'AFI ; la note DG des 15 jours ouvrables manque toujours | A-ANX2, A-REC |
+| 28/11/2026 | B30 | Signaler à Aziz : `deadline_rules` ne donne pas `document_kind` (seul `deadline` le donne) et cite aussi la source `zone_specs` pour `scope=procurement` ; suspensions et prorogations sur pièce datée non gérées par `deadline` | A-ANX2 |
+| 28/11/2026 | B30 | Garde : « validité des offres » était bloquée comme « valider » (arabizi `validi…`) ; corrigé pour « validité » seulement, à revoir avec la relecture des listes de verbes | A-BF18 |

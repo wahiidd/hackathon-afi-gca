@@ -52,3 +52,15 @@
 # Moteur de délais (PR-P5, A-ANX2) : les règles des marchés ; l'art. 104 (90 j) depuis une réception définitive
 - {nom: deadline_rules_procurement, chemin: /tools/deadline_rules, params: {scope: procurement}}
 - {nom: deadline_art104_file, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-11-02"}}
+
+# Moteur de délais d'Afif (B30) : art. 104 (les deux déclencheurs), art. 72, art. 51 (avant l'ouverture, ouvrables),
+# art. 103 (cas particulier), 15 jours d'évaluation (conflit ouvert, Jour de l'an), validité des offres (J0 à J120)
+- {nom: deadline_art104_exam, chemin: /tools/deadline, params: {rule_id: deadline-art104-exam, trigger_date: "2027-02-15"}}
+- {nom: deadline_art104_file_ouvrables, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-11-02", unit_override: working}}
+- {nom: deadline_art72_opinion, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-10"}}
+- {nom: deadline_art51_invite, chemin: /tools/deadline, params: {rule_id: deadline-art51-invite, trigger_date: "2026-12-15"}}
+- {nom: deadline_art103_order, chemin: /tools/deadline, params: {rule_id: deadline-art103-order, trigger_date: "2026-11-02"}}
+- {nom: deadline_eval_15_ouvrables, chemin: /tools/deadline, params: {rule_id: spec-eval-15-working, trigger_date: "2026-12-20"}}
+- {nom: deadline_eval_15_calendaires, chemin: /tools/deadline, params: {rule_id: tracker-eval-15-calendar, trigger_date: "2026-12-20"}}
+- {nom: deadline_validite_offres, chemin: /tools/deadline, params: {rule_id: tracker-bid-validity, trigger_date: "2026-09-01"}}
+- {nom: erreur_deadline_inconnue, chemin: /tools/deadline, params: {rule_id: deadline-art999, trigger_date: "2026-11-02"}}

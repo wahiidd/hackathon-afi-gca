@@ -14,11 +14,13 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 
 from afif.communication import chat
+from afif.delais import routes as delais_routes
 from afif.graphe.pipeline import Afif
 
 # ---------------------------------------------------------------- routeurs d'Afif : une ligne par branche
 ROUTEURS: list[APIRouter] = [
     chat.routeur,                 # B05 : POST /afif/chat
+    delais_routes.routeur,        # B30 : GET /afif/delais/regles, /afif/delais/calcul
 ]
 # ----------------------------------------------------------------
 
