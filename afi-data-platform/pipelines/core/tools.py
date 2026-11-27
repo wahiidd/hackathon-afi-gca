@@ -8,7 +8,7 @@ a few typed arguments (no free SQL from the model), and returns JSON-ready dicts
 so the answer can always say where a figure comes from and how fresh it is.
 
 Afifa:  search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs
-Afif:   procedure_for_amount, tender_deadlines, late_penalty
+Afif:   procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, onmp_watch
 Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
@@ -391,6 +391,112 @@ def tuneps_notices(kind=None, ref=None, limit=20):
                      'The anonymous TUNEPS portal API is undocumented and may change.'])
 
 
+# ONMP / HAICOP portal (marchespublics.gov.tn), read from the pages the onmp_watch source keeps
+ONMP_KINDS = (("/annonces/", "announcement"), ("/appels-doffres/", "tender"), ("/resultats/", "award"),
+              ("/projets-annuels/", "annual_plan_project"), ("/legislation", "legal_texts"),
+              ("/documentation", "legal_texts"), ("/avis-", "opinion"), ("/liste-dexclusion", "exclusion_list"),
+              ("/guides-pour", "guide"), ("/faq", "faq"))
+ONMP_LISTINGS = {"", "/fr", "/fr/annonces", "/fr/appels-doffres", "/fr/resultats", "/fr/projets-annuels"}
+ONMP_BASELINE = 600            # seconds: pages first seen in the source's first run are the baseline, not news
+
+
+def _onmp_kind(url):
+    import urllib.parse
+    path = urllib.parse.urlparse(url).path.rstrip("/")
+    if path in ONMP_LISTINGS or "/inscription" in path or "/password" in path or path.endswith("/contact"):
+        return "listing"                                            # index or account pages: never news
+    return next((k for frag, k in ONMP_KINDS if frag in path), "page")
+
+
+def _onmp_fields(content):
+    """Public header fields of a portal page (title/object, reference, buyer, date, state); nothing else is read,
+    so a winner's name or tax id on an award page never leaves the database."""
+    import datetime as dt
+    import re
+    lines = [ln.strip() for ln in (content or "").splitlines() if ln.strip()]
+    keys = [ln.rstrip(" :").strip().lower() for ln in lines]
+    # skip the portal's sign-up banner ("Acheteur public ... S'inscrire / Fournisseur ... S'inscrire")
+    start = max((i + 1 for i, k in enumerate(keys[:12]) if k == "s'inscrire"), default=0)
+
+    def after(*labels):
+        for i, k in enumerate(keys[start:], start):
+            if k in labels and i + 1 < len(lines):
+                return lines[i + 1]
+        return None
+
+    published = None
+    raw = after("date de publication", "date de publication de l'avis")
+    m = re.search(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})", raw or "")
+    if m:
+        try:
+            published = dt.date(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            published = None
+    title = after("objet")
+    if not title and "date de publication" in keys[start:]:      # annual plan project: title just above the date
+        i = keys.index("date de publication", start)
+        title = lines[i - 1] if i > start else None
+    return {"title": title, "ref": after("numéro a.o", "id", "numéro projet"),
+            "buyer": after("acheteur public"), "published_on": published,
+            "portal_status": after("etat", "catégorie de résultat")}
+
+
+def onmp_watch(since=None, kind=None, limit=20):
+    """Legal and procurement watch on the ONMP/HAICOP portal (A-ANX1): what appeared or changed since a date.
+    Each item: link, kind (announcement, tender, award, annual_plan_project, legal_texts, guide, faq, page),
+    title, reference, buyer, publication date, detection date, change (new / changed), portal status and
+    review status. If nothing: result 'no new publication detected'. since: YYYY-MM-DD (default: 7 days ago)."""
+    import datetime as dt
+    limit = max(1, min(int(limit), 100))
+    try:
+        since_d = dt.date.fromisoformat(str(since).strip()) if since else dt.date.today() - dt.timedelta(days=7)
+    except ValueError:
+        raise ValueError(f"since must be a date YYYY-MM-DD, got {since!r}") from None
+    kinds = {k for _, k in ONMP_KINDS} | {"page"}
+    if kind and kind not in kinds:
+        raise ValueError(f"kind must be one of {sorted(kinds)}")
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT min(first_seen) AS baseline_at, count(*) AS pages
+                       FROM knowledge.official_pages WHERE site = 'onmp'""")
+        base = cur.fetchone()
+        cur.execute("""SELECT url, title, content, first_seen, changed_at,
+                              CASE WHEN first_seen > %(base)s + make_interval(secs => %(grace)s)
+                                        AND first_seen::date >= %(since)s THEN 'new'
+                                   WHEN changed_at > first_seen + interval '1 minute'
+                                        AND changed_at::date >= %(since)s THEN 'changed' END AS change
+                       FROM knowledge.official_pages
+                       WHERE site = 'onmp' AND %(base)s IS NOT NULL""",
+                    {"base": base["baseline_at"], "grace": ONMP_BASELINE, "since": since_d})
+        items = []
+        for r in cur.fetchall():
+            k = _onmp_kind(r["url"])
+            if not r["change"] or k == "listing" or (kind and k != kind):
+                continue
+            f = _onmp_fields(r["content"])
+            title = f["title"] or (r["title"] if r["title"] and r["title"].strip().upper() != "HAICOP" else None) \
+                or next((ln.strip() for ln in (r["content"] or "").splitlines() if ln.strip()), "")[:160]
+            items.append({"url": r["url"], "kind": k, "title": title, "ref": f["ref"], "buyer": f["buyer"],
+                          "published_on": f["published_on"], "change": r["change"],
+                          "detected_at": r["first_seen"] if r["change"] == "new" else r["changed_at"],
+                          "portal_status": f["portal_status"], "review_status": "to_review"})
+        items.sort(key=lambda x: x["detected_at"], reverse=True)
+        cur.execute("SELECT last_success, state FROM meta.freshness WHERE source_id = 'onmp_watch'")
+        fr = cur.fetchone() or {}
+        data = {"since": since_d, "result": "new_items" if items else "no new publication detected",
+                "count": len(items), "items": items[:limit], "watched_pages": base["pages"],
+                "baseline_at": base["baseline_at"], "last_check": fr.get("last_success")}
+        return _out(cur, "onmp_watch", data, ["onmp_watch"],
+                    ["no new publication detected on the ONMP/HAICOP portal since " + since_d.isoformat()
+                     if not items else None,
+                     "never checked: the onmp_watch source has not run yet" if not base["baseline_at"] else None,
+                     f"the watch is {fr.get('state')}: results may miss recent publications"
+                     if fr.get("state") not in (None, "ok") else None,
+                     "pages first seen in the first run are the baseline, never reported as new"
+                     if base["baseline_at"] else None,
+                     "the watch follows the pages linked from the portal's home page: not an exhaustive legal search",
+                     "review_status to_review: a person checks each item before it is used as a legal source"])
+
+
 def jort_watch(topic=None, limit=20):
     """List recent indexed JORT texts; topic is one of the watch topics."""
     topics = {'procurement', 'industrial_land', 'investment', 'regional_development', 'industry'}
@@ -621,8 +727,8 @@ def parse_args(name, items):
 
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
                                  procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
-                                 deadline, deadline_rules)}
+                                 onmp_watch, deadline, deadline_rules)}
 AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
                          "jort_watch", "deadline", "deadline_rules"],
                "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
-                        "deadline", "deadline_rules"]}
+                        "onmp_watch", "deadline", "deadline_rules"]}

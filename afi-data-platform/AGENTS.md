@@ -169,6 +169,7 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Both | `deadline(rule_id, trigger_date, unit_override)` | Due date from a trigger date, calculation detail (skipped weekends/holidays), article, status, open conflict with the other reading |
 | Both | `deadline_rules(scope)` | Rule ids for `deadline` (procurement, zone fence/build, 4-month land rule) |
 | Afif | `tuneps_notices(kind, ref, limit)` | AFI public tenders and consultations; no staff names |
+| Afif | `onmp_watch(since, kind, limit)` | New or changed ONMP/HAICOP publications (link, date, title, status), or an explicit "no new publication detected" |
 | Both | `jort_watch(topic, limit)` | JORT issue entries and extraction status; keyword-based watch, not an exhaustive legal search |
 
 **Search results** (`knowledge.chunks`) carry `citation`, `url`, `as_of`, `verified`, `lang`, `code_zone`, `page`, `tool`.
