@@ -1560,5 +1560,217 @@
     "مناطق مختلفة"
    ]
   }
+ ],
+ "lieux": [
+  {
+   "cle": "Ariana",
+   "noms": [
+    "Ariana",
+    "أريانة"
+   ]
+  },
+  {
+   "cle": "Béja",
+   "noms": [
+    "Beja",
+    "Béja",
+    "باجة"
+   ]
+  },
+  {
+   "cle": "Ben Arous",
+   "noms": [
+    "Ben Arous",
+    "بن عروس"
+   ]
+  },
+  {
+   "cle": "Bizerte",
+   "noms": [
+    "Bizerte",
+    "بنزرت"
+   ]
+  },
+  {
+   "cle": "Carthage",
+   "noms": [
+    "Carthage",
+    "قرطاج"
+   ]
+  },
+  {
+   "cle": "Gabès",
+   "noms": [
+    "Gabes",
+    "Gabès",
+    "قابس"
+   ]
+  },
+  {
+   "cle": "Gafsa",
+   "noms": [
+    "Gafsa",
+    "قفصة"
+   ]
+  },
+  {
+   "cle": "Hammamet",
+   "noms": [
+    "Hammamet",
+    "الحمامات"
+   ]
+  },
+  {
+   "cle": "Jendouba",
+   "noms": [
+    "Jendouba",
+    "جندوبة"
+   ]
+  },
+  {
+   "cle": "Kairouan",
+   "noms": [
+    "Kairouan",
+    "القيروان"
+   ]
+  },
+  {
+   "cle": "Kasserine",
+   "noms": [
+    "Kasserine",
+    "القصرين"
+   ]
+  },
+  {
+   "cle": "Kébili",
+   "noms": [
+    "Kebili",
+    "Kébili",
+    "قبلي"
+   ]
+  },
+  {
+   "cle": "La Marsa",
+   "noms": [
+    "La Marsa",
+    "المرسى"
+   ]
+  },
+  {
+   "cle": "Le Kef",
+   "noms": [
+    "Kef",
+    "Le Kef",
+    "الكاف"
+   ]
+  },
+  {
+   "cle": "Mahdia",
+   "noms": [
+    "Mahdia",
+    "المهدية"
+   ]
+  },
+  {
+   "cle": "Manouba",
+   "noms": [
+    "Manouba",
+    "منوبة"
+   ]
+  },
+  {
+   "cle": "Médenine",
+   "noms": [
+    "Medenine",
+    "Médenine",
+    "مدنين"
+   ]
+  },
+  {
+   "cle": "Monastir",
+   "noms": [
+    "Monastir",
+    "المنستير"
+   ]
+  },
+  {
+   "cle": "Nabeul",
+   "noms": [
+    "Nabeul",
+    "نابل"
+   ]
+  },
+  {
+   "cle": "Radès",
+   "noms": [
+    "Rades",
+    "Radès",
+    "رادس"
+   ]
+  },
+  {
+   "cle": "Sfax",
+   "noms": [
+    "Sfax",
+    "صفاقس"
+   ]
+  },
+  {
+   "cle": "Sidi Bou Saïd",
+   "noms": [
+    "Sidi Bou Said",
+    "Sidi Bou Saïd",
+    "سيدي بوسعيد"
+   ]
+  },
+  {
+   "cle": "Sidi Bouzid",
+   "noms": [
+    "Sidi Bouzid",
+    "سيدي بوزيد"
+   ]
+  },
+  {
+   "cle": "Siliana",
+   "noms": [
+    "Siliana",
+    "سليانة"
+   ]
+  },
+  {
+   "cle": "Sousse",
+   "noms": [
+    "Sousse",
+    "سوسة"
+   ]
+  },
+  {
+   "cle": "Tataouine",
+   "noms": [
+    "Tataouine",
+    "تطاوين"
+   ]
+  },
+  {
+   "cle": "Tozeur",
+   "noms": [
+    "Tozeur",
+    "توزر"
+   ]
+  },
+  {
+   "cle": "Tunis",
+   "noms": [
+    "Tunis",
+    "تونس"
+   ]
+  },
+  {
+   "cle": "Zaghouan",
+   "noms": [
+    "Zaghouan",
+    "زغوان"
+   ]
+  }
  ]
 }

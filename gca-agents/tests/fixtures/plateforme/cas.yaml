@@ -40,3 +40,7 @@
 
 # Erreur rendue par la plateforme (HTTP 400)
 - {nom: erreur_zone_inconnue, chemin: /tools/zone_details, params: {code_zone: "000000"}}
+
+# Fil d'Afifa sans IA (cas graves de l'étude) : cours seul ; règles d'une zone sans cahier de zone
+- {nom: exchange_rate_eur, chemin: /tools/exchange_rate, params: {currency: EUR}}
+- {nom: zone_rules_sans_cahier, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: usine plastique}}
