@@ -30,3 +30,8 @@ branches_ajoutees:
     exig: D-BNF4, D-BNF1, D-BF10
     liv: "Secours `qwen3:4b-instruct`, second essai « réécris autrement », garde gouvernorat → near, élargissement par le code"
     fini: "Nouvelle mesure des 30 questions : seuils Q32 tenus (≤ 3 % de replis sans IA)"
+  B09b:
+    branche: nfr/D-BNF1-D-BF6-D-BF10-cas-graves
+    exig: D-BNF1, D-BF6, D-BF10, D-BNF4
+    liv: "Les 8 cas graves de l'étude corrigés : lieux, interdictions sans verdict, sens du change, garanties, appel recopié"
+    fini: "Étude de 90 messages : 0 réponse grave ; mesure des 30 questions : chiffres 100 %"
