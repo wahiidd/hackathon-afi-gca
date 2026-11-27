@@ -1,0 +1,11 @@
+{
+ "chemin": "/tools/search_zones",
+ "params": {
+  "near": "port",
+  "limit": "5"
+ },
+ "statut": 400,
+ "reponse": {
+  "detail": "unknown place: port"
+ }
+}

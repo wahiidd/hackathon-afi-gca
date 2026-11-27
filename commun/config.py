@@ -244,8 +244,22 @@ class Ecoute(_Strict):
         return v
 
 
+class Base(_Strict):
+    """La base PostgreSQL de la plateforme, lue avec un rôle en lecture seule (afifa_ro, afif_ro)."""
+    hote: str
+    port: int = Field(ge=1, le=65535)
+    nom: str = Field(min_length=1)
+
+    @field_validator("hote")
+    @classmethod
+    def _hote_local(cls, v: str) -> str:
+        _exiger_adresse_locale(f"http://{v}")
+        return v
+
+
 class Services(_Strict):
     plateforme: Plateforme
+    base: Base
     afifa: Ecoute
     afif: Ecoute
 

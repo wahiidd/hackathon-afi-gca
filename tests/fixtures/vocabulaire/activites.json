@@ -1,0 +1,267 @@
+{
+ "activites": [
+  {
+   "code": "commerce",
+   "libelles": [
+    "7anout",
+    "boutique",
+    "commerce",
+    "magasin",
+    "retail",
+    "shop",
+    "shop / retail",
+    "store",
+    "supermarché",
+    "établissement commercial",
+    "تجارة",
+    "محل",
+    "محل تجاري",
+    "مغازة"
+   ]
+  },
+  {
+   "code": "concrete_plant",
+   "libelles": [
+    "beton",
+    "béton prêt à l'emploi",
+    "centrale beton",
+    "centrale à béton",
+    "concrete plant",
+    "ready-mix",
+    "بيطون",
+    "خرسانة",
+    "محطة خرسانة"
+   ]
+  },
+  {
+   "code": "factory_generic",
+   "libelles": [
+    "atelier",
+    "fabrication",
+    "factory",
+    "ma9ta3 sina3i",
+    "manufacturing",
+    "masna3",
+    "plant",
+    "unité industrielle",
+    "usine",
+    "usine (industrie)",
+    "مصنع",
+    "وحدة صناعية"
+   ]
+  },
+  {
+   "code": "food_processing",
+   "libelles": [
+    "agri-food",
+    "agroalimentaire",
+    "canning",
+    "conditionnement de dattes",
+    "conserverie",
+    "emballage de poisson",
+    "food processing",
+    "industrie agroalimentaire",
+    "packaging food",
+    "sina3a ghetha2iya",
+    "tmar",
+    "transformation alimentaire",
+    "تحويل",
+    "تعليب",
+    "تكييف التمور",
+    "صناعات غذائية"
+   ]
+  },
+  {
+   "code": "furniture_wood",
+   "libelles": [
+    "ameublement",
+    "bois",
+    "bois et ameublement",
+    "carpentry",
+    "furniture",
+    "menuiserie",
+    "meuble",
+    "njara",
+    "wood",
+    "wood & furniture",
+    "أثاث",
+    "خشب",
+    "صناعة الأثاث",
+    "نجارة"
+   ]
+  },
+  {
+   "code": "housing",
+   "libelles": [
+    "dar",
+    "habitation",
+    "house",
+    "housing",
+    "logement",
+    "residential",
+    "sakn",
+    "villa",
+    "دار",
+    "سكن",
+    "مسكن"
+   ]
+  },
+  {
+   "code": "logistics",
+   "libelles": [
+    "depot",
+    "dépôt",
+    "entrepôt",
+    "logistics",
+    "logistics & warehousing",
+    "logistique",
+    "logistique et entreposage",
+    "makhzen",
+    "stockage",
+    "storage",
+    "warehouse",
+    "توزيع",
+    "خزن",
+    "لوجستيك وخزن",
+    "مخزن"
+   ]
+  },
+  {
+   "code": "mechanical",
+   "libelles": [
+    "automotive parts",
+    "cablage",
+    "composants automobiles",
+    "câblage",
+    "electrical",
+    "industrie mécanique et électrique",
+    "mechanical",
+    "mechanical & electrical",
+    "mécanique",
+    "wiring",
+    "électrique",
+    "صناعات ميكانيكية وكهربائية",
+    "كهرباء",
+    "كوابل",
+    "ميكانيك"
+   ]
+  },
+  {
+   "code": "oil_mill",
+   "libelles": [
+    "huile d'olive",
+    "huilerie",
+    "ma3sra",
+    "moulin à huile",
+    "oil mill",
+    "olive oil",
+    "olive oil mill",
+    "olive oil plant",
+    "trituration",
+    "zit",
+    "zit zitoun",
+    "زيت الزيتون",
+    "معصرة",
+    "معصرة زيت",
+    "معصرة زيتون"
+   ]
+  },
+  {
+   "code": "plastics",
+   "libelles": [
+    "blastik",
+    "emballage plastique",
+    "injection plastique",
+    "packaging",
+    "plastic",
+    "plastics",
+    "plastics manufacturing",
+    "plastique",
+    "plasturgie",
+    "بلاستيك",
+    "صناعة البلاستيك",
+    "صناعة بلاستيكية"
+   ]
+  },
+  {
+   "code": "quarry",
+   "libelles": [
+    "carrière",
+    "extraction",
+    "ma9ta3",
+    "quarry",
+    "sablière",
+    "sand pit",
+    "مقطع",
+    "مقطع حجارة",
+    "مقطع رمل"
+   ]
+  },
+  {
+   "code": "scrap_waste",
+   "libelles": [
+    "5orda",
+    "déchets",
+    "dépôt de ferraille / déchets",
+    "ferraille",
+    "recyclage",
+    "recycling",
+    "récupération",
+    "scrap",
+    "scrap / waste depot",
+    "waste",
+    "خردة",
+    "رسكلة",
+    "فضلات",
+    "مستودع خردة"
+   ]
+  },
+  {
+   "code": "tannery",
+   "libelles": [
+    "cuir brut",
+    "dbegha",
+    "leather tanning",
+    "madbgha",
+    "tannage",
+    "tannerie",
+    "tannery",
+    "دباغة",
+    "مدبغة"
+   ]
+  },
+  {
+   "code": "textile",
+   "libelles": [
+    "5iyata",
+    "clothing",
+    "confection",
+    "couture",
+    "garment",
+    "habillement",
+    "textile",
+    "textile et habillement",
+    "textiles & clothing",
+    "خياطة",
+    "ملابس",
+    "نسيج",
+    "نسيج وملابس"
+   ]
+  },
+  {
+   "code": "vehicle_repair",
+   "libelles": [
+    "atelier de réparation de véhicules",
+    "car repair",
+    "garage",
+    "mecanique",
+    "mécanique auto",
+    "réparation automobile",
+    "vehicle repair workshop",
+    "ميكانيك",
+    "ورشة إصلاح سيارات",
+    "ورشة سيارات"
+   ]
+  }
+ ]
+}

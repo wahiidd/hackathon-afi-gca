@@ -1,0 +1,51 @@
+"""Le vocabulaire des activités de la plateforme : chaque activité et ses libellés en fr, ar, en et arabizi.
+
+Sert à la garde des arguments (décision Q31) : quand le LLM écrit une activité dans une autre langue que le
+visiteur (« usine plastique » pour « مصنع بلاستيك »), on vérifie que le visiteur a bien écrit un libellé de la
+même activité. Lu dans territory.activities et territory.labels avec le rôle en lecture seule afifa_ro
+(AGENTS.md §5) ; ce rôle ne voit ni les propriétaires ni les contrats.
+
+    vocabulaire = charger_vocabulaire()                   # depuis la base
+    vocabulaire = Vocabulaire.depuis_fichier(chemin)      # depuis un instantané (tests)
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from commun.config import Config, charger_config
+
+
+class Activite(BaseModel):
+    code: str
+    libelles: list[str]                       # tous les libellés, toutes langues (name_fr, name_ar, labels…)
+
+
+class Vocabulaire(BaseModel):
+    activites: list[Activite] = []
+
+    @classmethod
+    def depuis_fichier(cls, chemin: Path) -> Vocabulaire:
+        return cls.model_validate_json(Path(chemin).read_text(encoding="utf-8"))
+
+
+REQUETE = """
+SELECT a.code, array_remove(array_agg(DISTINCT l.text) || ARRAY[a.name_fr, a.name_ar, a.name_en], NULL)
+FROM territory.activities a LEFT JOIN territory.labels l ON l.kind = 'activity' AND l.key = a.code
+GROUP BY a.code, a.name_fr, a.name_ar, a.name_en ORDER BY a.code
+"""
+
+
+def charger_vocabulaire(config: Config | None = None, delai_s: int = 5) -> Vocabulaire:
+    """Lit le vocabulaire dans la base de la plateforme. Lève une exception si la base est injoignable."""
+    import psycopg
+
+    config = config or charger_config()
+    base, secret = config.services.base, config.secrets.afifa_ro_password
+    if secret is None:
+        raise RuntimeError("AFIFA_RO_PASSWORD manque dans .env (voir .env.example)")
+    with psycopg.connect(host=base.hote, port=base.port, dbname=base.nom, user="afifa_ro",
+                         password=secret.get_secret_value(), connect_timeout=delai_s) as connexion:
+        lignes = connexion.execute(REQUETE).fetchall()
+    return Vocabulaire(activites=[Activite(code=code, libelles=sorted(set(libelles))) for code, libelles in lignes])

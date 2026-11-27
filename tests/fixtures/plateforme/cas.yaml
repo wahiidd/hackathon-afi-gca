@@ -7,12 +7,24 @@
 - {nom: fraicheur, chemin: /freshness}
 - {nom: controles_echecs, chemin: /checks, params: {failed_only: "true"}}
 
+# Fil complet d'Afifa (B04) : « terrain 3000 m² à Sfax » n'a aucun lot assez grand à Sfax (données du 13/11/2026)
+- {nom: search_zones_sfax_3000, chemin: /tools/search_zones, params: {governorate: Sfax, min_area_m2: "3000", limit: "5"}}
+- {nom: search_zones_sfax, chemin: /tools/search_zones, params: {governorate: Sfax, limit: "5"}}
+- {nom: search_zones_3000, chemin: /tools/search_zones, params: {min_area_m2: "3000", limit: "5"}}
+- {nom: erreur_lieu_inconnu, chemin: /tools/search_zones, params: {near: port, limit: "5"}}
+
 # Les 5 outils d'Afifa
 - {nom: search_zones, chemin: /tools/search_zones, params: {activity: usine plastique, near: Carthage, limit: "2"}}
 - {nom: zone_details, chemin: /tools/zone_details, params: {code_zone: "931208"}}
 - {nom: zone_rules, chemin: /tools/zone_rules, params: {code_zone: "931208", activity: huilerie}}
 - {nom: exchange_rate, chemin: /tools/exchange_rate, params: {currency: EUR, amount_tnd: "100000"}}
 - {nom: jort_watch, chemin: /tools/jort_watch, params: {limit: "3"}}
+
+# Fil complet d'Afifa (B04) : « terrain 3000 m² à Sfax » n'a aucun lot assez grand à Sfax (données du 13/11/2026)
+- {nom: search_zones_sfax_3000, chemin: /tools/search_zones, params: {governorate: Sfax, min_area_m2: "3000", limit: "5"}}
+- {nom: search_zones_sfax, chemin: /tools/search_zones, params: {governorate: Sfax, limit: "5"}}
+- {nom: search_zones_3000, chemin: /tools/search_zones, params: {min_area_m2: "3000", limit: "5"}}
+- {nom: erreur_lieu_inconnu, chemin: /tools/search_zones, params: {near: port, limit: "5"}}
 
 # Les 5 outils d'Afif (jort_watch est partagé)
 - {nom: procedure_for_amount, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500000", tax: TTC}}
