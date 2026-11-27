@@ -66,9 +66,19 @@ def valeur_factice(valeur: str) -> bool:
             or set(v) <= {"*", "x", "."} or v in {"none", "null"})
 
 
+def _dans_un_depot(racine: Path) -> bool:
+    if not shutil.which("git"):
+        return False
+    sortie = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=racine, capture_output=True)
+    return sortie.returncode == 0 and sortie.stdout.strip() == b"true"
+
+
 def fichiers_a_verifier(racine: Path) -> list[Path]:
-    """Les fichiers que Git suivrait (dans un dépôt), sinon tous les fichiers du dossier."""
-    if (racine / ".git").exists() and shutil.which("git"):
+    """Les fichiers que Git suivrait (dans un dépôt), sinon tous les fichiers du dossier.
+
+    Le dossier peut être un sous-dossier du dépôt (dépôt unique du 27/11/2026 : le .git est à la racine,
+    au-dessus de gca-agents/) : on demande donc à Git, au lieu de chercher un .git dans le dossier."""
+    if _dans_un_depot(racine):
         sortie = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                                 cwd=racine, capture_output=True, check=True)
         noms = [n for n in sortie.stdout.decode("utf-8").split("\0") if n]
