@@ -83,7 +83,7 @@ GOUVERNORATS = {
     "kebili": ["kébili", "9bili", "قبلي"],
 }
 LIEUX_GENERIQUES = {
-    "port": ["port", "ports", "mina", "minaa", "marsa", "ميناء", "مرسى", "harbour", "harbor", "seaport",
+    "port": ["port", "ports", "mina", "minaa", "ميناء", "مرسى", "harbour", "harbor", "seaport",
              "hafen", "liman"],
     "aeroport": ["aéroport", "airport", "matar", "mtar", "مطار", "flughafen", "havalimanı", "havaalanı"],
     "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة",
