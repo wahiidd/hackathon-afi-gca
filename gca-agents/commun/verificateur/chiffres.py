@@ -44,7 +44,9 @@ MOTS_NOMBRES: dict[str, dict[str, int]] = {
            "مائة": 100, "ألف": 1000, "آلاف": 1000, "مليون": 1_000_000, "ملايين": 1_000_000},
     "arabizi": {"zouz": 2, "zoz": 2, "thletha": 3, "tletha": 3, "tlatha": 3, "arb3a": 4, "khamsa": 5, "setta": 6,
                 "sab3a": 7, "thmanya": 8, "tes3a": 9, "3achra": 10, "3ashra": 10, "miya": 100, "mya": 100,
-                "alf": 1000, "alef": 1000, "malyoun": 1_000_000, "melyoun": 1_000_000},
+                "alf": 1000, "alef": 1000, "malyoun": 1_000_000, "melyoun": 1_000_000,
+                "khmsa": 5, "arba3a": 4, "thmenya": 8, "mitin": 200, "ellef": 1000, "malayen": 1_000_000,
+                "mleyen": 1_000_000},  # tn
     "de": {"zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10,
            "zwanzig": 20, "hundert": 100, "tausend": 1000, "million": 1_000_000, "millionen": 1_000_000},
     "tr": {"iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10,
