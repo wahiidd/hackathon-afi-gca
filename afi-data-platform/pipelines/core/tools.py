@@ -9,6 +9,7 @@ so the answer can always say where a figure comes from and how fresh it is.
 
 Afifa:  search_zones, zone_details, zone_rules, exchange_rate
 Afif:   procedure_for_amount, tender_deadlines, late_penalty
+Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
 from decimal import Decimal
@@ -325,7 +326,167 @@ def jort_watch(topic=None, limit=20):
                      'PDF extraction is unverified; consult the official original, and do not infer effective dates.'])
 
 
+# --- Deadline engine (A-ANX2) ------------------------------------------------------------------------
+DEADLINE_KINDS = ("deadline", "zone_obligation")
+# deadline rules = kind deadline / zone_obligation, plus procedure steps with a duration (the 4-month land rule)
+DEADLINE_SQL = "(r.kind = ANY(%s) OR (r.kind = 'procedure_step' AND r.params ? 'months'))"
+
+
+def _rule_unit(params):
+    return "months" if "months" in params else params.get("unit", "calendar")
+
+
+def _rule_n(params):
+    return params["months"] if "months" in params else params.get("days")
+
+
+def _deadline_rule(cur, rule_id):
+    cur.execute("""SELECT r.id, r.kind, r.scope, r.params, r.summary, r.verified, a.number AS article,
+                          t.id AS text_id, t.title AS document, t.kind AS document_kind, t.location
+                   FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
+                   LEFT JOIN legal.texts t ON t.id = r.text_id
+                   WHERE r.id = %s AND """ + DEADLINE_SQL, (str(rule_id), list(DEADLINE_KINDS)))
+    return cur.fetchone()
+
+
+def _open_conflicts(cur, rule_id):
+    cur.execute("""SELECT id, subject, side_a, side_b, rule_a, rule_b FROM legal.conflicts
+                   WHERE status = 'open' AND %s IN (rule_a, rule_b) ORDER BY id""", (rule_id,))
+    return cur.fetchall()
+
+
+def _rule_status(rule, conflicts):
+    if conflicts or rule["article"] is None:
+        return "to_confirm"
+    return "active"
+
+
+def deadline_rules(scope=None):
+    """The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, status.
+    scope: procurement | zone:<code_zone> | land (default: all)."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT r.id AS rule_id, r.kind, r.scope, r.params, r.summary, r.verified, a.number AS article,
+                              t.title AS document
+                       FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
+                       LEFT JOIN legal.texts t ON t.id = r.text_id
+                       WHERE """ + DEADLINE_SQL + """ AND (%s::text IS NULL OR r.scope = %s)
+                       ORDER BY r.scope, r.id""", (list(DEADLINE_KINDS), scope, scope))
+        rows = cur.fetchall()
+        cur.execute("SELECT rule_a, rule_b FROM legal.conflicts WHERE status = 'open'")
+        in_conflict = {x for c in cur.fetchall() for x in (c["rule_a"], c["rule_b"]) if x}
+        for r in rows:
+            p = r["params"]
+            r.update(unit=_rule_unit(p), n=_rule_n(p), event=p.get("event") or p.get("from"),
+                     direction=p.get("direction", "after"),
+                     status="to_confirm" if r["rule_id"] in in_conflict or r["article"] is None else "active")
+        return _out(cur, "deadline_rules", rows, ["legal_seed", "zone_specs"],
+                    ["status to_confirm: the rule is in an open conflict or has no article; show it as such"])
+
+
+def deadline(rule_id, trigger_date, unit_override=None):
+    """Due date of a legal or internal deadline from its trigger date, with the calculation shown step by step.
+    rule_id: from deadline_rules (e.g. deadline-art104-file). trigger_date: YYYY-MM-DD (the triggering event).
+    unit_override: calendar | working, to show the other reading of a disputed rule; the rule's own unit is kept
+    in the answer. Weekends and legal.holidays are skipped for working days; a calendar due date is never moved."""
+    from . import deadlines as D
+    start = D.parse_date(trigger_date)
+    if unit_override not in (None, "", "calendar", "working"):
+        raise ValueError("unit_override must be calendar or working")
+    with connect() as conn, conn.cursor() as cur:
+        rule = _deadline_rule(cur, rule_id)
+        if not rule:
+            raise LookupError(f"unknown deadline rule: {rule_id} (see the deadline_rules tool)")
+        p = rule["params"]
+        rule_unit = _rule_unit(p)
+        unit = unit_override or rule_unit
+        if unit_override and rule_unit == "months":
+            raise ValueError("unit_override does not apply to a rule counted in months")
+        cur.execute("SELECT day, name_fr, movable FROM legal.holidays ORDER BY day")
+        hol_rows = cur.fetchall()
+        holidays = {h["day"]: h["name_fr"] for h in hol_rows}
+        movable = {h["day"] for h in hol_rows if h["movable"]}
+        per_year = {}
+        for h in hol_rows:
+            per_year[h["day"].year] = per_year.get(h["day"].year, 0) + 1
+        covered = {y for y, c in per_year.items() if c >= 10}        # a full year has 12+ holidays
+
+        direction = p.get("direction", "after")
+        milestones = []
+        if p.get("milestones"):                                     # tracker: J0 = opening + 1, then J60/J90/J120
+            j0 = start + D.dt.timedelta(days=int(p.get("j0_offset", 0)))
+            milestones.append({"label": "J0", "due_date": j0})
+            for m in p["milestones"]:
+                milestones.append({"label": f"J{m}", "due_date": D.compute(j0, m, unit, holidays)[0]})
+            if p.get("alert_before_j120"):
+                milestones.append({"label": f"J120-{p['alert_before_j120']} alert",
+                                   "due_date": D.compute(j0, 120 - int(p["alert_before_j120"]), unit, holidays)[0]})
+            due, detail = D.compute(j0, max(p["milestones"]), unit, holidays)
+            detail["j0"] = j0
+        else:
+            n = _rule_n(p)
+            if n is None:
+                raise LookupError(f"rule {rule_id} has no duration in its params")
+            due, detail = D.compute(start, n, unit, holidays, direction)
+        special = None
+        if p.get("special_case_days"):
+            special = D.compute(start, p["special_case_days"], unit, holidays, direction)[0]
+
+        lo, hi = sorted((start, due))
+        unknown_years = sorted({y for y in range(lo.year, hi.year + 1) if y not in covered})
+        movable_in = sorted(d for d in movable if lo < d <= hi)
+        conflicts = _open_conflicts(cur, rule["id"])
+        status = _rule_status(rule, conflicts)                    # only the rule's own conflicts make it to_confirm
+        if rule["kind"] == "zone_obligation":                    # zone clocks vs the 4-month land rule
+            cur.execute("""SELECT id, subject, side_a, side_b, rule_a, rule_b FROM legal.conflicts
+                           WHERE status = 'open' AND id = 'four-months-vs-zone-deadlines'""")
+            conflicts += cur.fetchall()
+        other = []
+        for c in conflicts:
+            oid = c["rule_b"] if c["rule_a"] == rule["id"] else c["rule_a"]
+            o = _deadline_rule(cur, oid) if oid else None
+            if o and _rule_n(o["params"]) is not None and _rule_unit(o["params"]) != "months":
+                od = D.compute(start, _rule_n(o["params"]), _rule_unit(o["params"]), holidays,
+                               o["params"].get("direction", "after"))[0]
+                other.append({"conflict": c["id"], "subject": c["subject"], "side_a": c["side_a"],
+                              "side_b": c["side_b"], "other_rule": oid, "other_unit": _rule_unit(o["params"]),
+                              "other_due_date": od})
+            else:
+                other.append({"conflict": c["id"], "subject": c["subject"], "side_a": c["side_a"],
+                              "side_b": c["side_b"], "other_rule": oid})
+        data = {"rule_id": rule["id"], "trigger_date": start, "trigger_event": p.get("event") or p.get("from"),
+                "direction": direction, "duration": _rule_n(p) if not p.get("milestones") else max(p["milestones"]),
+                "unit": unit, "rule_unit": rule_unit, "due_date": due, "special_case_due_date": special,
+                "milestones": milestones or None, "calculation": detail, "status": status,
+                "verified": rule["verified"], "conflicts": other,
+                "rule": {k: rule[k] for k in ("summary", "article", "document", "document_kind", "location",
+                                              "scope", "params")}}
+        return _out(cur, "deadline", data, ["legal_seed"] + (["zone_specs"] if rule["kind"] == "zone_obligation" else []),
+                    [f"unit overridden: the rule itself counts {rule_unit} days" if unit_override and
+                     unit_override != rule_unit else None,
+                     *(f"open conflict, not decided: {c['subject']}"
+                       + (" — show both due dates" if c.get("other_due_date") else "") for c in other),
+                     "status to_confirm: no article for this rule in our data" if rule["article"] is None else None,
+                     "article text is a summary, not the official JORT text: check the original"
+                     if not rule["verified"] and rule["document_kind"] in ("law", "decree") else None,
+                     "not verified on the original document: check it"
+                     if not rule["verified"] and rule["document_kind"] not in ("law", "decree", "zone_spec") else None,
+                     "read from the zone spec by OCR: check the original" if not rule["verified"]
+                     and rule["kind"] == "zone_obligation" else None,
+                     f"public holidays unknown for {', '.join(map(str, unknown_years))}: the count assumes none"
+                     if unknown_years and unit == "working" else
+                     f"public holidays unknown for {', '.join(map(str, unknown_years))}" if unknown_years else None,
+                     "religious holidays in the period are estimates (lunar calendar): confirm with the official decree"
+                     if movable_in and unit == "working" else None,
+                     f"the due date falls on a non-working day ({detail['due_day_kind']}); no rule here says to move it"
+                     if detail.get("due_day_kind") else None,
+                     f"special case: {p['special_case_days']} days instead of {p.get('days')}"
+                     if special else None,
+                     "computed date for a person to check; the agent never notifies or decides"])
+
+
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
-                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch)}
-AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch"],
-               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]}
+                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch, deadline, deadline_rules)}
+AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch", "deadline",
+                         "deadline_rules"],
+               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
+                        "deadline", "deadline_rules"]}
