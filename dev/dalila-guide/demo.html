@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalila Guide · banc d'essai hors ligne</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .barre { position: absolute; top: 10px; left: 50px; z-index: 1000; display: flex; gap: 8px; }
+  .barre button { padding: 8px 14px; border-radius: 999px; border: 1px solid #1c7ed6; background: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="barre">
+  <button onclick="DalilaGuide.visiteAccueil()">Visite d'accueil</button>
+  <button onclick="DalilaGuide.depuisReponse(REPONSE)">Visite depuis une réponse</button>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Banc d'essai : reproduit les noms globaux de carte.afi.nat.tn (map, ZONES, lang…)
+  // avec trois zones copiées de la carte publique, pour développer sans le site.
+  let lang = 'fr';
+  const COUNTRY_VIEW = { lat: 34.4, lng: 9.5, zoom: 7 };
+  const ZONES = [
+    { id: 930211, ZONE_NAME_FR: 'Oueslatia', ZONE_LAT: '35.856284', ZONE_LONG: '9.602175', ZONE_PRIX: 45, ZONE_DEVREG: 1, lots_disponibles: 17 },
+    { id: 930508, ZONE_NAME_FR: 'Sidi Achour Borj El Amri', ZONE_LAT: '36.7116', ZONE_LONG: '9.9030', ZONE_PRIX: 80, ZONE_DEVREG: 0, lots_disponibles: 5 },
+    { id: 930607, ZONE_NAME_FR: 'ENNFIDHA II', ZONE_LAT: '36.1296', ZONE_LONG: '10.3780', ZONE_PRIX: 60, ZONE_DEVREG: 0, lots_disponibles: 8 },
+  ];
+  const map = L.map('map').setView([COUNTRY_VIEW.lat, COUNTRY_VIEW.lng], COUNTRY_VIEW.zoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+  ZONES.forEach((z) => L.circleMarker([+z.ZONE_LAT, +z.ZONE_LONG], { radius: 10, color: '#e8590c' }).addTo(map));
+  const REPONSE = "Pour 3 000 m², je vous propose [[ZONE:930211:Oueslatia]], proche des grands axes. " +
+                  "Vous pouvez aussi regarder [[ZONE:930508:Sidi Achour Borj El Amri]]. " +
+                  "Enfin, [[ZONE:930607:ENNFIDHA II]] offre des lots plus petits.";
+</script>
+<script src="dalila-guide.js"></script>
+</body>
+</html>

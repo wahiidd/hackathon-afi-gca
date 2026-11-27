@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalila 2.0 · Carte des zones industrielles</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <div class="marque"><span class="pastille">AFI</span> Carte des zones industrielles <small>· prototype Dalila 2.0 (équipe GCA)</small></div>
+  <button id="btnVisite" class="btn-clair">▶ Visite guidée</button>
+</header>
+<main id="carte"></main>
+
+<!-- Bouton flottant : Dalila -->
+<button id="fab" class="fab" aria-label="Parler à Dalila">
+  <img src="assets/dalila.png" alt=""><span class="fab-bulle">Besoin d'aide ?</span>
+</button>
+
+<!-- Fenêtre de discussion -->
+<section id="chat" class="chat" aria-label="Discussion avec Dalila" hidden>
+  <header>
+    <img src="assets/dalila.png" alt="">
+    <div><b>Dalila</b><small>Conseillère virtuelle de l'AFI</small></div>
+    <button id="chatFermer" aria-label="Fermer">✕</button>
+  </header>
+  <div id="messages" class="messages" aria-live="polite"></div>
+  <div id="suggestions" class="suggestions"></div>
+  <form id="formulaire">
+    <input id="saisie" maxlength="500" autocomplete="off" placeholder="Décrivez votre projet…">
+    <button type="submit" aria-label="Envoyer">➤</button>
+  </form>
+</section>
+
+<script src="vendor/leaflet.js"></script>
+<script src="guide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
