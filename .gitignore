@@ -1,0 +1,39 @@
+# Règle 8 de CLAUDE.md : rien de secret ni de brut dans Git.
+# Chaque dossier garde aussi son propre .gitignore (gca-agents/, afi-data-platform/, dev/dalila-2/).
+
+# Fichiers originaux de l'AFI : jamais dans Git (à placer ici, à la racine, ou à indiquer par AFI_SOURCE_DIR)
+/Agentic hackathon/
+
+# Archives et révisions personnelles
+/gca-afi/
+/Révisions/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Documents bureautiques et données brutes (les migrations SQL de la plateforme restent suivies)
+*.pdf
+!afi-data-platform/resources/MINDMAP_RELATIONS.pdf
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.pptx
+afi.sql
+*.dump
+*.db
+*.sqlite3
+
+# Systèmes
+.DS_Store
+Icon?
+Thumbs.db
