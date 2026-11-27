@@ -43,5 +43,15 @@ def contient_mention(texte: str) -> bool:
     return any(m.lower() in bas for m in MENTIONS_A_VERIFIER.values())
 
 
+NEGATION = re.compile(r"\b(?:not|no|never|non|pas|jamais|aucun|aucune)\b|\bn['’]|ليس|غير|لا", re.IGNORECASE)
+
+
 def promesses_trouvees(texte: str) -> list[str]:
-    return [m.group() for motif in PROMESSES if (m := motif.search(texte))]
+    """Les promesses de prix ou d'attribution ; « not a guaranteed price » n'en est pas une (mesure B07)."""
+    trouvees = []
+    for motif in PROMESSES:
+        for m in motif.finditer(texte):
+            if not NEGATION.search(texte[max(0, m.start() - 25):m.start()]):
+                trouvees.append(m.group())
+                break
+    return trouvees

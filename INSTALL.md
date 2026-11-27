@@ -33,7 +33,7 @@ Ouvrez `.env` et recopiez les mots de passe des rôles en lecture seule (`AFIFA_
 
 ```bash
 ollama serve                 # ou lancez l'application Ollama
-ollama pull qwen3:8b         # LLM principal
+ollama pull qwen3:14b        # LLM principal (≈ 9,3 Go ; machine de 16 Go ou moins : qwen3:8b dans config/moteurs.yaml)
 ollama pull qwen3:4b         # LLM de secours
 ollama pull bge-m3           # embeddings
 ```

@@ -328,8 +328,10 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
                 motif = f"« {valeur} » est un lieu, pas une activité"
             elif not texte_dit(str(valeur), visiteur) and not activite_dite(str(valeur), visiteur, vocabulaire):
                 motif = "absent du message du visiteur, même dans une autre langue"
-                if precisions is not None and champ not in precisions:
-                    precisions.append(champ)
+            elif vocabulaire is not None and activite_du_vocabulaire(str(valeur), vocabulaire) is None:
+                motif = "aucune activité de la plateforme ne correspond"         # la plateforme la refuserait
+            if motif and precisions is not None and champ not in precisions and not motif.endswith("activité"):
+                precisions.append(champ)
         elif sorte == "nombre":
             nombres = nombres_dits(visiteur, langue) if nombres is None else nombres
             if (n := _nombre(valeur)) is None or n not in nombres:

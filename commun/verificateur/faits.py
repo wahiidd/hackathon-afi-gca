@@ -22,6 +22,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from commun.contrats import EnveloppeOutil, Fait
+from commun.verificateur.chiffres import decimal
 
 ETIQUETTE = re.compile(r"\{([FZL]\d+)\}")
 MORCEAU_DE_CHEMIN = re.compile(r"\[(\d+)\]|\.?([^.\[\]]+)")
@@ -145,10 +146,16 @@ class TableFaits:
     def depuis_enveloppe(self, enveloppe: EnveloppeOutil) -> list[Fait]:
         """Déclare chaque chiffre, date et numéro d'article de l'enveloppe ; rend les faits ajoutés."""
         avant = len(self.faits)
-        cle_appel = (enveloppe.tool, repr(sorted((enveloppe.params or {}).items())))
+        # même outil et mêmes paramètres (appel répété d'un tour à l'autre) : mêmes faits, pas de doublon
+        cle_appel = (enveloppe.tool, repr(sorted(enveloppe.params.items())) if enveloppe.params else id(enveloppe))
         code = (enveloppe.params or {}).get("code_zone")
         racine = self._entite(f"zone:{code}", f"zone {code}", None) if code else None
         self._parcourir(enveloppe, enveloppe.data, "", racine, None, cle_appel)
+        zones = enveloppe.data.get("zones") if isinstance(enveloppe.data, dict) else None
+        # Q30 : un total, sans entité ; pas pour une recherche vide (« 0 » arrêtait le LLM avant d'élargir, B07)
+        if isinstance(zones, list) and zones and (cle_appel, "len(zones)") not in self._vus:
+            self._vus.add((cle_appel, "len(zones)"))
+            self._ajouter_fait(enveloppe, len(zones), "nombre de zones trouvées", "nombre_de_zones", None, None)
         return self.faits[avant:]
 
     def _parcourir(self, env, valeur, chemin, entite, parent_dict, cle_appel) -> None:
@@ -222,7 +229,7 @@ class TableFaits:
                 lignes.append("Faits généraux (sans zone) :")
             else:
                 e = self.entites[entite]
-                lignes.append(f"{e.nom} ({e.id}) : balise {{{e.balise}}}")
+                lignes.append(f"{e.nom} : balise {{{e.balise}}}")
             for f in liste:
                 unite = f" {f.unite}" if f.unite else ""
                 a_verifier = " (à vérifier sur l'original)" if f.verifie is False else ""
@@ -240,64 +247,113 @@ def remplir(gabarit: str, table: TableFaits, langue: str) -> str:
 
 
 LIGNE_A_PART = re.compile(r"^\s*(\||[-*•]\s|\d+[.)]\s)")
+NUMERO_DE_LISTE = re.compile(r"(?m)^\s*\d+[.)]\s")
+BALISE_LITTERALE = re.compile(r"\[\[(ZONE|LOT):([^:\]]+)")
 
 
-def _blocs(gabarit: str) -> list[str]:
-    """Paragraphes ; dans un paragraphe, chaque ligne de tableau ou de liste est un bloc à part, avec ses
-    sous-lignes indentées (une sous-liste appartient à l'entrée au-dessus d'elle)."""
-    blocs: list[str] = []
-    for paragraphe in re.split(r"\n\s*\n", gabarit):
+def _entites_ecrites(texte: str, table: TableFaits) -> set[str]:
+    """Les entités dont la balise est écrite dans ce texte : {Z1}, {L1}, ou [[ZONE:931208:…]]."""
+    par_balise = {e.balise: e.id for e in table.entites.values()}
+    trouvees = {par_balise[b] for b in ETIQUETTE.findall(texte) if b in par_balise}
+    trouvees |= {f"{'zone' if s == 'ZONE' else 'lot'}:{code}" for s, code in BALISE_LITTERALE.findall(texte)}
+    return trouvees
+
+
+def _paragraphes(gabarit: str) -> list[str]:
+    """Les paragraphes du gabarit ; une liste annoncée par deux points reste avec sa ligne d'annonce."""
+    paragraphes: list[str] = []
+    for morceau in re.split(r"\n\s*\n", gabarit):
+        premiere = morceau.lstrip("\n").split("\n", 1)[0]
+        if paragraphes and paragraphes[-1].rstrip().endswith((":", "：")) and LIGNE_A_PART.match(premiere):
+            paragraphes[-1] += "\n" + morceau
+        else:
+            paragraphes.append(morceau)
+    return paragraphes
+
+
+def _blocs(gabarit: str, table: TableFaits) -> list[tuple[str, set[str]]]:
+    """Les blocs du gabarit et les entités auxquelles chacun se rattache (décision Q30, « même paragraphe ») :
+    - dans un paragraphe, chaque ligne de liste ou de tableau est un bloc, avec ses sous-lignes indentées ;
+    - une ligne qui écrit sa propre balise se rattache à elle seule ; sinon elle hérite de la dernière balise
+      écrite au-dessus d'elle dans le paragraphe (« Ras El Morj ({Z1}) » puis la liste de ses chiffres) ;
+    - le reste du paragraphe forme un bloc rattaché aux balises qu'il écrit ;
+    - une liste séparée par une ligne vide de la ligne qui l'annonce (« …منطقة {Z1}: ») est du même paragraphe."""
+    blocs: list[tuple[list[str], set[str]]] = []
+    for paragraphe in _paragraphes(gabarit):
         reste: list[str] = []
-        entree: list[str] | None = None
+        derniere: set[str] = set()
+        entree: tuple[list[str], set[str]] | None = None
         for ligne in paragraphe.splitlines():
+            propres = _entites_ecrites(ligne, table)
             if entree is not None and ligne[:1] in (" ", "\t") and ligne.strip():
-                entree.append(ligne)                                     # sous-ligne de l'entrée en cours
+                entree[0].append(ligne)
+                entree[1].update(propres)
             elif LIGNE_A_PART.match(ligne):
-                entree = [ligne]
-                blocs.append(entree)                                     # type: ignore[arg-type]
+                entree = ([ligne], set(propres) if propres else set(derniere))
+                blocs.append(entree)
             else:
                 entree = None
                 reste.append(ligne)
+            if propres:                                                  # plusieurs balises : rien à hériter
+                derniere = propres if len(propres) == 1 else set()
         if reste:
-            blocs.append("\n".join(reste))
-    return ["\n".join(b) if isinstance(b, list) else b for b in blocs]
+            texte = "\n".join(reste)
+            blocs.append((reste, _entites_ecrites(texte, table)))
+    return [("\n".join(lignes), entites) for lignes, entites in blocs]
 
 
 def controler_gabarit(gabarit: str, table: TableFaits, message_visiteur: str = "", langue: str = "fr") -> list[str]:
     """Les motifs de refus d'un gabarit écrit par le LLM (décision Q30) ; liste vide si tout va bien :
     - étiquette ou balise inconnue ;
-    - fait d'une zone ou d'un lot écrit hors du bloc (paragraphe, ligne de liste ou de tableau) de sa balise ;
-    - chiffre écrit en clair au lieu de son étiquette, sauf s'il vient du message du visiteur."""
+    - fait d'une zone ou d'un lot écrit hors du bloc de sa balise (voir _blocs) ;
+    - chiffre écrit en clair qui n'est ni un nombre du visiteur, ni un fait sans entité, ni un fait de l'entité
+      du bloc (il serait inventé ou mal attribué)."""
     from commun.verificateur.chiffres import lire_chiffres, lire_dates, nettoyer_pour_lecture
+    from commun.verificateur.verifier import _en_date
 
     motifs: list[str] = []
     connues = {f.id for f in table.faits} | {e.balise for e in table.entites.values()}
     for inconnue in sorted({m for m in ETIQUETTE.findall(gabarit) if m not in connues}):
-        motifs.append(f"étiquette inconnue : {{{inconnue}}}")
+        motifs.append(f"étiquette inconnue : {{{inconnue}}} (n'utilise que les étiquettes des résultats d'outils ; "
+                      f"sans résultat, n'écris aucune étiquette)")
 
+    def valeurs_de(faits) -> tuple[set, set]:
+        nombres, dates = set(), set()
+        for f in faits:
+            if (d := _en_date(f.valeur)) is not None:
+                dates.add(d)
+            elif isinstance(f.valeur, str):
+                for n in lire_chiffres(f.valeur, langue):
+                    nombres |= n.valeurs
+            elif (v := decimal(f.valeur)) is not None:
+                nombres.add(v)
+        return nombres, dates
+
+    visiteur = set()
+    for n in lire_chiffres(message_visiteur, langue):
+        visiteur |= n.valeurs
+    libres_nombres, libres_dates = valeurs_de(f for f in table.faits if f.entite is None)
     par_id = {f.id: f for f in table.faits}
-    for bloc in _blocs(gabarit):
-        presentes = set(ETIQUETTE.findall(bloc))
-        for e in presentes:
+    noms = {e.nom for e in table.entites.values()}
+
+    for bloc, entites in _blocs(gabarit, table):
+        for e in sorted(set(ETIQUETTE.findall(bloc))):
             fait = par_id.get(e)
-            if fait is None or fait.entite is None:
+            if fait is None or fait.entite is None or fait.entite in entites:
                 continue
             entite = table.entites[fait.entite]
-            sorte, _, code = entite.id.partition(":")
-            if entite.balise not in presentes and f"[[{'ZONE' if sorte == 'zone' else 'LOT'}:{code}" not in bloc:
-                motifs.append(f"{{{e}}} ({fait.libelle} de {entite.nom}, {entite.id}) est écrit sans la balise "
-                              f"{{{entite.balise}}} de sa {'zone' if sorte == 'zone' else 'lot'} dans la même phrase "
-                              f"ou la même ligne")
-
-    noms = {e.nom for e in table.entites.values()}
-    clair = nettoyer_pour_lecture(ETIQUETTE.sub(" ", gabarit), noms)
-    dates, reste = lire_dates(clair)
-    permis = set()
-    for n in lire_chiffres(message_visiteur, langue):
-        permis |= n.valeurs
-    for n in lire_chiffres(reste, langue):
-        if not (n.valeurs & permis):
-            motifs.append(f"chiffre écrit en clair : {n.texte} (écris l'étiquette {{F…}} du fait, jamais le chiffre)")
-    for d in dates:
-        motifs.append(f"date écrite en clair : {d.texte} (écris l'étiquette {{F…}} de la date)")
+            sorte = "zone" if entite.id.startswith("zone:") else "lot"
+            motifs.append(f"{{{e}}} ({fait.libelle} de {entite.nom}) est écrit sans la balise {{{entite.balise}}} "
+                          f"de son {sorte} dans la même phrase ou la même ligne")
+        nombres, dates_ok = valeurs_de(f for f in table.faits if f.entite in entites)
+        sans_numeros = NUMERO_DE_LISTE.sub(" ", ETIQUETTE.sub(" ", bloc))          # « 1. », « 2) » : pas des données
+        dates, reste = lire_dates(nettoyer_pour_lecture(sans_numeros, noms))
+        for n in lire_chiffres(reste, langue):
+            if not (n.valeurs & (visiteur | libres_nombres | nombres)):
+                motifs.append(f"chiffre écrit en clair : {n.texte} (s'il vient d'un outil, écris l'étiquette {{F…}} "
+                              f"de ce fait près de la balise de sa zone ; sinon, retire-le)")
+        for d in dates:
+            if d.date not in (libres_dates | dates_ok):
+                motifs.append(f"date écrite en clair : {d.texte} (s'il s'agit d'un fait, écris son étiquette ; sinon, "
+                              f"retire-la)")
     return motifs
