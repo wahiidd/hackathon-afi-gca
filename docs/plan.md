@@ -2,6 +2,23 @@
 
 > Proposé le 26/11/2026, validé le 27/11/2026 (voir decisions.md §5). Conventions de CLAUDE.md : branches `<type>/<ID>[-<ID>…]-<description>`, commits `[ID] …`, une PR par branche avec les exigences couvertes, le test qui prouve chacune et une capture. Les identifiants ajoutés (D-PRD, D-FLX, A-CBF…) sont adoptés (Q2). Les numéros gardent la forme des cahiers : sans zéro devant pour Afifa (`D-BNF3`), avec zéro pour Afif (`A-BF04`).
 
+## 0. Ordre de travail en solo (décision Q28, 27/11/2026)
+
+Pour l'instant, une seule personne. **Priorité : le cerveau d'Afifa**, au niveau N1 et aux exigences obligatoires du cahier [01] qui concernent l'agent. Le front, la voix, la 3D et Afif viennent après. Les sections 2 à 4 ci-dessous restent la référence pour le contenu des branches ; la répartition du §4 est suspendue.
+
+| Étape | Branches | Contenu | Point d'arrêt |
+|---|---|---|---|
+| 1 | B04 | Fil complet d'Afifa, avec le nouvel essai après rejet et l'échéance unique (Q29), les faits automatiques (Q30) et les activités traduites dans la garde (Q31) | — |
+| 2 | B07 | Jeu de test et banc d'essai ; trancher Q20 (8B ou 14B) ; seuils Q32 | **Récapitulatif et validation** |
+| 3 | B13 + B15 | Score, réorientation, aides et démarches (scénarios Carthage et Sami) | — |
+| 4 | B14 | Les 8 services (D-BF22 à D-BF24) | **Récapitulatif et validation** |
+| 5 | B10 + B11 | Langues, arabizi, cohérence entre les 8 langues | — |
+| 6 | B16 + B17 | Ontologie et recherche par le sens | — |
+| 7 | B19 | Apprentissage contrôlé | **Récapitulatif et validation** |
+| ensuite | B06, B12, B18, B21, B22, puis B05, B30+ | Front, mode guide, voix, 3D, adaptatif ; Afif | — |
+
+Règles (Q34) : une branche et une PR par étape, tests d'abord ; fusion dès que les tests et la CI (Windows) sont verts et que le « fini quand » est rempli. Arrêt aussi avant toute décision absente de decisions.md, ou si un test vert devient rouge sans explication.
+
 ## 1. Règles du plan
 
 1. **`main` est toujours démontrable.** On n'y fusionne qu'une PR dont les tests passent. Si une branche glisse, la démo tourne sans elle.
