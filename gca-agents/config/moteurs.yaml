@@ -16,6 +16,7 @@ llm:
     modele: qwen3:14b       # Q20 : 14B (banc du 27/11 : 97 % contre 87 % pour le 8B, p95 15,4 s)
     reflexion: false        # Q20 : mode réflexion coupé (réserve : risque R16)
     temperature: 0.7        # réglages recommandés par Qwen sans réflexion
+    temperature_reessai: 1.0  # Q41 : nouvel essai après un refus ; à 0,7, le 14B renvoyait le même texte
     top_p: 0.8
     top_k: 20
     min_p: 0.0
@@ -24,9 +25,10 @@ llm:
     contexte: 8192          # consigne + outils + 20 messages d'historique + faits (≈ 2 000 jetons mesurés au 3e tour)
     delai_s: 20             # 12 s suffisait au 8B ; le 14B dépassait 12 s sur le détail d'une zone (mesure du 27/11)
   secours:
-    modele: qwen3:4b
+    modele: qwen3:4b-instruct   # Q41 : qwen3:4b réfléchit toujours et ne servait à rien (R16, banc du 27/11)
     reflexion: false
     temperature: 0.7
+    temperature_reessai: 1.0
     top_p: 0.8
     top_k: 20
     min_p: 0.0
