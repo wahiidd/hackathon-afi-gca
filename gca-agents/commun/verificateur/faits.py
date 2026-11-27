@@ -302,6 +302,40 @@ def _blocs(gabarit: str, table: TableFaits) -> list[tuple[str, set[str]]]:
     return [("\n".join(lignes), entites) for lignes, entites in blocs]
 
 
+# B09 (D-BNF1) : familles d'unités, pour refuser une étiquette suivie de l'unité d'une autre famille
+# (« {F2} m² » quand {F2} est un nombre de lots). Formes en français, anglais et arabe ; minuscules.
+FAMILLES_UNITES = {
+    "prix": {"dt/m²", "dt/m2", "dt", "tnd", "dinar", "dinars", "دينار", "د.ت", "دت"},
+    "surface": {"m²", "m2", "mètre", "mètres", "metre", "metres", "meters", "متر", "م²", "م2", "ha", "hectare",
+                "hectares", "sqm"},
+    "distance": {"km", "kilomètre", "kilomètres", "kilometre", "kilometres", "كم", "كلم"},
+    "nombre": {"lot", "lots", "zone", "zones", "plot", "plots", "parcelle", "parcelles", "مقسم", "مقاسم", "منطقة",
+               "مناطق"},
+}
+FAMILLE_DU_FAIT = {"DT/m²": "prix", "m²": "surface", "km": "distance", None: "nombre"}
+FAMILLES_INTERDITES = {"prix": {"surface", "distance", "nombre"}, "surface": {"prix", "distance", "nombre"},
+                       "distance": {"prix", "surface", "nombre"}, "nombre": {"surface", "distance"}}
+APRES_ETIQUETTE = re.compile(r"\{(F\d+)\}\s*([^\s,;:!?()«»\[\]]+)")
+
+
+def _unites_fausses(gabarit: str, table: TableFaits) -> list[str]:
+    """Une étiquette suivie d'une unité d'une autre famille que la sienne."""
+    par_id = {f.id: f for f in table.faits}
+    motifs = []
+    for ident, mot in APRES_ETIQUETTE.findall(gabarit):
+        fait = par_id.get(ident)
+        if fait is None:
+            continue
+        famille = FAMILLE_DU_FAIT.get(fait.unite, "") if fait.unite in FAMILLE_DU_FAIT else None
+        jeton = mot.lower().rstrip(".")
+        autre = next((f for f, mots in FAMILLES_UNITES.items() if jeton in mots), None)
+        if famille and autre and autre in FAMILLES_INTERDITES[famille]:
+            attendu = f"« {{{ident}}} {fait.unite} »" if fait.unite else f"« {{{ident}}} » suivi de ce qu'il compte"
+            motifs.append(f"{{{ident}}} ({fait.libelle}) est suivi de « {mot} », qui n'est pas son unité : "
+                          f"écris {attendu}")
+    return motifs
+
+
 def controler_gabarit(gabarit: str, table: TableFaits, message_visiteur: str = "", langue: str = "fr") -> list[str]:
     """Les motifs de refus d'un gabarit écrit par le LLM (décision Q30) ; liste vide si tout va bien :
     - étiquette ou balise inconnue ;
@@ -311,7 +345,7 @@ def controler_gabarit(gabarit: str, table: TableFaits, message_visiteur: str = "
     from commun.verificateur.chiffres import lire_chiffres, lire_dates, nettoyer_pour_lecture
     from commun.verificateur.verifier import _en_date
 
-    motifs: list[str] = []
+    motifs: list[str] = _unites_fausses(gabarit, table)
     connues = {f.id for f in table.faits} | {e.balise for e in table.entites.values()}
     for inconnue in sorted({m for m in ETIQUETTE.findall(gabarit) if m not in connues}):
         motifs.append(f"étiquette inconnue : {{{inconnue}}} (n'utilise que les étiquettes des résultats d'outils ; "

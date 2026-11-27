@@ -290,6 +290,20 @@ def activite_dite(valeur: str, visiteur: str, vocabulaire: Vocabulaire | None) -
     return any(_dans(normaliser(l).strip(), texte) for l in libelles if normaliser(l).strip())
 
 
+def _zone_nommee_par_le_visiteur(outil: str, valeur: str, visiteur: str, vocabulaire: Vocabulaire | None
+                                 ) -> str | None:
+    """Le code de la zone si `valeur`, donnée comme lieu à search_zones, est le nom d'une zone de l'AFI écrit par le
+    visiteur, et n'est ni un gouvernorat ni un lieu générique (décision Q41). Seulement pour `governorate` : la
+    plateforme y refuse tout nom de zone, alors que `near` accepte les villes, dont certaines ont le nom d'une zone
+    (« proches de Radès », mesure du 27/11)."""
+    if outil != "search_zones" or vocabulaire is None or not vocabulaire.zones:
+        return None
+    if _groupe_dit(normaliser(valeur), GROUPES_LIEUX, normaliser(visiteur)) is not None:
+        return None
+    code = vocabulaire.zone_nommee(valeur)
+    return code if code is not None and texte_dit(valeur, visiteur) else None
+
+
 def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str | None,
                  vocabulaire: Vocabulaire | None = None, precisions: list[str] | None = None
                  ) -> tuple[AppelOutil | None, list[str]]:
@@ -310,6 +324,11 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
             continue
         motif = None
         if sorte == "lieu":
+            code = (_zone_nommee_par_le_visiteur(appel.nom, str(valeur), visiteur, vocabulaire)
+                    if champ == "governorate" else None)
+            if code is not None:                                     # « Menzel Chekir » : une zone, pas un lieu
+                return AppelOutil(nom="zone_details", arguments={"code_zone": code}), notes + [
+                    f"{appel.nom} : « {valeur} » est le nom d'une zone de l'AFI, pas un gouvernorat ; appel remplacé par zone_details de cette zone"]
             if not texte_dit(str(valeur), visiteur):
                 dits = lieux_generiques_dits(str(valeur), visiteur) if champ == "near" else ""
                 if dits:                                             # « port de Sfax » → « port »

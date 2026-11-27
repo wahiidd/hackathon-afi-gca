@@ -74,6 +74,8 @@ class ModeleLLM(_Strict):
     modele: str = Field(min_length=1)
     reflexion: bool = False
     temperature: float = Field(ge=0, le=2)
+    # Q41 : au nouvel essai après un refus, une température plus haute pour ne pas renvoyer le même texte
+    temperature_reessai: float | None = Field(None, ge=0, le=2)
     top_p: float = Field(gt=0, le=1)
     top_k: int = Field(ge=1)
     min_p: float = Field(ge=0, le=1)
