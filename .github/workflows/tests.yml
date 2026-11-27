@@ -1,4 +1,5 @@
-# Tests sans plateforme ni Ollama (D-BNF11 : la plupart des postes de l'équipe sont sous Windows).
+# Tests de gca-agents/ sans plateforme ni Ollama (D-BNF11 : la plupart des postes de l'équipe sont sous Windows).
+# Dépôt unique : le code des agents est dans gca-agents/, d'où working-directory ci-dessous.
 # - windows-latest : à chaque PR et à chaque push sur main ;
 # - macos-latest : seulement en lancement manuel (Actions > tests > Run workflow), car ses minutes comptent
 #   dix fois sur un dépôt privé ; le poste Mac fait de toute façon tourner la suite complète.
@@ -28,12 +29,16 @@ jobs:
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest", "macos-latest"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: gca-agents
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: gca-agents/pyproject.toml
       - name: Installer
         run: python -m pip install -e ".[dev]"
       - name: Tests sans plateforme ni Ollama
