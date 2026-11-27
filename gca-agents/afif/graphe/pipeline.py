@@ -1,0 +1,292 @@
+"""Le fil simple d'Afif (B05, architecture.md §9.1) : garde → règles ou LLM → faits → gabarit → vérification.
+
+    afif = Afif.depuis_config()
+    reponse = afif.repondre(RequeteAfif(message="travaux de 450 000 DT TTC"))
+
+Les nœuds, dans l'ordre :
+1. langue : ar (lettres arabes), tn (arabizi), sinon fr ; version simple, remplacée en B10/B38 (A-BF01) ;
+2. garde A-BF18 (afif/garde.py) : une action réservée est refusée tout de suite, sans LLM ni outil ;
+3. règles : si la catégorie ET le montant sont lus (graphe/regles.py), `procedure_for_amount` est appelé
+   directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
+4. sinon, agent à outils : le LLM choisit parmi les SEULS outils d'Afif, `outils_tours_max` tours au plus (Q26) ;
+   il écrit un gabarit avec les étiquettes {Fn} ;
+5. contrôle : controler_gabarit puis verifier (D-BNF1, A-BF02) ; un rejet donne UN nouvel essai avec ses
+   raisons, puis la réponse écrite par le code (Q29) ;
+6. sortie : citation, « résumé non vérifié », source et date, « PROJET À VALIDER », ajoutés par le code.
+Aucune erreur brute ne remonte : au pire, un message poli sans chiffre.
+"""
+from __future__ import annotations
+
+import logging
+import re
+import time
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+
+from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
+from afif.garde import action_reservee, refus
+from afif.graphe import redaction
+from afif.graphe.regles import lire_seuil
+from commun.config import Config, charger_config
+from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
+from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
+from commun.llm.sans_ia import message_indisponible
+from commun.plateforme import ClientPlateforme, ErreurPlateforme, PlateformeIndisponible, schema_outil
+from commun.verificateur import TableFaits, controler_gabarit, remplir, verifier
+from commun.verificateur.faits import ETIQUETTE
+from commun.verificateur.sources import MENTIONS_A_VERIFIER
+
+journal = logging.getLogger("afif")
+CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
+OUTILS_AFIF = ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]
+TYPES = {"procedure_for_amount": "seuil_art50", "tender_deadlines": "delai", "late_penalty": "penalite",
+         "tuneps_notices": "suivi_ao", "jort_watch": "veille"}
+ARABIZI = re.compile(r"\b[a-z]*[2356789][a-z]+\b|\b[a-z]+[2356789][a-z]*\b", re.IGNORECASE)
+NOMS_LANGUES = {"fr": "français", "ar": "arabe standard", "tn": "tunisien (en lettres latines)"}
+
+
+def detecter_langue(message: str, choisie: str = "auto") -> str:
+    """ar, tn ou fr (A-BF01 : Afif n'active que ces trois langues)."""
+    if choisie != "auto":
+        return choisie
+    arabes = sum(1 for c in message if "؀" <= c <= "ۿ")
+    lettres = sum(1 for c in message if c.isalpha()) or 1
+    if arabes / lettres >= 0.5:
+        return "ar"
+    return "tn" if ARABIZI.search(message) else "fr"
+
+
+@dataclass
+class Tour:
+    """L'état d'un tour (un message de l'utilisateur)."""
+    requete: RequeteAfif
+    langue: str
+    echeance: float
+    table: TableFaits = field(default_factory=TableFaits)
+    enveloppes: list[EnveloppeOutil] = field(default_factory=list)
+    citations: list[Citation] = field(default_factory=list)
+    notes_code: list[str] = field(default_factory=list)
+    outils_appeles: list[str] = field(default_factory=list)
+    rejets: list[list[str]] = field(default_factory=list)
+    panne_plateforme: bool = False
+    durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
+
+    def notes(self) -> list[str]:
+        """Règle 2 : les notes des outils, celles du code, et « à vérifier » si un fait ne l'est pas."""
+        notes: list[str] = []
+        for n in [*(n for e in self.enveloppes for n in e.notes), *self.notes_code]:
+            if n not in notes:
+                notes.append(n)
+        if any(f.verifie is False for f in self.table.faits) or any(c.verifie is False for c in self.citations):
+            mention = MENTIONS_A_VERIFIER.get(self.langue, MENTIONS_A_VERIFIER["fr"])
+            if mention not in notes:
+                notes.append(mention)
+        return notes
+
+
+class Afif:
+    def __init__(self, config: Config, passerelle: Passerelle, plateforme: ClientPlateforme,
+                 horloge: Callable[[], float] = time.monotonic):
+        self.config, self.passerelle, self.plateforme = config, passerelle, plateforme
+        self._horloge = horloge
+        self.outils = [schema_outil(n) for n in OUTILS_AFIF]
+
+    @classmethod
+    def depuis_config(cls, config: Config | None = None) -> Afif:
+        config = config or charger_config()
+        return cls(config, Passerelle(config.moteurs), ClientPlateforme("afif"))
+
+    # -------------------------------------------------- le tour complet
+
+    def repondre(self, requete: RequeteAfif) -> ReponseAfif:
+        debut = self._horloge()
+        langue = detecter_langue(requete.message, requete.lang)
+
+        # 2. garde A-BF18 : avant tout le reste, sans LLM ni outil
+        trouvee = action_reservee(requete.message)
+        if trouvee is not None:
+            journal.info("action réservée bloquée : %s (%s)", trouvee.action, trouvee.motif)
+            tour = Tour(requete=requete, langue=trouvee.langue, echeance=0)
+            return self._reponse(tour, debut, refus(trouvee), "sans_ia", "action_reservee",
+                                 projet=False, action=trouvee.action)
+
+        tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
+        try:
+            demande = lire_seuil(requete.message)
+            if demande.complete:                                          # 3. règles, sans LLM
+                return self._chemin_seuil(tour, debut, demande)
+            return self._chemin_llm(tour, debut)                          # 4. LLM
+        except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
+            journal.exception("erreur inattendue dans le tour")
+            return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "question_juridique",
+                                 projet=False)
+
+    # -------------------------------------------------- 3. chemin par règles (A-BF04)
+
+    def _chemin_seuil(self, tour: Tour, debut: float, demande) -> ReponseAfif:
+        params = {"category": demande.categorie, "amount_tnd": demande.montant, "tax": demande.taxe or "TTC"}
+        self._executer("procedure_for_amount", params, tour)
+        details = {"categorie": demande.categorie, "montant_lu": demande.montant, "taxe_lue": demande.taxe}
+        if not tour.enveloppes:
+            return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "seuil_art50",
+                                 projet=False, details=details)
+        if demande.taxe is None:
+            tour.notes_code.append(redaction.note_taxe_inconnue(tour.langue))
+        enveloppe = tour.enveloppes[0]
+        details["procedure"] = (enveloppe.data or {}).get("procedure")
+        texte = self._texte_par_le_code(tour)
+        if demande.taxe is None:
+            texte = texte.replace("\n", "\n" + redaction.note_taxe_inconnue(tour.langue) + "\n", 1)
+        return self._reponse(tour, debut, texte, "sans_ia", "seuil_art50", projet=True, details=details)
+
+    def _texte_par_le_code(self, tour: Tour) -> str:
+        """La réponse écrite par le code à partir des résultats de procedure_for_amount (règles ou repli)."""
+        phrases = []
+        for e in tour.enveloppes:
+            if e.tool == "procedure_for_amount":
+                faits = [f for f in tour.table.faits if f.appel_id == e.appel_id]
+                phrases.append(remplir(redaction.gabarit_seuil(e, faits, tour.langue), tour.table, tour.langue))
+        if not phrases:
+            return message_indisponible(tour.langue)
+        return "\n".join(phrases) + "\n" + redaction.bloc_sources(tour.citations, tour.enveloppes, tour.langue)
+
+    # -------------------------------------------------- 4. chemin LLM (outils d'Afif seulement)
+
+    def _conversation(self, tour: Tour) -> list[dict]:
+        systeme = f"{CONSIGNE}\nL'utilisateur écrit en {NOMS_LANGUES[tour.langue]} : réponds de la même façon."
+        historique = [m.model_dump() for m in tour.requete.history]
+        return [{"role": "system", "content": systeme}, *historique,
+                {"role": "user", "content": tour.requete.message}]
+
+    def _chemin_llm(self, tour: Tour, debut: float) -> ReponseAfif:
+        conversation = self._conversation(tour)
+        gabarit, source = self._agent_a_outils(tour, conversation)
+        if source != "sans_ia":
+            motifs = self._controler(gabarit, tour) if gabarit is not None else ["aucune rédaction"]
+            if motifs:
+                if gabarit is not None:
+                    tour.rejets.append(motifs)
+                    conversation += [{"role": "assistant", "content": gabarit},
+                                     {"role": "user", "content": CORRECTION_CONTROLE.format(
+                                         motifs="\n".join(f"- {m}" for m in motifs))}]
+                sortie = self.passerelle.generer("redaction", conversation, langue=tour.langue,
+                                                 valider=lambda g: self._controler(g, tour),
+                                                 essais=1 if gabarit is not None else 2, echeance=tour.echeance)
+                tour.durees["llm"] += sortie.duree_ms
+                tour.rejets += sortie.rejets
+                gabarit, source = (sortie.texte, sortie.source) if sortie.source != "sans_ia" else (None, "sans_ia")
+        type_demande = next((TYPES[n] for n in tour.outils_appeles if n in TYPES), "question_juridique")
+        if source == "sans_ia" or gabarit is None:                         # repli écrit par le code (D-BNF4)
+            texte = self._texte_par_le_code(tour)
+            return self._reponse(tour, debut, texte, "sans_ia", type_demande,
+                                 projet=bool(tour.enveloppes) and texte != message_indisponible(tour.langue))
+        texte = self._finaliser(gabarit, tour)
+        return self._reponse(tour, debut, texte, source, type_demande, projet=True, gabarit=gabarit)
+
+    def _agent_a_outils(self, tour: Tour, conversation: list[dict]) -> tuple[str | None, str]:
+        source = "llm"
+        for _ in range(self.config.afif.outils_tours_max):
+            decision = self.passerelle.choisir_outils("agent_outils_afif", conversation, self.outils,
+                                                      langue=tour.langue, echeance=tour.echeance)
+            tour.durees["llm"] += decision.duree_ms
+            if decision.source == "sans_ia":
+                return None, "sans_ia"
+            source = decision.source
+            if not decision.appels:
+                return decision.texte, source
+            conversation.append({"role": "assistant", "content": decision.texte or "", "tool_calls": [
+                {"function": {"name": a.nom, "arguments": a.arguments}} for a in decision.appels]})
+            for appel in decision.appels:
+                contenu = self._executer(appel.nom, dict(appel.arguments), tour)
+                conversation.append({"role": "tool", "content": contenu, "tool_name": appel.nom})
+        return None, source
+
+    def _executer(self, nom: str, arguments: dict, tour: Tour) -> str:
+        """Appelle un outil d'Afif ; rend ce que le LLM en reçoit : faits étiquetés, ou l'erreur à corriger."""
+        tour.outils_appeles.append(nom)
+        if nom not in OUTILS_AFIF:
+            return f"Erreur : « {nom} » n'est pas un outil d'Afif. Outils permis : {', '.join(OUTILS_AFIF)}."
+        t0 = self._horloge()
+        try:
+            enveloppe = self.plateforme.outil(nom, **arguments)
+        except PlateformeIndisponible as e:
+            tour.panne_plateforme = True
+            return f"Erreur : la plateforme de données ne répond pas ({e}). Ne donne aucun chiffre."
+        except ErreurPlateforme as e:
+            return f"Erreur de l'outil {nom} : {e}. Corrige l'appel ou pose une question à l'utilisateur."
+        finally:
+            tour.durees["outils"] += (self._horloge() - t0) * 1000
+        tour.enveloppes.append(enveloppe)
+        faits = tour.table.depuis_enveloppe(enveloppe)
+        if nom == "procedure_for_amount" and (c := redaction.citation_regle(enveloppe)) is not None:
+            tour.citations.append(c)
+        notes = "\n".join(f"Note de l'outil (sera montrée à l'utilisateur) : {n}" for n in enveloppe.notes)
+        procedure = (enveloppe.data or {}).get("procedure") if nom == "procedure_for_amount" else None
+        lignes = [f"Résultat de {nom}." + (f" Procédure : {procedure}." if procedure else ""),
+                  tour.table.pour_llm(faits)]
+        return "\n".join(lignes) + (f"\n{notes}" if notes else "")
+
+    # -------------------------------------------------- 5. contrôle et 6. sortie
+
+    def _controler(self, gabarit: str, tour: Tour) -> list[str]:
+        motifs = controler_gabarit(gabarit, tour.table, message_visiteur=tour.requete.message, langue=tour.langue)
+        if motifs:
+            return motifs
+        v = self._verifier(self._completer(remplir(gabarit, tour.table, tour.langue), tour), tour, gabarit)
+        return v.motifs + v.balises_rejetees
+
+    def _completer(self, texte: str, tour: Tour) -> str:
+        """Le texte du LLM, suivi des sources, citations et mentions écrites par le code."""
+        return texte.rstrip() + "\n" + redaction.bloc_sources(tour.citations, tour.enveloppes, tour.langue)
+
+    def _finaliser(self, gabarit: str, tour: Tour) -> str:
+        return self._completer(remplir(gabarit, tour.table, tour.langue), tour)
+
+    def _faits_cites(self, tour: Tour, gabarit: str | None, texte: str):
+        if gabarit is not None:
+            utilises = set(ETIQUETTE.findall(gabarit))
+            return [f for f in tour.table.faits if f.id in utilises]
+        return list(tour.table.faits) if texte else []
+
+    def _verifier(self, texte: str, tour: Tour, gabarit: str | None):
+        reponse = ReponseAgent(texte=texte, faits=self._faits_cites(tour, gabarit, texte), citations=tour.citations,
+                               notes=tour.notes(), source="llm")
+        return verifier(reponse, enveloppes=tour.enveloppes, message_visiteur=tour.requete.message,
+                        langue=tour.langue)
+
+    def _reponse(self, tour: Tour, debut: float, texte: str, source: str, type_demande: str, *, projet: bool,
+                 action: str | None = None, gabarit: str | None = None, details: dict | None = None) -> ReponseAfif:
+        v = self._verifier(texte, tour, gabarit)
+        if not v.ok:                                                       # jamais une réponse non vérifiée
+            journal.error("réponse refusée par le vérificateur : %s", v.motifs + v.balises_rejetees)
+            texte, projet = message_indisponible(tour.langue), False
+            tour.citations, faits = [], []
+            v2 = verifier(ReponseAgent(texte=texte, notes=tour.notes()), enveloppes=tour.enveloppes,
+                          langue=tour.langue)
+            verification = VerificationReponse(ok=v2.ok, chiffres_controles=v2.chiffres_controles,
+                                               rejets=v.motifs + v.balises_rejetees)
+        else:
+            faits = self._faits_cites(tour, gabarit, texte)
+            verification = VerificationReponse(ok=True, chiffres_controles=v.chiffres_controles)
+        return ReponseAfif(
+            message=texte,
+            log_id=f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}-{uuid.uuid4().hex[:6]}",
+            source=source, type_demande=type_demande, langue=tour.langue, projet_a_valider=projet,
+            action_reservee=action, faits=faits, citations=tour.citations, sources=self._sources(tour),
+            notes=tour.notes(), verification=verification, details=details or {},
+            durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
+                       "outils": round(tour.durees["outils"], 1)})
+
+    @staticmethod
+    def _sources(tour: Tour) -> list[SourceReponse]:
+        vues: dict[str, SourceReponse] = {}
+        for e in tour.enveloppes:
+            for s in e.sources:
+                if s.source_id not in vues:
+                    vues[s.source_id] = SourceReponse(
+                        source_id=s.source_id, citation=f"Plateforme de données de l'AFI, source « {s.source_id} »",
+                        date=s.data_as_of or s.last_success)
+        return list(vues.values())
