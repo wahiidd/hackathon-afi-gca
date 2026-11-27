@@ -102,7 +102,7 @@ docker compose up -d --build scheduler
   - A chunk scores one point per concept it matches, so "huilerie Kef" ranks the Kef ban first.
   - The index ignores accents and folds Arabic letter variants.
   - Once `cli embed` has run with a model, vector results are merged in automatically.
-- **Tools for numbers** (`pipelines/core/tools.py`, `GET /tools` lists them, `GET /tools/<name>?...` runs one). Typed arguments only, no free SQL from the model. Each returns `{tool, data, sources: [source_id, last_success, data_as_of, state], notes}`:
+- **Tools for numbers** (`pipelines/core/tools.py`, `GET /tools` lists them, `GET /tools/<name>?...` runs one). Typed arguments only, no free SQL from the model; on the API, a missing, unknown or badly typed parameter (`min_area_m2=abc`) gives HTTP 400 with the reason, never 500. Each returns `{tool, data, sources: [source_id, last_success, data_as_of, state], notes}`:
 
   | Agent | Tool | Answers |
   |---|---|---|

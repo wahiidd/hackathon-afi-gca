@@ -11,6 +11,7 @@ Afifa:  search_zones, zone_details, zone_rules, exchange_rate
 Afif:   procedure_for_amount, tender_deadlines, late_penalty
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
+import inspect
 from decimal import Decimal
 
 from .db import connect
@@ -323,6 +324,61 @@ def jort_watch(topic=None, limit=20):
         return _out(cur, 'jort_watch', cur.fetchall(), ['jort'],
                     ['Title keyword watch covers only the latest five issues, not all relevant law.',
                      'PDF extraction is unverified; consult the official original, and do not infer effective dates.'])
+
+
+# --- HTTP arguments -> typed Python arguments (GET /tools/<name>?...) --------------------------------------
+# Parameters whose default is None get their type here; the others take the type of their default.
+PARAM_TYPES = {"min_area_m2": "number", "amount_tnd": "number", "amount_ht": "number", "final_amount_ht": "number",
+               "days_late": "int", "row_no": "int", "limit": "int", "regional_dev": "bool", "only_available": "bool",
+               "with_alerts": "bool"}
+_BOOL = {"true": True, "1": True, "yes": True, "false": False, "0": False, "no": False}
+
+
+def _typed(name, param, value):
+    kind = PARAM_TYPES.get(param)
+    default = inspect.signature(TOOLS[name]).parameters[param].default
+    if kind is None and isinstance(default, bool):
+        kind = "bool"
+    elif kind is None and isinstance(default, int) and default is not inspect.Parameter.empty:
+        kind = "int"
+    v = value.strip()
+    if kind == "bool":
+        if v.lower() not in _BOOL:
+            raise ValueError(f"{param} must be true or false, got {value!r}")
+        return _BOOL[v.lower()]
+    if kind == "int":
+        try:
+            return int(v)
+        except ValueError:
+            raise ValueError(f"{param} must be a whole number, got {value!r}") from None
+    if kind == "number":
+        try:
+            n = Decimal(v)
+        except ArithmeticError:
+            raise ValueError(f"{param} must be a number, got {value!r}") from None
+        if not n.is_finite():
+            raise ValueError(f"{param} must be a finite number, got {value!r}")
+        return n
+    return value
+
+
+def parse_args(name, items):
+    """Query-string pairs -> keyword arguments for TOOLS[name], or ValueError with a message for the caller:
+    unknown, repeated, missing or badly typed parameter. Empty values count as absent."""
+    params = inspect.signature(TOOLS[name]).parameters
+    args = {}
+    for k, v in items:
+        if k not in params:
+            raise ValueError(f"unknown parameter for {name}: {k} (expected: {', '.join(params)})")
+        if k in args:
+            raise ValueError(f"parameter given twice for {name}: {k}")
+        if v is None or str(v).strip() == "":
+            continue
+        args[k] = _typed(name, k, str(v))
+    missing = [k for k, p in params.items() if p.default is inspect.Parameter.empty and k not in args]
+    if missing:
+        raise ValueError(f"missing parameter for {name}: {', '.join(missing)}")
+    return args
 
 
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
