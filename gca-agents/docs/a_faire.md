@@ -37,3 +37,8 @@
 | 27/11/2026 | B07 | Détection de la langue : `dz` et `ly` en arabizi lus comme `tn`, et 2 questions `en` mal lues (87 % au total) ; prévu en B10 | D-BF1 |
 | 27/11/2026 | B07 | Secours : `qwen3:4b` réfléchit toujours et ne sert à rien (R16). Au banc, `qwen3:4b-instruct` fait 97 % de bons outils, 87 % de fil réussi, p95 8,7 s : proposition de le prendre comme secours (à valider) | D-BNF4, D-BNF10 |
 | 27/11/2026 | B07 | `docs/banc_llm.md` a été mesuré avec les réglages du 8B (délai 12 s, 450 jetons) ; refaire le banc du 14B avec ses réglages actuels (20 s, 350 jetons) à l'occasion | D-BNF2 |
+| 27/11/2026 | B05 | Signaler à Aziz : `procedure_for_amount` avec `tax=HT` compare le montant HT aux seuils TTC sans conversion (450 000 DT HT → « simplified », alors qu'en TTC il dépasserait sans doute 500 000). Proposer que l'outil convertisse (taux de TVA en donnée sourcée) ou rende `procedure: null` (Q37) | A-BF04, A-CBF1 |
+| 27/11/2026 | B05 | Faire relire par des locuteurs les listes de verbes de `afif/garde.py` (arabe, tunisien en lettres arabes et en arabizi) et les refus ; compléter avec le jeu de test d'Afif (B38) | A-BF18, A-BF01 |
+| 27/11/2026 | B05 | Afif répond en tunisien avec le gabarit français (module langue en B10, réponse trilingue en B38) | A-BF01 |
+| 27/11/2026 | B05 | La citation de l'art. 50 n'a pas de lien (`url`) : la plateforme n'en donne pas pour `legal_seed`. B34 devra l'exiger (`exiger_citation_juridique=True`) quand la plateforme l'aura (Q15) | A-BF02 |
+| 27/11/2026 | B05 | `pytest -m plateforme` : `jort_watch` rend aujourd'hui une liste sans les champs enregistrés (fixture du 26/11) ; réenregistrer les fixtures après vérification de la source JORT | A-ANX1, D-BNF1 |

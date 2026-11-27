@@ -219,8 +219,14 @@ class Alertes(_Strict):
     rappel_jours_avant: int = Field(ge=0)
 
 
+class ConversationAfif(_Strict):
+    message_max: int = Field(gt=0)
+    historique_max: int = Field(gt=0)
+
+
 class ConfigAfif(_Strict):
     langues: list[CodeLangue]
+    conversation: ConversationAfif
     alertes: Alertes
     profils: list[str] = Field(min_length=1)
     outils_tours_max: int = Field(ge=1, le=10)

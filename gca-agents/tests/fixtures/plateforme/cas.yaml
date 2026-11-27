@@ -28,6 +28,10 @@
 
 # Les 5 outils d'Afif (jort_watch est partagé)
 - {nom: procedure_for_amount, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500000", tax: TTC}}
+
+# Fil simple d'Afif (B05) : « travaux de 450 000 DT TTC » ; le même montant en HT, pour le doute HT/TTC (Q18)
+- {nom: procedure_for_amount_450000_ttc, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "450000", tax: TTC}}
+- {nom: procedure_for_amount_450000_ht, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "450000", tax: HT}}
 - {nom: tender_deadlines, chemin: /tools/tender_deadlines, params: {row_no: "8"}}
 - {nom: late_penalty, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "80"}}
 - {nom: tuneps_notices, chemin: /tools/tuneps_notices, params: {limit: "2"}}
