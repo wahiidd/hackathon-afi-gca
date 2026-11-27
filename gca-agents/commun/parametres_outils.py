@@ -65,6 +65,15 @@ class JortWatch(_Parametres):
 
 # ---------------------------------------------------------------- Afif
 
+class OnmpWatch(_Parametres):
+    """Veille du portail ONMP/HAICOP (A-ANX1) : ce qui est apparu ou a changé depuis une date."""
+    since: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$",
+                              description="Depuis cette date, AAAA-MM-JJ (par défaut : il y a 7 jours)")
+    kind: Literal["announcement", "tender", "award", "annual_plan_project", "legal_texts", "opinion",
+                  "exclusion_list", "guide", "faq", "page"] | None = Field(None, description="Rubrique du portail")
+    limit: int | None = Field(None, ge=1, le=100, description="Nombre de publications au plus")
+
+
 class ProcedureForAmount(_Parametres):
     """Article 50 : quelle procédure pour cet achat, selon la catégorie et le montant (règle fixe)."""
     category: Literal["works", "it_studies_supplies", "supplies_other", "studies_other"] = Field(
@@ -105,6 +114,7 @@ PARAMETRES: dict[str, type[_Parametres]] = {
     "exchange_rate": ExchangeRate,
     "jort_watch": JortWatch,
     "procedure_for_amount": ProcedureForAmount,
+    "onmp_watch": OnmpWatch,              # PR-P3 (A-ANX1), Afif
     "tender_deadlines": TenderDeadlines,
     "late_penalty": LatePenalty,
     "tuneps_notices": TunepsNotices,

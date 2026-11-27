@@ -64,6 +64,10 @@ class Passage(_DeLaPlateforme):
     code_zone: str | None = None
     page: int | str | None = None
     tool: str | None = None
+    # A-BF02, A-BF17 (Q15) : version du texte juridique cité, telle que la plateforme la donne ; None = inconnue.
+    # Jamais `stored_revision` (numéro de notre copie, pas une version du texte), volontairement non repris ici.
+    legal_version: str | None = None
+    in_force_from: str | None = None
 
     @property
     def a_verifier(self) -> bool:
