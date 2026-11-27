@@ -1,0 +1,42 @@
+# Tests sans plateforme ni Ollama (D-BNF11 : la plupart des postes de l'équipe sont sous Windows).
+# - windows-latest : à chaque PR et à chaque push sur main ;
+# - macos-latest : seulement en lancement manuel (Actions > tests > Run workflow), car ses minutes comptent
+#   dix fois sur un dépôt privé ; le poste Mac fait de toute façon tourner la suite complète.
+# Les tests marqués « plateforme » et « llm » ont besoin de services locaux : ils tournent sur le poste Mac.
+# PYTHONUTF8 n'est volontairement PAS activé : un open() sans encoding="utf-8" doit échouer ici, pas chez un équipier.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: pytest (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest", "macos-latest"]' || '["windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer
+        run: python -m pip install -e ".[dev]"
+      - name: Tests sans plateforme ni Ollama
+        run: python -m pytest -m "not plateforme and not llm"
+      - name: Aucune clé ni fichier interdit
+        run: python outils/verifier_depot.py
