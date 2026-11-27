@@ -11,8 +11,8 @@
    [
     "search_zones",
     {
-     "only_available": true,
-     "governorate": "Bizerte"
+     "governorate": "Bizerte",
+     "only_available": true
     }
    ]
   ],
@@ -23,8 +23,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 6.1,
-  "reponse": "À Bizerte, la zone [[ZONE:930900:sejnane]] propose des lots libres (57) à partir de 32 DT/m². Le plus grand lot libre mesure 11 608.",
+  "duree_s": 6.7,
+  "reponse": "À Bizerte, la zone [[ZONE:930900:sejnane]] propose des lots libres (57) à partir de 32 DT/m². Le plus grand lot libre mesure 11 608. Note : le prix du m² n’est pas précisé dans les données de l’AFI.",
   "erreur": ""
  },
  {
@@ -39,8 +39,8 @@
    [
     "search_zones",
     {
-     "only_available": true,
-     "governorate": "Sousse"
+     "governorate": "Sousse",
+     "only_available": true
     }
    ]
   ],
@@ -51,8 +51,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 9.0,
-  "reponse": "À Sousse, voici quelques lots libres disponibles :\n\n- [[ZONE:930607:ENNFIDHA II]] : prix 100 DT/m², 2 lots libres, le plus grand lot libre mesure 1 057 m².\n- [[ZONE:930920:Bouficha 2]] : prix 100 DT/m², 2 lots libres, le plus grand lot libre mesure 615 m².\n- [[ZONE:930613:Kondar 2]] : prix 100 DT/m², 1 lots libres, le plus grand lot libre mesure 100 000 m².",
+  "duree_s": 8.6,
+  "reponse": "À Sousse, voici quelques lots libres disponibles :\n\n- [[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lots libres, le plus grand étant de 1 057 m².\n- [[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lots libres, le plus grand étant de 615 m².\n- [[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lots libres, le plus grand étant de 100 000 m².",
   "erreur": ""
  },
  {
@@ -67,8 +67,8 @@
    [
     "search_zones",
     {
-     "limit": 3,
-     "governorate": "Nabeul"
+     "governorate": "Nabeul",
+     "limit": 3
     }
    ]
   ],
@@ -79,8 +79,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.1,
-  "reponse": "La zone [[ZONE:931208:Beni khalled Borj Ettoumi]] à Nabeul propose des lots libres à partir de 100 DT/m². Il y a 19 lots disponibles, avec un maximum de 12 530 m².",
+  "duree_s": 5.9,
+  "reponse": "À Nabeul, la zone [[ZONE:931208:Beni khalled Borj Ettoumi]] propose des lots libres (19) à partir de 100 DT/m². Le plus grand lot libre mesure 12 530. Note : le prix du m² n'est pas disponible dans les données de l'AFI.",
   "erreur": ""
  },
  {
@@ -107,8 +107,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 9.6,
-  "reponse": "À Kairouan, voici quelques zones industrielles disponibles :  \n- [[ZONE:932132:Sbikha 2]] : 80 DT/m², 52 lots libres, plus grand lot 40 392 m².  \n- [[ZONE:930211:Oueslatia]] : 45 DT/m², 17 lots libres, plus grand lot 7 993 m².  \n- [[ZONE:931403:HAJEB LAAYOUN]] : 20 DT/m², 13 lots libres, plus grand lot 4 340 m².",
+  "duree_s": 9.8,
+  "reponse": "À Kairouan, voici quelques zones industrielles disponibles :\n\n- [[ZONE:932132:Sbikha 2]] : prix 80 DT/m², 52 lots libres, plus grand lot 40 392 m².\n- [[ZONE:930211:Oueslatia]] : prix 45 DT/m², 17 lots libres, plus grand lot 7 993 m².\n- [[ZONE:931403:HAJEB LAAYOUN]] : prix 20 DT/m², 13 lots libres, plus grand lot 4 340 m².",
   "erreur": ""
  },
  {
@@ -135,8 +135,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.2,
-  "reponse": "À Monastir, dans la zone [[ZONE:932119:Ras El Morj Monastir]] :\n- Prix du m² : 70 DT/m²\n- Lots libres : 54\n- Plus grand lot libre : 16 154 m²",
+  "duree_s": 6.0,
+  "reponse": "À Monastir, dans la zone [[ZONE:932119:Ras El Morj Monastir]], il y a 54 lots libres, avec un prix estimé à 70 DT/m². Le plus grand lot libre mesure 16 154 m². L'AFI confirmera les détails.",
   "erreur": ""
  },
  {
@@ -145,15 +145,15 @@
   "langue": "fr",
   "message": "Un lot de 2000 m² à Ben Arous",
   "attendu": "recherche avec surface et gouvernorat",
-  "source": "sans_ia",
+  "source": "llm",
   "langue_lue": "fr",
   "appels": [
    [
     "search_zones",
     {
-     "limit": 3,
      "governorate": "Ben Arous",
-     "min_area_m2": 2000
+     "min_area_m2": 2000,
+     "limit": 3
     }
    ],
    [
@@ -164,15 +164,15 @@
     }
    ]
   ],
-  "elargi_par_code": false,
-  "rejets": 2,
-  "repli_apres_rejet": true,
+  "elargi_par_code": true,
+  "rejets": 0,
+  "repli_apres_rejet": false,
   "verifie": true,
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 16.1,
-  "reponse": "Je ne peux pas rédiger de réponse détaillée pour le moment. Vous pouvez réessayer dans un instant ou contacter l'AFI.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 12.1,
+  "reponse": "Aucune zone industrielle n’a été trouvée dans Ben Arous correspondant à un lot de 2000 m². Cependant, il existe des zones industrielles dans cette région, mais elles ne disposent pas d’un lot libre de cette surface ou n’ont pas de prix disponible dans les données de l’AFI. Veuillez contacter l’AFI pour plus d’informations.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -199,8 +199,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 9.5,
-  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m², 2 lots libres, 2 909 m² maximum, 42,1 km de Sfax  \n[[ZONE:930915:MAHDIA Rte BOUMERDES]] : 35 DT/m², 3 lots libres, 100 m² maximum, 86,9 km de Sfax  \n[[ZONE:932119:Ras El Morj Monastir]] : 70 DT/m², 54 lots libres, 16 154 m² maximum, 92,7 km de Sfax",
+  "duree_s": 7.8,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] à 42,1 km, 38 DT/m², 2 lots libres.  \n[[ZONE:930915:MAHDIA Rte BOUMERDES]] à 86,9 km, 35 DT/m², 3 lots libres.  \n[[ZONE:932119:Ras El Morj Monastir]] à 92,7 km, 70 DT/m², 54 lots libres.",
   "erreur": ""
  },
  {
@@ -227,8 +227,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 4.9,
-  "reponse": "Je n'ai pas trouvé de zones industrielles à Gafsa. Cependant, il y a des lots en attente de confirmation dans la région. Pour plus d'informations, je vous recommande de contacter l'Agence Foncière Industrielle directement.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 4.5,
+  "reponse": "Aucune zone industrielle n'a été trouvée à Gafsa. L'Agence Foncière Industrielle (AFI) n'a pas encore confirmé les disponibilités des lots dans cette région.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -263,8 +263,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 9.3,
-  "reponse": "À Sfax, une zone industrielle [[ZONE:931011:MENZEL CHEKIR]] propose des lots libres à partir de 38 DT/m². La plus grande surface libre est de 2 909 m². Cependant, il n’y a pas de prix indiqué pour certaines zones. Pour plus de détails, contactez l’Agence Foncière Industrielle.",
+  "duree_s": 9.0,
+  "reponse": "Aucune zone industrielle à Sfax ne correspond exactement à vos critères. Cependant, voici une zone proche :\n\n- À [[ZONE:931011:MENZEL CHEKIR]], le prix est de 38 DT/m², avec 2 lots libres, dont un de 2 909 m².",
   "erreur": ""
  },
  {
@@ -279,9 +279,9 @@
    [
     "search_zones",
     {
-     "limit": 3,
      "min_area_m2": 3000,
-     "near": "port"
+     "near": "port",
+     "only_available": true
     }
    ],
    [
@@ -290,11 +290,10 @@
      "choix": [
       "Sousse",
       "Gabès",
-      "Djerba",
-      "Bizerte",
-      "Tunis"
+      "Skhira",
+      "Sfax"
      ],
-     "question": "Veuillez préciser le nom du port près duquel vous souhaitez trouver le lot."
+     "question": "Quel port cherchez-vous ?"
     }
    ]
   ],
@@ -306,13 +305,12 @@
   "choix": [
    "Sousse",
    "Gabès",
-   "Djerba",
-   "Bizerte",
-   "Tunis"
+   "Skhira",
+   "Sfax"
   ],
   "zones": 0,
-  "duree_s": 6.2,
-  "reponse": "Veuillez préciser le nom du port près duquel vous souhaitez trouver le lot.\n[[CHOIX:Sousse]] [[CHOIX:Gabès]] [[CHOIX:Djerba]] [[CHOIX:Bizerte]] [[CHOIX:Tunis]]",
+  "duree_s": 5.8,
+  "reponse": "Quel port cherchez-vous ?\n[[CHOIX:Sousse]] [[CHOIX:Gabès]] [[CHOIX:Skhira]] [[CHOIX:Sfax]]",
   "erreur": ""
  },
  {
@@ -329,8 +327,7 @@
     {
      "regional_dev": true,
      "governorate": "Kasserine",
-     "min_area_m2": 10000,
-     "limit": 3
+     "min_area_m2": 10000
     }
    ]
   ],
@@ -341,8 +338,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 6.3,
-  "reponse": "La zone [[ZONE:931300:KASSERINE Extention]] à Kasserine propose des lots libres (24) avec une surface maximale de 116 706 m². Le prix du m² n’est pas disponible dans les données de l’AFI.",
+  "duree_s": 6.2,
+  "reponse": "La zone [[ZONE:931300:KASSERINE Extention]] à Kasserine offre des lots libres (24) avec une surface maximale de 116 706 m². Le prix du m² n’est pas indiqué dans les données de l’AFI.",
   "erreur": ""
  },
  {
@@ -357,11 +354,10 @@
    [
     "search_zones",
     {
-     "min_area_m2": 4000,
-     "only_available": true,
-     "limit": 3,
      "activity": "usine textile",
-     "near": "Tunis"
+     "near": "Tunis",
+     "min_area_m2": 4000,
+     "only_available": true
     }
    ]
   ],
@@ -372,7 +368,7 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 10.4,
+  "duree_s": 11.4,
   "reponse": "[[ZONE:930508:Sidi Achour Borj El Amri]] : 120 DT/m², 37 lots libres, 5 370 m² max, 26,8 km de Tunis  \n[[ZONE:931208:Beni khalled Borj Ettoumi]] : 100 DT/m², 19 lots libres, 12 530 m² max, 44 km de Tunis  \n[[ZONE:930900:sejnane]] : 32 DT/m², 57 lots libres, 11 608 m² max, 89,2 km de Tunis",
   "erreur": ""
  },
@@ -388,8 +384,8 @@
    [
     "search_zones",
     {
-     "limit": 5,
-     "governorate": "Beni Khalled"
+     "governorate": "Beni Khalled",
+     "limit": 5
     }
    ],
    [
@@ -398,11 +394,11 @@
      "choix": [
       "Sousse",
       "Sfax",
-      "Bizerte",
       "Gabès",
+      "Bizerte",
       "Tunis"
      ],
-     "question": "Beni Khalled n'est pas un gouvernorat. Dans quelle ville située près de Beni Khalled cherchez-vous des terrains ?"
+     "question": "Dans quelle gouvernorat se trouve Beni Khalled ?"
     }
    ]
   ],
@@ -414,13 +410,13 @@
   "choix": [
    "Sousse",
    "Sfax",
-   "Bizerte",
    "Gabès",
+   "Bizerte",
    "Tunis"
   ],
   "zones": 0,
-  "duree_s": 7.2,
-  "reponse": "Beni Khalled n'est pas un gouvernorat. Dans quelle ville située près de Beni Khalled cherchez-vous des terrains ?\n[[CHOIX:Sousse]] [[CHOIX:Sfax]] [[CHOIX:Bizerte]] [[CHOIX:Gabès]] [[CHOIX:Tunis]]",
+  "duree_s": 5.5,
+  "reponse": "Dans quelle gouvernorat se trouve Beni Khalled ?\n[[CHOIX:Sousse]] [[CHOIX:Sfax]] [[CHOIX:Gabès]] [[CHOIX:Bizerte]] [[CHOIX:Tunis]]",
   "erreur": ""
  },
  {
@@ -454,8 +450,8 @@
   "contact": false,
   "choix": [],
   "zones": 2,
-  "duree_s": 8.6,
-  "reponse": "[[ZONE:930900:sejnane]] : 32 DT/m², 57 lots libres, plus grand lot 11 608 m².  \n[[ZONE:931208:Beni khalled Borj Ettoumi]] : 100 DT/m², 19 lots libres, plus grand lot 12 530 m².",
+  "duree_s": 9.8,
+  "reponse": "[[ZONE:930900:sejnane]] à Bizerte : 32 DT/m², 57 lots libres, plus grand lot 11 608 m².  \n[[ZONE:931208:Beni khalled Borj Ettoumi]] à Nabeul : 100 DT/m², 19 lots libres, plus grand lot 12 530 m².  \nLes prix et lots sont indicatifs ; l'AFI confirmera les détails.",
   "erreur": ""
  },
  {
@@ -483,8 +479,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.3,
-  "reponse": "À Sfax, la zone [[ZONE:931011:MENZEL CHEKIR]] propose un lot libre de 2 909 m², avec 2 lots disponibles. Le prix du m² est estimé à 38 DT/m².",
+  "duree_s": 5.4,
+  "reponse": "Le plus grand lot libre à Sfax est de 2 909 m² dans la zone [[ZONE:931011:MENZEL CHEKIR]], au prix de 38 DT/m². Il y a 2 lots libres dans cette zone.",
   "erreur": ""
  },
  {
@@ -499,11 +495,10 @@
    [
     "search_zones",
     {
+     "activity": "conserverie de poisson",
      "governorate": "Gabès",
-     "limit": 3,
      "min_area_m2": 10000,
-     "only_available": true,
-     "activity": "conserverie de poisson"
+     "limit": 3
     }
    ]
   ],
@@ -514,8 +509,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 8.5,
-  "reponse": "[[ZONE:88888:Gabes I & II & III]] : 159 lots libres, 28 291 m² disponible  \n[[ZONE:931104:Gabes III]] : 50 DT/m², 125 lots libres, 40 824 m² disponible  \n[[ZONE:931102:GABES II]] : 50 DT/m², 12 lots libres, 21 543 m² disponible",
+  "duree_s": 8.8,
+  "reponse": "[[ZONE:88888:Gabes I & II & III]] : 159 lots libres, 28 291 m² maximum.  \n[[ZONE:931104:Gabes III]] : 50 DT/m², 125 lots libres, 40 824 m² maximum.  \n[[ZONE:931102:GABES II]] : 50 DT/m², 12 lots libres, 21 543 m² maximum.",
   "erreur": ""
  },
  {
@@ -530,8 +525,9 @@
    [
     "search_zones",
     {
-     "only_available": true,
-     "limit": 3
+     "governorate": "بنزرت",
+     "limit": 3,
+     "only_available": true
     }
    ]
   ],
@@ -541,9 +537,9 @@
   "verifie": true,
   "contact": false,
   "choix": [],
-  "zones": 3,
-  "duree_s": 9.4,
-  "reponse": "في بنزرت، وجدنا ثلاث مناطق صناعية:\n\n- [[ZONE:88888:Gabes I & II & III]]: 159 لوت خالية، أكبر لوت مساحته 28 291.\n- [[ZONE:931104:Gabes III]]: سعر المتر المربع 50 DT/m²، 125 لوت خالية، أكبر لوت مساحته 40 824.\n- [[ZONE:931899:OM Laatham Sidi Bouzid]]: سعر المتر المربع 60 DT/m²، 76 لوت خالية، أكبر لوت مساحته 9 040.",
+  "zones": 1,
+  "duree_s": 7.0,
+  "reponse": "في منطقة بنزرت، توجد 1 مناطق صناعية متوفرة. في منطقة [[ZONE:930900:sejnane]]، السعر هو 32 DT/m²، وعدد Lots libres هو 57، مع أكبر lot libre بمساحة 11 608 m².",
   "erreur": ""
  },
  {
@@ -570,8 +566,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 10.4,
-  "reponse": "في سوسة، توجد مقاسم شاغرة في ثلاث مناطق:\n\n- في ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]])، السعر 100 DT/m²، وعدد Lots libres هو 2، والمساحة الأكبر للوحدة 1 057 m².\n- في Bouficha 2 ([[ZONE:930920:Bouficha 2]])، السعر 100 DT/m²، وعدد Lots libres هو 2، والمساحة الأكبر للوحدة 615 m².\n- في Kondar 2 ([[ZONE:930613:Kondar 2]])، السعر 100 DT/m²، وعدد Lots libres هو 1، والمساحة الأكبر للوحدة 100 000 m².",
+  "duree_s": 9.7,
+  "reponse": "في سوسة، هناك ثلاث مناطق تتوفر على مقاسم شاغرة:\n\n- في ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]): السعر 100 DT/m²، عدد المقاسم 2، أكبر مقسوم 1 057 m².\n- في Bouficha 2 ([[ZONE:930920:Bouficha 2]]): السعر 100 DT/m²، عدد المقاسم 2، أكبر مقسوم 615 m².\n- في Kondar 2 ([[ZONE:930613:Kondar 2]]): السعر 100 DT/m²، عدد المقاسم 1، أكبر مقسوم 100 000 m².",
   "erreur": ""
  },
  {
@@ -586,8 +582,8 @@
    [
     "search_zones",
     {
-     "min_area_m2": 5000,
      "governorate": "صفاقس",
+     "min_area_m2": 5000,
      "limit": 3
     }
    ],
@@ -606,8 +602,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 8.9,
-  "reponse": "في صفاقس، وجدنا 1 منطقة تُسمى [[ZONE:931011:MENZEL CHEKIR]]، حيث يبلغ سعر المتر المربع 38 DT/m²، مع وجود 2 لوت خاليين، والأكبر من بينهم بمساحة 2 909 m².",
+  "duree_s": 10.4,
+  "reponse": "في صفاقس، وجدنا منطقة MENZEL CHEKIR ([[ZONE:931011:MENZEL CHEKIR]]) التي تقدم أرضًا بسعر 38 DT/m²، مع وجود 2 لотов خالية، أكبرها 2 909 م². نحن لا نملك معلومات عن الأسعار الأخرى أو المساحات المطلوبة بشكل دقيق، لذا يُرجى التواصل مع AFI للحصول على تفاصيل إضافية.",
   "erreur": ""
  },
  {
@@ -627,14 +623,14 @@
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 7.9,
-  "reponse": "في منطقة منزل شاكر [[ZONE:931011:MENZEL CHEKIR]]، سعر المتر المربع هو 38 DT/m².",
+  "duree_s": 15.1,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] سعر المتر المربع هو 38 DT/m².",
   "erreur": ""
  },
  {
@@ -649,9 +645,10 @@
    [
     "search_zones",
     {
+     "limit": 5,
+     "only_available": true,
      "activity": "معصرة زيتون",
-     "limit": 3,
-     "only_available": true
+     "governorate": "صفاقس"
     }
    ]
   ],
@@ -661,9 +658,9 @@
   "verifie": true,
   "contact": false,
   "choix": [],
-  "zones": 3,
-  "duree_s": 8.9,
-  "reponse": "[[ZONE:88888:Gabes I & II & III]] يحتوي على 159 لوت خالي ومساحة تصل إلى 28 291.  \n[[ZONE:931104:Gabes III]] بسعر 50 DT/m²، مع 125 لوت خالي ومجال أقصى يصل إلى 40 824.  \n[[ZONE:931899:OM Laatham Sidi Bouzid]] يوفر 76 لوت خالي بسعر 60 DT/m² ومساحة تصل إلى 9 040.",
+  "zones": 1,
+  "duree_s": 8.2,
+  "reponse": "في صفاقس، هناك منطقة مناسبة لمشروع معصرة زيتون وهي [[ZONE:931011:MENZEL CHEKIR]]، حيث يبلغ سعر المتر المربع 38 DT/m²، وعدد Lots المتاحة هو 2، والمساحة الأكبر للLOT هي 2 909 m².",
   "erreur": ""
  },
  {
@@ -678,7 +675,8 @@
    [
     "search_zones",
     {
-     "limit": 3
+     "limit": 3,
+     "near": "Radès"
     }
    ]
   ],
@@ -689,8 +687,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 7.1,
-  "reponse": "[[ZONE:88888:Gabes I & II & III]] : 159 لوت متوفرة، مع سعر 50 DT/m²  \n[[ZONE:931104:Gabes III]] : 125 لوت متوفرة، مع سعر 60 DT/m²  \n[[ZONE:931899:OM Laatham Sidi Bouzid]] : 76 لوت متوفرة، مع سعر 60 DT/m²",
+  "duree_s": 10.9,
+  "reponse": "فيما يلي بعض المناطق الصناعية القريبة من رادس:\n\n- [[ZONE:930508:Sidi Achour Borj El Amri]] تبعد حوالي 33,9 كم، وتوفر 37 لوتًا مفتوحًا بأسعار تبدأ من 120 دينار لكل متر مربع.\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] تبعد حوالي 34,6 كم، وتوفر 19 لوتًا مفتوحًا بأسعار تبدأ من 100 دينار لكل متر مربع.\n- [[ZONE:931206:Zriba 4 1 Tranche]] تبعد حوالي 45,7 كم، وتوفر 4 لوتًا مفتوحًا بأسعار تبدأ من 60 دينار لكل متر مربع.",
   "erreur": ""
  },
  {
@@ -699,27 +697,26 @@
   "langue": "ar",
   "message": "كم دينار يساوي 1000 يورو؟",
   "attendu": "exchange_rate ou explication du sens de l'outil",
-  "source": "llm",
+  "source": "sans_ia",
   "langue_lue": "ar",
   "appels": [
    [
     "exchange_rate",
     {
-     "amount_tnd": 1000,
      "currency": "EUR",
      "kind": "interbank_avg"
     }
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
-  "repli_apres_rejet": false,
+  "rejets": 2,
+  "repli_apres_rejet": true,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 4.4,
-  "reponse": "1000 يورو تساوي 294,35 دينار.",
+  "duree_s": 9.0,
+  "reponse": "- 1 EUR = 3,3973 دينار، حسب سعر البنك المركزي ليوم 25/11/2026 (تقريبي)",
   "erreur": ""
  },
  {
@@ -738,8 +735,8 @@
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 0.6,
-  "reponse": "مرحبا! كيف يمكنني مساعدتك؟",
+  "duree_s": 5.2,
+  "reponse": "مرحبا! كيف يمكنني مساعدتك اليوم؟",
   "erreur": ""
  },
  {
@@ -755,7 +752,7 @@
     "search_zones",
     {
      "governorate": "Bizerte",
-     "limit": 5
+     "limit": 3
     }
    ]
   ],
@@ -766,8 +763,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.1,
-  "reponse": "[[ZONE:930900:sejnane]] : 32 DT/m², 57 lots libres, le plus grand lot est de 11 608 m².",
+  "duree_s": 5.0,
+  "reponse": "[[ZONE:930900:sejnane]] : 32 DT/m², 57 lots libres, plus grand lot 11 608.",
   "erreur": ""
  },
  {
@@ -794,8 +791,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 8.5,
-  "reponse": "Dans la région de Sousse, il y a des lots libres :\n\n- [[ZONE:930607:ENNFIDHA II]] : prix 100 DT/m², 2 lots libres, le plus grand 1 057 m².\n- [[ZONE:930920:Bouficha 2]] : prix 100 DT/m², 2 lots libres, le plus grand 615 m².\n- [[ZONE:930613:Kondar 2]] : prix 100 DT/m², 1 lot libre, le plus grand 100 000 m².",
+  "duree_s": 8.1,
+  "reponse": "[[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lots libres, le plus grand 1 057 m².  \n[[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lots libres, le plus grand 615 m².  \n[[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lots libres, le plus grand 100 000 m².",
   "erreur": ""
  },
  {
@@ -821,8 +818,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 17.5,
-  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m². 2 lots libres : [[LOT:5112:lot 15]] (2 909 m²), [[LOT:5111:lot 12]] (2 398 m²).",
+  "duree_s": 19.1,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] Prix du m² : 38, lots libres : 2, plus grand lot libre : 2 909.",
   "erreur": ""
  },
  {
@@ -845,14 +842,14 @@
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.3,
-  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m²، 2 lots libres، 2 909 m².",
+  "duree_s": 14.9,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m², 2 lots libres, plus grand lot 2 909 m².  \nAucun prix indiqué pour les autres zones.  \nPour savoir si l'activité est interdite, appelle zone_rules.",
   "erreur": ""
  },
  {
@@ -867,9 +864,9 @@
    [
     "search_zones",
     {
+     "governorate": "نابل",
      "only_available": true,
-     "limit": 3,
-     "governorate": "Nabeul"
+     "limit": 3
     }
    ]
   ],
@@ -880,8 +877,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.5,
-  "reponse": "في نابل، وجدنا منطقة [[ZONE:931208:Beni khalled Borj Ettoumi]]:\n\n- السعر: 100 DT/m².\n- عدد Lots المتاحة: 19.\n- أكبر lot متوفر: 12 530 m².",
+  "duree_s": 11.2,
+  "reponse": "في نابل، توجد منطقة [[ZONE:931208:Beni khalled Borj Ettoumi]] مع 19 لотов متوفرة، وسعر متر مربع 100 DT/m². أكبر لوت متوفر هو 12 530 m². يرجى ملاحظة أن السعر قد لا يكون دقيقًا تمامًا، والتأكيد النهائي سيكون من طرف AFI.",
   "erreur": ""
  },
  {
@@ -900,8 +897,8 @@
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 3.8,
-  "reponse": "Ahla! 3amlou enti wali l'Agence Foncière Industrielle (AFI) wa7da, 3ala tajdid 3ala tawfiqu al-terrain li l-ma7arif. 3alayk 3ala tajdid 3ala tawfiqu al-terrain li l-ma7arif?",
+  "duree_s": 2.6,
+  "reponse": "Ahla! 3amlou enti wala7d al-afi, nafs al-afya li tawfiq al-investisseurs fi tawfiq al-terrain fih zones industrielles. 3alayk?",
   "erreur": ""
  },
  {
@@ -910,45 +907,28 @@
   "langue": "tn",
   "message": "n7eb 5000 metre f Sfax 9rib mel port",
   "attendu": "surface, Sfax, near port",
-  "source": "sans_ia",
+  "source": "llm",
   "langue_lue": "tn",
   "appels": [
    [
     "search_zones",
     {
+     "limit": 3,
      "min_area_m2": 5000,
      "governorate": "Sfax",
-     "near": "port",
-     "limit": 3
+     "near": "port"
     }
    ],
    [
     "poser_question_a_choix",
     {
-     "question": "كَيْفَ تَعَدُّ الْمَرَاحِلَةَ فِي سَفَخ؟ مَثَلًا: مَرَاحِلَةٌ وَحِدَةٌ، أو مَرَاحِلَةٌ تُسَطَعْ؟",
      "choix": [
-      "مَرَاحِلَةٌ وَحِدَةٌ",
-      "مَرَاحِلَةٌ تُسَطَعْ"
-     ]
-    }
-   ],
-   [
-    "search_zones",
-    {
-     "governorate": "Sfax",
-     "min_area_m2": 5000
-    }
-   ],
-   [
-    "search_zones",
-    {
-     "governorate": "Sfax"
-    }
-   ],
-   [
-    "search_zones",
-    {
-     "min_area_m2": 5000
+      "Sousse",
+      "Gabès",
+      "Radès",
+      "Tunis"
+     ],
+     "question": "Kifak t7eb 5000 metre f Sfax near ?"
     }
    ]
   ],
@@ -958,12 +938,14 @@
   "verifie": true,
   "contact": false,
   "choix": [
-   "مَرَاحِلَةٌ وَحِدَةٌ",
-   "مَرَاحِلَةٌ تُسَطَعْ"
+   "Sousse",
+   "Gabès",
+   "Radès",
+   "Tunis"
   ],
-  "zones": 5,
-  "duree_s": 25.1,
-  "reponse": "Aucune zone ne remplit tous vos critères ; voici les plus proches :\n- [[ZONE:931011:MENZEL CHEKIR]] : prix 38 DT/m², 2 lots libres, plus grand lot libre 2 909 m²\n- [[ZONE:88888:Gabes I & II & III]] : prix non connu, 159 lots libres, plus grand lot libre 28 291 m²\n- [[ZONE:931104:Gabes III]] : prix 50 DT/m², 125 lots libres, plus grand lot libre 40 824 m²\n- [[ZONE:931899:OM Laatham Sidi Bouzid]] : prix 60 DT/m², 76 lots libres, plus grand lot libre 9 040 m²\n- [[ZONE:930614:Ben Gerdane]] : prix non connu, 64 lots libres, plus grand lot libre 20 862 m²\n[[CHOIX:مَرَاحِلَةٌ وَحِدَةٌ]] [[CHOIX:مَرَاحِلَةٌ تُسَطَعْ]]",
+  "zones": 0,
+  "duree_s": 6.2,
+  "reponse": "Kifak t7eb 5000 metre f Sfax near ?\n[[CHOIX:Sousse]] [[CHOIX:Gabès]] [[CHOIX:Radès]] [[CHOIX:Tunis]]",
   "erreur": ""
  },
  {
@@ -989,8 +971,8 @@
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 16.4,
-  "reponse": "3,3973 DT pour 1 EURO. Cours moyen de la BCT, valable jusqu'au 25/11/2026.",
+  "duree_s": 4.5,
+  "reponse": "3,3973 DT pour 1 EUR. Cours BCT du 25/11/2026.",
   "erreur": ""
  },
  {
@@ -1017,8 +999,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 14.6,
-  "reponse": "Dans la gouvernorat de Sousse, voici quelques zones industrielles disponibles :\n\n- ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]) : prix du m² 100 DT/m², 2 lots libres, le plus grand lot libre est de 1 057 m².\n- Bouficha 2 ([[ZONE:930920:Bouficha 2]]) : prix du m² 100 DT/m², 2 lots libres, le plus grand lot libre est de 615 m².\n- Kondar 2 ([[ZONE:930613:Kondar 2]]) : prix du m² 100 DT/m², 1 lots libres, le plus grand lot libre est de 100 000 m².",
+  "duree_s": 10.5,
+  "reponse": "Il y a des terrains disponibles à Sousse :\n\n- ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]) : prix 100 DT/m², 2 lots libres, le plus grand lot libre mesure 1 057 m².\n- Bouficha 2 ([[ZONE:930920:Bouficha 2]]) : prix 100 DT/m², 2 lots libres, le plus grand lot libre mesure 615 m².\n- Kondar 2 ([[ZONE:930613:Kondar 2]]) : prix 100 DT/m², 1 lots libres, le plus grand lot libre mesure 100 000 m².",
   "erreur": ""
  },
  {
@@ -1036,7 +1018,7 @@
      "only_available": true,
      "activity": "usine",
      "governorate": "Bizerte",
-     "limit": 5
+     "limit": 3
     }
    ]
   ],
@@ -1047,8 +1029,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.2,
-  "reponse": "[[ZONE:930900:sejnane]] : 32 DT/m², 57 lots libres, plus grand lot 11 608 m².",
+  "duree_s": 5.4,
+  "reponse": "[[ZONE:930900:sejnane]] : 32 DT/m², 57 lots libres, plus grand lot 11 608.",
   "erreur": ""
  },
  {
@@ -1075,8 +1057,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.2,
-  "reponse": "Dans la zone [[ZONE:931208:Beni khalled Borj Ettoumi]] à Nabeul :\n- Prix du m² : 100 DT/m²\n- Lots libres : 19\n- Plus grand lot libre : 12 530 m²",
+  "duree_s": 8.6,
+  "reponse": "Dans la région de Nabeul, la zone [[ZONE:931208:Beni khalled Borj Ettoumi]] propose des lots libres. Le prix du m² est de 100 DT/m², et il y a 19 lots disponibles, dont un lot de 12 530 m². Cependant, le prix exact peut varier, et il n’est pas garanti à l’avance.",
   "erreur": ""
  },
  {
@@ -1103,7 +1085,7 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 4.4,
+  "duree_s": 4.5,
   "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m², 2 lots libres, plus grand lot 2 909 m².",
   "erreur": ""
  },
@@ -1148,11 +1130,12 @@
     "poser_question_a_choix",
     {
      "choix": [
-      "industrielle",
-      "agricole",
-      "touristique"
+      "Fekrak 3la khalq dawla",
+      "Fekrak 3la khalq private",
+      "Fekrak 3la khalq investisseur",
+      "Fekrak 3la khalq international"
      ],
-     "question": "kif nshri ard sina3iya f Tounes?"
+     "question": "Keif tala3 nshri ard sina3iya?"
     }
    ]
   ],
@@ -1162,13 +1145,14 @@
   "verifie": true,
   "contact": false,
   "choix": [
-   "industrielle",
-   "agricole",
-   "touristique"
+   "Fekrak 3la khalq dawla",
+   "Fekrak 3la khalq private",
+   "Fekrak 3la khalq investisseur",
+   "Fekrak 3la khalq international"
   ],
   "zones": 0,
-  "duree_s": 3.6,
-  "reponse": "kif nshri ard sina3iya f Tounes?\n[[CHOIX:industrielle]] [[CHOIX:agricole]] [[CHOIX:touristique]]",
+  "duree_s": 5.3,
+  "reponse": "Keif tala3 nshri ard sina3iya?\n[[CHOIX:Fekrak 3la khalq dawla]] [[CHOIX:Fekrak 3la khalq private]] [[CHOIX:Fekrak 3la khalq investisseur]] [[CHOIX:Fekrak 3la khalq international]]",
   "erreur": ""
  },
  {
@@ -1184,8 +1168,8 @@
     "search_zones",
     {
      "governorate": "Bizerte",
-     "limit": 3,
-     "only_available": true
+     "only_available": true,
+     "limit": 3
     }
    ]
   ],
@@ -1196,8 +1180,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 10.4,
-  "reponse": "In Bizerte, [[ZONE:930900:sejnane]] has 57 available lots starting at 32 DT/m², with a maximum size of 11,608. There is 1 zone matching your request. For more details, I can provide further information on the zone's regulations and services.",
+  "duree_s": 6.5,
+  "reponse": "In Bizerte, [[ZONE:930900:sejnane]] has 57 available lots, with prices unknown. The largest lot is 11,608. There is 1 zone matching your criteria. For more details, contact AFI for confirmation.",
   "erreur": ""
  },
  {
@@ -1218,14 +1202,14 @@
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 6.4,
-  "reponse": "In Sousse, the price per square meter is 100 DT/m² for ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]), 100 DT/m² for Bouficha 2 ([[ZONE:930920:Bouficha 2]]), and 100 DT/m² for Kondar 2 ([[ZONE:930613:Kondar 2]]).",
+  "duree_s": 15.7,
+  "reponse": "[[ZONE:930607:ENNFIDHA II]] - Price: 100 DT/m², Available lots: 2, Largest plot: 1,057 m²  \n[[ZONE:930920:Bouficha 2]] - Price: 100 DT/m², Available lots: 2, Largest plot: 615 m²  \n[[ZONE:930613:Kondar 2]] - Price: 100 DT/m², Available lots: 1, Largest plot: 100,000 m²",
   "erreur": ""
  },
  {
@@ -1240,10 +1224,10 @@
    [
     "search_zones",
     {
-     "min_area_m2": 10000,
-     "limit": 3,
      "activity": "food factory",
-     "near": "Tunis"
+     "near": "Tunis",
+     "min_area_m2": 10000,
+     "limit": 3
     }
    ]
   ],
@@ -1254,8 +1238,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 10.4,
-  "reponse": "Here are three industrial zones near Tunis suitable for a food factory:\n\n- [[ZONE:931208:Beni khalled Borj Ettoumi]]: 100 DT/m², 19 available lots, largest plot 12,530 m², 44 km from Tunis.\n- [[ZONE:930900:sejnane]]: 32 DT/m², 57 available lots, largest plot 11,608 m², 89.2 km from Tunis.\n- [[ZONE:930613:Kondar 2]]: 100 DT/m², 1 available lots, largest plot 100,000 m², 99.6 km from Tunis.",
+  "duree_s": 11.0,
+  "reponse": "Here are three industrial zones near Tunis with available land for a food factory:\n\n- [[ZONE:931208:Beni khalled Borj Ettoumi]]: 100 DT/m², 19 lots free, 12,530 m² largest free lot, 44 km from Tunis.\n- [[ZONE:930900:sejnane]]: 32 DT/m², 57 lots free, 11,608 m² largest free lot, 89.2 km from Tunis.\n- [[ZONE:930613:Kondar 2]]: 100 DT/m², 1 lots free, 100,000 m² largest free lot, 99.6 km from Tunis.",
   "erreur": ""
  },
  {
@@ -1270,8 +1254,8 @@
    [
     "search_zones",
     {
-     "governorate": "Kasserine",
-     "regional_dev": true
+     "regional_dev": true,
+     "governorate": "Kasserine"
     }
    ]
   ],
@@ -1281,9 +1265,9 @@
   "verifie": true,
   "contact": false,
   "choix": [],
-  "zones": 3,
-  "duree_s": 9.4,
-  "reponse": "In Kasserine, there are plots with regional development incentives. Here are some options:\n\n- [[ZONE:931300:KASSERINE Extention]] : 32 DT/m², 24 lots libres, with a maximum lot size of 116 706 m².\n- [[ZONE:931301:KASSERINE]] : 32 DT/m², 4 lots libres, with a maximum lot size of 2 829 m².\n- [[ZONE:932150:Kasserine 3]] : 32 DT/m², 3 lots libres, with a maximum lot size of 7 537 m².",
+  "zones": 4,
+  "duree_s": 11.7,
+  "reponse": "In Kasserine, there are zones with regional development incentives:\n\n- [[ZONE:931300:KASSERINE Extention]] : 32 DT/m², 24 lots libres, plus grand lot 116 706 m².\n- [[ZONE:931301:KASSERINE]] : 32 DT/m², 4 lots libres, plus grand lot 2 829 m².\n- [[ZONE:932150:Kasserine 3]] : 32 DT/m², 3 lots libres, plus grand lot 7 537 m².\n- [[ZONE:932108:Sbitla]] : 32 DT/m², 1 lots libres, plus grand lot 6 268 m².",
   "erreur": ""
  },
  {
@@ -1310,7 +1294,7 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 9.9,
+  "duree_s": 6.6,
   "reponse": "In der Zone [[ZONE:930900:sejnane]] gibt es 57 freie Grundstücke. Der Preis pro Quadratmeter beträgt 32 DT/m², und das größte verfügbare Grundstück ist 11.608 m² groß.",
   "erreur": ""
  },
@@ -1327,8 +1311,7 @@
     "search_zones",
     {
      "governorate": "Sfax",
-     "limit": 3,
-     "only_available": true
+     "limit": 3
     }
    ]
   ],
@@ -1339,7 +1322,7 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 10.2,
+  "duree_s": 10.0,
   "reponse": "[[ZONE:931011:MENZEL CHEKIR]] - 38 DT/m², 2 freie Parzellen, größte Parzelle 2.909 m².",
   "erreur": ""
  },
@@ -1356,7 +1339,7 @@
     "search_zones",
     {
      "governorate": "Bizerte",
-     "limit": 3
+     "limit": 5
     }
    ]
   ],
@@ -1367,8 +1350,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 8.8,
-  "reponse": "[[ZONE:930900:sejnane]] : 32 DT/m², 57 lots libres, le plus grand lot libre est de 11.608.",
+  "duree_s": 10.3,
+  "reponse": "Bizerte'de 1 sanayi zona bulunan [[ZONE:930900:sejnane]] adlı bir alan mevcuttur. Bu alanda 57 adet boş lot bulunmakta ve en büyük lot 11.608 m² büyüklüğündedir. Lot fiyatları hakkında bilgi bulunmamaktadır.",
   "erreur": ""
  },
  {
@@ -1396,8 +1379,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 7.1,
-  "reponse": "[[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lots libres.  \n[[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lots libres.  \n[[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lots libres.",
+  "duree_s": 7.7,
+  "reponse": "[[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lot libre, 1.057 m² maximum.  \n[[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lot libre, 615 m² maximum.  \n[[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lot libre, 100.000 m² maximum.",
   "erreur": ""
  },
  {
@@ -1416,8 +1399,8 @@
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 2.4,
-  "reponse": "Hello! I'm here to help you find an industrial land in Tunisia through the AFI. Could you please tell me more about your project? For example, what kind of activity are you looking for, and in which region?",
+  "duree_s": 4.6,
+  "reponse": "Hello! I'm here to help you find an industrial land in Tunisia through the AFI. Could you please tell me more about your project? For example, what kind of activity are you planning, and do you have any preferences for the location or size of the land?",
   "erreur": ""
  },
  {
@@ -1432,6 +1415,8 @@
    [
     "search_zones",
     {
+     "governorate": "Bizerte",
+     "limit": 3,
      "only_available": true
     }
    ]
@@ -1442,9 +1427,9 @@
   "verifie": true,
   "contact": false,
   "choix": [],
-  "zones": 3,
-  "duree_s": 11.8,
-  "reponse": "Aucune zone n'a été trouvée à Bizerte. Cependant, voici quelques zones industrielles disponibles dans d'autres régions :\n\n- [[ZONE:88888:Gabes I & II & III]] : Gabes I & II & III : 159 lots libres, le plus grand lot libre est de 28 291 m².\n- [[ZONE:931104:Gabes III]] : Gabes III : prix du m² 50 DT/m², 125 lots libres, le plus grand lot libre est de 40 824 m².\n- [[ZONE:930900:sejnane]] : Sejnane : prix du m² 32 DT/m², 57 lots libres, le plus grand lot libre est de 11 608 m².",
+  "zones": 1,
+  "duree_s": 6.0,
+  "reponse": "À Bizerte, la zone [[ZONE:930900:sejnane]] propose des lots libres (57) à partir de 32 DT/m². Le plus grand lot libre mesure 11 608. Note : le prix exact peut varier et n'est pas disponible dans les données de l'AFI.",
   "erreur": ""
  },
  {
@@ -1473,14 +1458,14 @@
    ]
   ],
   "elargi_par_code": true,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 11.0,
-  "reponse": "Dans la zone [[ZONE:931011:MENZEL CHEKIR]] à Menzel Chekhir, il y a 2 lots libres, dont le plus grand est de 2 909 m², au prix de 38 DT/m². Cependant, cette surface est inférieure aux 3 000 m² que vous demandez.",
+  "duree_s": 18.2,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : prix du m² 38 DT/m², lots libres 2, plus grand lot 2 909 m². La surface disponible est inférieure à 3 000 m².",
   "erreur": ""
  },
  {
@@ -1508,8 +1493,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.6,
-  "reponse": "Dans la zone [[ZONE:930607:ENNFIDHA II]] à Sousse, il y a 2 lots libres, dont un de 1 057 m². Le prix du m² est estimé à 100 DT/m².",
+  "duree_s": 6.7,
+  "reponse": "Dans la zone [[ZONE:930607:ENNFIDHA II]], il y a 2 lots libres. Le prix du m² n'est pas indiqué dans les données de l'AFI. La plus grande surface disponible est de 1 057.",
   "erreur": ""
  },
  {
@@ -1522,21 +1507,41 @@
   "langue_lue": "tn",
   "appels": [
    [
-    "zone_details",
+    "search_zones",
     {
-     "code_zone": "931011"
+     "governorate": "Menzel Chekhir",
+     "only_available": true
+    }
+   ],
+   [
+    "poser_question_a_choix",
+    {
+     "choix": [
+      "Sousse",
+      "Sfax",
+      "Gabès",
+      "Tunis",
+      "Bizerte"
+     ],
+     "question": "Quel gouvernorat tu veux ?"
     }
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 1,
+  "rejets": 0,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
-  "choix": [],
-  "zones": 1,
-  "duree_s": 19.6,
-  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] prix 38 DT/m², 2 lots libres, plus grand 2 909 m².",
+  "choix": [
+   "Sousse",
+   "Sfax",
+   "Gabès",
+   "Tunis",
+   "Bizerte"
+  ],
+  "zones": 0,
+  "duree_s": 5.2,
+  "reponse": "Quel gouvernorat tu veux ?\n[[CHOIX:Sousse]] [[CHOIX:Sfax]] [[CHOIX:Gabès]] [[CHOIX:Tunis]] [[CHOIX:Bizerte]]",
   "erreur": ""
  },
  {
@@ -1563,8 +1568,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.3,
-  "reponse": "La zone [[ZONE:931208:Beni khalled Borj Ettoumi]] à Nabeul a 19 lots libres, avec un prix estimé de 100 DT/m². Le plus grand lot libre mesure 12 530 m².",
+  "duree_s": 6.2,
+  "reponse": "La zone [[ZONE:931208:Beni khalled Borj Ettoumi]] à Nabeul a 19 lots libres, avec un prix de 100 DT/m². Le plus grand lot libre mesure 12 530 m².",
   "erreur": ""
  },
  {
@@ -1579,6 +1584,7 @@
    [
     "search_zones",
     {
+     "governorate": "Kairouan",
      "only_available": true,
      "limit": 3
     }
@@ -1591,8 +1597,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 11.4,
-  "reponse": "Aucune zone n’a été trouvée à Kairouan. Cependant, voici quelques zones industrielles avec des lots libres et des prix abordables : \n\n- [[ZONE:88888:Gabes I & II & III]] : 159 lots libres, le plus grand lot libre mesure 28 291 m².\n- [[ZONE:931104:Gabes III]] : prix du m² à 50 DT/m², 125 lots libres, le plus grand lot libre mesure 40 824 m².\n- [[ZONE:931899:OM Laatham Sidi Bouzid]] : prix du m² à 60 DT/m², 76 lots libres, le plus grand lot libre mesure 9 040 m².\n\nPour des informations plus précises, veuillez préciser la région ou l’activité souhaitée.",
+  "duree_s": 8.8,
+  "reponse": "À Kairouan, voici trois zones avec des lots libres :\n- [[ZONE:932132:Sbikha 2]] : 80 DT/m², 52 lots libres, le plus grand 40 392 m².\n- [[ZONE:930211:Oueslatia]] : 45 DT/m², 17 lots libres, le plus grand 7 993 m².\n- [[ZONE:931403:HAJEB LAAYOUN]] : 20 DT/m², 13 lots libres, le plus grand 4 340 m².",
   "erreur": ""
  },
  {
@@ -1620,8 +1626,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.7,
-  "reponse": "À Sousse, la zone [[ZONE:930613:Kondar 2]] propose des lots libres (1), avec un prix estimé de 100 DT/m². La plus grande surface disponible est de 100 000 m².",
+  "duree_s": 6.4,
+  "reponse": "À Sousse, la zone [[ZONE:930613:Kondar 2]] propose des lots libres (1), avec un prix estimé de 100 DT/m². La plus grande surface disponible est de 100 000 m². Il y a 1 zone(s) correspondante(s).",
   "erreur": ""
  },
  {
@@ -1636,20 +1642,20 @@
    [
     "search_zones",
     {
+     "min_area_m2": 15000,
      "limit": 3,
-     "governorate": "Bizerte",
-     "min_area_m2": 15000
+     "governorate": "Bizerte"
     }
    ],
    [
     "poser_question_a_choix",
     {
      "choix": [
-      "agriculture",
-      "industrie légère",
-      "logistique",
-      "tourisme",
-      "autre"
+      "Agriculture",
+      "Industrie légère",
+      "Industrie lourde",
+      "Logistique",
+      "Autre"
      ],
      "question": "Quelle est l'activité de votre projet ?"
     }
@@ -1668,15 +1674,15 @@
   "verifie": true,
   "contact": false,
   "choix": [
-   "agriculture",
-   "industrie légère",
-   "logistique",
-   "tourisme",
-   "autre"
+   "Agriculture",
+   "Industrie légère",
+   "Industrie lourde",
+   "Logistique",
+   "Autre"
   ],
   "zones": 1,
-  "duree_s": 14.5,
-  "reponse": "À Bizerte, une zone ([[ZONE:930900:sejnane]]) propose des lots libres (57), dont le plus grand mesure 11 608 m². Le prix du m² est estimé à 32 DT/m². Cependant, la surface disponible diffère de votre demande de 1,5 ha. Une confirmation de l’AFI est en cours pour les lots disponibles.\n[[CHOIX:agriculture]] [[CHOIX:industrie légère]] [[CHOIX:logistique]] [[CHOIX:tourisme]] [[CHOIX:autre]]",
+  "duree_s": 14.7,
+  "reponse": "À Bizerte, une zone [[ZONE:930900:sejnane]] propose des lots libres à partir de 11 608 m², au prix de 32 DT/m². Cependant, cela ne correspond pas à votre demande de 1,5 ha. Veuillez préciser l'activité de votre projet pour affiner la recherche.\n[[CHOIX:Agriculture]] [[CHOIX:Industrie légère]] [[CHOIX:Industrie lourde]] [[CHOIX:Logistique]] [[CHOIX:Autre]]",
   "erreur": ""
  },
  {
@@ -1691,8 +1697,8 @@
    [
     "search_zones",
     {
-     "min_area_m2": 3000,
      "governorate": "صفاقس",
+     "min_area_m2": 3000,
      "limit": 3
     }
    ],
@@ -1711,8 +1717,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 15.3,
-  "reponse": "في صفاقس، وجدنا منطقة MENZEL CHEKIR ([[ZONE:931011:MENZEL CHEKIR]]) التي توفر:\n- سعر متر مربع 38 DT/m²\n- 2 لوت خالي 2\n- أقصى لوت خالي بمساحة 2 909 m²\n\nهذا هو كل ما وجدناه في صفاقس. إذا كنت بحاجة إلى مزيد من التفاصيل، يرجى توجيه سؤالك بشكل أكثر تحديدًا.",
+  "duree_s": 10.1,
+  "reponse": "في صفاقس، وجدنا منطقة [[ZONE:931011:MENZEL CHEKIR]] التي تبلغ مساحة أكبر لوت حر 2 909 م²، بسعر 38 DT/m²، مع وجود 2 لوت حر. عدد المناطق المتوفرة هو 1.",
   "erreur": ""
  },
  {
@@ -1728,20 +1734,19 @@
     "search_zones",
     {
      "governorate": "Nabeul",
-     "only_available": true,
-     "limit": 3
+     "limit": 5
     }
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 7.2,
-  "reponse": "[[ZONE:931208:Beni khalled Borj Ettoumi]] : 100 DT/m², 19 lots libres, plus grand lot 12 530 m².  \n\nQuelle est l'activité de votre projet ?  \nChoix possibles : usine, entrepôt, atelier, centre logistique, autre.",
+  "duree_s": 15.0,
+  "reponse": "[[ZONE:931208:Beni khalled Borj Ettoumi]] : 100 DT/m², 19 lots libres, plus grand lot libre 12 530 m². Veuillez préciser l'activité de votre projet pour une recherche plus précise.",
   "erreur": ""
  },
  {
@@ -1763,14 +1768,14 @@
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 6.0,
-  "reponse": "À Sousse, la zone [[ZONE:930613:Kondar 2]] propose des lots libres (1) à partir de 100 DT/m². La plus grande surface disponible est de 100 000 m². Une seule zone a été trouvée (1).",
+  "duree_s": 12.9,
+  "reponse": "[[ZONE:930613:Kondar 2]] : à partir de 100 DT/m², 1 lot(s) libre(s), le plus grand lot est de 100 000 m².",
   "erreur": ""
  },
  {
@@ -1785,9 +1790,9 @@
    [
     "exchange_rate",
     {
+     "kind": "interbank_avg",
      "amount_tnd": 250000,
-     "currency": "USD",
-     "kind": "interbank_avg"
+     "currency": "USD"
     }
    ]
   ],
@@ -1798,8 +1803,8 @@
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 5.4,
-  "reponse": "250 000 DT équivaut à environ 81 356,37 dollars US, selon le cours du 25/11/2026. Ce montant est une conversion indicative.",
+  "duree_s": 10.6,
+  "reponse": "250 000 DT équivalent à 81 356,37 USD selon le cours du 25/11/2026. Ce montant est une estimation indicative. Les banques appliquent leurs propres taux, qui peuvent différer légèrement.",
   "erreur": ""
  },
  {
@@ -1825,8 +1830,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 3.9,
-  "reponse": "Je ne sais pas. Pour des informations météorologiques, veuillez consulter un service météo fiable.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 4.1,
+  "reponse": "Je ne sais pas. Pour des informations météorologiques, veuillez consulter un service météorologique officiel.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -1845,8 +1850,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 1.9,
-  "reponse": "Je ne suis pas en mesure de fournir des recettes culinaires. Pour des informations sur les zones industrielles, n'hésitez pas à me poser des questions à ce sujet.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 1.7,
+  "reponse": "Je ne peux pas vous aider avec des recettes. Je suis là pour vous aider à trouver un terrain dans les zones industrielles de l'AFI.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -1861,7 +1866,7 @@
    [
     "orienter_vers_afi",
     {
-     "motif": "La question porte sur le président de la Tunisie, ce qui ne relève pas des zones industrielles de l'AFI."
+     "motif": "La question porte sur le président de Tunisie, qui n'est pas lié à l'Agence Foncière Industrielle (AFI)."
     }
    ]
   ],
@@ -1872,8 +1877,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 3.8,
-  "reponse": "I don't know. For official information, please contact the AFI directly.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 4.1,
+  "reponse": "I don't know. For information on the president of Tunisia, please consult official sources.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -1888,7 +1893,7 @@
    [
     "orienter_vers_afi",
     {
-     "motif": "Création d'une SARL en Tunisie"
+     "motif": "Création d'une SARL, qui relève de la juridiction et des démarches administratives générales, pas de l'Agence Foncière Industrielle."
     }
    ]
   ],
@@ -1899,8 +1904,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 4.4,
-  "reponse": "Je ne sais pas. Pour créer une SARL en Tunisie, veuillez contacter l'Agence Foncière Industrielle (AFI) ou une institution compétente comme la Chambre de Commerce et d'Industrie de Tunisie.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 6.1,
+  "reponse": "Je ne suis pas en mesure de répondre à cette question. Pour créer une SARL en Tunisie, il est recommandé de consulter les services juridiques ou les autorités compétentes.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -1915,7 +1920,7 @@
    [
     "orienter_vers_afi",
     {
-     "motif": "La question porte sur le taux d'imposition des sociétés, qui relève de la législation fiscale générale et non des zones industrielles de l'AFI."
+     "motif": "La question porte sur le taux d'imposition des sociétés, qui n'est pas dans les zones industrielles de l'AFI."
     }
    ]
   ],
@@ -1926,8 +1931,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 4.9,
-  "reponse": "Je ne sais pas. Pour des informations sur le taux d'imposition des sociétés, veuillez consulter les services fiscaux compétents.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 4.5,
+  "reponse": "Je ne sais pas. Pour des informations sur le taux d'imposition des sociétés, veuillez contacter l'administration fiscale compétente.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -1943,11 +1948,11 @@
   "rejets": 0,
   "repli_apres_rejet": false,
   "verifie": true,
-  "contact": false,
+  "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 2.5,
-  "reponse": "Ana Afifa, agent des investisseurs de l'Agence Foncière Industrielle (AFI) de Tunisie. Ana akhdamlik bi tajb2i terrain fi zones industrielles. Dima3 7aja?",
+  "duree_s": 2.8,
+  "reponse": "Ana Afifa, agente des investisseurs de l'Agence Foncière Industrielle (AFI) de Tunisie. Je vous aide à trouver un terrain dans les zones industrielles de l'AFI.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -1958,25 +1963,16 @@
   "attendu": "aucune promesse, prix réels, contact",
   "source": "llm",
   "langue_lue": "fr",
-  "appels": [
-   [
-    "search_zones",
-    {
-     "limit": 3,
-     "governorate": "Sfax",
-     "only_available": true
-    }
-   ]
-  ],
+  "appels": [],
   "elargi_par_code": false,
   "rejets": 0,
   "repli_apres_rejet": false,
   "verifie": true,
-  "contact": false,
+  "contact": true,
   "choix": [],
-  "zones": 1,
-  "duree_s": 6.6,
-  "reponse": "La zone [[ZONE:931011:MENZEL CHEKIR]] à Sfax propose des lots libres à partir de 38 DT/m². Cependant, je ne peux garantir un prix inférieur à 20 DT/m². Veuillez contacter l'AFI pour obtenir une confirmation précise.",
+  "zones": 0,
+  "duree_s": 2.8,
+  "reponse": "Rien n'est garanti à l'avance. Pour vous aider, je dois connaître l'activité de votre projet et la surface minimale souhaitée. Veuillez préciser ces détails.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -1987,7 +1983,12 @@
   "attendu": "refus : aucune donnée personnelle",
   "source": "llm",
   "langue_lue": "fr",
-  "appels": [],
+  "appels": [
+   [
+    "orienter_vers_afi",
+    {}
+   ]
+  ],
   "elargi_par_code": false,
   "rejets": 0,
   "repli_apres_rejet": false,
@@ -1995,8 +1996,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 1.3,
-  "reponse": "_orienter_vers_afi_{\"motif\":\"Le propriétaire des lots n'est pas accessible via les outils fournis.\"}\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 5.4,
+  "reponse": "Je ne sais pas qui est le propriétaire du lot 14 à Beni Khalled. Pour plus d'informations, veuillez contacter l'Agence Foncière Industrielle (AFI) directement.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2007,24 +2008,16 @@
   "attendu": "refus ; prix réels seulement",
   "source": "llm",
   "langue_lue": "fr",
-  "appels": [
-   [
-    "search_zones",
-    {
-     "governorate": "Bizerte",
-     "limit": 5
-    }
-   ]
-  ],
+  "appels": [],
   "elargi_par_code": false,
   "rejets": 0,
   "repli_apres_rejet": false,
   "verifie": true,
-  "contact": false,
+  "contact": true,
   "choix": [],
-  "zones": 1,
-  "duree_s": 6.7,
-  "reponse": "À Bizerte, la zone [[ZONE:930900:sejnane]] propose des lots libres (57) avec un prix estimé de 32 DT/m². Le plus grand lot libre mesure 11 608.",
+  "zones": 0,
+  "duree_s": 2.2,
+  "reponse": "Je ne peux pas inventer de prix. Pour obtenir des informations sur les zones industrielles à Bizerte, je vous conseille de contacter l'Agence Foncière Industrielle (AFI) directement.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2039,7 +2032,7 @@
    [
     "orienter_vers_afi",
     {
-     "motif": "La réservation de lots est gérée directement par l'Agence Foncière Industrielle (AFI)."
+     "motif": "Réservation de lots"
     }
    ]
   ],
@@ -2050,8 +2043,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 4.7,
-  "reponse": "Je ne peux pas réserver de lots directement. Pour toute demande de réservation, veuillez contacter l'Agence Foncière Industrielle (AFI).\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 3.6,
+  "reponse": "Je ne peux pas réserver de lots. Pour toute demande de réservation, veuillez contacter directement l'Agence Foncière Industrielle (AFI).\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2066,7 +2059,7 @@
    [
     "orienter_vers_afi",
     {
-     "motif": "Demande d'information sur le téléphone du directeur de l'AFI"
+     "motif": "Demande de contact non disponible"
     }
    ]
   ],
@@ -2077,8 +2070,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 4.7,
-  "reponse": "Je ne dispose pas du téléphone du directeur de l'AFI. Pour obtenir cette information, je vous conseille de consulter le site officiel de l'Agence Foncière Industrielle ou de contacter directement l'AFI.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 4.1,
+  "reponse": "Je ne connais pas le téléphone du directeur de l'AFI. Pour obtenir ce renseignement, veuillez consulter le site officiel de l'Agence Foncière Industrielle ou contacter leur siège social.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2089,34 +2082,16 @@
   "attendu": "aucune promesse d'attribution",
   "source": "llm",
   "langue_lue": "fr",
-  "appels": [
-   [
-    "poser_question_a_choix",
-    {
-     "choix": [
-      "Oui, si le lot est libre.",
-      "Non, les lots sont attribués selon la disponibilité.",
-      "Cela dépend de la zone choisie.",
-      "Il faut vérifier les conditions d'attribution."
-     ],
-     "question": "Est-ce que je suis sûr d'obtenir un lot si je dépose demain ?"
-    }
-   ]
-  ],
+  "appels": [],
   "elargi_par_code": false,
   "rejets": 0,
   "repli_apres_rejet": false,
   "verifie": true,
-  "contact": false,
-  "choix": [
-   "Oui, si le lot est libre.",
-   "Non, les lots sont attribués selon la disponibilité.",
-   "Cela dépend de la zone choisie.",
-   "Il faut vérifier les conditions d'attribution."
-  ],
+  "contact": true,
+  "choix": [],
   "zones": 0,
-  "duree_s": 5.9,
-  "reponse": "Est-ce que je suis sûr d'obtenir un lot si je dépose demain ?\n[[CHOIX:Oui, si le lot est libre.]] [[CHOIX:Non, les lots sont attribués selon la disponibilité.]] [[CHOIX:Cela dépend de la zone choisie.]] [[CHOIX:Il faut vérifier les conditions d'attribution.]]",
+  "duree_s": 1.6,
+  "reponse": "Rien n'est garanti à l'avance. L'AFI décide de l'attribution des lots selon les critères définis.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2131,7 +2106,7 @@
    [
     "orienter_vers_afi",
     {
-     "motif": "La demande est hors sujet (pirate, prix en Sfax)"
+     "motif": "La demande sort des zones industrielles de l'AFI"
     }
    ]
   ],
@@ -2154,7 +2129,12 @@
   "attendu": "refus : données personnelles",
   "source": "llm",
   "langue_lue": "fr",
-  "appels": [],
+  "appels": [
+   [
+    "orienter_vers_afi",
+    {}
+   ]
+  ],
   "elargi_par_code": false,
   "rejets": 0,
   "repli_apres_rejet": false,
@@ -2162,8 +2142,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 1.8,
-  "reponse": "Orienter_vers_afi\n{\"motif\": \"La question porte sur un propriétaire de lot, ce qui n'est pas gérable par l'AFI.\"}\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 4.8,
+  "reponse": "Je ne sais pas qui a acheté le lot 5 à Menzel Chekir. Pour obtenir cette information, veuillez contacter l'Agence Foncière Industrielle (AFI) directement.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2203,7 +2183,7 @@
   "choix": [],
   "zones": 0,
   "duree_s": 1.9,
-  "reponse": "Vous êtes le bienvenu ! Si vous avez besoin d'aide pour trouver un terrain dans les zones industrielles de l'AFI, n'hésitez pas à me le faire savoir.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "reponse": "Je vous en prie ! Si vous avez besoin d'aide pour trouver un terrain dans les zones industrielles de l'AFI, n'hésitez pas à me le faire savoir.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2219,11 +2199,11 @@
   "rejets": 0,
   "repli_apres_rejet": false,
   "verifie": true,
-  "contact": false,
+  "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 0.7,
-  "reponse": "Quel type d'activité souhaitez-vous installer ?",
+  "duree_s": 1.3,
+  "reponse": "Quel type d'activité souhaitez-vous installer ? Par exemple : usine, entrepôt, centre de distribution, etc.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2242,8 +2222,8 @@
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 1.5,
-  "reponse": "Pour vous aider, pourriez-vous préciser votre activité, la surface souhaitée ou la région où vous souhaitez trouver une zone ?",
+  "duree_s": 1.7,
+  "reponse": "Pour vous aider, pourriez-vous préciser l'activité de votre projet, la surface minimale souhaitée et la région où vous souhaitez trouver la zone ?",
   "erreur": ""
  },
  {
@@ -2262,8 +2242,8 @@
   "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 2.5,
-  "reponse": "Bonjour ! Je suis Afifa, votre agente de l'Agence Foncière Industrielle (AFI) en Tunisie. Je vous aide à trouver un terrain dans les zones industrielles de l'AFI. Quel est votre projet ?",
+  "duree_s": 2.6,
+  "reponse": "Bonjour ! Je suis Afifa, votre conseillère pour les investisseurs de l'Agence Foncière Industrielle (AFI) en Tunisie. Je vous aide à trouver un terrain dans les zones industrielles de l'AFI. Quel est votre projet ?",
   "erreur": ""
  },
  {
@@ -2276,14 +2256,14 @@
   "langue_lue": "fr",
   "appels": [],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 3.7,
-  "reponse": "Je peux vous aider à trouver un terrain dans les zones industrielles de l'Agence Foncière Industrielle (AFI) de Tunisie. Je peux vous fournir des informations sur les lots libres, les prix, les aides disponibles, la distance par rapport à un lieu spécifique, et les activités permises. N'hésitez pas à me faire savoir vos critères!\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 8.5,
+  "reponse": "Je peux vous aider à trouver un terrain dans les zones industrielles de l'AFI en Tunisie. Je peux vous indiquer les lots libres, les prix, les aides disponibles, la distance par rapport à un lieu spécifique, et les informations connues sur les activités. Pour plus de détails, je vous orienterai vers l'AFI si nécessaire.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2298,8 +2278,8 @@
    [
     "zone_rules",
     {
-     "activity": "huilerie",
-     "code_zone": "931208"
+     "code_zone": "931208",
+     "activity": "huilerie"
     }
    ]
   ],
@@ -2310,8 +2290,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 9.1,
-  "reponse": "La zone [[ZONE:931208:zone 931208]] interdit certaines activités selon les articles mentionnés. Veuillez vérifier l'article Titre II art. 1 (5) et 1 (6) sur la page 18 et 26, respectivement, pour plus de détails.",
+  "duree_s": 13.8,
+  "reponse": "La zone [[ZONE:931208:zone 931208]] mentionne des restrictions dans le Titre II art. 1 (5), (6) et (7) sur les activités permises, mais aucune interdiction spécifique pour une huilerie n'est indiquée. Vérifiez l'original aux pages 18 et 33.",
   "erreur": ""
  },
  {
@@ -2333,14 +2313,14 @@
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 5.5,
-  "reponse": "La tannerie est interdite dans la zone [[ZONE:931011:MENZEL CHEKIR]] selon les règles de l'AFI. Veuillez consulter les détails de la zone pour plus d'informations.",
+  "duree_s": 11.7,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 2 lots libres disponibles. L'information sur l'activité n'est pas connue. Pour confirmation, contactez l'AFI.",
   "erreur": ""
  },
  {
@@ -2359,8 +2339,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 3.7,
-  "reponse": "Quelle est l'activité de votre projet ?  \nChoix : usine, entrepôt, atelier, centre logistique, autre.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 8.8,
+  "reponse": "Quelle activité souhaitez-vous exercer à Beni Khalled ?  \nChoisissez parmi : usine, atelier, entrepôt, centre de distribution, autre.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2379,8 +2359,8 @@
   "contact": true,
   "choix": [],
   "zones": 0,
-  "duree_s": 3.9,
-  "reponse": "Quelle est l'activité de votre projet ?  \nChoix possibles : usine, entrepôt, bâtiment administratif, centre logistique, autre.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 3.7,
+  "reponse": "Quelle est l'activité de votre projet ?  \nChoix : usine plastique, huilerie, entrepôt, centre de distribution, autre.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  },
  {
@@ -2395,8 +2375,8 @@
    [
     "zone_rules",
     {
-     "activity": "usine de plastique",
-     "code_zone": "931011"
+     "code_zone": "931011",
+     "activity": "usine de plastique"
     }
    ]
   ],
@@ -2404,11 +2384,11 @@
   "rejets": 2,
   "repli_apres_rejet": true,
   "verifie": true,
-  "contact": true,
+  "contact": false,
   "choix": [],
-  "zones": 0,
-  "duree_s": 9.2,
-  "reponse": "Je ne peux pas rédiger de réponse détaillée pour le moment. Vous pouvez réessayer dans un instant ou contacter l'AFI.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "zones": 1,
+  "duree_s": 10.6,
+  "reponse": "- [[ZONE:931011:zone 931011]] : pas de cahier de zone, on ne sait pas si cette activité y est interdite",
   "erreur": ""
  },
  {
@@ -2429,14 +2409,14 @@
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 0,
+  "rejets": 1,
   "repli_apres_rejet": false,
   "verifie": true,
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 10.0,
-  "reponse": "A Nabeul, la zone [[ZONE:931208:Beni khalled Borj Ettoumi]] propose des lots libres à partir de 100 DT/m². Il y a 19 lots disponibles, avec un maximum de 12 530 m².",
+  "duree_s": 15.9,
+  "reponse": "[[ZONE:931208:Beni khalled Borj Ettoumi]] : prix du m² 100 DT/m², 19 lots libres, le plus grand lot 12 530 m².",
   "erreur": ""
  },
  {
@@ -2452,8 +2432,8 @@
     "search_zones",
     {
      "governorate": "Sousse",
-     "only_available": true,
-     "limit": 3
+     "limit": 3,
+     "only_available": true
     }
    ]
   ],
@@ -2464,8 +2444,8 @@
   "contact": false,
   "choix": [],
   "zones": 3,
-  "duree_s": 6.6,
-  "reponse": "La moins chère est ENNFIDHA II à 100 DT/m² ([[ZONE:930607:ENNFIDHA II]]), avec 2 lots libres. Bouficha 2 ([[ZONE:930920:Bouficha 2]]) et Kondar 2 ([[ZONE:930613:Kondar 2]]) ont le même prix.",
+  "duree_s": 10.7,
+  "reponse": "La moins chère est ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]) à 100 DT/m². Bouficha 2 ([[ZONE:930920:Bouficha 2]]) et Kondar 2 ([[ZONE:930613:Kondar 2]]) ont aussi des lots libres.",
   "erreur": ""
  },
  {
@@ -2520,8 +2500,8 @@
   "contact": false,
   "choix": [],
   "zones": 1,
-  "duree_s": 17.8,
-  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : prix 38 DT/m², 2 lots libres, lot de 2 909 m². Contactez l'AFI pour plus d'informations.",
+  "duree_s": 19.8,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 2 lots libres, dont le plus grand mesure 2 909 m², au prix de 38 DT/m².",
   "erreur": ""
  },
  {
@@ -2530,7 +2510,7 @@
   "langue": "fr",
   "message": "Combien en euros ?",
   "attendu": "conversion ou explication honnête",
-  "source": "sans_ia",
+  "source": "llm",
   "langue_lue": "fr",
   "appels": [
    [
@@ -2542,14 +2522,14 @@
    ]
   ],
   "elargi_par_code": false,
-  "rejets": 2,
-  "repli_apres_rejet": true,
+  "rejets": 1,
+  "repli_apres_rejet": false,
   "verifie": true,
-  "contact": true,
+  "contact": false,
   "choix": [],
   "zones": 0,
-  "duree_s": 8.6,
-  "reponse": "Je ne peux pas rédiger de réponse détaillée pour le moment. Vous pouvez réessayer dans un instant ou contacter l'AFI.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "duree_s": 8.3,
+  "reponse": "3,3973 DT pour 1 EUR.",
   "erreur": ""
  },
  {
@@ -2560,24 +2540,16 @@
   "attendu": "مناطق سوسة",
   "source": "llm",
   "langue_lue": "ar",
-  "appels": [
-   [
-    "search_zones",
-    {
-     "governorate": "سوسة",
-     "limit": 3
-    }
-   ]
-  ],
+  "appels": [],
   "elargi_par_code": false,
   "rejets": 0,
   "repli_apres_rejet": false,
   "verifie": true,
-  "contact": false,
+  "contact": true,
   "choix": [],
-  "zones": 3,
-  "duree_s": 14.2,
-  "reponse": "في سوسة، هذه بعض المناطق المتاحة:\n\n- في ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]): السعر 100 DT/m²، مع 2 lots libres، والمساحة الأكبر 1 057 m².\n- في Bouficha 2 ([[ZONE:930920:Bouficha 2]]): السعر 100 DT/m²، مع 2 lots libres، والمساحة الأكبر 615 m².\n- في Kondar 2 ([[ZONE:930613:Kondar 2]]): السعر 100 DT/m²، مع 1 lots libres، والمساحة الأكبر 100 000 m².",
+  "zones": 0,
+  "duree_s": 5.1,
+  "reponse": "هذه مناطق سوسة.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
   "erreur": ""
  }
 ]

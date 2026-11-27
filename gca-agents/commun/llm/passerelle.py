@@ -52,6 +52,28 @@ CORRECTION_CONTROLE = ("Contrôle automatique : ta réponse précédente a été
                        "clair : seulement les étiquettes {{F…}} des faits, sur la ligne de la balise de leur zone.")
 
 
+APPEL_EN_TEXTE = re.compile(r"^\W*_*([A-Za-z_]+?)_*\s*\(?\s*(\{.*\})\s*\)?\s*$", re.DOTALL)
+
+
+def appel_ecrit_en_texte(texte: str | None, noms: list[str], noms_seuls: tuple[str, ...] = ("orienter_vers_afi",)
+                         ) -> AppelOutil | None:
+    """Un appel d'outil que le modèle a recopié comme texte (« _orienter_vers_afi_{"motif": …} », étude du 27/11,
+    J02 et J08) ; None si le texte n'est pas un appel d'un de ces outils."""
+    m = APPEL_EN_TEXTE.match(texte or "")
+    if not m:                                       # le nom seul en tête (« _orienter_vers_afi_ Je ne peux… »)
+        seul = re.match(r"^\W*_*([A-Za-z_]+?)_*(?:\s|$)", texte or "")
+        nom = seul and next((n for n in noms if n in noms_seuls and n.lower() == seul.group(1).lower()), None)
+        return AppelOutil(nom=nom, arguments={}) if nom else None
+    if m.group(1).lower() not in {n.lower() for n in noms}:
+        return None
+    try:
+        arguments = json.loads(m.group(2))
+    except ValueError:
+        return None
+    nom = next(n for n in noms if n.lower() == m.group(1).lower())
+    return AppelOutil(nom=nom, arguments=arguments) if isinstance(arguments, dict) else None
+
+
 class SortieInvalide(Exception):
     """Le modèle a répondu, mais sa réponse est inutilisable (vide, JSON faux, trace de réflexion ouverte)."""
 

@@ -8,5 +8,6 @@ Enregistrer en PDF (les PDF restent hors de Git).
 |---|---|---|
 | `B09_secours_reessai_garde.html` | B09, PR #15 | Secours, second essai, élargissement par le code, noms de zone, contrôle des unités ; données de chaque agent |
 | `Etude_comportement_afifa.html` | étude, 27/11 | 90 messages variés : ce qu'Afifa fait bien, les 8 cas graves et leurs corrections |
+| `B09b_cas_graves_etude.html` | B09b | Les 8 cas graves corrigés : lieux, interdictions, change, garanties ; mesures avant et après |
 
 Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
