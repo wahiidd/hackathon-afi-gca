@@ -10,3 +10,5 @@
 | 27/11/2026 | B01 | `geometries_lots(code_zone)` reporté en B06 (carte), avec la lecture SQL `afifa_ro` ou l'outil PR-P6 | D-PRD1, D-PRD6 |
 | 27/11/2026 | B01 | Réenregistrer les fixtures (`outils/enregistrer_fixtures.py`) quand la plateforme change ; `pytest -m plateforme` le signale | D-BNF1 |
 | 27/11/2026 | B01 | Les données de la plateforme ont changé dans la nuit du 26 au 27/11 (JORT chargé, tous les contrôles passent) : vérifier qui lance les sources et le noter | D-BF15, A-ANX1 |
+| 27/11/2026 | B02 | Faire relire les messages « sans IA » (`commun/llm/sans_ia.py`) par des locuteurs du tunisien, de l'algérien, du libyen et du turc | D-BNF4, D-BF3 |
+| 27/11/2026 | B02 | Essai réel : sur « Lot de 3000 m² près d'un port, le moins cher possible », qwen3:8b **invente des arguments** (Sfax, activité « port »). La consigne système de B04 doit interdire d'inventer un critère ; à mesurer au banc (B07) | D-BF10, D-BNF1 |

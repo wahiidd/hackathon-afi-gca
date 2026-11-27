@@ -159,15 +159,17 @@ Ports : plateforme **8800**, Afifa **8810**, Afif **8820**, Ollama **11434**. Af
 ### 4.2 Passerelle LLM locale (`commun/llm/`)
 
 - Deux fonctions :
-  - `generer(tache, messages, schema=None, langue=None) -> SortieLLM` ;
-  - `choisir_outils(tache, messages, outils) -> list[AppelOutil] | ReponseFinale`, qui utilise l'**appel d'outils** d'Ollama (paramètre `tools`).
-- `tache` choisit le modèle et les réglages dans `config/moteurs.yaml` (`agent_outils`, `redaction`, `apprentissage`…).
+  - `generer(tache, messages, schema=None, langue="fr", repli=None) -> SortieLLM` ;
+  - `choisir_outils(tache, messages, outils, langue="fr") -> DecisionOutils`, qui utilise l'**appel d'outils** d'Ollama (paramètre `tools`).
+- `tache` (`agent_outils`, `redaction`, `comprehension`…) est journalisée dans la sortie. Toutes les tâches suivent la même cascade ; des réglages par tâche viendront seulement si le banc d'essai (B07) les justifie.
 - `schema` : un modèle Pydantic. On utilise les **sorties structurées** d'Ollama (`format` = schéma JSON) ; la sortie est validée par Pydantic et refaite une fois si elle est invalide. On ne combine pas `format` et `tools` dans un même appel : leur fonctionnement ensemble n'est pas garanti.
 - Les arguments de chaque appel d'outil proposé par le LLM sont validés par Pydantic avant l'appel réel. Un outil hors de la liste de l'agent, ou un argument invalide, est refusé, et le refus est renvoyé au LLM.
-- Repli en cascade, avec un délai par niveau : principal (12 s), secours (8 s), puis `sans_ia`. La réponse indique le niveau utilisé (`source: "llm" | "llm_secours" | "sans_ia"`).
+- Repli en cascade, avec un délai par niveau : principal (12 s), secours (8 s), puis `sans_ia`, dans un **budget total** (`llm.budget_s`, 25 s, sous les 35 s de D-BNF2) : quand il est épuisé, on ne tente plus le niveau suivant. La réponse indique le niveau utilisé (`source: "llm" | "llm_secours" | "sans_ia"`) et garde chaque essai (modèle, erreur, durée, jetons). En `sans_ia`, `generer` rend le texte de `repli()` fourni par l'agent, sinon un message poli dans la langue du visiteur ; jamais d'exception.
+- `keep_alive` (30 min) garde le modèle en mémoire : un rechargement à froid coûte environ 3 s (mesuré le 27/11 pour le 8B).
+- Tests : `commun/llm/factice.py` est un faux Ollama qui rejoue un scénario (décision Q3) ; `pytest -m llm` lance les tests contre le vrai Ollama.
 - Réflexion coupée (`think: false`, Q20). Réglages recommandés par Qwen pour ce mode : température 0,7, top_p 0,8, top_k 20, min_p 0. Les balises `<think>` restantes sont retirées (voir la réserve du §2.2).
 - Consigne système en préfixe fixe, pour profiter du cache de contexte d'Ollama et gagner du temps de lecture.
-- **Garde réseau** : la passerelle refuse toute adresse qui n'est pas `localhost` ou une adresse du réseau local listée dans `config/moteurs.yaml` (D-BNF9, A-SEC).
+- **Garde réseau** : la passerelle (`ClientOllama`) refuse toute adresse qui n'est ni la machine, ni un réseau privé, ni un nom en `.local`, même passée directement (D-BNF9, A-SEC).
 
 ### 4.3 Contrats Pydantic (`commun/contrats.py`)
 
