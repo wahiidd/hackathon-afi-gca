@@ -144,20 +144,30 @@ def _mots(texte: str) -> list[str]:
     return re.findall(r"[^\W_]+", texte)
 
 
-def _groupe_dit(valeur: str, groupes: dict[str, set[str]], texte: str) -> bool | None:
-    """Vrai/faux si la valeur appartient à un groupe d'équivalences ; None sinon."""
+def _proche(mot: str, mots_visiteur: list[str]) -> bool:
+    """Le visiteur a écrit ce mot avec une faute (« bizert », « kairouen ») : mots d'au moins 5 lettres."""
+    return len(mot) >= 5 and any(len(m) >= 5 and SequenceMatcher(None, mot, m).ratio() >= 0.85
+                                 for m in mots_visiteur)
+
+
+def _groupe_dit(valeur: str, groupes: dict[str, set[str]], texte: str, approche: bool = False) -> bool | None:
+    """Vrai/faux si la valeur appartient à un groupe d'équivalences ; None sinon. `approche` : une variante écrite
+    avec une faute compte aussi (lieux ; étude du 27/11, « terain a bizert »)."""
     for variantes in groupes.values():
         if valeur in variantes:
-            return any(_dans(v, texte) for v in variantes)
+            if any(_dans(v, texte) for v in variantes):
+                return True
+            mots_visiteur = _mots(texte)
+            return approche and any(" " not in v and _proche(v, mots_visiteur) for v in variantes)
     return None
 
 
 def _mot_dit(mot: str, texte: str, mots_visiteur: list[str]) -> bool:
-    if (dans_groupe := _groupe_dit(mot, GROUPES_LIEUX, texte)) is not None:
+    if (dans_groupe := _groupe_dit(mot, GROUPES_LIEUX, texte, approche=True)) is not None:
         return dans_groupe
     if _dans(mot, texte):
         return True
-    return len(mot) >= 5 and any(len(m) >= 5 and SequenceMatcher(None, mot, m).ratio() >= 0.85 for m in mots_visiteur)
+    return _proche(mot, mots_visiteur)
 
 
 def texte_dit(valeur: str, visiteur: str) -> bool:
@@ -165,7 +175,7 @@ def texte_dit(valeur: str, visiteur: str) -> bool:
     v, texte = normaliser(valeur).strip(), normaliser(visiteur)
     if not v:
         return False
-    if (dans_groupe := _groupe_dit(v, GROUPES_LIEUX, texte)) is not None:
+    if (dans_groupe := _groupe_dit(v, GROUPES_LIEUX, texte, approche=True)) is not None:
         return dans_groupe
     utiles = [m for m in _mots(v) if m not in MOTS_VIDES]
     mots_visiteur = _mots(texte)
@@ -290,6 +300,26 @@ def activite_dite(valeur: str, visiteur: str, vocabulaire: Vocabulaire | None) -
     return any(_dans(normaliser(l).strip(), texte) for l in libelles if normaliser(l).strip())
 
 
+DEVISES_ETRANGERES = r"(?:euros?|eur|€|dollars?|usd|\$|يورو|اليورو|دولار|الدولار|dolar|avro|euro)"
+
+
+def _montant_en_devise(montant: Decimal, visiteur: str) -> bool:
+    """Étude du 27/11 (C07) : « كم دينار يساوي 1000 يورو؟ » ; 1000 est en euros, pas en dinars."""
+    texte = normaliser(visiteur).translate(CHIFFRES_ORIENTAUX)
+    nombre = re.escape(format(montant.normalize(), "f")).replace("\\.", "[.,]")
+    return re.search(rf"(?<![\d.,]){nombre}\s*{DEVISES_ETRANGERES}(?![^\W_])", texte) is not None or \
+        re.search(rf"{DEVISES_ETRANGERES}\s*{nombre}(?![\d.,])", texte) is not None
+
+
+def _lieu_dit_autrement(valeur: str, visiteur: str, vocabulaire: Vocabulaire | None) -> bool:
+    """Le visiteur a écrit ce lieu sous un autre nom de la plateforme (« رادس » pour « Radès », territory.labels)."""
+    if vocabulaire is None or not vocabulaire.lieux:
+        return False
+    v, texte = normaliser(valeur).strip(), normaliser(visiteur)
+    groupes = {lieu.cle: {normaliser(n) for n in [lieu.cle, *lieu.noms]} for lieu in vocabulaire.lieux}
+    return bool(_groupe_dit(v, groupes, texte, approche=True))
+
+
 def _zone_nommee_par_le_visiteur(outil: str, valeur: str, visiteur: str, vocabulaire: Vocabulaire | None
                                  ) -> str | None:
     """Le code de la zone si `valeur`, donnée comme lieu à search_zones, est le nom d'une zone de l'AFI écrit par le
@@ -329,7 +359,7 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
             if code is not None:                                     # « Menzel Chekir » : une zone, pas un lieu
                 return AppelOutil(nom="zone_details", arguments={"code_zone": code}), notes + [
                     f"{appel.nom} : « {valeur} » est le nom d'une zone de l'AFI, pas un gouvernorat ; appel remplacé par zone_details de cette zone"]
-            if not texte_dit(str(valeur), visiteur):
+            if not texte_dit(str(valeur), visiteur) and not _lieu_dit_autrement(str(valeur), visiteur, vocabulaire):
                 dits = lieux_generiques_dits(str(valeur), visiteur) if champ == "near" else ""
                 if dits:                                             # « port de Sfax » → « port »
                     gardes[champ] = dits
@@ -355,6 +385,9 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
             nombres = nombres_dits(visiteur, langue) if nombres is None else nombres
             if (n := _nombre(valeur)) is None or n not in nombres:
                 motif = "nombre absent du message du visiteur"
+            elif champ == "amount_tnd" and _montant_en_devise(n, visiteur):
+                motif = ("ce montant est en devise, pas en dinars : l'outil ne convertit que des dinars ; "
+                         "donne le cours seulement")
         elif sorte == "code":
             dit = _groupe_dit(normaliser(str(valeur)), GROUPES_CODES, normaliser(visiteur))
             if not dit:

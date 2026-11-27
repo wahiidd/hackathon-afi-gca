@@ -48,7 +48,7 @@ def main() -> int:
     vocabulaire = charger_vocabulaire()
     VOCABULAIRE.parent.mkdir(parents=True, exist_ok=True)
     VOCABULAIRE.write_text(vocabulaire.model_dump_json(indent=1) + "\n", encoding="utf-8")
-    print(f"vocabulaire : {len(vocabulaire.activites)} activités, {len(vocabulaire.zones)} noms de zone")
+    print(f"vocabulaire : {len(vocabulaire.activites)} activités, {len(vocabulaire.zones)} zones, {len(vocabulaire.lieux)} lieux")
     return 0
 
 
