@@ -20,6 +20,19 @@ AVAILABLE_NOTE = ("available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's 
                   "awaiting AFI's confirmation")
 
 
+# A-BF02 / Q15: every cited article carries its version fields. legal_version and in_force_from are the law's own
+# (NULL = unknown); stored_* only describe the platform's copy and must never be quoted as a legal version.
+VERSION_COLS = """t.legal_version, t.in_force_from, a.version AS stored_revision, a.valid_from AS stored_from,
+                  a.valid_to AS stored_to"""
+VERSION_NOTE = ("legal_version null = the text's version is unknown: say so; stored_revision/stored_from/stored_to "
+                "only count our own copies of the text, never quote them as the law's version or date")
+
+
+def _version_note(*rules):
+    """The note, when a cited rule has no known legal version."""
+    return VERSION_NOTE if any(r and r.get("legal_version") is None for r in rules) else None
+
+
 def _sources(cur, *ids):
     cur.execute("""SELECT source_id, last_success, data_as_of, state FROM meta.freshness
                    WHERE source_id = ANY(%s) ORDER BY source_id""", (list(ids),))
@@ -159,7 +172,7 @@ def zone_rules(code_zone, activity=None):
     with connect() as conn, conn.cursor() as cur:
         act = _activity(cur, activity)
         cur.execute("""SELECT r.id, r.kind, r.params, r.summary, r.verified, a.number AS article, a.page,
-                              t.title AS document, t.location AS pdf
+                              t.title AS document, t.location AS pdf, """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id
                        WHERE r.scope = %s ORDER BY r.kind, r.id""", ("zone:" + str(code_zone),))
@@ -181,7 +194,7 @@ def zone_rules(code_zone, activity=None):
         return _out(cur, "zone_rules", out, ["zone_specs"],
                     ["verified = false: read from OCR, say 'check the original' and give the article and page",
                      f"known conflict to mention with deadlines: {conflict['subject']}" if conflict and out["deadlines"]
-                     else None])
+                     else None, _version_note(*rules)])
 
 
 def exchange_rate(currency="EUR", amount_tnd=None, kind="interbank_avg"):
@@ -214,7 +227,8 @@ def procedure_for_amount(category, amount_tnd, tax="TTC"):
         raise LookupError(f"category must be one of {sorted(CATEGORIES)}")
     amount = Decimal(str(amount_tnd))
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT r.id, r.params, r.summary, r.verified, a.number AS article, t.title AS document
+        cur.execute("""SELECT r.id, r.params, r.summary, r.verified, a.number AS article, t.title AS document,
+                              """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id WHERE r.id = %s""", (CATEGORIES[category],))
         rule = cur.fetchone()
@@ -236,7 +250,8 @@ def procedure_for_amount(category, amount_tnd, tax="TTC"):
                      f"thresholds are {rule['params'].get('tax')}; the amount given is {tax}: convert before comparing"
                      if tax != rule["params"].get("tax") else None,
                      f"open question: {conflict['subject']}" if conflict else None,
-                     "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None])
+                     "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None,
+                     _version_note(rule)])
 
 
 def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_alerts=True):
@@ -275,7 +290,8 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
         rate = Decimal(str(daily_rate))
     amount, final, days = Decimal(str(amount_ht)), Decimal(str(final_amount_ht)), int(days_late)
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT r.id, r.params, r.summary, a.number AS article, t.title AS document, t.location
+        cur.execute("""SELECT r.id, r.params, r.summary, a.number AS article, t.title AS document, t.location,
+                              """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id WHERE r.id = 'penalty-late'""")
         rule = cur.fetchone()
@@ -287,7 +303,8 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
                      "capped": raw > cap, "inputs": {"amount_ht": amount, "final_amount_ht": final,
                                                      "daily_rate": rate, "days_late": days}, "rule": rule},
                     ["legal_seed"],
-                    ["draft only: a person checks the contract's own rate and validates before anything is applied"])
+                    ["draft only: a person checks the contract's own rate and validates before anything is applied",
+                     _version_note(rule)])
 
 
 def tuneps_notices(kind=None, ref=None, limit=20):
