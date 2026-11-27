@@ -37,8 +37,8 @@
 
 | Rôle | Modèle proposé | Licence | Taille | Temps visé sur ce Mac (à mesurer vendredi) |
 |---|---|---|---|---|
-| LLM principal (Afifa et Afif) | **Qwen3 8B** instruct (`qwen3:8b`, 4 bits), mode « réflexion » coupé | Apache-2.0 | ≈ 5,2 Go | Estimation : ≈ 35 à 45 mots-jetons/s en génération. Réponse écrite complète **p95 ≤ 15 s**, premiers mots affichés ≤ 4 s (D-BNF2 : 35 s) |
-| LLM « qualité » à départager | Qwen3 14B (`qwen3:14b`) | Apache-2.0 | ≈ 9,3 Go | Estimation : ≈ 20 à 25 jetons/s ; deux appels par question donnent ≈ 25 à 35 s, **trop près des 35 s** pour Afifa. Candidat pour Afif, moins pressé |
+| LLM principal (Afifa et Afif) | **Qwen3 14B** instruct (`qwen3:14b`, 4 bits), mode « réflexion » coupé (Q20 tranchée le 27/11) | Apache-2.0 | ≈ 9,3 Go (9,9 Go chargé, contexte 8192) | Mesuré au banc : ≈ 18 jetons/s ; fil complet d'Afifa p50 8,1 s, **p95 15,4 s** (D-BNF2 : 35 s) |
+| LLM pour petite machine | Qwen3 8B (`qwen3:8b`) | Apache-2.0 | ≈ 5,2 Go | Mesuré au banc : ≈ 32 jetons/s, p95 10,1 s, mais 87 % de réussite contre 97 % pour le 14B. À choisir dans `config/moteurs.yaml` sur une machine de 16 Go ou moins |
 | LLM de secours | Qwen3 4B (`qwen3:4b`) | Apache-2.0 | ≈ 2,6 Go | p95 ≤ 8 s. Sert si le principal est trop lent ou en panne |
 | Dernier repli | **Sans IA** : gabarits remplis par le code avec les résultats des outils et la base de connaissances | — | — | ≤ 2 s (D-BNF4) |
 | Forme du tunisien (option) | ESPRIT-Derja-Qwen3-8B-v2, s'il existe en GGUF | Apache-2.0 | ≈ 5 Go | Seulement pour reformuler en derja ; sa fiche le dit peu fiable sur les faits. À tester contre Qwen3 sur 20 phrases. Il ne tient pas en mémoire en même temps que le principal |
