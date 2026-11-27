@@ -81,3 +81,18 @@ def test_gitignore_bloque_les_fichiers_interdits(racine, chemin):
 def test_gitignore_garde_le_modele_env_example(racine):
     resultat = subprocess.run(["git", "check-ignore", "-q", "--no-index", ".env.example"], cwd=racine)
     assert resultat.returncode == 1, ".env.example doit rester dans Git"
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git absent")
+def test_dans_un_sous_dossier_d_un_depot_les_fichiers_ignores_ne_comptent_pas(tmp_path):
+    """Dépôt unique (27/11/2026) : gca-agents/ est un sous-dossier ; son .git est à la racine du dépôt. Un .env
+    ou un PDF ignoré par Git ne doit pas être signalé, mais un PDF que Git suivrait, si."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_text(".env\nignore.pdf\n", encoding="utf-8")
+    sous = tmp_path / "gca-agents"
+    sous.mkdir()
+    (sous / ".env").write_text("AFIFA_RO_PASSWORD=" + "VraiMotDePasse42" + "\n", encoding="utf-8")
+    (sous / "ignore.pdf").write_bytes(b"%PDF")
+    assert verifier_depot(sous) == []
+    (sous / "suivi.pdf").write_bytes(b"%PDF")
+    assert [p.chemin.name for p in verifier_depot(sous)] == ["suivi.pdf"]

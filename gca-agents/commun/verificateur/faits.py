@@ -91,6 +91,20 @@ LIBELLES = {"price_m2": "prix du m²", "lots_available": "lots libres", "largest
 CONTEXTE = ("category", "name", "kind", "code", "label")      # champs voisins qui disent de quoi parle le chiffre
 
 
+def _libelle_change(cle: str, d: dict, libelle: str, unite: str | None) -> tuple[str, str | None]:
+    """Étude du 27/11 (C07) : « 1000 DT » lus comme « 1000 EUR ». Le libellé dit le sens de la conversion : l'outil
+    convertit toujours des dinars vers une devise."""
+    devise, unite_devise = d.get("currency") or "devise", d.get("unit") or 1
+    montant = d.get("amount_tnd")
+    if cle == "amount_in_currency":
+        return f"montant en {devise} pour {montant} DT (conversion des dinars vers {devise})", devise
+    if cle == "amount_tnd":
+        return f"montant en dinars à convertir en {devise}", "DT"
+    if cle in ("rate_tnd", "tnd_per_1"):
+        return f"dinars pour {unite_devise} {devise} (cours BCT)", "DT"
+    return libelle, unite
+
+
 class Entite(BaseModel):
     id: str                       # « zone:931208 », « lot:5135 »
     balise: str                   # « Z1 », « L1 »
@@ -187,8 +201,11 @@ class TableFaits:
             contexte = [str(parent_dict[c]) for c in CONTEXTE if isinstance(parent_dict, dict)
                         and isinstance(parent_dict.get(c), str) and c != cle]
             libelle = LIBELLES.get(cle, cle) + (f" ({', '.join(contexte)})" if contexte else "")
+            unite = UNITES.get(cle)
+            if env.tool == "exchange_rate" and isinstance(parent_dict, dict):
+                libelle, unite = _libelle_change(cle, parent_dict, libelle, unite)
             verifie = parent_dict.get("verified") if isinstance(parent_dict, dict) else None
-            self._ajouter_fait(env, valeur, libelle, chemin, UNITES.get(cle), verifie, entite)
+            self._ajouter_fait(env, valeur, libelle, chemin, unite, verifie, entite)
 
     def trouver(self, entite: str | None, cle: str) -> Fait:
         """Le premier fait de cette entité dont le chemin finit par `cle` (ex. « price_m2 »)."""
@@ -199,6 +216,10 @@ class TableFaits:
 
     def balise_de(self, entite: str) -> str:
         return self.entites[entite].balise
+
+    def entite_de_balise(self, balise: str) -> str | None:
+        """« Z2 » → « zone:930508 » (None si la balise est inconnue)."""
+        return next((e.id for e in self.entites.values() if e.balise == balise), None)
 
     def _balise_texte(self, balise: str) -> str:
         for e in self.entites.values():
@@ -302,6 +323,59 @@ def _blocs(gabarit: str, table: TableFaits) -> list[tuple[str, set[str]]]:
     return [("\n".join(lignes), entites) for lignes, entites in blocs]
 
 
+# B09 (D-BNF1) : familles d'unités, pour refuser une étiquette suivie de l'unité d'une autre famille
+# (« {F2} m² » quand {F2} est un nombre de lots). Formes en français, anglais et arabe ; minuscules.
+FAMILLES_UNITES = {
+    "prix": {"dt/m²", "dt/m2", "dt", "tnd", "dinar", "dinars", "دينار", "د.ت", "دت"},
+    "surface": {"m²", "m2", "mètre", "mètres", "metre", "metres", "meters", "متر", "م²", "م2", "ha", "hectare",
+                "hectares", "sqm"},
+    "distance": {"km", "kilomètre", "kilomètres", "kilometre", "kilometres", "كم", "كلم"},
+    "nombre": {"lot", "lots", "zone", "zones", "plot", "plots", "parcelle", "parcelles", "مقسم", "مقاسم", "منطقة",
+               "مناطق"},
+}
+FAMILLE_DU_FAIT = {"DT/m²": "prix", "m²": "surface", "km": "distance", None: "nombre"}
+FAMILLES_INTERDITES = {"prix": {"surface", "distance", "nombre"}, "surface": {"prix", "distance", "nombre"},
+                       "distance": {"prix", "surface", "nombre"}, "nombre": {"surface", "distance"}}
+APRES_ETIQUETTE = re.compile(r"\{(F\d+)\}\s*([^\s,;:!?()«»\[\]]+)")
+
+
+COURS_POUR_UN = re.compile(r"(?<![\d.,])1\s*(?:eur|usd|gbp|€|\$|euros?|dollars?|يورو|دولار)|\b(?:un|one|pour 1|per 1)\b|"
+                           r"واحد", re.IGNORECASE)
+
+
+def _cours_mal_ecrits(gabarit: str, table: TableFaits) -> list[str]:
+    """Étude du 27/11 (M05) : « Le prix du m² en euros est de {cours} DT ». Le cours du change se lit toujours
+    « {cours} DT pour 1 EUR » : la phrase qui l'écrit doit dire « 1 EUR » (ou « un euro »)."""
+    cours = [f for f in table.faits if f.libelle.startswith("dinars pour")]
+    motifs = []
+    for f in cours:
+        for phrase in re.split(r"(?<=[.!?؟\n])", gabarit):
+            if "{" + f.id + "}" in phrase and not COURS_POUR_UN.search(phrase):
+                motifs.append(f"{{{f.id}}} ({f.libelle}) est un cours : écris « {{{f.id}}} DT pour 1 "
+                              f"{f.libelle.split()[-3] if len(f.libelle.split()) > 3 else 'devise'} », jamais comme un prix "
+                              f"ou un montant converti")
+                break
+    return motifs
+
+
+def _unites_fausses(gabarit: str, table: TableFaits) -> list[str]:
+    """Une étiquette suivie d'une unité d'une autre famille que la sienne."""
+    par_id = {f.id: f for f in table.faits}
+    motifs = []
+    for ident, mot in APRES_ETIQUETTE.findall(gabarit):
+        fait = par_id.get(ident)
+        if fait is None:
+            continue
+        famille = FAMILLE_DU_FAIT.get(fait.unite, "") if fait.unite in FAMILLE_DU_FAIT else None
+        jeton = mot.lower().rstrip(".")
+        autre = next((f for f, mots in FAMILLES_UNITES.items() if jeton in mots), None)
+        if famille and autre and autre in FAMILLES_INTERDITES[famille]:
+            attendu = f"« {{{ident}}} {fait.unite} »" if fait.unite else f"« {{{ident}}} » suivi de ce qu'il compte"
+            motifs.append(f"{{{ident}}} ({fait.libelle}) est suivi de « {mot} », qui n'est pas son unité : "
+                          f"écris {attendu}")
+    return motifs
+
+
 def controler_gabarit(gabarit: str, table: TableFaits, message_visiteur: str = "", langue: str = "fr") -> list[str]:
     """Les motifs de refus d'un gabarit écrit par le LLM (décision Q30) ; liste vide si tout va bien :
     - étiquette ou balise inconnue ;
@@ -311,7 +385,7 @@ def controler_gabarit(gabarit: str, table: TableFaits, message_visiteur: str = "
     from commun.verificateur.chiffres import lire_chiffres, lire_dates, nettoyer_pour_lecture
     from commun.verificateur.verifier import _en_date
 
-    motifs: list[str] = []
+    motifs: list[str] = _unites_fausses(gabarit, table) + _cours_mal_ecrits(gabarit, table)
     connues = {f.id for f in table.faits} | {e.balise for e in table.entites.values()}
     for inconnue in sorted({m for m in ETIQUETTE.findall(gabarit) if m not in connues}):
         motifs.append(f"étiquette inconnue : {{{inconnue}}} (n'utilise que les étiquettes des résultats d'outils ; "

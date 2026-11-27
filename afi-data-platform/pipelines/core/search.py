@@ -10,6 +10,8 @@
 4. Hybrid: if vectors exist for the configured EMBED_MODEL, a vector search is merged in (reciprocal rank fusion).
 
 Every result carries what a RAG answer needs to cite it: citation, title, url, as_of, verified, lang.
+Legal passages also carry legal_version and in_force_from (None = unknown) and stored_revision/stored_from/
+stored_to (our copy only, never a legal version): A-BF02, Q15.
 """
 import re
 
@@ -150,4 +152,30 @@ def search(query, agent=None, limit=8, kinds=None, code_zone=None):
             byid = {r["id"]: r for r in cur.fetchall()}
             ranked = [byid[i] for i in ids if i in byid and (not kinds or byid[i]["doc_kind"] in kinds)]
         concepts = sorted(f"{k}:{v}" for k, v in groups)
-        return [dict(r, concepts=concepts) for r in ranked[:limit]]
+        out = [dict(r, concepts=concepts) for r in ranked[:limit]]
+        _add_versions(cur, out)
+        return out
+
+
+VERSION_KEYS = ("legal_version", "in_force_from", "stored_revision", "stored_from", "stored_to")
+
+
+def _add_versions(cur, rows):
+    """A-BF02 / Q15: legal passages carry the cited article's version fields (same names as the tools).
+    legal_version / in_force_from = the law's own (None = unknown); stored_* = our copy only, never a legal version."""
+    arts = [int(r["doc_ref"]) for r in rows if r["doc_kind"] == "legal_article"]
+    rules = [r["doc_ref"] for r in rows if r["doc_kind"] == "legal_rule"]
+    found = {}
+    if arts or rules:
+        cur.execute("""SELECT 'legal_article' AS kind, a.id::text AS ref, t.legal_version, t.in_force_from,
+                              a.version AS stored_revision, a.valid_from AS stored_from, a.valid_to AS stored_to
+                       FROM legal.articles a JOIN legal.texts t ON t.id = a.text_id WHERE a.id = ANY(%s)
+                       UNION ALL
+                       SELECT 'legal_rule', r.id, t.legal_version, t.in_force_from,
+                              a.version, a.valid_from, a.valid_to
+                       FROM legal.rules r LEFT JOIN legal.texts t ON t.id = r.text_id
+                       LEFT JOIN legal.articles a ON a.id = r.article_id WHERE r.id = ANY(%s)""", (arts, rules))
+        found = {(f.pop("kind"), f.pop("ref")): f for f in cur.fetchall()}
+    for r in rows:
+        if r["doc_kind"] in ("legal_article", "legal_rule"):
+            r.update(found.get((r["doc_kind"], r["doc_ref"]), dict.fromkeys(VERSION_KEYS)))

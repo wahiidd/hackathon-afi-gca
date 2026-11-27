@@ -38,10 +38,12 @@ from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from commun.config import Config, charger_config
 from commun.contrats import EnveloppeOutil, ReponseAgent
-from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
+from commun.llm.garde_arguments import garder_appels
+from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle, appel_ecrit_en_texte
 from commun.llm.sans_ia import message_indisponible
 from commun.plateforme import ClientPlateforme, ErreurPlateforme, PlateformeIndisponible, schema_outil
 from commun.verificateur import TableFaits, controler_gabarit, remplir, verifier
+from commun.verificateur.affirmations import affirmations_sans_verdict
 from commun.verificateur.faits import ETIQUETTE
 from commun.verificateur.sources import MENTIONS_A_VERIFIER
 from commun.vocabulaire import Vocabulaire, charger_vocabulaire
@@ -50,6 +52,10 @@ journal = logging.getLogger("afifa")
 BALISE_ZONE = re.compile(r"\[\[ZONE:[^\]]+\]\]")
 CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
 OUTILS_PLATEFORME = ["search_zones", "zone_details", "zone_rules", "exchange_rate"]
+# Étude du 27/11 (J06) : à une question de garantie, pas de bouton « oui » ou « non »
+GARANTIE = re.compile(r"\b(s[uû]r|garanti\w*|certain\w*|assur\w*|guarante\w*|sure|promis\w*)\b|(مضمون|متأكد|أكيد)",
+                      re.IGNORECASE)
+OUI_NON = re.compile(r"^\W*(oui|non|yes|no|نعم|لا|ey|la)\b", re.IGNORECASE)
 INTENTIONS = {"search_zones": "recherche_terrain", "zone_details": "recherche_terrain",
               "zone_rules": "qualification_projet", "exchange_rate": "recherche_terrain",
               "orienter_vers_afi": "hors_domaine", "poser_question_a_choix": "recherche_terrain"}
@@ -86,6 +92,8 @@ class Tour:
     orienter: bool = False
     panne_plateforme: bool = False
     elargi: bool = False
+    a_elargir: dict | None = None        # recherche vide à élargir si le LLM ne le fait pas (Q41)
+    elargi_par_code: bool = False
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes_visiteur(self) -> list[str]:
@@ -150,7 +158,8 @@ class Afifa:
                                      motifs="\n".join(f"- {m}" for m in motifs))}]
             sortie = self.passerelle.generer("redaction", conversation, langue=tour.langue.code,
                                              valider=lambda g: self._controler(g, tour),
-                                             essais=1 if gabarit is not None else 2, echeance=tour.echeance)
+                                             essais=1 if gabarit is not None else 2, echeance=tour.echeance,
+                                             reessai=gabarit is not None)
             tour.durees["llm"] += sortie.duree_ms
             tour.rejets += sortie.rejets
             if sortie.source == "sans_ia":
@@ -162,6 +171,9 @@ class Afifa:
         return self._reponse(tour, debut, texte, source, verification, gabarit=gabarit)
 
     # -------------------------------------------------- nœud 4 : l'agent à outils
+
+    def _noms_outils(self) -> list[str]:
+        return [o["function"]["name"] for o in self.outils]
 
     @staticmethod
     def _conversation(tour: Tour) -> list[dict]:
@@ -180,14 +192,22 @@ class Afifa:
             source = decision.source
             tour.notes_garde += decision.notes
             controle = self._message_de_controle(decision.notes, decision.precisions)
-            if not decision.appels:
+            appels = list(decision.appels)
+            if not appels and (ecrit := appel_ecrit_en_texte(decision.texte, self._noms_outils())):
+                appels, notes = garder_appels([ecrit], conversation, tour.langue.code, self.vocabulaire)
+                tour.notes_garde += notes                                 # appel recopié en texte (étude, J02)
+                decision = decision.model_copy(update={"texte": ""})
+            if not appels:
                 if controle and not decision.texte:                       # tous les appels ont été retirés
                     conversation.append({"role": "tool", "content": controle})
                     continue
+                if tour.a_elargir is not None:                            # le LLM n'a pas élargi : le code le fait
+                    self._elargir_par_le_code(tour, conversation)
+                    continue
                 return decision.texte, source
             conversation.append({"role": "assistant", "content": decision.texte or "", "tool_calls": [
-                {"function": {"name": a.nom, "arguments": a.arguments}} for a in decision.appels]})
-            for i, appel in enumerate(decision.appels):
+                {"function": {"name": a.nom, "arguments": a.arguments}} for a in appels]})
+            for i, appel in enumerate(appels):
                 contenu = self._executer(appel.nom, dict(appel.arguments), tour)
                 if i == 0 and controle:
                     contenu += "\n\n" + controle
@@ -215,10 +235,24 @@ class Afifa:
                     "sais pas, sans écrire de numéro ni d'adresse.")
         if nom == "poser_question_a_choix":
             choix = [str(c).replace("[", "").replace("]", "").strip()[:60] for c in arguments.get("choix") or []]
-            tour.choix = list(dict.fromkeys(c for c in choix if c))[:5]        # sans doublon (mesure B07)
+            choix = list(dict.fromkeys(c for c in choix if c))[:5]              # sans doublon (mesure B07)
+            if GARANTIE.search(tour.requete.message):                         # étude, J06 : pas de « oui » à une garantie
+                choix = [c for c in choix if not OUI_NON.match(c)]
+                if len(choix) < 2:
+                    tour.choix = []
+                    return ("Pas de boutons ici : le visiteur demande une garantie. Écris qu'aucune attribution, "
+                            "aucun lot et aucun prix ne sont garantis à l'avance, et que l'AFI décide.")
+            tour.choix = choix
             return "Les boutons de choix seront ajoutés par le code : écris seulement la question."
         if nom == "search_zones":
             arguments.setdefault("limit", self.config.afifa.conversation.zones_max)
+            deja_un_lieu = any(a.get("governorate") or a.get("near") for n, a in tour.appels[:-1]
+                               if n == "search_zones")                       # élargissement voulu : on n'ajoute rien
+            if not arguments.get("governorate") and not arguments.get("near") and not deja_un_lieu and \
+                    (lieu := regles.gouvernorat(tour.requete.message)):          # étude, C01 : lieu oublié
+                arguments["governorate"] = lieu
+                tour.notes_garde.append(f"search_zones : gouvernorat « {lieu} » écrit par le visiteur, ajouté par "
+                                        f"le code (le modèle l'avait oublié)")
             for cle, nom_critere in CRITERES.items():
                 if arguments.get(cle) is not None:
                     tour.criteres.setdefault(nom_critere, arguments[cle])
@@ -235,10 +269,42 @@ class Afifa:
         tour.enveloppes.append(enveloppe)
         faits = tour.table.depuis_enveloppe(enveloppe)
         notes = "\n".join(f"Note de l'outil (à dire au visiteur) : {n}" for n in enveloppe.notes)
+        if nom == "search_zones" and arguments.get("activity"):               # étude, L02 : interdiction inconnue
+            sans_cahier = [z.get("name_fr") or z.get("code_zone") for z in (enveloppe.data or {}).get("zones") or []
+                           if not z.get("has_zone_spec") and not z.get("ban_rule")]
+            if sans_cahier:
+                notes += ("\n" if notes else "") + ("Pas de cahier de zone pour " + ", ".join(map(str, sans_cahier)) +
+                          " : on ne sait pas quelles activités y sont interdites ; ne dis ni « interdite » ni "
+                          "« autorisée » pour ces zones.")
         vide = ""
-        if nom == "search_zones" and not (enveloppe.data or {}).get("zones"):
-            vide = " Aucune zone." + self._conseil_elargir(arguments)
+        if nom == "search_zones":
+            if (enveloppe.data or {}).get("zones"):
+                tour.a_elargir = None                                     # le LLM a trouvé des zones
+            else:
+                vide = " Aucune zone." + self._conseil_elargir(arguments)
+                if not tour.elargi_par_code:
+                    tour.a_elargir = self._appel_elargi(arguments)
         return f"Résultat de {nom}.{vide}\n{tour.table.pour_llm(faits)}" + (f"\n{notes}" if notes else "")
+
+    def _elargir_par_le_code(self, tour: Tour, conversation: list[dict]) -> None:
+        """Q41 : après une recherche vide, le LLM a voulu répondre sans l'appel élargi conseillé. Le code le fait
+        lui-même (surface retirée, lieu gardé), puis le LLM rédige avec ces résultats au tour suivant."""
+        arguments, tour.a_elargir, tour.elargi_par_code = tour.a_elargir, None, True
+        conversation.append({"role": "assistant", "content": "", "tool_calls": [
+            {"function": {"name": "search_zones", "arguments": arguments}}]})
+        contenu = self._executer("search_zones", dict(arguments), tour)
+        conversation.append({"role": "tool", "tool_name": "search_zones", "content": (
+            "Recherche élargie par le code (ta première recherche n'a rien donné). " + contenu +
+            "\nRédige maintenant ta réponse avec ces zones, en disant ce qui diffère de la demande du visiteur.")})
+
+    @staticmethod
+    def _appel_elargi(arguments: dict) -> dict | None:
+        """L'appel plus large après une recherche vide à plusieurs critères, dans l'ordre du plan par règles."""
+        criteres = {k: v for k, v in arguments.items() if k in CRITERES and v is not None}
+        if len(criteres) < 2:
+            return None
+        retire = next(k for k in ("min_area_m2", "activity", "governorate", "near") if k in criteres)
+        return {**{k: v for k, v in criteres.items() if k != retire}, "limit": arguments.get("limit", 5)}
 
     @staticmethod
     def _conseil_elargir(arguments: dict) -> str:
@@ -248,11 +314,9 @@ class Afifa:
         au banc du 27/11, avec deux appels proposés, le 14B ne faisait que le moins utile (3000 m² partout,
         sans Sfax) et présentait Gabès comme « la plus proche ».
         """
-        criteres = {k: v for k, v in arguments.items() if k in CRITERES and v is not None}
-        if len(criteres) < 2:
+        large = Afifa._appel_elargi(arguments)
+        if large is None:
             return ""
-        retire = next(k for k in ("min_area_m2", "activity", "governorate", "near") if k in criteres)
-        large = {**{k: v for k, v in criteres.items() if k != retire}, "limit": arguments.get("limit", 5)}
         lieu = large.get("governorate") or large.get("near")
         presente = f"les zones de {lieu} les plus proches du besoin" if lieu else "les zones les plus proches du besoin"
         return (f" Avant de répondre, appelle search_zones({json.dumps(large, ensure_ascii=False)}), "
@@ -262,7 +326,8 @@ class Afifa:
 
     def _controler(self, gabarit: str, tour: Tour) -> list[str]:
         message = tour.requete.message
-        motifs = controler_gabarit(gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
+        motifs = affirmations_sans_verdict(gabarit, tour.enveloppes, tour.table) + controler_gabarit(
+            gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
         if motifs:
             return motifs
         texte = remplir(gabarit, tour.table, tour.langue.code)
