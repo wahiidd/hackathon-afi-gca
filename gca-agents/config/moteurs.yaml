@@ -1,0 +1,62 @@
+# Moteurs d'IA et de voix (D-BNF10, D-UC16) : changer un modèle ou une voix se fait ICI, jamais dans le code.
+# Tout est local (D-BNF9) : une adresse qui n'est ni la machine, ni un réseau privé, ni un nom en .local est refusée.
+# Choix et licences : docs/architecture.md §2 ; décisions Q7, Q8, Q20 dans docs/decisions.md.
+
+llm:
+  fournisseur: ollama       # seul fournisseur prévu ; tout autre est refusé (D-BNF9)
+  # Ollama ; la variable OLLAMA_URL du .env remplace cette adresse (ex. le Mac de l'équipe, décision Q3)
+  url: http://127.0.0.1:11434
+  budget_s: 25              # temps total pour un appel au LLM, secours compris (D-BNF2 : 35 s pour toute la réponse)
+  keep_alive: 30m           # garder le modèle en mémoire : évite un rechargement de plusieurs secondes
+  candidats_banc:           # comparés par outils/banc_llm.py pour trancher Q20 (avec les réglages du principal)
+    - qwen3:8b
+    - qwen3:4b
+    - qwen3:4b-instruct
+  principal:
+    modele: qwen3:14b       # Q20 : 14B (banc du 27/11 : 97 % contre 87 % pour le 8B, p95 15,4 s)
+    reflexion: false        # Q20 : mode réflexion coupé (réserve : risque R16)
+    temperature: 0.7        # réglages recommandés par Qwen sans réflexion
+    top_p: 0.8
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 1.5   # Qwen la conseille contre les répétitions sans fin (essai réel du 27/11 : boucle jusqu'au délai)
+    max_jetons: 350         # ≈ 19 s à 18 jetons/s (14B mesuré) : une boucle s'arrête avant le délai de 20 s
+    contexte: 8192          # consigne + outils + 20 messages d'historique + faits (≈ 2 000 jetons mesurés au 3e tour)
+    delai_s: 20             # 12 s suffisait au 8B ; le 14B dépassait 12 s sur le détail d'une zone (mesure du 27/11)
+  secours:
+    modele: qwen3:4b
+    reflexion: false
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 1.5
+    max_jetons: 450
+    contexte: 8192
+    delai_s: 8
+
+embeddings:
+  fournisseur: ollama       # ollama | sentence-transformers
+  modele: bge-m3
+
+reconnaissance:             # voix vers texte (D-BF7, D-BNF3)
+  defaut:
+    moteur: whisper_cpp     # whisper_cpp | faster_whisper | vosk
+    modele: large-v3-turbo
+  par_langue:
+    tn:
+      moteur: faster_whisper
+      modele: whisper-tn-ct2
+
+synthese:                   # texte vers voix (D-BF8)
+  moteur: piper
+  voix:                     # langue → voix Piper (la licence de chaque voix est dans sa fiche)
+    fr: fr_FR-siwis-medium
+    en: en_US-lessac-medium
+    ar: ar_JO-kareem-medium
+    de: de_DE-thorsten-medium
+    tr: tr_TR-dfki-medium
+  repli:                    # langue sans voix adaptée → langue de la voix utilisée, repli ANNONCÉ (D-BF8, Q8)
+    tn: ar
+    dz: ar
+    ly: ar

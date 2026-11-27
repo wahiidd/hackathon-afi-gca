@@ -1,0 +1,10 @@
+{
+ "chemin": "/tools/zone_details",
+ "params": {
+  "code_zone": "000000"
+ },
+ "statut": 400,
+ "reponse": {
+  "detail": "unknown zone: 000000"
+ }
+}

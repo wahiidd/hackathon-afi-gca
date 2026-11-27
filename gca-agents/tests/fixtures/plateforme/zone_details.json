@@ -1,0 +1,466 @@
+{
+ "chemin": "/tools/zone_details",
+ "params": {
+  "code_zone": "931208"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "zone_details",
+  "data": {
+   "zone": {
+    "code_zone": "931208",
+    "name_fr": "Beni khalled Borj Ettoumi",
+    "name_ar": "بني خلاد سيدي التومي",
+    "governorate_fr": "Nabeul",
+    "governorate_ar": "نابل",
+    "area_total_m2": 210770,
+    "area_developed_m2": 146373,
+    "regional_dev": false,
+    "price_m2": 100,
+    "lot_count": 52,
+    "lots_available": 19,
+    "largest_available_m2": 12530,
+    "has_zone_spec": true,
+    "lat": 36.6298367295,
+    "lon": 10.622340469,
+    "location_ok": true,
+    "gouv_id": 17,
+    "extent": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        10.617772213,
+        36.627185591
+       ],
+       [
+        10.617772213,
+        36.632528714
+       ],
+       [
+        10.626327244,
+        36.632528714
+       ],
+       [
+        10.626327244,
+        36.627185591
+       ],
+       [
+        10.617772213,
+        36.627185591
+       ]
+      ]
+     ]
+    }
+   },
+   "available_lots": [
+    {
+     "lot_id": 5135,
+     "lot_num": "14",
+     "area_lotted_m2": 12530,
+     "project_sector": "صنع أغلفة مقاعد السيارات"
+    },
+    {
+     "lot_id": 5136,
+     "lot_num": "15",
+     "area_lotted_m2": 6428,
+     "project_sector": "صنع أغلفة مقاعد السيارات"
+    },
+    {
+     "lot_id": 5134,
+     "lot_num": "13",
+     "area_lotted_m2": 4308,
+     "project_sector": "صنع أغلفة مقاعد السيارات"
+    },
+    {
+     "lot_id": 5133,
+     "lot_num": "12",
+     "area_lotted_m2": 3223,
+     "project_sector": "صنع أغلفة مقاعد السيارات"
+    },
+    {
+     "lot_id": 5132,
+     "lot_num": "1",
+     "area_lotted_m2": 3072,
+     "project_sector": "تكييف الخضر و الغلال وصناعة العصائر الطبيعية"
+    },
+    {
+     "lot_id": 5144,
+     "lot_num": "39",
+     "area_lotted_m2": 3008,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5153,
+     "lot_num": "5",
+     "area_lotted_m2": 2940,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5159,
+     "lot_num": "8",
+     "area_lotted_m2": 2899,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5158,
+     "lot_num": "7",
+     "area_lotted_m2": 2805,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5146,
+     "lot_num": "40",
+     "area_lotted_m2": 2442,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5157,
+     "lot_num": "6",
+     "area_lotted_m2": 2172,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5143,
+     "lot_num": "38",
+     "area_lotted_m2": 1757,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5155,
+     "lot_num": "51",
+     "area_lotted_m2": 878,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5152,
+     "lot_num": "49",
+     "area_lotted_m2": 873,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5150,
+     "lot_num": "47",
+     "area_lotted_m2": 852,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5154,
+     "lot_num": "50",
+     "area_lotted_m2": 843,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5156,
+     "lot_num": "52",
+     "area_lotted_m2": 838,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5151,
+     "lot_num": "48",
+     "area_lotted_m2": 832,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5147,
+     "lot_num": "42",
+     "area_lotted_m2": 804,
+     "project_sector": "وحدة لتعليب الخضر و الغلال"
+    }
+   ],
+   "amenities": [
+    {
+     "label_fr": "A1",
+     "label_ar": "A1",
+     "value_text": "17 km"
+    },
+    {
+     "label_fr": "GP 1",
+     "label_ar": "GP 1",
+     "value_text": "12 km"
+    },
+    {
+     "label_fr": "Grombalia",
+     "label_ar": "Grombalia",
+     "value_text": "18 km"
+    },
+    {
+     "label_fr": "Tunis Cartage",
+     "label_ar": "Tunis Cartage",
+     "value_text": "40 km"
+    },
+    {
+     "label_fr": "La Goulette ",
+     "label_ar": "La Goulette ",
+     "value_text": "35 km"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "4 bar"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "100 Kva/Hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "40 m3/j/hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "7 paires"
+    },
+    {
+     "label_fr": "GMG",
+     "label_ar": "GMG",
+     "value_text": "non actif "
+    },
+    {
+     "label_fr": "OTC",
+     "label_ar": "OTC",
+     "value_text": "Zone non Assainie"
+    }
+   ],
+   "nearest_services": [
+    {
+     "category": "bank",
+     "name": "Banque de Tunisie",
+     "distance_km": 3.46,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "clinique",
+     "name": "Centre de Radiologie",
+     "distance_km": 13.81,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "college",
+     "name": "Collège Bou Argoub",
+     "distance_km": 12.22,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "ecole",
+     "name": null,
+     "distance_km": 0.47,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "faculte",
+     "name": "Centre de formation des militaires",
+     "distance_km": 9.35,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hospital",
+     "name": "Hôpital Circonscription Fattouma Limam - Menzel Bouzelfa",
+     "distance_km": 7.46,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hotel",
+     "name": "Espace La Casa",
+     "distance_km": 10.32,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "lycee",
+     "name": "Lycée Secondaire Menzel Bou Zelfa",
+     "distance_km": 6.88,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "parking",
+     "name": "Parking Délice",
+     "distance_km": 12.2,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "poste",
+     "name": "Menzel Bou Zelfa",
+     "distance_km": 6.5,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "restaurant",
+     "name": "In Time",
+     "distance_km": 3.49,
+     "origin": "osm",
+     "source_id": "osm_services"
+    }
+   ],
+   "region_indicators": [
+    {
+     "code": "active_population",
+     "label": "Population active",
+     "period": "2016",
+     "value": 339,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "employed_population",
+     "label": "Population occupée",
+     "period": "2016",
+     "value": 304,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "population",
+     "label": "Population au 1er janvier",
+     "period": "2026",
+     "value": 864612,
+     "unit": "persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "unemployment_rate",
+     "label": "Taux de chômage (calculé)",
+     "period": "2016",
+     "value": 10.3,
+     "unit": "%",
+     "derived": true,
+     "note": "(population active - population occupée) / population active x 100, INS C_NSO, même année"
+    }
+   ],
+   "rules": [
+    {
+     "id": "zone-931208-ban-commerce",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : commerce",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-concrete_plant",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : concrete_plant",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-housing",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : housing",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-oil_mill",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : oil_mill",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-quarry",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : quarry",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-scrap_waste",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : scrap_waste",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-storage",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : storage (sauf dans certaines sous-zones)",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-tannery",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : tannery",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-ban-vehicle_repair",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : vehicle_repair (sauf dans certaines sous-zones)",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-build",
+     "kind": "zone_obligation",
+     "summary": "Construction dans 36 mois",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-fence",
+     "kind": "zone_obligation",
+     "summary": "Clôture dans 6 mois",
+     "verified": true
+    },
+    {
+     "id": "zone-931208-urbanism",
+     "kind": "zone_urbanism",
+     "summary": "COS 0.50–0.60 · hauteur 13 m (R+2) – 20 m (R+4) · CUF 1.2–2.0",
+     "verified": false
+    }
+   ],
+   "regional_dev_procedure": null
+  },
+  "sources": [
+   {
+    "source_id": "afi_dump",
+    "last_success": "2026-11-26T22:18:13.542272+00:00",
+    "data_as_of": "2026-11-13T07:10:00+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "afi_map",
+    "last_success": "2026-11-27T05:00:02.208619+00:00",
+    "data_as_of": "2026-11-27T05:00:02.208619+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-26T22:18:17.230142+00:00",
+    "data_as_of": "2026-11-26T22:18:17.230142+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "osm_services",
+    "last_success": "2026-11-26T22:26:59.028575+00:00",
+    "data_as_of": "2026-11-26T22:26:59.028575+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "regional_indicators",
+    "last_success": "2026-11-26T22:21:39.744200+00:00",
+    "data_as_of": "2026-11-26T22:21:39.744200+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-26T22:18:17.563660+00:00",
+    "data_as_of": "2026-11-26T22:18:17.563660+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, awaiting AFI's confirmation",
+   "neighbours are shown by sector only (project_sector); owners are never available",
+   "region_indicators: unemployment_rate is derived by us from INS active/employed population (2016)"
+  ]
+ }
+}

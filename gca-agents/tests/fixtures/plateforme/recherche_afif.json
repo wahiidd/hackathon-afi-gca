@@ -1,0 +1,74 @@
+{
+ "chemin": "/search",
+ "params": {
+  "q": "délai avis commission de contrôle",
+  "agent": "afif",
+  "limit": "3"
+ },
+ "statut": 200,
+ "reponse": [
+  {
+   "id": 2061,
+   "doc_kind": "legal_rule",
+   "doc_ref": "deadline-art72-opinion",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Délai de procédure (marchés publics) : Avis de la commission de contrôle ≤ 20 jours\ndays: 20; unit: calendar; event: complete_file_received; direction: after\nSource : Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 72 (règle deadline-art72-opinion) — non vérifié sur le PDF\nChiffres exacts : outil tender_deadlines (ne pas recopier les chiffres de ce passage)",
+   "title": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+   "citation": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 72",
+   "url": "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-26T22:18:17.230142+00:00",
+   "verified": false,
+   "code_zone": null,
+   "page": null,
+   "tool": "tender_deadlines",
+   "groups_matched": 2,
+   "rank": 0.004976055,
+   "concepts": [
+    "topic:deadline"
+   ]
+  },
+  {
+   "id": 2060,
+   "doc_kind": "legal_rule",
+   "doc_ref": "deadline-art58-invite",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Délai de procédure (marchés publics) : Convoquer la commission d'ouverture ≥ 3 jours avant\ndays: 3; unit: calendar; event: bid_opening; direction: before\nSource : Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 58 (règle deadline-art58-invite) — non vérifié sur le PDF\nChiffres exacts : outil tender_deadlines (ne pas recopier les chiffres de ce passage)",
+   "title": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+   "citation": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 58",
+   "url": "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-26T22:18:17.230142+00:00",
+   "verified": false,
+   "code_zone": null,
+   "page": null,
+   "tool": "tender_deadlines",
+   "groups_matched": 2,
+   "rank": 0.0037449535,
+   "concepts": [
+    "topic:deadline"
+   ]
+  },
+  {
+   "id": 2059,
+   "doc_kind": "legal_rule",
+   "doc_ref": "deadline-art51-invite",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Délai de procédure (marchés publics) : Inviter la commission d'achats ≥ 3 jours ouvrables avant l'ouverture\ndays: 3; unit: working; event: bid_opening; direction: before\nSource : Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 51 (règle deadline-art51-invite) — non vérifié sur le PDF\nChiffres exacts : outil tender_deadlines (ne pas recopier les chiffres de ce passage)",
+   "title": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+   "citation": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 51",
+   "url": "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-26T22:18:17.230142+00:00",
+   "verified": false,
+   "code_zone": null,
+   "page": null,
+   "tool": "tender_deadlines",
+   "groups_matched": 2,
+   "rank": 0.003707025,
+   "concepts": [
+    "topic:deadline"
+   ]
+  }
+ ]
+}

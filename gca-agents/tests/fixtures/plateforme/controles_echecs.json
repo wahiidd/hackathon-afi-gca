@@ -1,0 +1,8 @@
+{
+ "chemin": "/checks",
+ "params": {
+  "failed_only": "true"
+ },
+ "statut": 200,
+ "reponse": []
+}

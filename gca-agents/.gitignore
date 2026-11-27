@@ -1,0 +1,69 @@
+# Règle 8 de CLAUDE.md : rien de secret ni de brut dans Git.
+# Vérifié par tests/commun/test_D_BNF9_aucune_cle.py (D-BNF9).
+
+# Secrets et réglages locaux (le modèle .env.example, lui, reste dans Git)
+.env
+.env.*
+!.env.example
+
+# Environnements et caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Données produites en local : bases, journaux, versions de l'ontologie, audio
+var/
+
+# Données brutes de l'AFI et documents bureautiques
+*.sql
+*.dump
+*.pdf
+*.xlsx
+*.xlsm
+*.xls
+*.docx
+*.doc
+*.pptx
+*.csv
+
+# Bases de données
+*.db
+*.sqlite
+*.sqlite3
+
+# Audio (la voix est une donnée personnelle, D-BNF8)
+*.wav
+*.mp3
+*.webm
+*.ogg
+*.m4a
+*.flac
+
+# Modèles et fonds de carte (téléchargés par outils/installer.py)
+modeles/
+*.gguf
+*.onnx
+*.bin
+*.safetensors
+*.pmtiles
+
+# Clés et certificats (mkcert)
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Front et tests du navigateur
+node_modules/
+playwright-report/
+test-results/
+
+# Systèmes
+.DS_Store
+Thumbs.db
+Icon?

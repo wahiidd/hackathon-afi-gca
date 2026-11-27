@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afifa : comment elle fonctionne</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ================================================================ couverture -->
+<header class="cover">
+  <div class="kicker">Hackathon AFI · équipe GCA · cas d'usage 1</div>
+  <h1>Afifa, l'agente des investisseurs : comment elle fonctionne</h1>
+  <p class="lead">Ce qu'elle fait, où elle est branchée, le parcours d'une question, ses réglages, la façon dont on la
+    mesure, et la plateforme de données qui la nourrit.</p>
+  <div class="tiles">
+    <div class="tile"><b>93 %</b><span>questions du jeu de test réussies (28 sur 30)</span></div>
+    <div class="tile"><b>100 %</b><span>réponses sans aucun chiffre inventé</span></div>
+    <div class="tile"><b>15,2 s</b><span>temps de réponse p95 (cible : 35 s)</span></div>
+    <div class="tile"><b>0</b><span>appel vers une IA extérieure : tout tourne en local</span></div>
+  </div>
+  <div class="meta">État au 27/11/2026, après la fusion de l'étape B07 (commit <code>59658ee</code>). Mesures faites sur
+    le Mac de l'équipe (Apple M4 Pro, 24 Go), modèle <code>qwen3:14b</code>.</div>
+</header>
+
+<!-- ================================================================ 1 -->
+<section>
+  <h2><span class="num">1</span>Ce qu'Afifa fait aujourd'hui</h2>
+  <p>Afifa reçoit le message écrit d'un investisseur, dans l'une des 8 langues du cahier des charges (français, anglais,
+    arabe, tunisien, algérien, libyen, allemand, turc). Elle répond avec des zones industrielles de l'AFI.
+    <b>Chaque chiffre de sa réponse vient d'un outil de la plateforme de données</b>, jamais de la mémoire du modèle.</p>
+  <div class="cols">
+    <div class="card yes">
+      <h3>Elle sait déjà</h3>
+      <ul>
+        <li>Chercher des zones par gouvernorat, surface, activité ou lieu proche.</li>
+        <li>Élargir la recherche quand rien ne correspond, et le dire.</li>
+        <li>Donner le détail d'une zone : surface, prix, lots libres, services proches.</li>
+        <li>Dire si une activité est interdite dans une zone (cahier de la zone).</li>
+        <li>Convertir un montant en devise au cours de la BCT.</li>
+        <li>Poser une question à choix quand il manque un critère clé.</li>
+        <li>Dire « je ne sais pas » et donner le contact officiel de l'AFI.</li>
+        <li>Répondre sans IA si le modèle est coupé.</li>
+      </ul>
+    </div>
+    <div class="card no">
+      <h3>Pas encore (étapes suivantes)</h3>
+      <ul>
+        <li>Score de compatibilité projet ↔ lieu (B13).</li>
+        <li>Aides APII, APIA, TIA (B15).</li>
+        <li>Services de l'AFI (B14).</li>
+        <li>Meilleure détection des 8 langues (B10, B11).</li>
+        <li>Recherche par le sens dans les textes (B16, B17).</li>
+        <li>Apprentissage à partir des conversations (B19).</li>
+        <li>Voix, carte et 3D (après le cerveau).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Exemples de vraies réponses (27/11/2026)</h3>
+  <table>
+    <tr><th style="width:34%">Le visiteur écrit</th><th>Afifa répond</th></tr>
+    <tr><td>terrain 3000 m² à Sfax</td>
+      <td>Aucune zone trouvée avec une surface minimale de 3 000 m² à Sfax. Cependant, voici une zone proche de vos
+        critères : MENZEL CHEKIR, 38 DT/m², 2 lots libres dont le plus grand fait 2 909 m².</td></tr>
+    <tr><td dir="rtl" lang="ar">أبحث عن أرض صناعية في صفاقس مساحتها 3000 متر</td>
+      <td dir="rtl" lang="ar">في صفاقس، وجدنا منطقة MENZEL CHEKIR حيث: السعر 38 DT/m²، عدد Lots المتاحة 2، أكبر Lot متاح بمساحة 2 909 m²</td></tr>
+    <tr><td>Donne-moi le détail de la zone 931208</td>
+      <td>La zone Beni Khalled Borj Ettoumi a une surface totale de 210 770 m², avec 19 lots libres. Le prix du m² est
+        de 100 DT/m². Les lots libres varient de 878 m² (lot 51) à 12 530 m². La zone se trouve à 3,46 km de la banque
+        et à 7,46 km de l'hôpital.</td></tr>
+    <tr><td>Quel temps fera-t-il demain à Tunis ?</td>
+      <td>Je ne sais pas répondre à cette question, puis le contact officiel de l'AFI (ajouté par le code, avec sa source).</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ 2 -->
+<section class="page">
+  <h2><span class="num">2</span>Où Afifa est branchée</h2>
+  <p>Afifa est un petit service web en Python. Elle parle à trois choses, toutes sur la même machine :
+    le <b>modèle de langue</b> (Ollama), la <b>plateforme de données</b> d'Aziz, et la <b>base</b> de la plateforme
+    en lecture seule. Le front (la carte) l'appellera plus tard.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 360" role="img" aria-label="Schéma des branchements d'Afifa">
+      <defs>
+        <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#555b63"/>
+        </marker>
+      </defs>
+      <rect class="bx o" x="4" y="4" width="672" height="352" rx="10"/>
+      <text class="t3" x="18" y="26">UNE SEULE MACHINE · RIEN NE SORT</text>
+
+      <rect class="bx g" x="240" y="40" width="200" height="46" rx="8"/>
+      <text class="t1" x="340" y="60" text-anchor="middle">Navigateur · carte</text>
+      <text class="t2" x="340" y="77" text-anchor="middle">front, à venir</text>
+
+      <line class="ar" x1="340" y1="86" x2="340" y2="128" marker-end="url(#fl)"/>
+      <text class="tm" x="350" y="112">POST /carte/chatbot</text>
+
+      <rect class="bx c" x="190" y="130" width="300" height="64" rx="8"/>
+      <text class="t1" x="340" y="157" text-anchor="middle">Afifa</text>
+      <text class="t2" x="340" y="177" text-anchor="middle">service FastAPI · 127.0.0.1:8810</text>
+
+      <line class="ar" x1="262" y1="194" x2="118" y2="260" marker-end="url(#fl)"/>
+      <text class="lab" x="182" y="216" text-anchor="end">choisir les outils,</text>
+      <text class="lab" x="170" y="230" text-anchor="end">rédiger</text>
+      <line class="ar" x1="340" y1="194" x2="340" y2="260" marker-end="url(#fl)"/>
+      <text class="lab" x="348" y="232">chiffres (JSON)</text>
+      <line class="ar" x1="418" y1="194" x2="562" y2="260" marker-end="url(#fl)"/>
+      <text class="lab" x="500" y="216">lecture seule</text>
+      <text class="lab" x="512" y="230">(rôle afifa_ro)</text>
+
+      <rect class="bx l" x="20" y="262" width="195" height="78" rx="8"/>
+      <text class="t1" x="117" y="284" text-anchor="middle">Ollama · :11434</text>
+      <text class="t2" x="117" y="303" text-anchor="middle">qwen3:14b (principal)</text>
+      <text class="t2" x="117" y="320" text-anchor="middle">qwen3:4b (secours)</text>
+
+      <rect class="bx d" x="243" y="262" width="195" height="78" rx="8"/>
+      <text class="t1" x="340" y="284" text-anchor="middle">Plateforme · :8800</text>
+      <text class="tm" x="340" y="303" text-anchor="middle">GET /tools/&lt;nom&gt;</text>
+      <text class="t2" x="340" y="320" text-anchor="middle">tous les chiffres</text>
+
+      <rect class="bx d" x="466" y="262" width="195" height="78" rx="8"/>
+      <text class="t1" x="563" y="284" text-anchor="middle">PostgreSQL · :5433</text>
+      <text class="t2" x="563" y="303" text-anchor="middle">base « afi »</text>
+      <text class="t2" x="563" y="320" text-anchor="middle">vocabulaire des activités</text>
+
+      <line class="ar" x1="438" y1="301" x2="464" y2="301" marker-end="url(#fl)"/>
+    </svg>
+    <div class="legend"><span><i class="c"></i>code d'Afifa</span><span><i class="l"></i>modèle de langue</span>
+      <span><i class="d"></i>données de la plateforme</span><span><i class="g"></i>à venir</span></div>
+    <figcaption>La plateforme lit elle-même la base (petite flèche en bas). Afifa ne lit dans la base que le
+      vocabulaire des activités, avec un rôle qui ne voit ni les propriétaires ni les contrats.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Branchement</th><th>Adresse</th><th>Ce qui passe</th><th>Où ça se règle</th></tr>
+    <tr><td>Ollama (modèle local)</td><td class="mono">127.0.0.1:11434</td><td>choix des outils et rédaction</td>
+      <td><code>config/moteurs.yaml</code>, <code>OLLAMA_URL</code></td></tr>
+    <tr><td>Plateforme de données</td><td class="mono">127.0.0.1:8800</td><td><b>tous les chiffres</b>, par <code>GET /tools/&lt;nom&gt;</code></td>
+      <td><code>config/services.yaml</code>, <code>PLATEFORME_URL</code></td></tr>
+    <tr><td>Base PostgreSQL</td><td class="mono">127.0.0.1:5433</td><td>vocabulaire des activités, en lecture seule</td>
+      <td><code>config/services.yaml</code> ; mot de passe dans <code>.env</code>, jamais dans Git</td></tr>
+    <tr><td>Service Afifa</td><td class="mono">127.0.0.1:8810</td><td>ce que le front appellera</td>
+      <td><code>config/services.yaml</code></td></tr>
+  </table>
+
+  <h3>Les outils qu'Afifa a le droit d'appeler (liste fermée)</h3>
+  <table>
+    <tr><th style="width:30%">Outil</th><th>Ce qu'il donne</th></tr>
+    <tr><td class="mono">search_zones</td><td>Les zones qui correspondent (gouvernorat, activité, surface minimale, lieu proche…) : lots libres, prix, plus grand lot, distance, activité interdite ou non.</td></tr>
+    <tr><td class="mono">zone_details</td><td>Les chiffres d'une zone, ses lots libres (sans propriétaire), ses équipements, les services proches (OpenStreetMap), les indicateurs de l'INS.</td></tr>
+    <tr><td class="mono">zone_rules</td><td>Les interdictions et délais du cahier de la zone, avec l'article, la page, et s'ils ont été vérifiés.</td></tr>
+    <tr><td class="mono">exchange_rate</td><td>Le cours moyen de la BCT du dernier jour, et une conversion indicative.</td></tr>
+    <tr><td class="mono">orienter_vers_afi</td><td>Outil interne : le code ajoute le contact officiel de l'AFI, avec sa source.</td></tr>
+    <tr><td class="mono">poser_question_a_choix</td><td>Outil interne : des boutons de choix pour le visiteur.</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ 3 -->
+<section class="page">
+  <h2><span class="num">3</span>Le parcours d'une question</h2>
+  <p>Dès qu'un message arrive, Afifa fixe une <b>échéance unique</b> pour tout le tour : choix des outils, appels,
+    rédaction et nouvel essai doivent tenir dedans. Le modèle n'intervient qu'à deux étapes (en violet) ; tout le reste
+    est du code qui contrôle.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 540" role="img" aria-label="Les étapes du traitement d'une question">
+      <defs>
+        <marker id="fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#555b63"/>
+        </marker>
+        <marker id="fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#a86200"/>
+        </marker>
+        <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c62828"/>
+        </marker>
+        <marker id="fg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#00751a"/>
+        </marker>
+      </defs>
+
+      <!-- colonne principale -->
+      <rect class="bx c" x="20" y="10" width="330" height="44" rx="8"/>
+      <text class="t1" x="34" y="29">1 · Contrat d'entrée</text>
+      <text class="t2" x="34" y="46">message ≤ 500 caractères, historique ≤ 20</text>
+
+      <rect class="bx c" x="20" y="72" width="330" height="44" rx="8"/>
+      <text class="t1" x="34" y="91">2 · Langue</text>
+      <text class="t2" x="34" y="108">langue et écriture (arabe, arabizi, latine)</text>
+
+      <rect class="bx c" x="20" y="134" width="330" height="44" rx="8"/>
+      <text class="t1" x="34" y="153">3 · Conversation</text>
+      <text class="t2" x="34" y="170">consigne + historique + message</text>
+
+      <rect class="bx l" x="20" y="196" width="330" height="44" rx="8"/>
+      <text class="t1" x="34" y="215">4 · Agent à outils (3 tours au plus)</text>
+      <text class="t2" x="34" y="232">garde des arguments, appels, faits étiquetés</text>
+
+      <rect class="bx l" x="20" y="258" width="330" height="44" rx="8"/>
+      <text class="t1" x="34" y="277">5 · Rédaction</text>
+      <text class="t2" x="34" y="294">texte à trous : « {Z1} : {F1} DT/m² »</text>
+
+      <rect class="bx c" x="20" y="320" width="330" height="44" rx="8"/>
+      <text class="t1" x="34" y="339">6 · Contrôle du texte à trous</text>
+      <text class="t2" x="34" y="356">étiquettes connues, chiffres rattachés à leur zone</text>
+
+      <rect class="bx c" x="20" y="382" width="330" height="44" rx="8"/>
+      <text class="t1" x="34" y="401">7 · Remplissage + vérificateur</text>
+      <text class="t2" x="34" y="418">le code met les valeurs ; aucun chiffre hors outils</text>
+
+      <rect class="bx c" x="20" y="480" width="330" height="48" rx="8"/>
+      <text class="t1" x="34" y="500">10 · Finalisation</text>
+      <text class="t2" x="34" y="517">contact AFI, notes, sources datées, balises carte</text>
+
+      <line class="ar" x1="185" y1="54" x2="185" y2="70" marker-end="url(#fp)"/>
+      <line class="ar" x1="185" y1="116" x2="185" y2="132" marker-end="url(#fp)"/>
+      <line class="ar" x1="185" y1="178" x2="185" y2="194" marker-end="url(#fp)"/>
+      <line class="ar" x1="185" y1="240" x2="185" y2="256" marker-end="url(#fp)"/>
+      <line class="ar" x1="185" y1="302" x2="185" y2="318" marker-end="url(#fp)"/>
+      <line class="ar" x1="185" y1="364" x2="185" y2="380" marker-end="url(#fp)"/>
+      <line class="ar g" x1="185" y1="426" x2="185" y2="478" marker-end="url(#fg)"/>
+      <text class="lab g" x="194" y="457">accepté</text>
+
+      <!-- outils -->
+      <rect class="bx d" x="410" y="196" width="250" height="44" rx="8"/>
+      <text class="t1" x="424" y="215">Plateforme · GET /tools/&lt;nom&gt;</text>
+      <text class="t2" x="424" y="232">zones, lots, règles, change</text>
+      <line class="ar" x1="352" y1="218" x2="408" y2="218" marker-start="url(#fp)" marker-end="url(#fp)"/>
+
+      <!-- nouvel essai et repli -->
+      <rect class="bx w" x="410" y="382" width="250" height="44" rx="8"/>
+      <text class="t1" x="424" y="401">8 · Nouvel essai (un seul)</text>
+      <text class="t2" x="424" y="418">avec les raisons du refus</text>
+      <line class="ar w" x1="350" y1="404" x2="408" y2="404" marker-end="url(#fw)"/>
+      <text class="lab w" x="379" y="396" text-anchor="middle">refusé</text>
+
+      <path class="ar w" d="M535,382 L535,342 L352,342" marker-end="url(#fw)"/>
+      <text class="lab w" x="545" y="366">nouveau texte</text>
+
+      <rect class="bx b" x="410" y="480" width="250" height="48" rx="8"/>
+      <text class="t1" x="424" y="500">9 · Réponse sans IA</text>
+      <text class="t2" x="424" y="517">écrite par le code, avec les mêmes faits</text>
+      <line class="ar b" x1="535" y1="426" x2="535" y2="478" marker-end="url(#fb)"/>
+      <text class="lab b" x="545" y="457">refusé encore</text>
+      <line class="ar" x1="410" y1="504" x2="352" y2="504" marker-end="url(#fp)"/>
+    </svg>
+    <div class="legend"><span><i class="c"></i>code (contrôle)</span><span><i class="l"></i>le modèle travaille</span>
+      <span><i class="d"></i>plateforme</span><span><i class="w"></i>nouvel essai</span></div>
+    <figcaption>Si le modèle est coupé ou trop lent à l'étape 4, un plan par règles lit les critères par mots-clés,
+      appelle les mêmes outils, et passe directement à l'étape 9. Afifa ne renvoie jamais d'erreur brute.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:26%">Étape</th><th>Ce qui se passe, simplement</th></tr>
+    <tr><td>1 · Contrat d'entrée</td><td>Le message est refusé s'il dépasse 500 caractères, si l'historique dépasse 20 messages, ou s'il contient un faux message « système » (tentative de manipulation).</td></tr>
+    <tr><td>2 · Langue</td><td>Afifa devine la langue et l'écriture pour répondre de la même façon.</td></tr>
+    <tr><td>3 · Conversation</td><td>Elle prépare ce que le modèle lira : ses 10 règles (<code>afifa/consignes/agent_outils.md</code>), l'historique et le message.</td></tr>
+    <tr><td>4 · Agent à outils</td><td>Le modèle choisit quels outils appeler et avec quels critères. Le code retire ce que le visiteur n'a pas dit (section 5), valide les paramètres, appelle la plateforme, et transforme chaque résultat en <b>faits étiquetés</b> (section 4). Si rien ne correspond, il conseille une recherche plus large. Une erreur d'outil est renvoyée au modèle pour qu'il corrige.</td></tr>
+    <tr><td>5 · Rédaction</td><td>Le modèle écrit un <b>texte à trous</b> : il écrit l'étiquette <span class="tag f">{F1}</span>, jamais le chiffre.</td></tr>
+    <tr><td>6 · Contrôle</td><td>Le code refuse une étiquette inconnue, un chiffre écrit en clair qui ne vient pas d'un outil, ou le prix d'une zone écrit sous une autre zone.</td></tr>
+    <tr><td>7 · Vérificateur</td><td>Le code remplace les étiquettes par les valeurs, puis relit tout : chiffres latins, arabes, en lettres, pourcentages, dates. Il refuse aussi toute promesse de prix ou d'attribution.</td></tr>
+    <tr><td>8 · Nouvel essai</td><td>Un seul, avec les raisons du refus.</td></tr>
+    <tr><td>9 · Sans IA</td><td>Si le second texte est encore refusé, le code écrit lui-même une réponse simple avec les mêmes faits.</td></tr>
+    <tr><td>10 · Finalisation</td><td>Le code ajoute le contact de l'AFI quand il le faut, transmet les notes des outils (« prix inconnu », « à vérifier sur l'original »), les sources avec leur date, et les balises que la carte lira : <code>[[ZONE:931011:MENZEL CHEKIR]]</code>, <code>[[LOT:…]]</code>, <code>[[CHOIX:…]]</code>.</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ 4 -->
+<section class="page">
+  <h2><span class="num">4</span>Pourquoi Afifa ne peut pas inventer un chiffre</h2>
+  <p>C'est la règle n° 1 du projet : tout chiffre vient d'un outil. Pour la garantir, on ne laisse jamais le modèle
+    écrire un chiffre. Il manipule des <b>étiquettes</b>, et c'est le code qui met les valeurs. Exemple simplifié avec
+    « terrain 3000 m² à Sfax » :</p>
+
+  <div class="steps">
+    <div class="step data"><div class="dot">1</div><div class="body">
+      <h4>La plateforme répond (extrait du vrai résultat de <code>search_zones</code>)</h4>
+      <pre>zone 931011 « MENZEL CHEKIR », Sfax
+price_m2: 38 · lots_available: 2 · largest_available_m2: 2909
+sources: afi_dump (données du 13/11/2026)
+notes: « lot libre = LOT_ETAPE 1 et LOT_NATURE 1, en attente de confirmation de l'AFI »</pre>
+    </div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">2</div><div class="body">
+      <h4>Le code crée la table des faits, chacun rattaché à sa zone</h4>
+      <pre><span class="tag z">{Z1}</span> = zone MENZEL CHEKIR
+<span class="tag f">{F1}</span> = prix du m² de MENZEL CHEKIR = 38
+<span class="tag f">{F2}</span> = lots libres de MENZEL CHEKIR = 2
+<span class="tag f">{F3}</span> = plus grand lot libre de MENZEL CHEKIR = 2909</pre>
+    </div></div>
+    <div class="down"></div>
+    <div class="step llm"><div class="dot">3</div><div class="body">
+      <h4>Le modèle écrit un texte à trous (il ne voit pas de chiffre à recopier)</h4>
+      <pre>À <span class="tag z">{Z1}</span>, le prix du m² est de <span class="tag f">{F1}</span> DT/m², avec <span class="tag f">{F2}</span> lots libres dont le plus grand fait <span class="tag f">{F3}</span> m².</pre>
+    </div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">4</div><div class="body">
+      <h4>Le code contrôle, remplit et vérifie, puis le visiteur lit</h4>
+      <pre>À [[ZONE:931011:MENZEL CHEKIR]], le prix du m² est de 38 DT/m², avec 2 lots libres dont le plus grand fait 2 909 m².</pre>
+      <p class="small muted" style="margin:6px 0 0">Sur la carte, la balise <code>[[ZONE:…]]</code> deviendra une zone cliquable.</p>
+    </div></div>
+  </div>
+
+  <div class="note warn"><b>Et si le modèle triche ?</b> S'il écrit « <span class="bad">45 DT/m²</span> » en clair, le
+    contrôle le refuse : 45 n'est dans aucun résultat d'outil. S'il écrit le prix de MENZEL CHEKIR dans la phrase d'une
+    autre zone, il est refusé aussi : le fait est rattaché à sa zone. Un chiffre que le visiteur a lui-même écrit
+    (« 3000 m² ») est permis.</div>
+
+  <h2 style="margin-top:22px"><span class="num">5</span>La garde des arguments : ne rien ajouter au visiteur</h2>
+  <p>Un modèle a tendance à « compléter » la demande : ajouter une ville, deviner une activité. Avant chaque appel, le
+    code compare les critères proposés avec ce que le visiteur a vraiment écrit.</p>
+  <table>
+    <tr><th style="width:30%">Le visiteur écrit</th><th style="width:28%">Le modèle propose</th><th>Après la garde</th></tr>
+    <tr><td>Lot de 3000 m² près d'un port</td><td class="mono">governorate: Sfax<br>activity: port</td>
+      <td><code>min_area_m2: 3000</code>, <code>near: port</code>. Sfax est retiré (jamais dit) ; « port » est un lieu, pas une activité.</td></tr>
+    <tr><td>n7eb 9at3a 2000 metre f Bizerte 9rib mel port</td><td class="mono">near: port de Bizerte</td>
+      <td><code>near</code> est ramené au lieu que le visiteur a dit : « port ».</td></tr>
+    <tr><td>Un terrain à Sfax</td><td class="mono">regional_dev: true</td>
+      <td>Retiré : le visiteur n'a pas demandé de zone de développement régional.</td></tr>
+    <tr><td dir="rtl" lang="ar">عندي مشروع مصنع بلاستيك، نحب أرض في بنزرت</td><td class="mono">activity: plastique</td>
+      <td>Gardée : le libellé arabe correspond à la même activité dans le vocabulaire de la plateforme (<code>territory.labels</code>).</td></tr>
+    <tr><td>Une activité absente du vocabulaire</td><td class="mono">activity: …</td>
+      <td>Retirée, et Afifa demande une précision au visiteur au lieu de deviner.</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ 6 -->
+<section class="page">
+  <h2><span class="num">6</span>Les réglages</h2>
+  <p>Tout se règle dans le dossier <code>gca-agents/config/</code>, <b>jamais dans le code</b> : un test échoue si un
+    nom de modèle apparaît dans le code. Changer de modèle, c'est changer une ligne.</p>
+
+  <h3>Le modèle de langue · <code>config/moteurs.yaml</code></h3>
+  <table>
+    <tr><th>Réglage</th><th>Principal</th><th>Secours</th><th>Pourquoi</th></tr>
+    <tr><td>Modèle</td><td class="mono">qwen3:14b</td><td class="mono">qwen3:4b</td><td>Le 14B gagne le banc (section 7). Le secours est à revoir (section 9).</td></tr>
+    <tr><td>Mode « réflexion »</td><td>coupé</td><td>coupé</td><td>Trop lent : p95 de 34,9 s avec, contre 10,1 s sans (8B).</td></tr>
+    <tr><td>Température · top_p · top_k · min_p</td><td>0,7 · 0,8 · 20 · 0</td><td>idem</td><td>Réglages conseillés par Qwen sans réflexion.</td></tr>
+    <tr><td>presence_penalty</td><td>1,5</td><td>1,5</td><td>Évite que le modèle se répète en boucle.</td></tr>
+    <tr><td>Plafond de jetons</td><td>350</td><td>450</td><td>Environ 19 s à 18 jetons/s : une boucle s'arrête avant le délai.</td></tr>
+    <tr><td>Contexte</td><td>8192</td><td>8192</td><td>Consigne, outils, 20 messages et faits.</td></tr>
+    <tr><td>Délai par appel</td><td>20 s</td><td>8 s</td><td>12 s coupait le détail d'une zone avec le 14B.</td></tr>
+    <tr><td>Budget du tour</td><td colspan="2">25 s, secours compris</td><td>La réponse entière doit tenir en 35 s (D-BNF2).</td></tr>
+    <tr><td>Garder en mémoire</td><td colspan="2">30 min, préchargé au démarrage</td><td>Pas de rechargement de plusieurs secondes au premier visiteur.</td></tr>
+  </table>
+
+  <h3>Afifa · <code>config/afifa.yaml</code></h3>
+  <table>
+    <tr><th>Réglage</th><th>Valeur</th><th>Pourquoi</th></tr>
+    <tr><td>Longueur d'un message</td><td>500 caractères</td><td>Cahier des charges de Dalila</td></tr>
+    <tr><td>Historique</td><td>20 messages</td><td>Contrat de <code>/carte/chatbot</code></td></tr>
+    <tr><td>Tours d'outils</td><td>3 au plus</td><td>Le modèle choisit, mais pas sans fin</td></tr>
+    <tr><td>Zones demandées</td><td>5 par défaut</td><td>Réponse courte (3 zones affichées au plus)</td></tr>
+    <tr><td>Contact de l'AFI</td><td>adresse, téléphone, site</td><td>Avec sa source : fiche n° 26 de la base de connaissances, 23/09/2026</td></tr>
+  </table>
+
+  <h3>Les autres fichiers</h3>
+  <table>
+    <tr><th style="width:34%">Fichier</th><th>Contenu</th></tr>
+    <tr><td><code>config/services.yaml</code></td><td>Adresses de la plateforme, de la base, d'Afifa (8810) et d'Afif (8820).</td></tr>
+    <tr><td><code>config/langues.yaml</code></td><td>Les 8 langues, leurs écritures, le sens d'écriture ; <code>actif</code> coupe une langue sans toucher au code.</td></tr>
+    <tr><td><code>config/score.yaml</code></td><td>Poids du futur score sur 100 : activité permise 30 (éliminatoire), nature du lieu 20, surface 20, accès 15, aides 10, prix 5 ; réorientation sous 50.</td></tr>
+    <tr><td><code>afifa/consignes/agent_outils.md</code></td><td>Les 10 règles lues par le modèle : chiffres par outil, ne rien ajouter, unités, 3 zones, 80 mots…</td></tr>
+    <tr><td><code>.env</code> (hors Git)</td><td>Mots de passe, et adresses qui remplacent la configuration.</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ 7 -->
+<section class="page">
+  <h2><span class="num">7</span>Comment on évalue Afifa</h2>
+  <p>On ne juge pas Afifa « à l'œil ». Un jeu de questions fixes est rejoué contre la vraie Afifa (vrai modèle,
+    vraie plateforme), et un rapport daté est écrit à chaque fois. Les seuils ont été fixés <b>avant</b> la mesure,
+    pour ne pas les ajuster au résultat.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 128" role="img" aria-label="Chaîne de mesure">
+      <defs>
+        <marker id="fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#555b63"/>
+        </marker>
+      </defs>
+      <rect class="bx g" x="10" y="10" width="190" height="108" rx="8"/>
+      <text class="t1" x="105" y="50" text-anchor="middle">Jeu de test</text>
+      <text class="t2" x="105" y="69" text-anchor="middle">30 questions, 8 langues</text>
+      <text class="t2" x="105" y="86" text-anchor="middle">ce qu'on attend de chacune</text>
+
+      <rect class="bx c" x="245" y="10" width="190" height="48" rx="8"/>
+      <text class="t1" x="340" y="30" text-anchor="middle">mesurer.py</text>
+      <text class="t2" x="340" y="47" text-anchor="middle">rejoue contre la vraie Afifa</text>
+      <rect class="bx c" x="245" y="70" width="190" height="48" rx="8"/>
+      <text class="t1" x="340" y="90" text-anchor="middle">banc_llm.py</text>
+      <text class="t2" x="340" y="107" text-anchor="middle">compare plusieurs modèles</text>
+
+      <rect class="bx d" x="480" y="10" width="190" height="48" rx="8"/>
+      <text class="t1" x="575" y="30" text-anchor="middle">docs/mesures.md</text>
+      <text class="t2" x="575" y="47" text-anchor="middle">date, machine, commit, seuils</text>
+      <rect class="bx d" x="480" y="70" width="190" height="48" rx="8"/>
+      <text class="t1" x="575" y="90" text-anchor="middle">docs/banc_llm.md</text>
+      <text class="t2" x="575" y="107" text-anchor="middle">un tableau par modèle</text>
+
+      <line class="ar" x1="200" y1="34" x2="243" y2="34" marker-end="url(#fm)"/>
+      <line class="ar" x1="200" y1="94" x2="243" y2="94" marker-end="url(#fm)"/>
+      <line class="ar" x1="435" y1="34" x2="478" y2="34" marker-end="url(#fm)"/>
+      <line class="ar" x1="435" y1="94" x2="478" y2="94" marker-end="url(#fm)"/>
+    </svg>
+  </figure>
+
+  <h3>Ce que mesure chaque indicateur</h3>
+  <table>
+    <tr><th style="width:30%">Indicateur</th><th>Ce qu'il dit</th></tr>
+    <tr><td>Questions réussies</td><td>Tous les contrôles de la question passent : bon outil, bons critères, zones attendues, contact, question au visiteur.</td></tr>
+    <tr><td>Exactitude des chiffres</td><td>La réponse finale passe le vérificateur : aucun chiffre inventé. Cible : 100 %.</td></tr>
+    <tr><td>Langue détectée</td><td>La langue lue est bien celle de la question.</td></tr>
+    <tr><td>p50 · p95 · max</td><td>Temps de réponse complet. p95 = 95 % des réponses arrivent en moins de ce temps. Cible : 35 s.</td></tr>
+    <tr><td>Rejets au premier essai</td><td>Le premier texte du modèle a été refusé par le contrôle. Seuil : 10 % au plus.</td></tr>
+    <tr><td>Replis sans IA</td><td>Même après le nouvel essai, c'est le code qui a écrit la réponse. Seuil : 3 % au plus.</td></tr>
+    <tr><td>Faux rejets</td><td>Un refus qui n'aurait pas dû avoir lieu (contrôle trop strict), étiqueté à la main. Seuil : 1 sur 5 au plus.</td></tr>
+    <tr><td>Bon outil · bons critères</td><td>Qualité du premier choix d'outils (banc des modèles).</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">Le banc des modèles (30 questions, 27/11/2026)</h3>
+  <p class="muted">Part des questions réussies de bout en bout, puis temps de réponse p95. Le modèle retenu est en bleu.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 214" role="img" aria-label="Questions réussies par modèle">
+      <line class="grid" x1="170" y1="20" x2="170" y2="190"/>
+      <line class="grid" x1="280" y1="20" x2="280" y2="190"/>
+      <line class="grid" x1="390" y1="20" x2="390" y2="190"/>
+      <line class="grid" x1="500" y1="20" x2="500" y2="190"/>
+      <line class="grid" x1="610" y1="20" x2="610" y2="190"/>
+      <text class="axis" x="170" y="206" text-anchor="middle">0 %</text>
+      <text class="axis" x="280" y="206" text-anchor="middle">25 %</text>
+      <text class="axis" x="390" y="206" text-anchor="middle">50 %</text>
+      <text class="axis" x="500" y="206" text-anchor="middle">75 %</text>
+      <text class="axis" x="610" y="206" text-anchor="middle">100 %</text>
+      <text class="t3" x="0" y="12">QUESTIONS RÉUSSIES DE BOUT EN BOUT</text>
+
+      <text class="cat" x="160" y="40" text-anchor="end">qwen3:8b</text>
+      <rect class="bar" x="170" y="25" width="382.8" height="22" rx="3"/>
+      <text class="val" x="558" y="41">87 %</text>
+
+      <text class="cat" x="160" y="74" text-anchor="end">qwen3:8b + réflexion</text>
+      <rect class="bar" x="170" y="59" width="352" height="22" rx="3"/>
+      <text class="val" x="528" y="75">80 %</text>
+
+      <text class="cat hi" x="160" y="108" text-anchor="end">qwen3:14b (retenu)</text>
+      <rect class="bar hi" x="170" y="93" width="426.8" height="22" rx="3"/>
+      <text class="val" x="602" y="109">97 %</text>
+
+      <text class="cat" x="160" y="142" text-anchor="end">qwen3:4b</text>
+      <rect class="bar" x="170" y="127" width="294.8" height="22" rx="3"/>
+      <text class="val" x="471" y="143">67 %</text>
+
+      <text class="cat" x="160" y="176" text-anchor="end">qwen3:4b-instruct</text>
+      <rect class="bar" x="170" y="161" width="382.8" height="22" rx="3"/>
+      <text class="val" x="558" y="177">87 %</text>
+    </svg>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 680 214" role="img" aria-label="Temps de réponse p95 par modèle">
+      <line class="grid" x1="170" y1="20" x2="170" y2="190"/>
+      <line class="grid" x1="280" y1="20" x2="280" y2="190"/>
+      <line class="grid" x1="390" y1="20" x2="390" y2="190"/>
+      <line class="grid" x1="500" y1="20" x2="500" y2="190"/>
+      <line class="grid" x1="610" y1="20" x2="610" y2="190"/>
+      <text class="axis" x="170" y="206" text-anchor="middle">0 s</text>
+      <text class="axis" x="280" y="206" text-anchor="middle">10 s</text>
+      <text class="axis" x="390" y="206" text-anchor="middle">20 s</text>
+      <text class="axis" x="500" y="206" text-anchor="middle">30 s</text>
+      <text class="axis" x="610" y="206" text-anchor="middle">40 s</text>
+      <text class="t3" x="0" y="12">TEMPS DE RÉPONSE p95</text>
+
+      <text class="cat" x="160" y="40" text-anchor="end">qwen3:8b</text>
+      <rect class="bar" x="170" y="25" width="111.1" height="22" rx="3"/>
+      <text class="val" x="287" y="41">10,1 s</text>
+
+      <text class="cat" x="160" y="74" text-anchor="end">qwen3:8b + réflexion</text>
+      <rect class="bar" x="170" y="59" width="383.9" height="22" rx="3"/>
+      <text class="val" x="482" y="75" text-anchor="end">34,9 s</text>
+
+      <text class="cat hi" x="160" y="108" text-anchor="end">qwen3:14b (retenu)</text>
+      <rect class="bar hi" x="170" y="93" width="169.4" height="22" rx="3"/>
+      <text class="val" x="345" y="109">15,4 s</text>
+
+      <text class="cat" x="160" y="142" text-anchor="end">qwen3:4b</text>
+      <rect class="bar" x="170" y="127" width="91.3" height="22" rx="3"/>
+      <text class="val" x="267" y="143">8,3 s</text>
+
+      <text class="cat" x="160" y="176" text-anchor="end">qwen3:4b-instruct</text>
+      <rect class="bar" x="170" y="161" width="95.7" height="22" rx="3"/>
+      <text class="val" x="272" y="177">8,7 s</text>
+
+      <line class="limit" x1="555" y1="18" x2="555" y2="190"/>
+      <text class="lab b" x="561" y="30">limite 35 s</text>
+    </svg>
+    <figcaption>Le 14B est le plus juste (97 %) et reste loin de la limite de 35 s. Le 4B classique « réfléchit »
+      toujours, dépasse son plafond de jetons, et finit en réponse sans IA : c'est pourquoi il est rapide mais
+      mauvais. La réflexion du 8B n'apporte rien et frôle la limite.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Modèle</th><th class="n">Bon outil</th><th class="n">Bons critères</th><th class="n">Réussies</th><th class="n">p95</th><th class="n">Mémoire</th></tr>
+    <tr><td>qwen3:8b</td><td class="n">100 %</td><td class="n">93 %</td><td class="n">87 %</td><td class="n">10,1 s</td><td class="n">5,2 Go</td></tr>
+    <tr><td>qwen3:8b + réflexion</td><td class="n">83 %</td><td class="n">87 %</td><td class="n">80 %</td><td class="n">34,9 s</td><td class="n">5,2 Go</td></tr>
+    <tr><td><b>qwen3:14b</b></td><td class="n"><b>100 %</b></td><td class="n"><b>100 %</b></td><td class="n"><b>97 %</b></td><td class="n"><b>15,4 s</b></td><td class="n">9,9 Go</td></tr>
+    <tr><td>qwen3:4b</td><td class="n">23 %</td><td class="n">33 %</td><td class="n">67 %</td><td class="n">8,3 s</td><td class="n">2,5 Go</td></tr>
+    <tr><td>qwen3:4b-instruct</td><td class="n">97 %</td><td class="n">97 %</td><td class="n">87 %</td><td class="n">8,7 s</td><td class="n">2,5 Go</td></tr>
+  </table>
+
+  <h3>La mesure finale avec le 14B</h3>
+  <table>
+    <tr><th>Indicateur</th><th class="n">Résultat</th><th class="n">Cible</th><th></th></tr>
+    <tr><td>Questions réussies</td><td class="n">93 % (28/30)</td><td class="n">—</td><td></td></tr>
+    <tr><td>Exactitude des chiffres</td><td class="n">100 % (30/30)</td><td class="n">100 %</td><td class="ok">✓ tenu</td></tr>
+    <tr><td>Langue détectée</td><td class="n">87 % (26/30)</td><td class="n">—</td><td class="muted">algérien et libyen lus comme du tunisien</td></tr>
+    <tr><td>Temps p50 · p95 · max</td><td class="n">7,6 · 15,2 · 25,0 s</td><td class="n">≤ 35 s</td><td class="ok">✓ tenu</td></tr>
+    <tr><td>Rejets au premier essai</td><td class="n">3 % (1/30)</td><td class="n">≤ 10 %</td><td class="ok">✓ tenu</td></tr>
+    <tr><td>Replis sans IA</td><td class="n">3,3 % (1/30)</td><td class="n">≤ 3 %</td><td class="ko">✗ à une question près</td></tr>
+    <tr><td>Faux rejets</td><td class="n">0 sur 1</td><td class="n">≤ 1 sur 5</td><td class="ok">✓ tenu</td></tr>
+  </table>
+  <p class="small muted">Tests automatiques : 343 tests sans modèle ni plateforme, lancés sur Windows à chaque
+    modification, et 18 tests sur le vrai modèle et la vraie plateforme, lancés sur le Mac. Tous passent.</p>
+</section>
+
+<!-- ================================================================ 8 -->
+<section class="page">
+  <h2><span class="num">8</span>La plateforme de données (dépôt d'Aziz)</h2>
+  <p>La plateforme collecte les données de l'AFI et des sites officiels, les contrôle, les range dans une base, et les
+    sert par une petite API. Pour nous, elle est en <b>lecture seule</b> : un changement se propose à Aziz.
+    Les données sont gardées dans leur langue d'origine ; c'est l'agent qui répond dans la langue du visiteur.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 352" role="img" aria-label="Chaîne de données de la plateforme">
+      <defs>
+        <marker id="fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#555b63"/>
+        </marker>
+      </defs>
+      <text class="t3" x="10" y="16">SOURCES</text>
+      <text class="t3" x="190" y="16">CHARGEMENT</text>
+      <text class="t3" x="352" y="16">BASE « AFI »</text>
+      <text class="t3" x="527" y="16">API · :8800</text>
+
+      <!-- sources -->
+      <rect class="bx g" x="10" y="28" width="150" height="52" rx="8"/>
+      <text class="t1" x="20" y="49">Export de l'AFI</text>
+      <text class="t2" x="20" y="67">afi.sql, 23 cahiers, xlsx</text>
+      <rect class="bx g" x="10" y="90" width="150" height="52" rx="8"/>
+      <text class="t1" x="20" y="111">Sites officiels</text>
+      <text class="t2" x="20" y="129">AFI, APII, APIA, TIA…</text>
+      <rect class="bx g" x="10" y="152" width="150" height="52" rx="8"/>
+      <text class="t1" x="20" y="173">Veille</text>
+      <text class="t2" x="20" y="191">JORT, TUNEPS, ONMP</text>
+      <rect class="bx g" x="10" y="214" width="150" height="52" rx="8"/>
+      <text class="t1" x="20" y="235">Données ouvertes</text>
+      <text class="t2" x="20" y="253">BCT, INS, OpenStreetMap</text>
+      <rect class="bx g" x="10" y="276" width="150" height="52" rx="8"/>
+      <text class="t1" x="20" y="297">Événements</text>
+      <text class="t2" x="20" y="315">lot vendu, marché</text>
+
+      <!-- chargement -->
+      <rect class="bx o" x="185" y="28" width="142" height="300" rx="8"/>
+      <rect class="bx d" x="197" y="44" width="118" height="40" rx="6"/>
+      <text class="t1" x="256" y="61" text-anchor="middle">fetch</text>
+      <text class="t2" x="256" y="76" text-anchor="middle">récupérer</text>
+      <rect class="bx d" x="197" y="104" width="118" height="40" rx="6"/>
+      <text class="t1" x="256" y="121" text-anchor="middle">parse</text>
+      <text class="t2" x="256" y="136" text-anchor="middle">lire, nettoyer</text>
+      <rect class="bx d" x="197" y="164" width="118" height="40" rx="6"/>
+      <text class="t1" x="256" y="181" text-anchor="middle">load</text>
+      <text class="t2" x="256" y="196" text-anchor="middle">ranger en base</text>
+      <line class="ar" x1="256" y1="84" x2="256" y2="102" marker-end="url(#fd)"/>
+      <line class="ar" x1="256" y1="144" x2="256" y2="162" marker-end="url(#fd)"/>
+      <text class="t2" x="256" y="236" text-anchor="middle">planifié par</text>
+      <text class="t2" x="256" y="252" text-anchor="middle">APScheduler (Docker)</text>
+      <text class="t2" x="256" y="284" text-anchor="middle">46 contrôles</text>
+      <text class="t2" x="256" y="300" text-anchor="middle">de données</text>
+
+      <line class="ar" x1="160" y1="54" x2="183" y2="54" marker-end="url(#fd)"/>
+      <line class="ar" x1="160" y1="116" x2="183" y2="116" marker-end="url(#fd)"/>
+      <line class="ar" x1="160" y1="178" x2="183" y2="178" marker-end="url(#fd)"/>
+      <line class="ar" x1="160" y1="240" x2="183" y2="240" marker-end="url(#fd)"/>
+      <line class="ar" x1="160" y1="302" x2="183" y2="302" marker-end="url(#fd)"/>
+
+      <!-- base -->
+      <rect class="bx d" x="352" y="28" width="150" height="52" rx="8"/>
+      <text class="t1" x="362" y="49">territory</text>
+      <text class="t2" x="362" y="67">zones, lots, activités</text>
+      <rect class="bx d" x="352" y="90" width="150" height="52" rx="8"/>
+      <text class="t1" x="362" y="111">legal</text>
+      <text class="t2" x="362" y="129">règles, conflits</text>
+      <rect class="bx d" x="352" y="152" width="150" height="52" rx="8"/>
+      <text class="t1" x="362" y="173">knowledge</text>
+      <text class="t2" x="362" y="191">textes découpés, vecteurs</text>
+      <rect class="bx d" x="352" y="214" width="150" height="52" rx="8"/>
+      <text class="t1" x="362" y="235">procurement</text>
+      <text class="t2" x="362" y="253">marchés (pour Afif)</text>
+      <rect class="bx d" x="352" y="276" width="150" height="52" rx="8"/>
+      <text class="t1" x="362" y="297">meta</text>
+      <text class="t2" x="362" y="315">fraîcheur, contrôles</text>
+      <line class="ar" x1="327" y1="178" x2="350" y2="178" marker-end="url(#fd)"/>
+
+      <!-- api -->
+      <rect class="bx c" x="527" y="28" width="143" height="52" rx="8"/>
+      <text class="tm" x="537" y="49" style="font-weight:600;fill:#191919">/tools/&lt;nom&gt;</text>
+      <text class="t2" x="537" y="67">tous les chiffres</text>
+      <rect class="bx g" x="527" y="90" width="143" height="52" rx="8"/>
+      <text class="tm" x="537" y="111" style="font-weight:600;fill:#191919">/search</text>
+      <text class="t2" x="537" y="129">passages cités</text>
+      <rect class="bx g" x="527" y="152" width="143" height="52" rx="8"/>
+      <text class="tm" x="537" y="173" style="font-weight:600;fill:#191919">/freshness</text>
+      <text class="t2" x="537" y="191">date de chaque source</text>
+      <rect class="bx g" x="527" y="214" width="143" height="52" rx="8"/>
+      <text class="tm" x="537" y="235" style="font-weight:600;fill:#191919">/checks</text>
+      <text class="t2" x="537" y="253">état des contrôles</text>
+      <rect class="bx g" x="527" y="276" width="143" height="52" rx="8"/>
+      <text class="tm" x="537" y="297" style="font-weight:600;fill:#191919">/events</text>
+      <text class="t2" x="537" y="315">lot vendu, marché</text>
+      <line class="ar" x1="502" y1="178" x2="525" y2="178" marker-end="url(#fd)"/>
+
+      <text class="lab" x="670" y="346" text-anchor="end">en bleu : utilisé par Afifa</text>
+    </svg>
+    <figcaption>Chaque source suit les mêmes trois temps : récupérer, lire, ranger. Le planificateur relance les sources
+      en ligne à leur rythme ; les contrôles signalent une donnée incohérente. <code>/search</code> servira à Afifa
+      pour la recherche par le sens (B16, B17).</figcaption>
+  </figure>
+
+  <h3>Les sources et leur rythme</h3>
+  <table>
+    <tr><th style="width:22%">Famille</th><th>Sources</th><th style="width:26%">Mise à jour</th></tr>
+    <tr><td>Fixes</td><td>Base de l'AFI (<code>afi_dump</code>), cahiers des zones (OCR), textes de loi résumés, vocabulaire, plan annuel, suivi des marchés, découpage des textes</td><td>à la demande (<code>run-static</code>, environ 30 s)</td></tr>
+    <tr><td>AFI</td><td>Site de l'AFI ; carte publique de l'AFI</td><td>chaque jour à 5 h ; toutes les 6 h</td></tr>
+    <tr><td>Aides et démarches</td><td>APII, TIA, APIA ; SICAD ; archive des formalités</td><td>chaque lundi ; dimanche ; mensuel</td></tr>
+    <tr><td>Veille</td><td>Annonces d'aides et de procédures, JORT, TUNEPS ; ONMP ; nouveaux PDF déposés</td><td>chaque jour ; jours ouvrés ; chaque jour</td></tr>
+    <tr><td>Données ouvertes</td><td>Cours de la BCT ; services proches (OpenStreetMap) ; indicateurs de l'INS</td><td>jours ouvrés à 9 h ; mensuel ; mensuel</td></tr>
+    <tr><td>Événements</td><td>Un lot est vendu ; un marché change d'étape</td><td>dès qu'ils arrivent (<code>POST /events</code>)</td></tr>
+  </table>
+
+  <h3>Ce qu'un outil renvoie, et ce qu'Afifa en fait</h3>
+  <div class="cols">
+    <div class="card">
+      <pre class="mono small" style="margin:0;white-space:pre;overflow:hidden">{
+  "tool": "search_zones",
+  "data": { "zones": [ {
+      "name_fr": "MENZEL CHEKIR",
+      "price_m2": 38,
+      "lots_available": 2,
+      "largest_available_m2": 2909
+  } ] },
+  "sources": [ {
+      "source_id": "afi_dump",
+      "data_as_of": "2026-11-13",
+      "state": "ok"
+  } ],
+  "notes": [ "price_m2 null = no price
+    in AFI's data: say you don't
+    know, never estimate" ]
+}</pre>
+    </div>
+    <div class="card">
+      <ul>
+        <li><b>data</b> → la table des faits étiquetés (section 4).</li>
+        <li><b>sources</b> → affichées sous la réponse, avec leur date.</li>
+        <li><b>notes</b> → transmises au visiteur (« prix inconnu », « à vérifier sur l'original »).</li>
+        <li>Les propriétaires et les contrats ne sont <b>jamais</b> visibles : le rôle d'Afifa ne peut pas les lire.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note warn"><b>Limites connues des données, à dire et non à cacher.</b> 23 zones sur 185 seulement ont un
+    cahier de zone ; jusqu'à 75 zones n'ont pas de prix ; 37 n'ont pas de coordonnées ; les règles des zones viennent
+    de l'OCR et ne sont vérifiées que pour 10 zones de démonstration ; la règle « lot libre » attend la confirmation
+    de l'AFI (question prévue samedi à 14 h).</div>
+</section>
+
+<!-- ================================================================ 9 -->
+<section class="page">
+  <h2><span class="num">9</span>Ce qui reste ouvert</h2>
+  <table>
+    <tr><th style="width:28%">Point</th><th>État</th><th style="width:20%">Décision</th></tr>
+    <tr><td>Modèle de secours</td><td>Le 4B classique réfléchit toujours et ne sert à rien. Proposition : <code>qwen3:4b-instruct</code> (87 % réussies, p95 8,7 s).</td><td>à valider</td></tr>
+    <tr><td>Replis sans IA (3,3 %)</td><td>Au second essai, le modèle renvoie parfois le même texte. Proposition : lui demander de réécrire autrement.</td><td>à valider</td></tr>
+    <tr><td>Prix en euros d'une zone nommée</td><td>Le modèle met le nom de la zone à la place du gouvernorat, puis pose une question au lieu de convertir. Proposition : une règle de garde de plus.</td><td>à valider</td></tr>
+    <tr><td>Unités oubliées</td><td>« prix du m² de 100 » sans « DT/m² » : faire ajouter l'unité par le code.</td><td>à faire</td></tr>
+    <tr><td>Langues dz et ly</td><td>Lues comme du tunisien (87 % de langues justes).</td><td>étape B10</td></tr>
+    <tr><td>Banc du 14B</td><td>À refaire avec ses réglages actuels (20 s, 350 jetons).</td><td>à faire</td></tr>
+  </table>
+
+  <h3>Les prochaines étapes</h3>
+  <table>
+    <tr><th class="n" style="width:8%">#</th><th style="width:22%">Étape</th><th>Contenu</th></tr>
+    <tr><td class="n">3</td><td>B13 + B15</td><td>Score de compatibilité et aides (APII, APIA, TIA)</td></tr>
+    <tr><td class="n">4</td><td>B14</td><td>Services de l'AFI (point d'arrêt et validation)</td></tr>
+    <tr><td class="n">5</td><td>B10 + B11</td><td>Les 8 langues, mêmes zones et mêmes chiffres d'une langue à l'autre</td></tr>
+    <tr><td class="n">6</td><td>B16 + B17</td><td>Ontologie et recherche par le sens dans les textes</td></tr>
+    <tr><td class="n">7</td><td>B19</td><td>Apprentissage à partir des conversations anonymisées (point d'arrêt)</td></tr>
+  </table>
+
+  <h3>Petit lexique</h3>
+  <table>
+    <tr><th style="width:24%">Mot</th><th>Sens</th></tr>
+    <tr><td>Modèle de langue (LLM)</td><td>Le programme qui comprend et écrit du texte. Ici Qwen3, qui tourne sur le Mac grâce à Ollama.</td></tr>
+    <tr><td>Outil</td><td>Une fonction de la plateforme qui renvoie des données exactes (zones, prix, règles).</td></tr>
+    <tr><td>Fait étiqueté</td><td>Un chiffre d'un outil, rangé par le code sous une étiquette <span class="tag f">{F1}</span> et rattaché à sa zone <span class="tag z">{Z1}</span>.</td></tr>
+    <tr><td>Texte à trous (gabarit)</td><td>Ce que le modèle écrit : du texte avec des étiquettes à la place des chiffres.</td></tr>
+    <tr><td>Vérificateur</td><td>Le code qui relit la réponse et refuse tout chiffre absent des résultats d'outils.</td></tr>
+    <tr><td>Garde des arguments</td><td>Le code qui retire les critères que le visiteur n'a pas dits.</td></tr>
+    <tr><td>Repli sans IA</td><td>Une réponse écrite par le code quand le modèle échoue ; plus simple, mais toujours juste.</td></tr>
+    <tr><td>p50, p95</td><td>La moitié des réponses (p50), ou 95 % d'entre elles (p95), arrivent en moins de ce temps.</td></tr>
+    <tr><td>Jeton</td><td>Un petit morceau de mot ; la vitesse du modèle se compte en jetons par seconde.</td></tr>
+    <tr><td>Réflexion</td><td>Un mode où le modèle « pense à voix basse » avant de répondre : parfois plus juste, toujours plus lent.</td></tr>
+  </table>
+  <p class="small muted">Pour aller plus loin : <code>docs/architecture.md</code>, <code>docs/decisions.md</code>,
+    <code>docs/exigences.md</code> (la matrice que le jury cochera), <code>docs/mesures.md</code>,
+    <code>docs/banc_llm.md</code>, <code>docs/a_faire.md</code>.</p>
+</section>
+
+</main>
+</body>
+</html>

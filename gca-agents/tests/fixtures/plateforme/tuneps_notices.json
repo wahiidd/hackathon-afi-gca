@@ -1,0 +1,68 @@
+{
+ "chemin": "/tools/tuneps_notices",
+ "params": {
+  "limit": "2"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "tuneps_notices",
+  "data": [
+   {
+    "kind": "bid",
+    "ref": "20261100007",
+    "mod_seq": "00",
+    "tuneps_id": 139007,
+    "title_fr": "Acquisition de meubles de bureau au titre de l'année 2026 (2ème fois)",
+    "title_ar": "والمتعلق باقتناء أثاث المكاتب بعنوان 2026 (للمرة الثانية)",
+    "buyer": "Agence Foncière Industrielle",
+    "department": "Direction centrale des affaires communes",
+    "published_at": "2026-11-02T08:26:39+00:00",
+    "receipt_start": "2026-11-02T13:00:00+00:00",
+    "receipt_end": "2026-12-02T08:00:00+00:00",
+    "opening_at": "2026-12-02T08:30:00+00:00",
+    "procedure_type": "Appel d'offres ouvert",
+    "business_kind": "Matériel de bureau",
+    "execution_place": "TUNIS",
+    "financing": "fonds propres",
+    "eval_method": "Moins disant",
+    "bid_validity_days": 120,
+    "international": false,
+    "fetched_at": "2026-11-26T22:32:57.240260+00:00"
+   },
+   {
+    "kind": "bid",
+    "ref": "20261002608",
+    "mod_seq": "00",
+    "tuneps_id": 138610,
+    "title_fr": "Acquisition de moyens de transport pour le compte de l'Agence Foncière Industrielle (4ème fois)\n",
+    "title_ar": "اقتناء وسائل نقل لفائدة الوكالة العقارية الصناعية (للمرة الرابعة).",
+    "buyer": "Agence Foncière Industrielle",
+    "department": "Direction des affaires administratives",
+    "published_at": "2026-10-26T17:03:54+00:00",
+    "receipt_start": "2026-10-29T07:00:00+00:00",
+    "receipt_end": "2026-12-01T08:00:00+00:00",
+    "opening_at": "2026-12-01T08:30:00+00:00",
+    "procedure_type": "Appel d'offres ouvert",
+    "business_kind": "Fournitures des biens",
+    "execution_place": "TUNIS",
+    "financing": "fonds propres",
+    "eval_method": "Moins disant",
+    "bid_validity_days": 120,
+    "international": false,
+    "fetched_at": "2026-11-26T22:32:57.240260+00:00"
+   }
+  ],
+  "sources": [
+   {
+    "source_id": "tuneps_notices",
+    "last_success": "2026-11-27T06:45:12.910059+00:00",
+    "data_as_of": "2026-11-27T06:45:12.910059+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "Public notices only, not the internal tracker; results are limited and may be stale.",
+   "The anonymous TUNEPS portal API is undocumented and may change."
+  ]
+ }
+}
