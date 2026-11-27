@@ -3,8 +3,9 @@
 Il répond comme l'API /api/chat d'Ollama, selon un scénario écrit dans le test, et garde chaque requête reçue.
 Aucun vrai modèle, aucun réseau : les tests tournent aussi sur un PC sans Ollama.
 
-    faux = OllamaFactice({"qwen3:8b": [panne()], "qwen3:4b": [texte("Bonjour")]})
-    passerelle = Passerelle(transport=faux.transport())
+    moteurs = charger_config().moteurs
+    faux = OllamaFactice({moteurs.llm.principal.modele: [panne()], moteurs.llm.secours.modele: [texte("Bonjour")]})
+    passerelle = Passerelle(moteurs, transport=faux.transport())
 
 Chaque modèle reçoit ses réponses dans l'ordre ; la dernière se répète si le scénario est épuisé.
 """
