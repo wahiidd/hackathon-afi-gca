@@ -53,3 +53,8 @@
 | 27/11/2026 | B05 | Afif répond en tunisien avec le gabarit français (module langue en B10, réponse trilingue en B38) | A-BF01 |
 | 27/11/2026 | B05 | La citation de l'art. 50 n'a pas de lien (`url`) : la plateforme n'en donne pas pour `legal_seed`. B34 devra l'exiger (`exiger_citation_juridique=True`) quand la plateforme l'aura (Q15) | A-BF02 |
 | 27/11/2026 | B05 | `pytest -m plateforme` : `jort_watch` rend aujourd'hui une liste sans les champs enregistrés (fixture du 26/11) ; réenregistrer les fixtures après vérification de la source JORT | A-ANX1, D-BNF1 |
+| 28/11/2026 | B34 | Plateforme (Aziz) : remplir `legal.texts.legal_version` et `in_force_from` et donner un vrai lien (JORT ou portail) aux passages du décret 2014-1039 ; aujourd'hui `url` vaut « JORT; summary source: … », donc toute question juridique est bloquée (Q15, Q58) | A-BF02, A-BF17 |
+| 28/11/2026 | B34 | B05 tire encore la version de l'art. 50 du titre du décret (« modifié par le décret n° 2018-416 ») ; l'aligner sur `legal_version` (Q58) quand la plateforme l'aura, puis exiger la citation complète | A-BF02 |
+| 28/11/2026 | B34 | `afif/juridique/contacts.yaml` : l'AFI doit donner le service et l'adresse interne de l'administrateur juridique (rôles seulement aujourd'hui) | A-BF02, A-ANX1 |
+| 28/11/2026 | B34 | Faire relire les mots arabes et tunisiens de `afif/juridique/questions.py` et les textes arabes de `afif/juridique/reponses.py` | A-BF01 |
+| 28/11/2026 | B34 | `/search?agent=afif` rend les articles 101 à 104 pour une question hors sujet (« défense nationale ») : Afif les présente comme « références les plus proches, pertinence non garantie » ; un seuil de pertinence côté plateforme aiderait | A-BF02 |

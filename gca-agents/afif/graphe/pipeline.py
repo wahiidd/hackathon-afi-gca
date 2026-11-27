@@ -23,13 +23,15 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
 from afif.garde import action_reservee, refus
 from afif.graphe import redaction
 from afif.graphe.regles import lire_seuil
+from afif.juridique import questions as juridique_questions
+from afif.juridique import reponses as juridique
 from commun.config import Config, charger_config
 from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
@@ -89,9 +91,10 @@ class Tour:
 
 class Afif:
     def __init__(self, config: Config, passerelle: Passerelle, plateforme: ClientPlateforme,
-                 horloge: Callable[[], float] = time.monotonic):
+                 horloge: Callable[[], float] = time.monotonic, aujourdhui: Callable[[], date] = date.today):
         self.config, self.passerelle, self.plateforme = config, passerelle, plateforme
         self._horloge = horloge
+        self.aujourdhui = aujourdhui                  # date du jour, remplaçable dans les tests (B34, B35, B37)
         self.outils = [schema_outil(n) for n in OUTILS_AFIF]
 
     @classmethod
@@ -118,6 +121,10 @@ class Afif:
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
+            if juridique_questions.est_question_delai_evaluation(requete.message):    # B34 : conflit des 15 jours
+                return juridique.repondre_delai_evaluation(self, tour, debut)
+            if juridique_questions.est_question_juridique(requete.message):          # B34 : A-BF02, A-BF03
+                return juridique.repondre_question_juridique(self, tour, debut)
             return self._chemin_llm(tour, debut)                          # 4. LLM
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")

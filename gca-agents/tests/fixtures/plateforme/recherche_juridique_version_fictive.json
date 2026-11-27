@@ -1,0 +1,60 @@
+{
+ "note": "FICTIF (B34) : copie de recherche_juridique_art72 dont le 1er passage reçoit une version, une date d'effet et un lien inventés, pour tester une réponse juridique complète. La plateforme n'a pas encore de legal_version (Q15). Ne pas réenregistrer : absent de cas.yaml.",
+ "chemin": "/search",
+ "params": {
+  "q": "Que prévoit l'article 72 ? (cas fictif : version connue)",
+  "agent": "afif",
+  "limit": "6"
+ },
+ "statut": 200,
+ "reponse": [
+  {
+   "id": 2061,
+   "doc_kind": "legal_rule",
+   "doc_ref": "deadline-art72-opinion",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Délai de procédure (marchés publics) : Avis de la commission de contrôle ≤ 20 jours\ndays: 20; unit: calendar; event: complete_file_received; direction: after\nSource : Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 72 (règle deadline-art72-opinion) — non vérifié sur le PDF\nChiffres exacts : outil tender_deadlines (ne pas recopier les chiffres de ce passage)",
+   "title": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+   "citation": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 72",
+   "url": "https://jort.example.test/decret-marches-publics",
+   "as_of": "2026-11-27T18:15:11.529755+00:00",
+   "verified": false,
+   "code_zone": null,
+   "page": null,
+   "tool": "tender_deadlines",
+   "groups_matched": 1,
+   "rank": 0.005971266,
+   "concepts": [],
+   "legal_version": "texte consolidé (version fictive pour les tests)",
+   "in_force_from": "2018-05-01",
+   "stored_revision": 1,
+   "stored_from": "2026-11-27",
+   "stored_to": null
+  },
+  {
+   "id": 2060,
+   "doc_kind": "legal_rule",
+   "doc_ref": "deadline-art58-invite",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Délai de procédure (marchés publics) : Convoquer la commission d'ouverture ≥ 3 jours avant\ndays: 3; unit: calendar; event: bid_opening; direction: before\nSource : Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 58 (règle deadline-art58-invite) — non vérifié sur le PDF\nChiffres exacts : outil tender_deadlines (ne pas recopier les chiffres de ce passage)",
+   "title": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+   "citation": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 58",
+   "url": "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-27T18:15:11.529755+00:00",
+   "verified": false,
+   "code_zone": null,
+   "page": null,
+   "tool": "tender_deadlines",
+   "groups_matched": 1,
+   "rank": 0.0019973086,
+   "concepts": [],
+   "legal_version": null,
+   "in_force_from": null,
+   "stored_revision": 1,
+   "stored_from": "2026-11-27",
+   "stored_to": null
+  }
+ ]
+}
