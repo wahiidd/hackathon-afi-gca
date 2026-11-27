@@ -25,7 +25,8 @@ def resolve(cur, kind, query):
     return None if not best else {"key": best[1], "matched": best[2], "lang": best[3]}
 
 
-def score_inputs(activity_query, place_query=None, limit=10):
+def score_inputs(activity_query, place_query=None, limit=10, code_zone=None):
+    """code_zone: score against that AFI zone instead of a free-text place (its row comes first, distance 0)."""
     with connect() as conn, conn.cursor() as cur:
         act = resolve(cur, "activity", activity_query)
         activity = None
@@ -33,7 +34,17 @@ def score_inputs(activity_query, place_query=None, limit=10):
             cur.execute("SELECT * FROM territory.activities WHERE code=%s", (act["key"],))
             activity = dict(cur.fetchone(), matched=act["matched"])
         place = None
-        if place_query:
+        if code_zone:
+            cur.execute("SELECT code_zone, name_fr, name_ar, ST_X(location) lon, ST_Y(location) lat, "
+                        "territory.zone_location_ok(location) AS location_ok "
+                        "FROM territory.zones WHERE code_zone=%s", (str(code_zone),))
+            z = cur.fetchone()
+            if not z:
+                raise LookupError(f"unknown zone: {code_zone}")
+            if not z["location_ok"]:                    # wrong or missing coordinates: no distances from it
+                z["lon"] = z["lat"] = None
+            place = dict(z, is_afi_zone=True, industrial_ok=True)
+        elif place_query:
             p = resolve(cur, "place", place_query)
             if p:
                 cur.execute("SELECT name_fr, name_ar, name_en, kind, governorate, industrial_ok, note, "
@@ -50,7 +61,8 @@ def score_inputs(activity_query, place_query=None, limit=10):
         cur.execute(
             """
             SELECT z.code_zone, z.name_fr, z.name_ar, z.regional_dev, NULLIF(z.price_m2,0) AS price_m2,
-                   CASE WHEN %(lon)s::float IS NULL THEN NULL
+                   territory.zone_location_ok(z.location) AS location_ok,
+                   CASE WHEN %(lon)s::float IS NULL OR NOT territory.zone_location_ok(z.location) THEN NULL
                         ELSE round((ST_Distance(z.location::geography,
                              ST_SetSRID(ST_MakePoint(%(lon)s::float, %(lat)s::float),4326)::geography)/1000)::numeric,1) END AS distance_km,
                    (SELECT count(*) FROM territory.lots l WHERE l.code_zone=z.code_zone) AS lots_total,
@@ -67,9 +79,10 @@ def score_inputs(activity_query, place_query=None, limit=10):
             LEFT JOIN legal.rules b ON b.kind='zone_ban' AND b.scope='zone:'||z.code_zone
                                     AND b.params->>'category' = %(ban)s
             WHERE z.location IS NOT NULL
-            ORDER BY distance_km NULLS LAST, z.regional_dev DESC
+            ORDER BY (z.code_zone = %(zone)s) DESC, distance_km NULLS LAST, z.regional_dev DESC
             LIMIT %(limit)s
-            """, {"lon": lon, "lat": lat, "ban": ban_cat, "limit": limit})
+            """, {"lon": lon, "lat": lat, "ban": ban_cat, "limit": limit,
+                  "zone": str(code_zone) if code_zone else None})
         cands = [dict(r, banned=r["ban_rule"] is not None) for r in cur.fetchall()]
         return {"activity": activity, "place": place, "candidates": cands,
                 "notes": ["lots_available = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, "

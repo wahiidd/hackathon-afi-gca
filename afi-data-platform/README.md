@@ -110,6 +110,8 @@ docker compose up -d --build scheduler
   | Afifa | `zone_details(code_zone)` | Figures, map extent, available plots (no owner), amenities, nearest services, rules in short, land procedure in regional-development zones. |
   | Afifa | `zone_rules(code_zone, activity)` | Bans, fence/build deadlines and urbanism values with article, page, PDF and `verified`; verdict `banned`, `not banned in the zone spec` or `unknown: no zone spec`. |
   | Afifa | `exchange_rate(currency, amount_tnd, kind)` | BCT average rate (interbank or manual change) of the latest published day; optional conversion. Informative only. |
+  | Afifa | `lot_shapes(code_zone, only_available)` | The zone's plots as a GeoJSON FeatureCollection (WGS84) with plot number, areas, available or not, sector only; never an owner, investor or contract field. |
+  | Afifa | `score_inputs(activity, place, code_zone, limit)` | Inputs of the compatibility score (same as `cli score`): activity and ban category, place (industrial or not) or AFI zone, nearest zones with ban, regional development, price, distance, available plots, zone spec on hand. No formula. |
   | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders`, `simplified` or `below_simplified_range` (no rule in our data: ask the team). Flags the HT/TTC question. |
   | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0, J60, J90, J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts. |
   | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Rate × amount × days, capped at 5 %; a draft for a person to validate. |

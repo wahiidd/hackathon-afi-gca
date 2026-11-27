@@ -161,6 +161,8 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Afifa | `zone_details(code_zone)` | Zone figures, map extent (GeoJSON), available plots (no owners), amenities, nearest services (OSM), governorate indicators (INS), rules, land procedure |
 | Afifa | `zone_rules(code_zone, activity)` | Bans, deadlines, urbanism with article, page, PDF, `verified`; verdict `banned` / `not banned in the zone spec` / `unknown: no zone spec` |
 | Afifa | `exchange_rate(currency, amount_tnd, kind)` | BCT average rate of the latest day; optional conversion (informative only) |
+| Afifa | `lot_shapes(code_zone, only_available)` | Plot polygons as GeoJSON (no owner or contract field), available or not, sector only |
+| Afifa | `score_inputs(activity, place \| code_zone, limit)` | Score inputs per nearby zone (ban, regional dev, price, distance, available plots); no formula |
 | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range` |
 | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
@@ -179,8 +181,8 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 | Part | Start from | Open decisions |
 |---|---|---|
 | RAG / Afifa's chat | `/search` + `/tools`; `pipelines/core/search.py` | Embedding model (`pipelines/core/embed.py`, `cli embed`), LLM, prompt |
-| Afifa's map + 3D | `zone_details` (extent, centre), `territory.lot_shapes` (plot polygons), `territory.map_zones` | Map library, 3D source, UI |
-| Compatibility score | `cli score "usine plastique" Carthage` (`pipelines/core/score_inputs.py`) | Formula and weights |
+| Afifa's map + 3D | `zone_details` (extent, centre), `lot_shapes` tool (plot polygons as GeoJSON), `territory.map_zones` | Map library, 3D source, UI |
+| Compatibility score | `score_inputs` tool or `cli score "usine plastique" Carthage` (`pipelines/core/score_inputs.py`) | Formula and weights |
 | Afif's agent + dashboard | Afif tools, `procurement.*` tables and views, `/search?agent=afif` | LLM, dashboard UI |
 | Checker agent | `/checks`, `/freshness`, `seed/checks.yaml` | What else to check |
 | Data platform | `sources.yaml`, `pipelines/sources/`, `seed/` | JORT and TUNEPS connected, with important caveats in section 8 |
