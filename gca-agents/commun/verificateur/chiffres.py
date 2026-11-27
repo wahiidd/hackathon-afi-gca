@@ -47,8 +47,10 @@ MOTS_NOMBRES: dict[str, dict[str, int]] = {
                 "alf": 1000, "alef": 1000, "malyoun": 1_000_000, "melyoun": 1_000_000},
     "de": {"zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10,
            "zwanzig": 20, "hundert": 100, "tausend": 1000, "million": 1_000_000, "millionen": 1_000_000},
-    "tr": {"iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10,
-           "yirmi": 20, "yüz": 100, "bin": 1000, "milyon": 1_000_000},
+    "tr": {"sıfır": 0, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "beşer": 5, "altı": 6, "yedi": 7, "sekiz": 8,
+           "dokuz": 9, "on": 10, "yirmi": 20, "otuz": 30, "kırk": 40, "elli": 50, "altmış": 60, "yetmiş": 70,
+           "seksen": 80, "doksan": 90, "yüz": 100, "bin": 1000, "milyon": 1_000_000, "milyar": 1_000_000_000,
+           "trilyon": 1_000_000_000_000},
 }
 LEXIQUES_PAR_LANGUE = {
     "fr": ["fr"], "en": ["en", "fr"], "ar": ["ar"], "de": ["de", "en"], "tr": ["tr", "en"],
