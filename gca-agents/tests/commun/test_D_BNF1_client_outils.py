@@ -153,7 +153,8 @@ def test_le_cache_evite_un_second_appel_puis_expire(plateforme_enregistree):
 
 def test_la_liste_des_outils_vient_de_la_plateforme(plateforme_enregistree):
     assert set(_client(plateforme_enregistree, "afif").outils_autorises()) == {
-        "procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"}
+        "procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch", "deadline",
+        "deadline_rules"}
 
 
 def test_schema_d_outil_pour_l_appel_d_outils_du_llm():

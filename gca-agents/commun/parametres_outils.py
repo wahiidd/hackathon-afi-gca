@@ -98,6 +98,22 @@ class TunepsNotices(_Parametres):
     limit: int | None = Field(None, ge=1, le=100, description="Nombre d'avis au plus")
 
 
+class Deadline(_Parametres):
+    """Échéance d'un délai (légal, interne ou de zone) depuis la date de son événement déclencheur, calcul détaillé."""
+    rule_id: str = Field(pattern=r"^[a-z0-9][a-z0-9:\-]{2,80}$",
+                         description="Identifiant de la règle, tiré de deadline_rules (ex. deadline-art104-file)")
+    trigger_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$",
+                              description="Date de l'événement déclencheur, AAAA-MM-JJ")
+    unit_override: Literal["calendar", "working"] | None = Field(
+        None, description="Autre lecture d'une règle contestée : jours calendaires ou ouvrables")
+
+
+class DeadlineRules(_Parametres):
+    """Les règles de délais connues : identifiant, durée, unité, événement déclencheur, article, statut."""
+    scope: str | None = Field(None, pattern=r"^(procurement|land|zone:\d{5,7})$",
+                              description="procurement (marchés), land (foncier) ou zone:<code_zone>")
+
+
 PARAMETRES: dict[str, type[_Parametres]] = {
     "search_zones": SearchZones,
     "zone_details": ZoneDetails,
@@ -108,4 +124,6 @@ PARAMETRES: dict[str, type[_Parametres]] = {
     "tender_deadlines": TenderDeadlines,
     "late_penalty": LatePenalty,
     "tuneps_notices": TunepsNotices,
+    "deadline": Deadline,                 # PR-P5 (A-ANX2), partagé par Afif et Afifa
+    "deadline_rules": DeadlineRules,
 }

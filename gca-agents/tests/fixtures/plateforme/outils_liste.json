@@ -42,12 +42,46 @@
     "doc": "BCT average rate of a currency in TND (latest published day). kind: interbank_avg | manual_change.\nWith amount_tnd: the same amount in that currency. Informative only, never a price commitment."
    },
    {
+    "name": "lot_shapes",
+    "params": [
+     "code_zone",
+     "only_available"
+    ],
+    "doc": "The zone's plots as a GeoJSON FeatureCollection for the map (polygons in WGS84, EPSG:4326).\nProperties: plot number, areas, available or not, sector of activity only. Never an owner, investor or contract.\nonly_available: keep the available plots only."
+   },
+   {
+    "name": "score_inputs",
+    "params": [
+     "activity",
+     "place",
+     "code_zone",
+     "limit"
+    ],
+    "doc": "Inputs for the compatibility score between a project and a place (the formula is decided by the agent):\nthe activity (ban category), the place (industrial or not), and the nearest AFI zones with ban, regional\ndevelopment, price, distance, available plots, zone spec on hand. place: a free-text place ('Carthage',\n'قرطاج'); or code_zone: an AFI zone. Nothing is combined into a score here."
+   },
+   {
     "name": "jort_watch",
     "params": [
      "topic",
      "limit"
     ],
     "doc": "List recent indexed JORT texts; topic is one of the watch topics."
+   },
+   {
+    "name": "deadline",
+    "params": [
+     "rule_id",
+     "trigger_date",
+     "unit_override"
+    ],
+    "doc": "Due date of a legal or internal deadline from its trigger date, with the calculation shown step by step.\nrule_id: from deadline_rules (e.g. deadline-art104-file). trigger_date: YYYY-MM-DD (the triggering event).\nunit_override: calendar | working, to show the other reading of a disputed rule; the rule's own unit is kept\nin the answer. Weekends and legal.holidays are skipped for working days; a calendar due date is never moved."
+   },
+   {
+    "name": "deadline_rules",
+    "params": [
+     "scope"
+    ],
+    "doc": "The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, status.\nscope: procurement | zone:<code_zone> | land (default: all)."
    }
   ],
   "afif": [
@@ -97,6 +131,31 @@
      "limit"
     ],
     "doc": "List recent indexed JORT texts; topic is one of the watch topics."
+   },
+   {
+    "name": "onmp_watch",
+    "params": [
+     "since",
+     "kind",
+     "limit"
+    ],
+    "doc": "Legal and procurement watch on the ONMP/HAICOP portal (A-ANX1): what appeared or changed since a date.\nEach item: link, kind (announcement, tender, award, annual_plan_project, legal_texts, guide, faq, page),\ntitle, reference, buyer, publication date, detection date, change (new / changed), portal status and\nreview status. If nothing: result 'no new publication detected'. since: YYYY-MM-DD (default: 7 days ago)."
+   },
+   {
+    "name": "deadline",
+    "params": [
+     "rule_id",
+     "trigger_date",
+     "unit_override"
+    ],
+    "doc": "Due date of a legal or internal deadline from its trigger date, with the calculation shown step by step.\nrule_id: from deadline_rules (e.g. deadline-art104-file). trigger_date: YYYY-MM-DD (the triggering event).\nunit_override: calendar | working, to show the other reading of a disputed rule; the rule's own unit is kept\nin the answer. Weekends and legal.holidays are skipped for working days; a calendar due date is never moved."
+   },
+   {
+    "name": "deadline_rules",
+    "params": [
+     "scope"
+    ],
+    "doc": "The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, status.\nscope: procurement | zone:<code_zone> | land (default: all)."
    }
   ]
  }
