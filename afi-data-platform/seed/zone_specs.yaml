@@ -1,0 +1,266 @@
+# Curated per-zone values read from the 23 OCR'd zone specs (see resources/*/12_zone_rules.md).
+# OCR-derived: verified=false until checked on the PDF. `verified:` = parts a person checked on the PDF images. bans_tannery_oil_mill: null = old template, not readable.
+zones:
+- code_zone: '930207'
+  name: Mghira 1
+  year: 1999
+  fence_months: 12
+  fence_from: possession
+  build_months: 36
+  cos: —
+  height: 12 m (R+2)
+  cuf: '1.5'
+  note: 'old template; no Titre V article split. Checked: art. 17 fence 12 months from possession, project in 3 years from contract (PDF p.8-9)'
+  bans_tannery_oil_mill: null
+  verified: {deadlines: true, bans: false, urbanism: false}
+- code_zone: '930208'
+  name: Mghira 2
+  year: 2002
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: '0.50'
+  height: 12–15 m (R+1…R+3)
+  cuf: '1.5'
+  note: 'Checked: art. 24 fence 6 / build 18 months (p.14); art. 42 bans tanneries, oil mills, concrete plants, quarries, housing (p.20)'
+  bans_tannery_oil_mill: true
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '930209'
+  name: Mghira 3
+  year: 2010
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: '0.50'
+  height: 12–15 m (R+3)
+  cuf: '1.5'
+  note: 'Checked: art. 24 fence 6 / build 18 months (p.14); art. 42 ban list same as Mghira 2'
+  bans_tannery_oil_mill: true
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '930301'
+  name: Ariana Aéroport
+  year: 1997
+  fence_months: 12
+  fence_from: building_permit
+  build_months: 36
+  cos: —
+  height: R+2…R+4
+  cuf: '1.5'
+  note: old template; unbuilt lots resold at public auction
+  bans_tannery_oil_mill: null
+- code_zone: '930302'
+  name: Kalaat El Andalous
+  year: 2013
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: 0.50 (min 0.30)
+  height: 12 m (R+2) – 15 m (R+3)
+  cuf: '1.2'
+  note: ''
+  bans_tannery_oil_mill: true
+- code_zone: '930506'
+  name: Soliman
+  year: 2004
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: 0.50 (min 0.25)
+  height: 8 m (R+1) – 12 m (R+2)
+  cuf: '1.5'
+  note: ''
+  bans_tannery_oil_mill: true
+- code_zone: '930902'
+  name: Ghazela
+  year: 2002
+  fence_months: 12
+  fence_from: acquisition
+  build_months: 36
+  cos: —
+  height: 14 m
+  cuf: —
+  note: old template
+  bans_tannery_oil_mill: null
+- code_zone: '930918'
+  name: Utique
+  year: 2019
+  fence_months: 6
+  fence_from: contract
+  build_months: 36
+  cos: —
+  height: 13 m (R+2) – 20 m (R+4)
+  cuf: 1.2–2.0
+  note: new template (UI zones); extra bans
+  bans_tannery_oil_mill: true
+- code_zone: '931208'
+  name: Béni Khalled
+  year: 2017
+  fence_months: 6
+  fence_from: contract
+  build_months: 36
+  cos: '0.50–0.60'
+  height: 13 m (R+2) – 20 m (R+4)
+  cuf: 1.2–2.0
+  note: 'Checked: art. 8 fence 6 months / build 3 years (p.9). Storage allowed under conditions (art. 2), not banned'
+  bans_tannery_oil_mill: true
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '931301'
+  name: Kasserine
+  year: 2011
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: 0.40–0.50 (min 0.30)
+  height: 12 m (R+2) – 15 m (R+3)
+  cuf: 1.35–1.6
+  note: 'Checked: art. 26 fence 6 / build 18 months (p.9). Art. 43 table (p.15): tanneries/oil mills banned only in zone CV (centre de vie); UIa/UIb ban warehouses, depots, quarries, concrete plants'
+  bans_tannery_oil_mill: false
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '931402'
+  name: Kairouan 2
+  year: 2010
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: 0.40–0.50
+  height: 12–14 m (R+1/R+2)
+  cuf: '1.5'
+  note: ''
+  bans_tannery_oil_mill: true
+- code_zone: '931803'
+  name: El Krib
+  year: 2020
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: '0.50 (min 0.30); D: 0.40'
+  height: 14 m (R+2) – 16 m (R+3)
+  cuf: '1.5'
+  note: sub-zones A large / B medium / C small lots / D centre de vie / V green
+  bans_tannery_oil_mill: true
+- code_zone: '931804'
+  name: Le Kef extension
+  year: 2018
+  fence_months: 6
+  fence_from: contract
+  build_months: 36
+  cos: 0.50–0.60
+  height: 15 m (R+3)
+  cuf: 1.2–1.8
+  note: 'Checked: art. 8 fence 6 months / build 3 years (law 2009-34); UIB art. 1 bans concrete plants, tanneries, oil mills; storage allowed under conditions; UIB COS 0.50, 15 m R+3, CUF 1.80'
+  bans_tannery_oil_mill: true
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '9318300'
+  name: Le Kef Oued Rmal
+  year: 2018
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: 0.40–0.50
+  height: 14–18 m (R+3/R+4)
+  cuf: '1.5'
+  note: 'Checked: art. 26 fence 6 / build 18 months (p.12). Tanneries/oil mills banned only in zone C (centre de vie, all industry banned there; p.26), not in the industrial zones'
+  bans_tannery_oil_mill: false
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '931897'
+  name: Jelma
+  year: 2021
+  fence_months: 12
+  fence_from: contract
+  build_months: 36
+  cos: —
+  height: 15–20 m (R+4)
+  cuf: 1.2–1.8
+  note: new template; extra bans
+  bans_tannery_oil_mill: true
+- code_zone: '931900'
+  name: Lassouda
+  year: 2015
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: 0.40–0.50 (min 0.30)
+  height: 15–19 m (R+2/R+3)
+  cuf: '1.5'
+  note: no tannery/oil-mill ban found
+  bans_tannery_oil_mill: false
+- code_zone: '932107'
+  name: Sbikha 1
+  year: 2020
+  fence_months: 12
+  fence_from: contract
+  build_months: 36
+  cos: —
+  height: 15–20 m (R+3)
+  cuf: 1.2–1.8
+  note: new template; extra bans
+  bans_tannery_oil_mill: true
+- code_zone: '932108'
+  name: Sbeitla
+  year: 2013
+  fence_months: 6
+  fence_from: contract
+  build_months: 18
+  cos: '0.40'
+  height: R+2
+  cuf: '1.2'
+  note: OCR poor (Arabic-heavy pages)
+  bans_tannery_oil_mill: null
+- code_zone: '932112'
+  name: Korba
+  year: 2017
+  fence_months: 6
+  fence_from: contract
+  build_months: 36
+  cos: —
+  height: 13–15 m (R+2/R+3)
+  cuf: 1.2–1.8
+  note: new template; extra bans
+  bans_tannery_oil_mill: true
+- code_zone: '932114'
+  name: Kastilia (Tozeur)
+  year: 2018
+  fence_months: 12
+  fence_from: contract
+  build_months: 36
+  cos: '0.40–0.60'
+  height: 12–16 m (R+1…R+3)
+  cuf: 1.2–1.6
+  note: 'Checked: art. 27 fence 12 / build 36 months (p.11), sanction under decree 94-1935; COS 0.6 middle plots / 0.4 corner plots in one sub-zone, 0.50 elsewhere. Tanneries/oil mills banned only in zone UBa (centre de vie, p.30), not in the industrial zones'
+  bans_tannery_oil_mill: false
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '932117'
+  name: Golaa (Kébili)
+  year: 2015
+  fence_months: 6
+  fence_from: contract
+  build_months: 36
+  cos: 0.30–0.65 (OCR noisy)
+  height: 12 m (R+2) – 18 m (R+4)
+  cuf: 1.2–2.5 (OCR noisy)
+  note: no tannery/oil-mill ban found
+  bans_tannery_oil_mill: false
+- code_zone: '932119'
+  name: Ras El Marj
+  year: 2022
+  fence_months: 6
+  fence_from: contract
+  build_months: 36
+  cos: '0.50'
+  height: 12–15 m (R+3)
+  cuf: 1.2–2.0
+  note: 'Checked: art. 8 fence 6 months / build 3 years (p.34). Storage banned only outside zones UIa and UIb'
+  bans_tannery_oil_mill: true
+  verified: {deadlines: true, bans: true, urbanism: false}
+- code_zone: '932128'
+  name: Staftimi (Kébili)
+  year: 2017
+  fence_months: null
+  fence_from: null
+  build_months: null
+  cos: 0.50–0.60
+  height: 15–20 m (R+3)
+  cuf: '1.8'
+  note: 'PAD urban regulation (EPR, Oct 2017), not a lotissement spec: no acquirer fence/build deadline in it. Oil mills appear only in the classified-industries table (p.81), not as a ban'
+  bans_tannery_oil_mill: false
+  verified: {deadlines: true, bans: true, urbanism: false}

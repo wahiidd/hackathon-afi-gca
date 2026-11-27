@@ -1,0 +1,46 @@
+services:
+  db:
+    build: ./docker
+    image: afi-datapool-db:16
+    container_name: afi-datapool-db
+    environment:
+      POSTGRES_DB: afi
+      POSTGRES_USER: afi_admin
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:-change-me-local}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afi_admin -d afi"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # the pipelines: every source on its own trigger + API (freshness, search, checks, events) on 127.0.0.1:8800
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/scheduler.Dockerfile
+    image: afi-datapool-scheduler
+    container_name: afi-datapool-scheduler
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://afi_admin:${PG_ADMIN_PASSWORD:-change-me-local}@db:5432/afi
+      AFI_SOURCE_DIR: /data/afi
+      RESOURCES_DIR: /app/resources              # in the repo, mounted with the code below
+      TESSERACT: tesseract
+      SERVE_HOST: 0.0.0.0
+    volumes:
+      - .:/app                                   # code, sources.yaml, seed/, inbox/, resources/
+      # same path as the pipelines on the host (.env AFI_SOURCE_DIR, relative to this folder; keep its ../ or ./).
+      # If the folder is missing, Docker silently creates an EMPTY one: run `cli doctor` first.
+      - ${AFI_SOURCE_DIR:-../Agentic hackathon}:/data/afi:ro   # the files AFI shared (read-only)
+    ports:
+      - "127.0.0.1:8800:8800"                    # local only
+    restart: unless-stopped
+
+volumes:
+  pgdata:

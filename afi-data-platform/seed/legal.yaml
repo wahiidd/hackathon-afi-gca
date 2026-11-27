@@ -1,0 +1,153 @@
+# Legal layer seed: texts -> articles -> rules. Shared by Afifa and Afif.
+# Article bodies here are SUMMARIES from AFI's AI spec [06] (resources/fr/06_*), not the official JORT text:
+# verified: false until checked against the consolidated decree.
+
+texts:
+  - id: decree-2014-1039
+    title: "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)"
+    kind: decree
+    rank: 1
+    lang: fr
+    scope: procurement
+    location: "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md"
+  - id: law-91-37
+    title: "Loi n° 91-37 du 8 juin 1991 (création de l'AFI) et loi n° 97-31"
+    kind: law
+    rank: 1
+    lang: fr
+    scope: land
+    location: "cited in the zone specifications (déchéance)"
+  - id: afi-penalty-rule
+    title: "Pénalités de retard — règle appliquée par l'AFI (غرامات التأخير)"
+    kind: contract_rule
+    rank: 4
+    lang: ar
+    scope: procurement
+    location: "Cycle de vie des marchés publics/غرامات التأخير.docx"
+  - id: afi-tracker-2026
+    title: "Tableau de suivi des AO 2026 (version 1.1) — formules de délais"
+    kind: internal_note
+    rank: 3
+    lang: ar
+    scope: procurement
+    location: "Cycle de vie des marchés publics/use case 2/- version 1.1.xlsx"
+  - id: afi-deck-dalila
+    title: "Présentation DALILA — procédure en zone de développement régional"
+    kind: internal_note
+    rank: 3
+    lang: fr
+    scope: land
+    location: "Chatbot Dalila/Dalila use case 1/DALILA.pptx (slide 10)"
+
+articles:
+  - {text: decree-2014-1039, number: "50", title: "Seuils de la procédure simplifiée",
+     body: "Marchés pouvant être passés selon la procédure simplifiée lorsque la valeur estimée TTC est comprise entre : travaux 200 000–500 000 DT ; études et fournitures informatiques et TIC 100 000–200 000 DT ; fournitures de biens ou services dans les autres secteurs 100 000–300 000 DT ; études dans les autres secteurs 50 000–100 000 DT."}
+  - {text: decree-2014-1039, number: "51", title: "Procédure simplifiée — commission d'achats spécifique",
+     body: "Invitation des membres de la commission d'achats spécifique aux marchés à procédure simplifiée au moins trois jours ouvrables avant la date d'ouverture des offres. Délai de publicité fixé par l'acheteur public (pas de valeur uniforme)."}
+  - {text: decree-2014-1039, number: "58", title: "Commission d'ouverture des plis",
+     body: "Convocation des membres de la commission d'ouverture des plis au moins trois jours avant la date d'ouverture."}
+  - {text: decree-2014-1039, number: "72", title: "Avis de la commission de contrôle",
+     body: "Avis de la commission de contrôle sur le rapport d'évaluation dans un délai maximum de 20 jours à compter de la réception d'un dossier complet."}
+  - {text: decree-2014-1039, number: "101", title: "Constatation des prestations",
+     body: "Décomptes provisoires de travaux : constatation dans un délai maximum de 8 jours. Fournitures et services : constatation dans un délai maximum de 15 jours à compter de la livraison."}
+  - {text: decree-2014-1039, number: "102", title: "Motifs empêchant le paiement",
+     body: "Notification des motifs empêchant l'acompte ou le paiement pour solde dans un délai maximum de 15 jours à compter de la constatation."}
+  - {text: decree-2014-1039, number: "103", title: "Mandatement et paiement",
+     body: "Mandatement dans un délai maximum de 30 jours (45 jours dans le cas particulier prévu) ; paiement par le comptable dans un délai maximum de 15 jours à compter de la réception de l'ordre de paiement."}
+  - {text: decree-2014-1039, number: "104", title: "Règlement définitif",
+     body: "Soumission du règlement définitif à la commission de contrôle dans un délai maximum de 90 jours à compter de la réception définitive ; examen dans les 20 jours."}
+  - {text: law-91-37, number: "déchéance", title: "Déchéance de l'acquéreur",
+     body: "Les cahiers des charges des zones renvoient à la loi n° 91-37 (et 97-31) : déchéance des droits de l'acquéreur qui ne respecte pas les délais de clôture, de construction ou d'entrée en production."}
+  - {text: afi-penalty-rule, number: "1", title: "غرامات التأخير",
+     body: "Pénalité de retard = taux fixé par le marché × montant du marché HTVA × jours de retard, plafonnée à 5 % du montant définitif HTVA ; appliquée sans mise en demeure préalable ; l'AFI conserve son droit de résilier."}
+  - {text: afi-tracker-2026, number: "J0-J120", title: "Validité des offres",
+     body: "J0 = date d'ouverture + 1 ; J60, J90, J120 = J0 + 60/90/120 ; J120 = fin de validité de l'offre ; alerte à J120 − 45."}
+  - {text: afi-tracker-2026, number: "dépouillement", title: "Délai de dépouillement",
+     body: "Date limite d'évaluation = date d'envoi pour évaluation + 15 jours (calendaires dans le tableau) ; au-delà de 15 jours une autorisation de la DG est requise."}
+  - {text: afi-deck-dalila, number: "slide 10", title: "Procédure en zone de développement régional",
+     body: "En zone de développement régional : 4 mois à compter de la lettre d'affectation pour constituer le dossier, payer, faire le piquetage puis signer le contrat. L'aide APII est déduite du prix du terrain."}
+
+rules:
+  # Art. 50 thresholds (TTC, TND)
+  - {id: art50-works,        kind: threshold, scope: procurement, article: ["decree-2014-1039", "50"], params: {category: works, min: 200000, max: 500000, tax: TTC, procedure: simplified}, summary: "Travaux 200 000–500 000 DT TTC"}
+  - {id: art50-it,           kind: threshold, scope: procurement, article: ["decree-2014-1039", "50"], params: {category: it_studies_supplies, min: 100000, max: 200000, tax: TTC, procedure: simplified}, summary: "Informatique / TIC 100 000–200 000 DT TTC"}
+  - {id: art50-supplies,     kind: threshold, scope: procurement, article: ["decree-2014-1039", "50"], params: {category: supplies_other, min: 100000, max: 300000, tax: TTC, procedure: simplified}, summary: "Fournitures autres secteurs 100 000–300 000 DT TTC"}
+  - {id: art50-studies,      kind: threshold, scope: procurement, article: ["decree-2014-1039", "50"], params: {category: studies_other, min: 50000, max: 100000, tax: TTC, procedure: simplified}, summary: "Études autres secteurs 50 000–100 000 DT TTC"}
+  # legal deadlines
+  - {id: deadline-art51-invite,  kind: deadline, scope: procurement, article: ["decree-2014-1039", "51"],  params: {days: 3, unit: working, direction: before, event: bid_opening}, summary: "Inviter la commission d'achats ≥ 3 jours ouvrables avant l'ouverture"}
+  - {id: deadline-art58-invite,  kind: deadline, scope: procurement, article: ["decree-2014-1039", "58"],  params: {days: 3, unit: calendar, direction: before, event: bid_opening}, summary: "Convoquer la commission d'ouverture ≥ 3 jours avant"}
+  - {id: deadline-art72-opinion, kind: deadline, scope: procurement, article: ["decree-2014-1039", "72"],  params: {days: 20, unit: calendar, direction: after, event: complete_file_received}, summary: "Avis de la commission de contrôle ≤ 20 jours"}
+  - {id: deadline-art101-works,  kind: deadline, scope: procurement, article: ["decree-2014-1039", "101"], params: {days: 8, unit: calendar, direction: after, event: provisional_statement}, summary: "Constatation travaux ≤ 8 jours"}
+  - {id: deadline-art101-supply, kind: deadline, scope: procurement, article: ["decree-2014-1039", "101"], params: {days: 15, unit: calendar, direction: after, event: delivery}, summary: "Constatation fournitures ≤ 15 jours"}
+  - {id: deadline-art102,        kind: deadline, scope: procurement, article: ["decree-2014-1039", "102"], params: {days: 15, unit: calendar, direction: after, event: statement}, summary: "Notifier les motifs de blocage ≤ 15 jours"}
+  - {id: deadline-art103-order,  kind: deadline, scope: procurement, article: ["decree-2014-1039", "103"], params: {days: 30, special_case_days: 45, unit: calendar, direction: after, event: rights_established}, summary: "Mandatement ≤ 30 jours (45 cas particulier)"}
+  - {id: deadline-art103-pay,    kind: deadline, scope: procurement, article: ["decree-2014-1039", "103"], params: {days: 15, unit: calendar, direction: after, event: payment_order_received}, summary: "Paiement ≤ 15 jours"}
+  - {id: deadline-art104-file,   kind: deadline, scope: procurement, article: ["decree-2014-1039", "104"], params: {days: 90, unit: calendar, direction: after, event: final_acceptance}, summary: "Règlement définitif soumis ≤ 90 jours"}
+  - {id: deadline-art104-exam,   kind: deadline, scope: procurement, article: ["decree-2014-1039", "104"], params: {days: 20, unit: calendar, direction: after, event: all_documents_received}, summary: "Examen du règlement définitif ≤ 20 jours"}
+  # AFI practice (tracker)
+  - {id: tracker-bid-validity,   kind: deadline, scope: procurement, article: ["afi-tracker-2026", "J0-J120"], params: {j0_offset: 1, milestones: [60, 90, 120], alert_before_j120: 45, unit: calendar, event: bid_opening}, summary: "J0 = ouverture + 1 ; J60/J90/J120 ; alerte J120 − 45"}
+  - {id: tracker-eval-15-calendar, kind: deadline, scope: procurement, article: ["afi-tracker-2026", "dépouillement"], params: {days: 15, unit: calendar, direction: after, event: sent_for_evaluation, over_limit: dg_authorisation}, summary: "Évaluation ≤ 15 jours calendaires (tableau AFI)"}
+  - {id: spec-eval-15-working,   kind: deadline, scope: procurement, article: null, params: {days: 15, unit: working, direction: after, event: sent_for_evaluation, basis: "note DG (non fournie)"}, summary: "Évaluation ≤ 15 jours ouvrables (cahier des charges [06], note DG)"}
+  # penalty
+  - {id: penalty-late,           kind: penalty, scope: procurement, article: ["afi-penalty-rule", "1"], params: {formula: "min(daily_rate * amount_ht * days_late, 0.05 * final_amount_ht)", cap_pct: 5, notice_required: false, daily_rate_examples: ["1/600", "1/1000", "1/400"], human_validation: true}, summary: "Pénalité = taux × montant HTVA × jours, plafond 5 % du montant définitif HTVA"}
+  # land / investor procedure
+  - {id: land-regional-4-months, kind: procedure_step, scope: land, article: ["afi-deck-dalila", "slide 10"], params: {months: 4, from: allocation_letter, steps: [documents, payment, staking_out, contract], zones: regional_dev}, summary: "Zone de développement régional : 4 mois après la lettre d'affectation"}
+  - {id: land-apii-aid-deduction, kind: procedure_step, scope: land, article: ["afi-deck-dalila", "slide 10"], params: {aid: APII, applies_to: land_price, zones: regional_dev}, summary: "Aide APII déduite du prix du terrain en zone de développement régional"}
+
+conflicts:
+  - id: eval-15-days
+    subject: "Délai d'évaluation des offres : 15 jours calendaires ou ouvrables ?"
+    side_a: "Tableau de suivi AFI : date d'envoi + 15 (jours calendaires)"
+    side_b: "Cahier des charges assistant IA [06] : 15 jours ouvrables fixés par note DG"
+    rule_a: tracker-eval-15-calendar
+    rule_b: spec-eval-15-working
+    agents: [afif]
+  - id: four-months-vs-zone-deadlines
+    subject: "4 mois (présentation) vs délais de clôture/construction des cahiers des charges de zone"
+    side_a: "Présentation DALILA : 4 mois de la lettre d'affectation au contrat (zones de développement régional)"
+    side_b: "Cahiers des charges de zone : clôture 6/12 mois, construction 18/36 mois à compter du contrat"
+    rule_a: land-regional-4-months
+    rule_b: null
+    agents: [afifa]
+    resolution_hint: "Deux horloges différentes : avant le contrat (4 mois) puis après le contrat (clôture, construction)."
+  - id: plan-cost-tax
+    subject: "Coûts du plan 2026 : HT ou TTC ?"
+    side_a: "Seuils art. 50 exprimés TTC"
+    side_b: "Plan prévisionnel 2026 : coût estimé en milliers de dinars sans préciser HT/TTC"
+    rule_a: art50-works
+    rule_b: null
+    agents: [afif]
+
+# Tunisian public holidays 2026-2027. Religious holidays move each year (lunar calendar):
+# dates below are estimates, movable: true -> confirm with the official announcement.
+holidays:
+  - {day: 2026-01-01, name_fr: "Jour de l'an", name_ar: "رأس السنة الإدارية"}
+  - {day: 2026-01-14, name_fr: "Fête de la Révolution et de la Jeunesse", name_ar: "عيد الثورة والشباب"}
+  - {day: 2026-03-20, name_fr: "Fête de l'Indépendance", name_ar: "عيد الاستقلال"}
+  - {day: 2026-03-20, name_fr: "Aïd el-Fitr (estimation)", name_ar: "عيد الفطر", movable: true}
+  - {day: 2026-03-21, name_fr: "Aïd el-Fitr (2e jour, estimation)", name_ar: "عيد الفطر", movable: true}
+  - {day: 2026-04-09, name_fr: "Fête des Martyrs", name_ar: "عيد الشهداء"}
+  - {day: 2026-05-01, name_fr: "Fête du Travail", name_ar: "عيد الشغل"}
+  - {day: 2026-05-27, name_fr: "Aïd el-Idha (estimation)", name_ar: "عيد الأضحى", movable: true}
+  - {day: 2026-05-28, name_fr: "Aïd el-Idha (2e jour, estimation)", name_ar: "عيد الأضحى", movable: true}
+  - {day: 2026-06-16, name_fr: "Ras El Am El Hejri (estimation)", name_ar: "رأس السنة الهجرية", movable: true}
+  - {day: 2026-07-25, name_fr: "Fête de la République", name_ar: "عيد الجمهورية"}
+  - {day: 2026-08-13, name_fr: "Fête de la Femme", name_ar: "عيد المرأة"}
+  - {day: 2026-08-25, name_fr: "Mouled (estimation)", name_ar: "المولد النبوي الشريف", movable: true}
+  - {day: 2026-10-15, name_fr: "Fête de l'Évacuation", name_ar: "عيد الجلاء"}
+  - {day: 2027-01-01, name_fr: "Jour de l'an", name_ar: "رأس السنة الإدارية"}
+  - {day: 2027-01-14, name_fr: "Fête de la Révolution et de la Jeunesse", name_ar: "عيد الثورة والشباب"}
+  # 2027: fixed dates + religious dates estimated from the lunar calendar (movable: confirm with the official decree)
+  - {day: 2027-03-10, name_fr: "Aïd el-Fitr (estimation)", name_ar: "عيد الفطر", movable: true}
+  - {day: 2027-03-11, name_fr: "Aïd el-Fitr (2e jour, estimation)", name_ar: "عيد الفطر", movable: true}
+  - {day: 2027-03-20, name_fr: "Fête de l'Indépendance", name_ar: "عيد الاستقلال"}
+  - {day: 2027-04-09, name_fr: "Fête des Martyrs", name_ar: "عيد الشهداء"}
+  - {day: 2027-05-01, name_fr: "Fête du Travail", name_ar: "عيد الشغل"}
+  - {day: 2027-05-17, name_fr: "Aïd el-Idha (estimation)", name_ar: "عيد الأضحى", movable: true}
+  - {day: 2027-05-18, name_fr: "Aïd el-Idha (2e jour, estimation)", name_ar: "عيد الأضحى", movable: true}
+  - {day: 2027-06-06, name_fr: "Ras El Am El Hejri (estimation)", name_ar: "رأس السنة الهجرية", movable: true}
+  - {day: 2027-07-25, name_fr: "Fête de la République", name_ar: "عيد الجمهورية"}
+  - {day: 2027-08-13, name_fr: "Fête de la Femme", name_ar: "عيد المرأة"}
+  - {day: 2027-08-15, name_fr: "Mouled (estimation)", name_ar: "المولد النبوي الشريف", movable: true}
+  - {day: 2027-10-15, name_fr: "Fête de l'Évacuation", name_ar: "عيد الجلاء"}
+  - {day: 2028-01-01, name_fr: "Jour de l'an", name_ar: "رأس السنة الإدارية"}

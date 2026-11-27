@@ -1,0 +1,27 @@
+# secrets
+.env
+*.env.local
+
+# Python / tools
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# AFI's original files never go in the repo (they live in ../Agentic hackathon).
+# resources/ IS in the repo (private): OCR text of the 23 zone specs, spec docs, team notes (decided 26 Nov 2026).
+inbox/*
+!inbox/.gitkeep
+*.sql.gz
+afi.sql
+*.pdf
+!resources/MINDMAP_RELATIONS.pdf
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.dump
+
+# scratch
+_*.py
+_*.xml

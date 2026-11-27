@@ -1,0 +1,66 @@
+# Data checks, loaded into meta.checks by `cli migrate`; run them with `cli checks`, GET /checks,
+# or SQL: SELECT * FROM meta.run_checks() WHERE NOT ok;
+# Each sql returns one number, compared to expected with op (=, >=, <=).
+# severity: error = the agents would answer wrong or leak data; warning = known gap, answer with care.
+# When AFI sends new data (new dump, new zone spec), update the expected numbers here in the same change.
+
+checks:
+  # --- territory -----------------------------------------------------------------
+  - {id: zones_count, category: territory, op: "=", expected: 185, sql: "SELECT count(*) FROM territory.zones", description: "Zones from AFI's dump"}
+  - {id: lots_count, category: territory, op: "=", expected: 6579, sql: "SELECT count(*) FROM territory.lots", description: "Plots from AFI's dump"}
+  - {id: shapes_count, category: territory, op: "=", expected: 5354, sql: "SELECT count(*) FROM territory.lot_shapes", description: "Plot outlines (lots_kml)"}
+  - {id: shapes_valid, category: territory, op: "=", expected: 0, sql: "SELECT count(*) FROM territory.lot_shapes WHERE NOT ST_IsValid(geom)", description: "Invalid plot geometries"}
+  - {id: zones_without_location, category: territory, op: "<=", expected: 37, severity: warning, sql: "SELECT count(*) FROM territory.zones WHERE location IS NULL", description: "Zones the map cannot place (no coordinates in the dump)"}
+  - {id: zones_implausible_location, category: territory, op: "<=", expected: 2, severity: warning, sql: "SELECT count(*) FROM territory.zones WHERE location IS NOT NULL AND NOT territory.zone_location_ok(location)", description: "Zones whose coordinates are wrong in AFI's data (930904, 931303): map and distances wrong, question for AFI"}
+  - {id: fx_rates_recent, category: knowledge, op: ">=", expected: 1, sql: "SELECT count(*) FROM knowledge.fx_rates WHERE currency = 'EUR' AND rate_date > current_date - 7", description: "BCT exchange rates published in the last week"}
+  - {id: region_indicators_governorates, category: territory, op: "=", expected: 24, sql: "SELECT count(DISTINCT gouv_id) FROM territory.region_indicators WHERE code = 'population'", description: "INS population for all 24 governorates"}
+  - {id: services_far_from_zone, category: territory, op: "=", expected: 0, sql: "SELECT count(*) FROM territory.services s JOIN territory.zones z USING (code_zone) WHERE territory.zone_location_ok(z.location) AND s.distance_km > 150", description: "No nearest service further than 150 km from a correctly placed zone"}
+  - {id: available_lots, category: territory, op: "=", expected: 894, sql: "SELECT count(*) FROM territory.lots WHERE territory.lot_is_available(stage, nature)", description: "Available industrial plots (LOT_ETAPE 1 and LOT_NATURE 1; awaiting AFI confirmation)"}
+  - {id: available_lots_with_sold_area, category: territory, op: "<=", expected: 75, severity: warning, sql: "SELECT count(*) FROM territory.lots WHERE territory.lot_is_available(stage, nature) AND coalesce(area_sold_m2,0) > 0", description: "Plots marked available that already have a sold area: question for AFI"}
+  - {id: zones_without_price, category: territory, op: "<=", expected: 75, severity: warning, sql: "SELECT count(*) FROM territory.zones WHERE coalesce(price_m2,0)=0", description: "Zones without a price: Afifa must say she doesn't know"}
+
+  # --- legal ----------------------------------------------------------------------
+  - {id: zone_specs_count, category: legal, op: "=", expected: 23, sql: "SELECT count(*) FROM legal.texts WHERE kind='zone_spec'", description: "Zone specifications loaded"}
+  - {id: oil_mill_ban_zones, category: legal, op: "=", expected: 12, sql: "SELECT count(DISTINCT scope) FROM legal.rules WHERE kind='zone_ban' AND params->>'category'='oil_mill'", description: "Zones banning oil mills in their industrial sub-zones"}
+  - {id: demo_zones_deadlines_verified, category: legal, op: ">=", expected: 18, sql: "SELECT count(*) FROM legal.rules WHERE kind='zone_obligation' AND verified", description: "Fence/build deadlines checked on the PDF (10 demo zones)"}
+  - {id: rules_without_article, category: legal, op: "<=", expected: 7, severity: warning, sql: "SELECT count(*) FROM legal.rules WHERE article_id IS NULL", description: "Rules with no article to cite"}
+  - {id: unverified_rules_share_pct, category: legal, op: "<=", expected: 75, severity: warning, sql: "SELECT round(100.0*count(*) FILTER (WHERE NOT verified)/count(*)) FROM legal.rules", description: "Share of rules not checked by a person (cite with 'check the original')"}
+  - {id: conflicts_recorded, category: legal, op: ">=", expected: 3, sql: "SELECT count(*) FROM legal.conflicts", description: "Known conflicts between sources are shown, not resolved silently"}
+  - {id: holidays_next_12_months, category: legal, op: ">=", expected: 8, sql: "SELECT count(*) FROM legal.holidays WHERE day BETWEEN current_date AND current_date + 365", description: "Holiday calendar covers the next year (working-day deadlines)"}
+
+  # --- knowledge (what the RAG reads) -----------------------------------------------
+  - {id: kb_count, category: knowledge, op: "=", expected: 85, sql: "SELECT count(*) FROM knowledge.kb_qa", description: "AFI knowledge-base entries"}
+  - {id: official_pages_count, category: knowledge, op: ">=", expected: 150, sql: "SELECT count(*) FROM knowledge.official_pages WHERE site NOT LIKE 'announce:%'", description: "Official pages (dump + live)"}
+  - {id: chunks_count, category: knowledge, op: ">=", expected: 2500, sql: "SELECT count(*) FROM knowledge.chunks", description: "Search chunks"}
+  - {id: chunks_without_citation, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks WHERE citation IS NULL OR citation = ''", description: "Every chunk can be cited"}
+  - {id: chunks_without_date, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks WHERE as_of IS NULL", description: "Every chunk says when its content was captured"}
+  - {id: chunks_tiny, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks WHERE length(text) < 60", description: "No empty or heading-only chunks"}
+  - {id: chunks_unknown_lang, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks WHERE lang IS NULL OR lang NOT IN ('fr','ar','en','fr+ar','en+ar')", description: "Every chunk has a detected language"}
+  - {id: chunks_bidi_noise, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks WHERE text ~ '[‎‏]'", description: "No invisible bidi marks from OCR in the index"}
+  - {id: chunks_older_than_dump_pages, category: knowledge, op: "<=", expected: 160, severity: warning, sql: "SELECT count(*) FROM knowledge.official_pages WHERE coalesce(captured_at, fetched_at) < now() - interval '30 days'", description: "Official pages not re-read on the site for 30+ days"}
+  - {id: zone_chunks_without_zone, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks c JOIN legal.texts t ON t.title = c.title WHERE t.kind = 'zone_spec' AND c.code_zone IS NULL", description: "Every zone-spec chunk can be filtered by its zone"}
+  - {id: rule_chunks_without_tool, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks WHERE doc_kind = 'legal_rule' AND tool IS NULL", description: "Every rule chunk points to the fixed tool that gives its exact numbers"}
+  - {id: zones_without_governorate, category: territory, op: "=", expected: 0, sql: "SELECT count(*) FROM territory.zone_governorates WHERE governorate_fr IS NULL", description: "Every zone can be searched by governorate (tools)"}
+  - {id: chunks_missing_vectors, category: knowledge, op: "<=", expected: 100000, severity: warning, sql: "SELECT count(*) FROM knowledge.chunks WHERE embedding IS NULL", description: "Chunks without a vector (embedding model not chosen yet: expected for now)"}
+
+  # --- privacy --------------------------------------------------------------------
+  - {id: afifa_cannot_read_owners, category: meta, op: "=", expected: 0, sql: "SELECT has_table_privilege('afifa_ro','territory.lots_private','SELECT')::int", description: "Afifa's role cannot read plot owners or contracts"}
+  - {id: afif_cannot_read_owners, category: meta, op: "=", expected: 0, sql: "SELECT has_table_privilege('afif_ro','territory.lots_private','SELECT')::int", description: "Afif's role cannot read plot owners or contracts"}
+  - {id: phones_in_questions, category: meta, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.questions WHERE question ~ '(\\+?216[ .]?)?[2-9][0-9]([ .]?[0-9]{3}){2}\\M'", description: "No phone numbers left in anonymised questions"}
+
+  # --- procurement ------------------------------------------------------------------
+  - {id: plan_ao_rows, category: procurement, op: "=", expected: 26, sql: "SELECT count(*) FROM procurement.plan_2026 WHERE sheet='ao'", description: "2026 plan: calls for tenders"}
+  - {id: plan_consultation_rows, category: procurement, op: "=", expected: 5, sql: "SELECT count(*) FROM procurement.plan_2026 WHERE sheet='consultation'", description: "2026 plan: consultations"}
+  - {id: tracker_rows, category: procurement, op: "=", expected: 39, sql: "SELECT count(*) FROM procurement.tenders", description: "Tender tracker rows"}
+
+  # --- JORT and TUNEPS ---------------------------------------------------------------
+  - {id: jort_incomplete_relevant, category: legal, op: "=", expected: 0, sql: "SELECT count(*) FROM legal.jort_texts WHERE relevant AND text_id IS NULL", description: "Relevant JORT titles without extracted PDF text (retried on the next run)"}
+  - {id: jort_issue_row_counts, category: legal, op: "=", expected: 0, sql: "SELECT count(*) FROM legal.jort_issues i WHERE i.item_count <> (SELECT count(*) FROM legal.jort_texts t WHERE t.issue_year=i.issue_year AND t.issue_no=i.issue_no)", description: "Stored JORT issue row counts agree with the observed list"}
+  - {id: jort_unverified_in_search, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.chunks c JOIN legal.articles a ON c.doc_kind='legal_article' AND c.doc_ref=a.id::text WHERE a.source_id='jort' AND NOT a.verified", description: "Unverified JORT page extracts must not be indexed as the target text"}
+  - {id: tuneps_notices_loaded, category: procurement, op: ">=", expected: 1, sql: "SELECT count(*) FROM procurement.tuneps_notices", description: "At least one AFI public TUNEPS notice loaded"}
+
+  # --- freshness: "our data is up to date" --------------------------------------------
+  - {id: live_sources_never_loaded, category: meta, op: "=", expected: 0, sql: "SELECT count(*) FROM meta.freshness WHERE enabled AND kind='live' AND trigger LIKE 'cron:%' AND state IN ('never loaded','failing')", description: "Every connected live source has loaded at least once"}
+  - {id: live_sources_stale, category: meta, op: "=", expected: 0, sql: "SELECT count(*) FROM meta.freshness WHERE state = 'stale'", description: "No live source older than its stale_after"}
+  - {id: live_sources_last_run_failed, category: meta, op: "=", expected: 0, severity: warning, sql: "SELECT count(*) FROM meta.freshness WHERE state = 'ok (last run failed)'", description: "Live sources whose latest run failed (older data still served)"}
+  - {id: scheduler_ran_last_day, category: meta, op: ">=", expected: 1, sql: "SELECT count(*) FROM meta.pipeline_runs WHERE triggered_by = 'schedule' AND started_at > now() - interval '26 hours'", description: "The scheduler is running (at least one scheduled run in the last 26 h)"}

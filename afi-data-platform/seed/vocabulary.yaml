@@ -1,0 +1,249 @@
+# Multilingual vocabulary = search keys (not translations of documents).
+# zone_aliases: matched in order (most specific first) on normalised text (spaces collapsed, 02->2, ڤ->ق, أإآ->ا, ة->ه).
+
+zone_aliases:
+  - {alias: "السبيخة 2",          lang: ar, code_zone: "932132"}
+  - {alias: "السبيخه 2",          lang: ar, code_zone: "932132"}
+  - {alias: "Sbikha 2",           lang: fr, code_zone: "932132"}
+  - {alias: "السبيخة",            lang: ar, code_zone: "932132", note: "plan/tracker: works on Sbikha 2 (Kairouan)"}
+  - {alias: "Sbikha",             lang: fr, code_zone: "932107"}
+  - {alias: "كندار 2",            lang: ar, code_zone: "930613"}
+  - {alias: "Kondar 2",           lang: fr, code_zone: "930613"}
+  - {alias: "القسط الثاني وتجهيز محطة الضخ بالتجهيزات الالكتروميكانيكيه وتجربتها بالمنطقه الصناعيه المحرس", lang: ar, code_zone: "9310090"}
+  - {alias: "المحرس 2",           lang: ar, code_zone: "9310090"}
+  - {alias: "المحرس",             lang: ar, code_zone: "931009"}
+  - {alias: "Mahres",             lang: fr, code_zone: "931009"}
+  - {alias: "الكاف توسعه",        lang: ar, code_zone: "931804"}
+  - {alias: "Kef extension",      lang: fr, code_zone: "931804"}
+  - {alias: "القصرين 2",          lang: ar, code_zone: "931300", note: "Kasserine 2 = 'Kasserine Extention' (assumption, verify)"}
+  - {alias: "القصرين3",           lang: ar, code_zone: "932150"}
+  - {alias: "القصرين 3",          lang: ar, code_zone: "932150"}
+  - {alias: "القصرين",            lang: ar, code_zone: "931301"}
+  - {alias: "Kasserine",          lang: fr, code_zone: "931301"}
+  - {alias: "القلعه 1",           lang: ar, code_zone: "932117", note: "الڤلعة 1 = El Golaa (Kébili) (assumption, verify)"}
+  - {alias: "الروماني",           lang: ar, code_zone: "932122"}
+  - {alias: "منزل تميم",          lang: ar, code_zone: "930505", note: "study for Menzel Temime El Malaabi: closest existing zone (assumption)"}
+  - {alias: "الارتياح 2",         lang: ar, code_zone: "932121"}
+  - {alias: "جندوبه الارتياح",    lang: ar, code_zone: "931500"}
+  - {alias: "قرمباليه",           lang: ar, code_zone: "930501"}
+  - {alias: "العقبه",             lang: ar, code_zone: "930403"}
+  - {alias: "El Agba",            lang: fr, code_zone: "930403"}
+  - {alias: "راس المرج",          lang: ar, code_zone: "932119"}
+  - {alias: "Ras El Marj",        lang: fr, code_zone: "932119"}
+  - {alias: "المغيره 5",          lang: ar, code_zone: "932131"}
+  - {alias: "Mghira 5",           lang: fr, code_zone: "932131"}
+  - {alias: "بني خلاد",           lang: ar, code_zone: "931208"}
+  - {alias: "بن خلاد",            lang: ar, code_zone: "931208"}
+  - {alias: "Beni Khalled",       lang: fr, code_zone: "931208"}
+  - {alias: "استفطيمي",           lang: ar, code_zone: "932128"}
+  - {alias: "اسطفتيمي",           lang: ar, code_zone: "932128"}
+  - {alias: "Staftimi",           lang: fr, code_zone: "932128"}
+  - {alias: "قابس3",              lang: ar, code_zone: "931104"}
+  - {alias: "قابس 3",             lang: ar, code_zone: "931104"}
+  - {alias: "جعفر رواد",          lang: ar, code_zone: "930406"}
+  - {alias: "بوفيشه توسعه",       lang: ar, code_zone: "930920", note: "Bouficha extension = Bouficha 2 (assumption, verify)"}
+  - {alias: "بوفيشه",             lang: ar, code_zone: "930606"}
+  - {alias: "سجنان",              lang: ar, code_zone: "930900"}
+  - {alias: "كستيليا",            lang: ar, code_zone: "932114"}
+  - {alias: "Kastilia",           lang: fr, code_zone: "932114"}
+  - {alias: "El Krib",            lang: fr, code_zone: "931803"}
+  - {alias: "Carthage",           lang: fr, code_zone: "NONE", note: "not an AFI zone: see places"}
+
+# Places that are not zones; industrial_ok false = residential / heritage area
+# afi_gouv_id: AFI's own governorate number (zones.gouv_id). Not in the dump: inferred from the zones' locations
+# (majority per id; confirmed by the dump naming 20 = Sfax and 21 = Sousse).
+places:
+  - {name_fr: Tunis,        name_ar: تونس,        name_en: Tunis,        kind: governorate, afi_gouv_id: 1, lat: 36.8065, lon: 10.1815}
+  - {name_fr: Ariana,       name_ar: أريانة,      name_en: Ariana,       kind: governorate, afi_gouv_id: 2, lat: 36.8625, lon: 10.1956}
+  - {name_fr: Ben Arous,    name_ar: بن عروس,     name_en: Ben Arous,    kind: governorate, afi_gouv_id: 3, lat: 36.7531, lon: 10.2189}
+  - {name_fr: Manouba,      name_ar: منوبة,       name_en: Manouba,      kind: governorate, afi_gouv_id: 4, lat: 36.8101, lon: 10.0956}
+  - {name_fr: Nabeul,       name_ar: نابل,        name_en: Nabeul,       kind: governorate, afi_gouv_id: 17, lat: 36.4561, lon: 10.7376}
+  - {name_fr: Zaghouan,     name_ar: زغوان,       name_en: Zaghouan,     kind: governorate, afi_gouv_id: 24, lat: 36.4029, lon: 10.1429}
+  - {name_fr: Bizerte,      name_ar: بنزرت,       name_en: Bizerte,      kind: governorate, afi_gouv_id: 6, lat: 37.2744, lon: 9.8739}
+  - {name_fr: Béja,         name_ar: باجة,        name_en: Beja,         kind: governorate, afi_gouv_id: 5, lat: 36.7256, lon: 9.1817}
+  - {name_fr: Jendouba,     name_ar: جندوبة,      name_en: Jendouba,     kind: governorate, afi_gouv_id: 9, lat: 36.5011, lon: 8.7802}
+  - {name_fr: Le Kef,       name_ar: الكاف,       name_en: Kef,          kind: governorate, afi_gouv_id: 13, lat: 36.1826, lon: 8.7149}
+  - {name_fr: Siliana,      name_ar: سليانة,      name_en: Siliana,      kind: governorate, afi_gouv_id: 19, lat: 36.0849, lon: 9.3708}
+  - {name_fr: Sousse,       name_ar: سوسة,        name_en: Sousse,       kind: governorate, afi_gouv_id: 21, lat: 35.8256, lon: 10.6084}
+  - {name_fr: Monastir,     name_ar: المنستير,    name_en: Monastir,     kind: governorate, afi_gouv_id: 16, lat: 35.7643, lon: 10.8113}
+  - {name_fr: Mahdia,       name_ar: المهدية,     name_en: Mahdia,       kind: governorate, afi_gouv_id: 14, lat: 35.5047, lon: 11.0622}
+  - {name_fr: Sfax,         name_ar: صفاقس,       name_en: Sfax,         kind: governorate, afi_gouv_id: 20, lat: 34.7406, lon: 10.7603}
+  - {name_fr: Kairouan,     name_ar: القيروان,    name_en: Kairouan,     kind: governorate, afi_gouv_id: 10, lat: 35.6781, lon: 10.0963}
+  - {name_fr: Kasserine,    name_ar: القصرين,     name_en: Kasserine,    kind: governorate, afi_gouv_id: 11, lat: 35.1676, lon: 8.8365}
+  - {name_fr: Sidi Bouzid,  name_ar: سيدي بوزيد,  name_en: Sidi Bouzid,  kind: governorate, afi_gouv_id: 18, lat: 35.0382, lon: 9.4849}
+  - {name_fr: Gabès,        name_ar: قابس,        name_en: Gabes,        kind: governorate, afi_gouv_id: 7, lat: 33.8815, lon: 10.0982}
+  - {name_fr: Médenine,     name_ar: مدنين,       name_en: Medenine,     kind: governorate, afi_gouv_id: 15, lat: 33.3549, lon: 10.5055}
+  - {name_fr: Tataouine,    name_ar: تطاوين,      name_en: Tataouine,    kind: governorate, afi_gouv_id: 22, lat: 32.9297, lon: 10.4518}
+  - {name_fr: Gafsa,        name_ar: قفصة,        name_en: Gafsa,        kind: governorate, afi_gouv_id: 8, lat: 34.4250, lon: 8.7842}
+  - {name_fr: Tozeur,       name_ar: توزر,        name_en: Tozeur,       kind: governorate, afi_gouv_id: 23, lat: 33.9197, lon: 8.1335}
+  - {name_fr: Kébili,       name_ar: قبلي,        name_en: Kebili,       kind: governorate, afi_gouv_id: 12, lat: 33.7044, lon: 8.9690}
+  - {name_fr: Carthage,     name_ar: قرطاج,       name_en: Carthage,     kind: town, governorate: Tunis, lat: 36.8528, lon: 10.3233, industrial_ok: false, note: "Residential and archaeological site (UNESCO): no industrial zone, no AFI plots"}
+  - {name_fr: Sidi Bou Saïd, name_ar: سيدي بوسعيد, name_en: Sidi Bou Said, kind: town, governorate: Tunis, lat: 36.8687, lon: 10.3417, industrial_ok: false, note: "Residential / heritage village"}
+  - {name_fr: La Marsa,     name_ar: المرسى,      name_en: La Marsa,     kind: town, governorate: Tunis, lat: 36.8782, lon: 10.3247, industrial_ok: false, note: "Residential coastal town"}
+  - {name_fr: Hammamet,     name_ar: الحمامات,    name_en: Hammamet,     kind: town, governorate: Nabeul, lat: 36.4000, lon: 10.6167, note: "Tourist area"}
+  - {name_fr: Radès,        name_ar: رادس,        name_en: Rades,        kind: town, governorate: Ben Arous, lat: 36.7681, lon: 10.2753, industrial_ok: true, note: "Main port of Tunis"}
+
+# Activity taxonomy. ban_category must match the categories detected in the zone specs.
+activities:
+  - {code: oil_mill,        name_fr: huilerie,                        name_ar: معصرة زيتون,      name_en: olive oil mill,          sector: agri-food, ban_category: oil_mill, nuisance: high,
+     synonyms: {fr: [huilerie, huile d'olive, trituration, moulin à huile], ar: [معصرة, معصرة زيت, زيت الزيتون], en: [oil mill, olive oil, olive oil plant], arabizi: [ma3sra, zit zitoun, zit]}}
+  - {code: tannery,         name_fr: tannerie,                        name_ar: مدبغة,            name_en: tannery,                 sector: leather, ban_category: tannery, nuisance: high,
+     synonyms: {fr: [tannerie, tannage, cuir brut], ar: [مدبغة, دباغة], en: [tannery, leather tanning], arabizi: [madbgha, dbegha]}}
+  - {code: concrete_plant,  name_fr: centrale à béton,                name_ar: محطة خرسانة,      name_en: concrete plant,          sector: construction materials, ban_category: concrete_plant, nuisance: high,
+     synonyms: {fr: [centrale à béton, béton prêt à l'emploi], ar: [خرسانة, بيطون], en: [concrete plant, ready-mix], arabizi: [beton, centrale beton]}}
+  - {code: quarry,          name_fr: carrière,                        name_ar: مقطع حجارة,       name_en: quarry,                  sector: extraction, ban_category: quarry, nuisance: high,
+     synonyms: {fr: [carrière, sablière, extraction], ar: [مقطع, مقطع رمل], en: [quarry, sand pit], arabizi: [ma9ta3]}}
+  - {code: scrap_waste,     name_fr: dépôt de ferraille / déchets,    name_ar: مستودع خردة,      name_en: scrap / waste depot,     sector: recycling, ban_category: scrap_waste, nuisance: high,
+     synonyms: {fr: [ferraille, déchets, récupération], ar: [خردة, فضلات, رسكلة], en: [scrap, waste, recycling], arabizi: [5orda, recyclage]}}
+  - {code: vehicle_repair,  name_fr: atelier de réparation de véhicules, name_ar: ورشة إصلاح سيارات, name_en: vehicle repair workshop, sector: services, ban_category: vehicle_repair, nuisance: medium,
+     synonyms: {fr: [garage, mécanique auto, réparation automobile], ar: [ميكانيك, ورشة سيارات], en: [car repair, garage], arabizi: [mecanique, garage]}}
+  - {code: housing,         name_fr: habitation,                      name_ar: سكن,              name_en: housing,                 sector: residential, ban_category: housing, nuisance: low,
+     synonyms: {fr: [logement, habitation, villa], ar: [سكن, مسكن, دار], en: [housing, house, residential], arabizi: [dar, sakn]}}
+  - {code: commerce,        name_fr: établissement commercial,        name_ar: محل تجاري,        name_en: shop / retail,           sector: commerce, ban_category: commerce, nuisance: low,
+     synonyms: {fr: [commerce, magasin, boutique, supermarché], ar: [تجارة, محل, مغازة], en: [shop, retail, store], arabizi: [7anout, magasin]}}
+  - {code: food_processing, name_fr: industrie agroalimentaire,       name_ar: صناعات غذائية,    name_en: food processing,         sector: agri-food, nuisance: medium,
+     synonyms: {fr: [agroalimentaire, conserverie, transformation alimentaire, emballage de poisson, conditionnement de dattes], ar: [صناعات غذائية, تحويل, تكييف التمور, تعليب], en: [food processing, agri-food, canning, packaging food], arabizi: [sina3a ghetha2iya, tmar]}}
+  - {code: plastics,        name_fr: plasturgie,                      name_ar: صناعة البلاستيك,  name_en: plastics manufacturing,  sector: chemicals & plastics, nuisance: medium,
+     synonyms: {fr: [plastique, plasturgie, injection plastique, emballage plastique], ar: [بلاستيك, صناعة بلاستيكية], en: [plastic, plastics, packaging], arabizi: [plastique, blastik]}}
+  - {code: textile,         name_fr: textile et habillement,          name_ar: نسيج وملابس,      name_en: textiles & clothing,     sector: textile, nuisance: low,
+     synonyms: {fr: [textile, confection, couture, habillement], ar: [نسيج, خياطة, ملابس], en: [textile, garment, clothing], arabizi: [5iyata, textile]}}
+  - {code: furniture_wood,  name_fr: bois et ameublement,             name_ar: صناعة الأثاث,     name_en: wood & furniture,        sector: wood, nuisance: low,
+     synonyms: {fr: [meuble, menuiserie, bois, ameublement], ar: [أثاث, نجارة, خشب], en: [furniture, carpentry, wood], arabizi: [njara, meuble]}}
+  - {code: mechanical,      name_fr: industrie mécanique et électrique, name_ar: صناعات ميكانيكية وكهربائية, name_en: mechanical & electrical, sector: IME, nuisance: medium,
+     synonyms: {fr: [mécanique, électrique, câblage, composants automobiles], ar: [ميكانيك, كهرباء, كوابل], en: [mechanical, electrical, wiring, automotive parts], arabizi: [cablage]}}
+  - {code: logistics,       name_fr: logistique et entreposage,       name_ar: لوجستيك وخزن,     name_en: logistics & warehousing, sector: services, ban_category: storage, nuisance: low,
+     synonyms: {fr: [entrepôt, stockage, logistique, dépôt], ar: [مخزن, خزن, توزيع], en: [warehouse, storage, logistics], arabizi: [makhzen, depot]}}
+  - {code: factory_generic, name_fr: usine (industrie),               name_ar: مصنع,             name_en: factory,                 sector: industry, nuisance: medium,
+     synonyms: {fr: [usine, unité industrielle, fabrication, atelier], ar: [مصنع, وحدة صناعية], en: [factory, plant, manufacturing], arabizi: [usine, ma9ta3 sina3i, masna3]}}
+
+# Other label sets (code meanings not documented by AFI are NOT guessed here)
+labels:
+  ban_category:
+    oil_mill:        {fr: huileries,          ar: معاصر الزيت,      en: oil mills}
+    tannery:         {fr: tanneries,          ar: المدابغ,          en: tanneries}
+    concrete_plant:  {fr: centrales à béton,  ar: محطات الخرسانة,   en: concrete plants}
+    quarry:          {fr: carrières,          ar: المقاطع,          en: quarries}
+    scrap_waste:     {fr: dépôts de ferraille et déchets, ar: مستودعات الخردة والفضلات, en: scrap and waste depots}
+    vehicle_repair:  {fr: ateliers de réparation de véhicules, ar: ورشات إصلاح السيارات, en: vehicle repair workshops}
+    housing:         {fr: habitation,         ar: السكن,            en: housing}
+    commerce:        {fr: établissements commerciaux, ar: المحلات التجارية, en: commercial premises}
+    storage:         {fr: stockage / entrepôts, ar: المخازن,        en: storage / warehouses}
+  aid:
+    regional_dev:    {fr: zone de développement régional, ar: منطقة تنمية جهوية, en: regional development zone}
+    apii_deduction:  {fr: aide APII déduite du prix du terrain, ar: منحة وكالة النهوض بالصناعة تطرح من ثمن الأرض, en: APII aid deducted from the land price}
+  procedure_step:
+    allocation_letter: {fr: lettre d'affectation, ar: رسالة التخصيص, en: allocation letter}
+    documents:         {fr: constitution du dossier, ar: تكوين الملف, en: file preparation}
+    payment:           {fr: paiement, ar: الدفع, en: payment}
+    staking_out:       {fr: piquetage, ar: التوتيد, en: staking-out}
+    contract:          {fr: contrat de cession, ar: عقد البيع, en: sale contract}
+    fence:             {fr: clôture, ar: التسييج, en: fence}
+    build:             {fr: construction, ar: البناء, en: construction}
+  # search topics: what investors and staff ask about, in every language. A query term found here pulls the
+  # French/Arabic wording of the documents (index only, not a translation of the data).
+  topic:
+    building_permit:
+      fr: [autorisation de bâtir, permis de bâtir, permis de construire]
+      en: [building permit, construction permit, permit to build]
+      ar: [رخصة البناء, رخصة بناء]
+      arabizi: [ru5sa bina, rokhsa bne]
+    incentives:
+      fr: [avantages, incitations, prime, primes, aide de l'état, subvention, avantages fiscaux]
+      en: [incentives, incentive, benefits, grant, grants, subsidy, subsidies, tax breaks, state aid]
+      ar: [منحة, منح, حوافز, امتيازات, امتيازات جبائية]
+      arabizi: [min7a, 7awafez, imtiyazat]
+    regional_development:
+      fr: [développement régional, zone de développement régional, zones de développement régional]
+      en: [regional development, regional development zone, priority region]
+      ar: [التنمية الجهوية, مناطق التنمية الجهوية]
+      arabizi: [tanmiya jihawiya]
+    deadline:
+      fr: [délai, délais, échéance]
+      en: [deadline, deadlines, time limit, how long]
+      ar: [أجل, آجال, مهلة]
+      arabizi: [ajal, mohla]
+    fence:
+      fr: [clôture, clôturer]
+      en: [fence, fencing, wall around the plot]
+      ar: [سياج, التسييج]
+      arabizi: [siyej, syej]
+    build_obligation:
+      fr: [réaliser ses bâtiments, délai de construction, construire]
+      en: [build, construction deadline, must build]
+      ar: [البناء, أجل البناء]
+      arabizi: [bni, bina]
+    forfeiture:
+      fr: [déchéance, déchu de ses droits, retrait du lot]
+      en: [forfeiture, lose the plot, plot taken back]
+      ar: [سقوط الحق, استرجاع المقسم]
+      arabizi: [yetna7a el ma9sam]
+    banned_activities:
+      fr: [activités interdites, types d'activités interdites, interdit]
+      en: [banned activities, forbidden activities, not allowed, prohibited]
+      ar: [الأنشطة الممنوعة, ممنوع]
+      arabizi: [mamnou3]
+    urbanism:
+      fr: [coefficient d'occupation du sol, cos, hauteur maximale, coefficient d'utilisation foncière, cuf, retrait]
+      en: [building height, maximum height, floor area ratio, plot coverage, setback, how high]
+      ar: [معامل استغلال الأرض, الارتفاع الأقصى]
+      arabizi: [l irtifa3]
+    plot:
+      fr: [lot, lots, terrain, parcelle, lotissement]
+      en: [plot, plots, land, parcel, lot]
+      ar: [مقسم, مقاسم, أرض, قطعة أرض]
+      arabizi: [ma9sam, ard, 9it3a]
+    price:
+      fr: [prix, prix du m², tarif, coût du terrain]
+      en: [price, cost, price per square meter, how much]
+      ar: [سعر, ثمن, سعر المتر المربع]
+      arabizi: [soum, thaman, 9adech]
+    procedure:
+      fr: [procédure, démarches, formalités, étapes]
+      en: [procedure, steps, process, formalities, how to apply]
+      ar: [إجراءات, الإجراءات, مراحل]
+      arabizi: [ijra2at, procedure]
+    documents:
+      fr: [pièces à fournir, dossier, documents à fournir]
+      en: [documents, required documents, paperwork, application file]
+      ar: [الوثائق, الوثائق المطلوبة, ملف]
+      arabizi: [wra9, wathe2e9]
+    company_creation:
+      fr: [création d'entreprise, constituer une société, créer une société, registre national des entreprises]
+      en: [start a company, company creation, register a company, set up a business]
+      ar: [تأسيس شركة, بعث مؤسسة, السجل الوطني للمؤسسات]
+      arabizi: [n7ell chirka, na3mel chirka]
+    investment_declaration:
+      fr: [déclaration d'investissement, déclaration de projet]
+      en: [investment declaration, declare an investment, project declaration]
+      ar: [التصريح بالاستثمار]
+      arabizi: [tasri7 bil istithmar]
+    export:
+      fr: [export, exportation, totalement exportatrice, offshore]
+      en: [export, exporting, fully exporting, offshore]
+      ar: [تصدير, مصدرة كليا]
+      arabizi: [tasdir]
+    contact:
+      fr: [contact, contacter, adresse, téléphone, interlocuteur]
+      en: [contact, phone number, address, who to call, who do i talk to]
+      ar: [اتصال, عنوان, هاتف]
+      arabizi: [n7ki m3a chkoun, noumrou]
+    tender:
+      fr: [appel d'offres, appels d'offres, marché public, marchés publics, consultation]
+      en: [tender, call for tenders, public procurement, public contract]
+      ar: [طلب عروض, صفقة عمومية, الصفقات العمومية]
+      arabizi: [talab 3orodh, sa5a9a]
+    threshold:
+      fr: [seuil, seuils, montant, procédure simplifiée]
+      en: [threshold, thresholds, simplified procedure, amount limit]
+      ar: [سقف, عتبة, الإجراءات المبسطة]
+      arabizi: [sa9f]
+    penalty:
+      fr: [pénalités de retard, pénalité, pénalités]
+      en: [late penalty, late penalties, penalty, delay penalty]
+      ar: [خطايا التأخير, غرامة التأخير]
+      arabizi: [5tiya, gharama]
+    evaluation:
+      fr: [évaluation des offres, commission d'évaluation, dépouillement]
+      en: [bid evaluation, evaluation committee, tender evaluation]
+      ar: [تقييم العروض, لجنة التقييم, فرز العروض]
+      arabizi: [taqyim el 3orodh]
