@@ -37,3 +37,4 @@
 | 27/11/2026 | B07 | Détection de la langue : `dz` et `ly` en arabizi lus comme `tn`, et 2 questions `en` mal lues (87 % au total) ; prévu en B10 | D-BF1 |
 | 27/11/2026 | B07 | Secours : `qwen3:4b` réfléchit toujours et ne sert à rien (R16). Au banc, `qwen3:4b-instruct` fait 97 % de bons outils, 87 % de fil réussi, p95 8,7 s : proposition de le prendre comme secours (à valider) | D-BNF4, D-BNF10 |
 | 27/11/2026 | B07 | `docs/banc_llm.md` a été mesuré avec les réglages du 8B (délai 12 s, 450 jetons) ; refaire le banc du 14B avec ses réglages actuels (20 s, 350 jetons) à l'occasion | D-BNF2 |
+| 27/11/2026 | Dépôt unique | « terrain 3000 m² à Sfax » : le 14B n'élargit pas toujours après une recherche vide (3 fois sur 4 en Python, 0 sur 2 par l'API) ; il demande alors une précision au lieu de proposer MENZEL CHEKIR. Piste : faire l'appel élargi par le code quand le LLM ne le fait pas (décision à prendre, Q26) | D-BF10, D-BF5 |
