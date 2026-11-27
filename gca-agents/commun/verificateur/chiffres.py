@@ -27,7 +27,9 @@ DATES = [
 UNITES = {"m", "m2", "m²", "km", "km2", "ha", "dt", "tnd", "mdt", "kdt", "md", "j", "h", "mn", "min", "s",
           "eur", "usd", "k"}
 SUITE_DE_LETTRES = re.compile(r"[^\W\d_]+[2²]?")
-MOT = re.compile(r"[^\W\d_]+")
+# Un mot : des lettres, avec les chiffres de l'arabizi collés (« arb3a », « 3achra », « tes3a ») ; 2=ء 3=ع 5=خ
+# 6=ط 7=ح 8=غ 9=ق. Un nombre (« 3000 », « 3000m2 ») n'est pas un mot : NOMBRE le lit à part.
+MOT = re.compile(r"[2356789]*[^\W\d_]+(?:[2356789]+[^\W\d_]+)*[2356789]*")
 
 # Nombres en lettres (un seul mot). « un », « one », « ein », « bir » sont exclus : ce sont aussi des articles.
 # « neuf » (aussi « nouveau ») est exclu. Lexiques à faire compléter par des locuteurs (docs/a_faire.md).
