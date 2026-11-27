@@ -11,6 +11,8 @@
 - {nom: search_zones_sfax_3000, chemin: /tools/search_zones, params: {governorate: Sfax, min_area_m2: "3000", limit: "5"}}
 - {nom: search_zones_sfax, chemin: /tools/search_zones, params: {governorate: Sfax, limit: "5"}}
 - {nom: search_zones_3000, chemin: /tools/search_zones, params: {min_area_m2: "3000", limit: "5"}}
+# B09 : une recherche à un seul critère qui ne donne rien (aucune zone n'a un lot libre de 100 ha) : rien à élargir
+- {nom: search_zones_1000000, chemin: /tools/search_zones, params: {min_area_m2: "1000000", limit: "5"}}
 - {nom: erreur_lieu_inconnu, chemin: /tools/search_zones, params: {near: port, limit: "5"}}
 
 # Les 5 outils d'Afifa
@@ -42,3 +44,7 @@
 
 # Erreur rendue par la plateforme (HTTP 400)
 - {nom: erreur_zone_inconnue, chemin: /tools/zone_details, params: {code_zone: "000000"}}
+
+# Fil d'Afifa sans IA (cas graves de l'étude) : cours seul ; règles d'une zone sans cahier de zone
+- {nom: exchange_rate_eur, chemin: /tools/exchange_rate, params: {currency: EUR}}
+- {nom: zone_rules_sans_cahier, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: usine plastique}}
