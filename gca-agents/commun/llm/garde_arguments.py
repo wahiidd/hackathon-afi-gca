@@ -76,8 +76,8 @@ GOUVERNORATS = {
     "kasserine": ["kasserine", "gasrine", "9asrine", "القصرين"],
     "sidi bouzid": ["sidi bouzid", "سيدي بوزيد"],
     "gabes": ["gabès", "9abes", "قابس"],
-    "medenine": ["médenine", "mednine", "مدنين"],
-    "tataouine": ["tataouine", "tatawin", "تطاوين"],
+    "medenine": ["médenine", "mednine", "mednin", "mednen", "مدنين"],
+    "tataouine": ["tataouine", "tatawin", "tataween", "tataouin", "تطاوين"],
     "gafsa": ["gafsa", "9afsa", "قفصة"],
     "tozeur": ["tozeur", "touzeur", "توزر"],
     "kebili": ["kébili", "9bili", "قبلي"],
@@ -85,10 +85,11 @@ GOUVERNORATS = {
 LIEUX_GENERIQUES = {
     "port": ["port", "ports", "mina", "marsa", "ميناء", "مرسى", "harbour", "harbor", "seaport", "hafen", "liman"],
     "aeroport": ["aéroport", "airport", "matar", "mtar", "مطار", "flughafen", "havalimanı", "havaalanı"],
-    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة"],
+    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة",
+                  "tari9 sari3", "tariq sari3", "الطريق السريع"],
     "gare": ["gare", "train station", "محطة القطار", "bahnhof", "gar"],
-    "frontiere": ["frontière", "border", "حدود", "hdoud", "grenze", "sınır"],
-    "mer": ["mer", "sea", "بحر", "b7ar", "bhar", "meer", "deniz", "plage", "beach"],
+    "frontiere": ["frontière", "border", "حدود", "hdoud", "7doud", "7udud", "7dod", "grenze", "sınır"],
+    "mer": ["mer", "sea", "بحر", "b7ar", "bhar", "ba7r", "meer", "deniz", "plage", "beach"],
 }
 CODES = {
     "EUR": ["eur", "euro", "euros", "€", "يورو", "ewro", "avro"],
@@ -102,7 +103,8 @@ CODES = {
 # Un filtre oui/non qui réduit les résultats : « oui » seulement si le visiteur l'a demandé.
 DRAPEAUX = {
     "regional_dev": ["développement régional", "regional development", "zone de développement", "تنمية جهوية",
-                     "tanmia jihawia", "regionalentwicklung", "bölgesel kalkınma"],
+                     "tanmia jihawia", "tanmiya jihawiya", "tanmiya jihaweeya",
+                     "regionalentwicklung", "bölgesel kalkınma"],
 }
 MOTS_VIDES = {"de", "du", "des", "d", "la", "le", "les", "l", "un", "une", "en", "au", "aux", "a", "the", "of", "an",
               "near", "close", "to", "pres", "proche", "et", "and", "f", "fi", "mel", "men", "el", "al", "من", "في",

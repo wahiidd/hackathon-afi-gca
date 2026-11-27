@@ -14,7 +14,7 @@ MESSAGES_INDISPONIBLE = {
           "العقارية الصناعية.",
     "tn": "Sme7li, ma najjamch nekteblek jaweb mfassel tawa. 3awed jarreb ba3d chwaya, walla kallem l'AFI.",
     "dz": "Smahli, ma nqderch nekteblek jawab mfassel dorka. 3awed jarreb men ba3d, wela 3ayet l'AFI.",
-    "ly": "Smahli, ma nagdarsh nekteblak jawab mfassal tawwa. 3awed jarreb ba3d shwaya, walla tawasal m3a l'AFI.",
+    "ly": "Smahli, ma n9darsh n3tik jawab tafsili tawwa. 3awed 7awel ba3d shwaya, wala tawasal ma3 l'AFI.",
     "de": "Ich kann gerade keine ausführliche Antwort verfassen. Bitte versuchen Sie es gleich noch einmal "
           "oder wenden Sie sich an die AFI.",
     "tr": "Şu anda ayrıntılı bir yanıt yazamıyorum. Lütfen birazdan tekrar deneyin veya AFI ile iletişime geçin.",
