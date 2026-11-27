@@ -4,6 +4,7 @@ import { ZoneRecord } from '../../core/models/inventory.model';
 import { I18nService } from '../../core/services/i18n.service';
 import { InventoryService } from '../../core/services/inventory.service';
 import { MapActionsService } from '../../core/services/map-actions.service';
+import { ZoneExplorer } from '../zone-explorer/zone-explorer';
 import { MapConfigService } from '../../core/services/map-config.service';
 import { UiStateService } from '../../core/services/ui-state.service';
 import { ZoneFilterService } from '../../core/services/zone-filter.service';
@@ -15,7 +16,7 @@ const OVERVIEW_MAX_ZOOM = 4.8;
 const MIN_ZOOM = 3;
 const MAP_STYLE = 'https://api.maptiler.com/maps/streets-v2/style.json';
 /** Fond gratuit sans clé (OpenFreeMap), utilisé tant qu'aucune clé MapTiler n'est configurée. */
-const FREE_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+const FREE_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const RTL_TEXT_PLUGIN = 'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js';
 const MARKER_SOURCE = 'industrial-zones';
 const CLUSTER_LAYER = 'zone-clusters';
@@ -37,6 +38,7 @@ let rtlPluginPromise: Promise<void> | undefined;
   selector: 'app-map-view',
   templateUrl: './map-view.html',
   styles: [':host { display: contents; }'],
+  imports: [ZoneExplorer],
 })
 export class MapView implements OnDestroy {
   protected readonly i18n = inject(I18nService);
@@ -91,6 +93,12 @@ export class MapView implements OnDestroy {
     this.map?.remove();
   }
 
+  protected readonly explorer = signal<{ code: string; lot: string | null } | null>(null);
+  protected openExplorer(): void {
+    const code = this.actions.currentZone();
+    if (code) this.explorer.set({ code, lot: this.actions.project()?.lot ?? null });
+  }
+  protected readonly legendOpen = typeof window === 'undefined' || window.innerWidth > 760;
   protected openSettings(): void { this.config.dialogOpen.set(true); }
   protected heightInput(event: Event): void { this.actions.setProjectHeight(Number((event.target as HTMLInputElement).value)); }
   protected zoomIn(): void { this.map?.zoomIn(); }
@@ -163,10 +171,10 @@ export class MapView implements OnDestroy {
       source: MARKER_SOURCE,
       filter: ['has', 'point_count'],
       paint: {
-        'circle-color': '#145674',
+        'circle-color': '#0a6fa9',
         'circle-radius': ['step', ['get', 'point_count'], 17, 10, 21, 30, 25],
-        'circle-stroke-color': '#ffffff',
-        'circle-stroke-width': 2,
+        'circle-stroke-color': 'rgba(10, 111, 169, 0.25)',
+        'circle-stroke-width': 7,
       },
     });
     map.addLayer({
@@ -183,9 +191,9 @@ export class MapView implements OnDestroy {
       source: MARKER_SOURCE,
       filter: ['!', ['has', 'point_count']],
       paint: {
-        'circle-color': ['match', ['get', 'financialZone'], 1, '#f2a33a', 2, '#2f9e6b', '#145674'],
+        'circle-color': ['match', ['get', 'financialZone'], 1, '#ce651b', 2, '#008d36', '#17598b'],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 11, 10, 15, 14, 19],
-        'circle-stroke-color': ['case', ['boolean', ['get', 'selected'], false], '#173448', '#ffffff'],
+        'circle-stroke-color': ['case', ['boolean', ['get', 'selected'], false], '#e94e1b', '#ffffff'],
         'circle-stroke-width': ['case', ['boolean', ['get', 'selected'], false], 4, 2],
       },
     });

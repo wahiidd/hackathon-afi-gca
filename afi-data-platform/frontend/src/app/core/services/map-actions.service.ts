@@ -19,6 +19,13 @@ const SERVICES = 'afifa-services';
 const SERVICES_DOT = 'afifa-services-dot';
 const SERVICES_LABEL = 'afifa-services-label';
 const TERRAIN = 'afifa-terrain';
+const SAT = 'immersive-satellite';
+const SAT_LAYER = 'immersive-satellite-layer';
+const DEM = 'immersive-terrain';
+const OSM_3D = 'immersive-buildings-3d';
+const SAT_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const DEM_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const DRONE_KEYS = new Set(['z', 'w', 's', 'q', 'a', 'd', 'e', 'r', 'f', 't', 'g', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const NONE = ['==', ['get', 'lot_num'], '__none__'] as maplibregl.FilterSpecification;
 
@@ -44,6 +51,14 @@ export class MapActionsService {
   readonly project = signal<ProjectState | null>(null);
   readonly rotating = signal(false);
   readonly servicesShown = signal(false);
+  readonly immersive = signal(false);
+  readonly touring = signal(false);
+
+  private keys = new Set<string>();
+  private droneFrame = 0;
+  private tourToken = 0;
+  private readonly onKeyDown = (e: KeyboardEvent) => this.droneKey(e, true);
+  private readonly onKeyUp = (e: KeyboardEvent) => this.droneKey(e, false);
 
   /** Appelé par MapView au chargement de la carte. */
   attach(map: maplibregl.Map, mapTilerKey: string): void {
@@ -51,33 +66,34 @@ export class MapActionsService {
     this.lotsZone = undefined;
     this.lotsShown.set(false);
     this.project.set(null);
+    this.immersive.set(false);
     map.addSource(LOTS, { type: 'geojson', data: EMPTY });
     map.addSource(ZONE, { type: 'geojson', data: EMPTY });
     map.addSource(PROJECT, { type: 'geojson', data: EMPTY });
     map.addSource(SERVICES, { type: 'geojson', data: EMPTY });
     map.addLayer({ id: ZONE_LINE, type: 'line', source: ZONE,
-      paint: { 'line-color': '#f2a33a', 'line-width': 3, 'line-dasharray': [2, 1] } });
+      paint: { 'line-color': '#e94e1b', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
     map.addLayer({ id: LOTS_3D, type: 'fill-extrusion', source: LOTS, minzoom: 12,
       paint: {
-        'fill-extrusion-color': ['case', ['get', 'available'], '#2f9e6b', '#b0b7bf'],
+        'fill-extrusion-color': ['case', ['get', 'available'], '#008d36', '#c6ccd2'],
         'fill-extrusion-height': ['case', ['get', 'available'], 4, 1.5],
         'fill-extrusion-opacity': 0.85,
       } });
     map.addLayer({ id: LOT_HL, type: 'fill-extrusion', source: LOTS, filter: NONE,
-      paint: { 'fill-extrusion-color': '#f2a33a', 'fill-extrusion-height': 6, 'fill-extrusion-opacity': 0.95 } });
+      paint: { 'fill-extrusion-color': '#e94e1b', 'fill-extrusion-height': 6, 'fill-extrusion-opacity': 0.95 } });
     map.addLayer({ id: PROJECT_3D, type: 'fill-extrusion', source: PROJECT,
-      paint: { 'fill-extrusion-color': '#145674', 'fill-extrusion-height': ['get', 'height'],
+      paint: { 'fill-extrusion-color': '#04b4e3', 'fill-extrusion-height': ['get', 'height'],
         'fill-extrusion-base': 0.5, 'fill-extrusion-opacity': 0.22 } });
     map.addLayer({ id: PROJECT_ROOF, type: 'fill-extrusion', source: PROJECT,
-      paint: { 'fill-extrusion-color': '#8cc7e0', 'fill-extrusion-height': ['+', ['get', 'height'], 0.4],
+      paint: { 'fill-extrusion-color': '#9fe3f5', 'fill-extrusion-height': ['+', ['get', 'height'], 0.4],
         'fill-extrusion-base': ['get', 'height'], 'fill-extrusion-opacity': 0.35 } });
     this.building = new BuildingLayer();
     map.addLayer(this.building);
     map.addLayer({ id: SERVICES_DOT, type: 'circle', source: SERVICES,
-      paint: { 'circle-color': '#7b4fd6', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+      paint: { 'circle-color': '#0a6fa9', 'circle-radius': 6, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
     map.addLayer({ id: SERVICES_LABEL, type: 'symbol', source: SERVICES,
       layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top' },
-      paint: { 'text-color': '#3b2a6b', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      paint: { 'text-color': '#0d2f47', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
 
     map.on('click', LOTS_3D, (e) => {
       const lot = e.features?.[0]?.properties?.['lot_num'];
@@ -203,11 +219,169 @@ export class MapActionsService {
 
   /** Retour à la vue d'ensemble : tout effacer, y compris les lots 3D et les services. */
   reset(): void {
+    this.exitImmersive();
     this.clear();
     this.lotsZone = undefined;
     this.lotsShown.set(false);
     (this.map?.getSource(LOTS) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY);
     (this.map?.getSource(SERVICES) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY);
+  }
+
+  /** Zone affichée en 3D (null en vue d'ensemble). */
+  currentZone(): string | null { return this.lotsZone ?? null; }
+
+  /**
+   * Mode immersif « Google Earth » sans clé : satellite Esri, relief AWS (Terrarium), ciel,
+   * bâtiments OpenStreetMap en 3D, caméra libre (drone au clavier) et visite guidée.
+   */
+  enterImmersive(): void {
+    const map = this.map;
+    if (!map || this.immersive()) return;
+    if (!map.getSource(SAT)) {
+      map.addSource(SAT, { type: 'raster', tiles: [SAT_TILES], tileSize: 256, maxzoom: 19,
+        attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics' });
+    }
+    if (!map.getLayer(SAT_LAYER)) {
+      const before = map.getLayer('zone-clusters') ? 'zone-clusters' : ZONE_LINE;
+      map.addLayer({ id: SAT_LAYER, type: 'raster', source: SAT, paint: { 'raster-fade-duration': 200 } }, before);
+    }
+    if (!map.getSource(TERRAIN)) {
+      if (!map.getSource(DEM)) {
+        map.addSource(DEM, { type: 'raster-dem', tiles: [DEM_TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 15,
+          attribution: 'Relief © Mapzen, AWS Terrain Tiles' });
+      }
+      map.setTerrain({ source: DEM, exaggeration: 1.2 });
+    }
+    this.addOsmBuildings(map);
+    map.setSky({ 'sky-color': '#7fb4e0', 'horizon-color': '#dbe9f4', 'fog-color': '#eef3f7',
+      'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.4 });
+    map.setMaxPitch(85);
+    map.keyboard.disable();
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
+    this.immersive.set(true);
+    map.easeTo({ pitch: 72, zoom: Math.max(map.getZoom(), 15.5), duration: 1200 });
+  }
+
+  exitImmersive(): void {
+    const map = this.map;
+    if (!map || !this.immersive()) return;
+    this.stopTour();
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
+    this.keys.clear();
+    cancelAnimationFrame(this.droneFrame);
+    this.droneFrame = 0;
+    if (map.getLayer(SAT_LAYER)) map.removeLayer(SAT_LAYER);
+    if (map.getLayer(OSM_3D)) map.removeLayer(OSM_3D);
+    if (!map.getSource(TERRAIN)) map.setTerrain(null);
+    map.keyboard.enable();
+    this.immersive.set(false);
+    map.easeTo({ pitch: Math.min(map.getPitch(), 60), duration: 800 });
+    map.once('moveend', () => map.setMaxPitch(60));
+  }
+
+  /** Visite guidée : vue d'ensemble -> survol -> lots disponibles -> bâtiment -> tour. */
+  async startTour(): Promise<void> {
+    const map = this.map;
+    const code = this.lotsZone;
+    if (!map || !code) return;
+    if (!this.immersive()) this.enterImmersive();
+    const token = ++this.tourToken;
+    this.touring.set(true);
+    const live = () => token === this.tourToken;
+    const settle = () => new Promise<void>((resolve) => map.once('moveend', () => setTimeout(resolve, 900)));
+    try {
+      const zone = (await this.zone(code)).zone;
+      if (zone.lat == null || zone.lon == null) return;
+      const center: [number, number] = [zone.lon, zone.lat];
+      this.clearNotes();
+      let done = settle();
+      map.flyTo({ center, zoom: 14, pitch: 45, bearing: 0, duration: 3500, essential: true });
+      await done;
+      if (!live()) return;
+      this.addNote(center, `${zone.name_fr} · ${zone.lots_available} lot(s) disponible(s)`);
+      done = settle();
+      map.flyTo({ center, zoom: 16.2, pitch: 75, bearing: 70, duration: 4500, essential: true });
+      await done;
+      if (!live()) return;
+      const free = (this.lots?.features ?? []).filter((f) => f.properties.available) as LotFeature[];
+      if (free.length) {
+        const b = new maplibregl.LngLatBounds();
+        free.forEach((f) => b.extend(bounds(f)));
+        this.clearNotes();
+        done = settle();
+        map.fitBounds(b, { padding: 80, pitch: 70, bearing: 140, duration: 4000, maxZoom: 17.5 });
+        await done;
+      }
+      if (!live()) return;
+      const biggest = free.slice().sort((a, b) => (Number(b.properties.area_m2) || 0) - (Number(a.properties.area_m2) || 0))[0];
+      const target = this.project()?.lot ?? biggest?.properties.lot_num ?? null;
+      if (target) await this.show3DProject(code, target);
+      if (!live()) return;
+      await new Promise((r) => setTimeout(r, 1500));
+      if (live()) { this.rotating.set(true); this.rotateStep(); }
+    } finally {
+      if (live()) this.touring.set(false);
+    }
+  }
+
+  stopTour(): void {
+    this.tourToken++;
+    this.touring.set(false);
+    this.rotating.set(false);
+    this.map?.stop();
+  }
+
+  private addOsmBuildings(map: maplibregl.Map): void {
+    const hasExtrusion = map.getStyle().layers.some((l) => l.type === 'fill-extrusion' && 'source-layer' in l && l['source-layer'] === 'building');
+    const source = ['openmaptiles', 'maptiler_planet'].find((s) => map.getSource(s));
+    if (hasExtrusion || !source || map.getLayer(OSM_3D)) return;
+    map.addLayer({ id: OSM_3D, type: 'fill-extrusion', source, 'source-layer': 'building', minzoom: 14,
+      paint: { 'fill-extrusion-color': '#d9d3c7', 'fill-extrusion-opacity': 0.85,
+        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
+        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, ZONE_LINE);
+  }
+
+  /** Drone au clavier : ZQSD/flèches avancer et glisser, A/E tourner, R/F monter/descendre, T/G incliner. */
+  private droneKey(e: KeyboardEvent, down: boolean): void {
+    const target = e.target as HTMLElement | null;
+    if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (!DRONE_KEYS.has(k)) return;
+    e.preventDefault();
+    if (down) {
+      this.keys.add(k);
+      if (this.touring() || this.rotating()) this.stopTour();
+    } else {
+      this.keys.delete(k);
+    }
+    if (this.keys.size && !this.droneFrame) this.droneFrame = requestAnimationFrame(() => this.droneTick());
+  }
+
+  private droneTick(): void {
+    const map = this.map;
+    if (!map || !this.keys.size) { this.droneFrame = 0; return; }
+    const k = this.keys;
+    const speed = 9;
+    let dx = 0;
+    let dy = 0;
+    if (k.has('z') || k.has('w') || k.has('arrowup')) dy -= speed;
+    if (k.has('s') || k.has('arrowdown')) dy += speed;
+    if (k.has('q') || k.has('arrowleft')) dx -= speed;
+    if (k.has('d') || k.has('arrowright')) dx += speed;
+    let bearing = map.getBearing();
+    let zoom = map.getZoom();
+    let pitch = map.getPitch();
+    if (k.has('a')) bearing -= 1.2;
+    if (k.has('e')) bearing += 1.2;
+    if (k.has('f')) zoom += 0.02;
+    if (k.has('r')) zoom -= 0.02;
+    if (k.has('t')) pitch = Math.min(85, pitch + 0.8);
+    if (k.has('g')) pitch = Math.max(0, pitch - 0.8);
+    const center = map.unproject(map.project(map.getCenter()).add(new maplibregl.Point(dx, dy)));
+    map.jumpTo({ center, bearing, zoom, pitch });
+    this.droneFrame = requestAnimationFrame(() => this.droneTick());
   }
 
   private drawVolume(height: number): void {

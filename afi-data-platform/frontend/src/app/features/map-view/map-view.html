@@ -1,61 +1,98 @@
-<section class="map-area" aria-label="Carte interactive de la Tunisie">
+<section class="map-area" [class.is-immersive]="actions.immersive()" aria-label="Carte interactive de la Tunisie">
   <div #mapEl id="map" role="application" aria-label="Carte des zones d’investissement tunisiennes"></div>
 
-  <div class="map-toolbar">
-    <button class="map-control" type="button" aria-label="Zoom avant" (click)="zoomIn()">＋</button>
-    <button class="map-control" type="button" aria-label="Zoom arrière" (click)="zoomOut()">−</button>
-    <button class="map-control home-control" type="button" aria-label="Recentrer la carte" (click)="resetView()">⌖</button>
-    <button class="map-control" type="button" aria-label="Configurer la clé MapTiler" title="Clé MapTiler" (click)="openSettings()">⚙</button>
+  <!-- Commandes -->
+  <div class="map-toolbar glass">
+    <button class="map-control" type="button" aria-label="Zoom avant" title="Zoom avant" (click)="zoomIn()">＋</button>
+    <button class="map-control" type="button" aria-label="Zoom arrière" title="Zoom arrière" (click)="zoomOut()">−</button>
+    <div class="divider"></div>
+    <button class="map-control" type="button" aria-label="Recentrer la carte" title="Vue d’ensemble" (click)="resetView()">⌖</button>
+    <button class="map-control" type="button" aria-label="Configurer la clé MapTiler" title="Clé MapTiler (facultative)" (click)="openSettings()">⚙</button>
   </div>
 
-  <div class="map-legend">
-    <strong>{{ i18n.t('legend') }}</strong>
-    <p>Nombre de lots par zone</p>
-    <ul>
-      <li><span class="dot dot-zone"></span>Sans avantages</li>
-      <li><span class="dot dot-z1"></span>Zone 1 (65%)</li>
-      <li><span class="dot dot-z2"></span>Zone 2 (85%)</li>
-    </ul>
-  </div>
+  <!-- Légende contextuelle : zones en vue d'ensemble, lots dans une zone -->
+  <details class="map-card glass" [open]="legendOpen">
+    <summary>
+      <span>{{ actions.lotsShown() ? 'Zone en 3D' : i18n.t('legend') }}</span>
+      <span class="chev" aria-hidden="true">▾</span>
+    </summary>
+    <div class="card-body">
+      @if (!actions.lotsShown()) {
+        <span class="eyebrow">Avantages financiers</span>
+        <ul class="swatches">
+          <li><span class="sw round sw-navy"></span>Sans avantages</li>
+          <li><span class="sw round sw-burnt"></span>Zone 1 · subvention 65 %</li>
+          <li><span class="sw round sw-green"></span>Zone 2 · subvention 85 %</li>
+        </ul>
+        <p class="card-hint">Le chiffre sur chaque marqueur indique le nombre de lots de la zone.</p>
+      } @else {
+        <span class="eyebrow">Lots</span>
+        <ul class="swatches">
+          <li><span class="sw sw-free"></span>Disponible</li>
+          <li><span class="sw sw-taken"></span>Non disponible</li>
+          <li><span class="sw sw-sel"></span>Lot sélectionné</li>
+          <li><span class="sw sw-gabarit"></span>Gabarit max du cahier</li>
+          <li><span class="sw sw-building"></span>Bâtiment indicatif</li>
+        </ul>
+        <div class="card-actions">
+          @if (!actions.immersive()) {
+            <button class="pill primary" type="button" (click)="openExplorer()">🎮 Visiter à pied (3D)</button>
+            <button class="pill" type="button" (click)="actions.enterImmersive()">🛰 Survol satellite</button>
+          }
+          <button class="pill" type="button" [class.on]="actions.servicesShown()" (click)="actions.toggleServices()">
+            {{ actions.servicesShown() ? 'Masquer les services' : 'Services proches' }}
+          </button>
+        </div>
+        <p class="card-hint">Cliquez sur un lot pour y poser un bâtiment.</p>
+      }
+    </div>
+  </details>
 
   @if (actions.loading()) {
-    <div class="map-loading" role="status"><span class="map-spinner"></span>Chargement de la zone…</div>
+    <div class="map-loading glass glass-dark" role="status"><span class="map-spinner"></span>Chargement de la zone…</div>
   }
 
-  @if (actions.lotsShown()) {
-    <div class="map-panel map-legend-3d">
-      <strong>Lots en 3D</strong>
-      <ul>
-        <li><span class="dot" style="background:#2f9e6b"></span>Disponible</li>
-        <li><span class="dot" style="background:#b0b7bf"></span>Non disponible</li>
-        <li><span class="dot" style="background:#f2a33a"></span>Sélectionné</li>
-        <li><span class="dot" style="background:#145674"></span>Gabarit max (cahier)</li>
-        <li><span class="dot" style="background:#5b6f86"></span>Bâtiment indicatif</li>
-      </ul>
-      <button class="map-chip" type="button" [class.on]="actions.servicesShown()" (click)="actions.toggleServices()">
-        {{ actions.servicesShown() ? 'Masquer' : 'Afficher' }} les services proches
-      </button>
-      <small>Cliquez sur un lot pour y poser un bâtiment.</small>
-    </div>
-  }
-
+  <!-- Bâtiment posé sur un lot -->
   @if (actions.project(); as p) {
-    <div class="map-panel map-project">
-      <strong>Bâtiment sur le lot {{ p.lot }}</strong>
-      <label>Hauteur : {{ p.height }} m <small>(max {{ p.maxHeight }} m)</small>
-        <input type="range" min="3" [max]="p.maxHeight" step="0.5" [value]="p.height" (input)="heightInput($event)">
-      </label>
-      <small>Emprise au sol : {{ (p.cos * 100).toFixed(0) }} % du lot (COS). Règles issues de l'OCR, non vérifiées. Modèle 3D : Kenney (CC0).</small>
-      <div class="map-project-actions">
-        <button class="map-chip" type="button" [class.on]="actions.rotating()" (click)="actions.toggleRotation()">
-          {{ actions.rotating() ? '⏸ Arrêter' : '⟳ Tourner' }}
-        </button>
-        <button class="map-chip" type="button" (click)="actions.clear()">✕ Effacer</button>
+    <div class="map-project glass">
+      <header>
+        <strong>Lot {{ p.lot }}</strong>
+        <span>bâtiment indicatif</span>
+      </header>
+      <div class="stat-row">
+        <div class="stat"><b>{{ p.height }} m</b><small>hauteur</small></div>
+        <div class="stat"><b>{{ p.maxHeight }} m</b><small>max cahier</small></div>
+        <div class="stat"><b>{{ (p.cos * 100).toFixed(0) }} %</b><small>emprise</small></div>
       </div>
+      <input type="range" min="3" [max]="p.maxHeight" step="0.5" [value]="p.height" (input)="heightInput($event)" aria-label="Hauteur du bâtiment">
+      <div class="row">
+        <button class="pill" type="button" [class.on]="actions.rotating()" (click)="actions.toggleRotation()">
+          {{ actions.rotating() ? '⏸ Pause' : '⟳ Tourner' }}
+        </button>
+        <button class="pill" type="button" (click)="actions.clear()">✕ Effacer</button>
+      </div>
+      <p class="fine">Règles issues de l’OCR, non vérifiées. Modèle 3D : Kenney (CC0).</p>
     </div>
   }
 
-  <div class="map-data-note">
-    Sélectionnez un marqueur pour afficher la zone et la centrer sur la carte.
-  </div>
+  <!-- Mode immersif -->
+  @if (actions.immersive()) {
+    <div class="map-hud glass glass-dark">
+      <span class="hud-title"><span class="live"></span>Mode immersif</span>
+      <span class="keys"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> bouger · <kbd>A</kbd><kbd>E</kbd> tourner · <kbd>R</kbd><kbd>F</kbd> altitude · <kbd>T</kbd><kbd>G</kbd> inclinaison</span>
+      @if (actions.touring()) {
+        <button class="pill ghost-dark" type="button" (click)="actions.stopTour()">⏸ Arrêter</button>
+      } @else {
+        <button class="pill primary" type="button" (click)="actions.startTour()">▶ Visite guidée</button>
+      }
+      <button class="pill ghost-dark" type="button" (click)="actions.exitImmersive()">✕ Quitter</button>
+    </div>
+  }
+
+  @if (!actions.lotsShown()) {
+    <div class="map-data-note glass">Sélectionnez une zone pour la survoler en 3D.</div>
+  }
+  @if (explorer(); as ex) {
+    <app-zone-explorer [code]="ex.code" [projectLot]="ex.lot" (closed)="explorer.set(null)" />
+  }
 </section>
