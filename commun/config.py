@@ -81,7 +81,10 @@ class ModeleLLM(_Strict):
 
 
 class LLM(_Strict):
+    fournisseur: Literal["ollama"] = "ollama"
     url: str
+    budget_s: float = Field(gt=0, lt=35)        # D-BNF2 : la réponse entière doit tenir en 35 s
+    keep_alive: str = "30m"
     principal: ModeleLLM
     secours: ModeleLLM
 
