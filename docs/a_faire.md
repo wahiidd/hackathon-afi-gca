@@ -26,3 +26,8 @@
 | 27/11/2026 | B04 | Gabarits de la réponse sans IA seulement en fr, en, ar : les 5 autres langues reçoivent le français | D-BNF4, D-BNF5 (B10) |
 | 27/11/2026 | B04 | Journal des tours (log_id, outils, durées, rejets) à écrire, sans le texte du visiteur tant que l'anonymiseur n'existe pas | D-BF12, D-BNF16 (B19) |
 | 27/11/2026 | B04 | Avertissement de Starlette (`httpx` pour le TestClient) : sans effet, à suivre à la prochaine mise à jour de FastAPI | — |
+| 27/11/2026 | B07 | Détection de la langue : algérien, libyen et turc mal reconnus (87 % sur le jeu de test) ; le modèle répond parfois en français à un visiteur arabe ou anglais | D-BF1, D-BF3 (B10) |
+| 27/11/2026 | B07 | Le modèle met souvent le gouvernorat dans `near` (« Nabeul », « Bizerte ») : les zones sont triées par distance au lieu d'être filtrées. À traiter dans la consigne, ou à accepter dans le jeu de test | D-BF4, D-BF10 |
+| 27/11/2026 | B07 | « Le prix du m² à Menzel Chekir, en euros ? » : le modèle n'enchaîne pas `exchange_rate` après `search_zones` | D-BF10 (B50) |
+| 27/11/2026 | B07 | Agrandir le jeu de test vers 200 questions (25 par langue, architecture.md §10.1) : avec 30 questions, une seule question fait passer un taux de 10 % à 13 % | D-BNF17, D-LIV3 |
+| 27/11/2026 | B07 | **Risque R16 réalisé sur le secours** : le tag `qwen3:4b` d'Ollama est la version 2507 du 4B, qui réfléchit toujours et ignore `think: false` (raisonnement écrit dans la réponse, sans balise). Au banc : 0 % de bon choix d'outils, réponses coupées à 450 jetons. Le secours de D-BNF4 ne sert donc à rien et coûte 8 s. Proposition : `qwen3:4b-instruct` (sans réflexion), à valider après mesure | D-BNF4, R16, Q20 |

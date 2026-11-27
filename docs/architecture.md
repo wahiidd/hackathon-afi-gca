@@ -531,3 +531,9 @@ Il rejoue le jeu de test contre l'API et écrit `docs/mesures.md` :
 | Afif | citations complètes, étiquettes de rang, mention « projet à valider », bornes art. 50 | 100 % |
 
 Le fichier `mesures.md` indique la date, la machine, les modèles et le commit, pour que les chiffres soient reproductibles.
+
+**Ce que fait B07** (27/11/2026) :
+- `tests/jeu_test/afifa/b07_base.yaml` : 30 questions dans les 8 langues. Chaque question a ses `attendu` : intention, outils, critères, critères à ne pas inventer, zones, contact, question au visiteur. Le format est validé par `outils/mesurer.py` (`Question`, champs inconnus refusés).
+- `outils/mesurer.py` : rejoue le jeu dans le processus (pas besoin de lancer l'API), avec `Afifa.repondre_et_tracer` qui rend aussi les appels et les rejets du tour. Il écrit `docs/mesures.md` et juge les seuils de Q32. Les rejets sont listés pour être étiquetés à la main (juste ou faux rejet).
+- `outils/banc_llm.py` : pour chaque variante (le modèle principal avec et sans réflexion, puis `llm.candidats_banc`), il note le premier choix d'outils (bon outil, bons critères, aucun critère inventé), puis le fil complet. Le secours est coupé pour ne mesurer que la variante. Il écrit `docs/banc_llm.md`.
+- Corrigé grâce à la mesure : faux rejets du contrôle (numéro d'article, négation, numérotation de liste, liste sous la ligne de sa zone, fait sans entité écrit en clair) ; nombre de zones trouvées déclaré comme fait sans entité (sauf pour une recherche vide, car ce « 0 » empêchait le LLM d'élargir) ; activité inconnue du vocabulaire retirée avec une précision (Q31).
