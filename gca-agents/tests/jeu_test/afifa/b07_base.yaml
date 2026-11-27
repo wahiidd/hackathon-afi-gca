@@ -143,7 +143,8 @@
   exigences: [D-BF10, D-BNF1]
   langue: fr
   question: "Le prix du m² à Menzel Chekir, en euros ?"
-  attendu: {intention: recherche_terrain, outils: [search_zones, exchange_rate]}
+  # B09 (Q41) : Menzel Chekir est une zone ; l'outil juste est zone_details (avant : search_zones, refusé par la plateforme)
+  attendu: {intention: recherche_terrain, outils: [zone_details, exchange_rate]}
 
 - id: T-D-BF5-fr-question-01
   exigences: [D-BF5, D-BF6]

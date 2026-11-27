@@ -146,7 +146,7 @@ Done when: **100 tests pass** and http://127.0.0.1:8800/tools answers (some test
 | Route | Use it for |
 |---|---|
 | `GET /tools` | List the fixed tools per agent, with their parameters |
-| `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties |
+| `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties. A missing, unknown or badly typed parameter, or an unknown zone/rule, gives HTTP 400 with the reason in `detail` |
 | `GET /search?q=...&agent=afifa\|afif&code_zone=...&kinds=...&limit=8` | Text passages to explain and cite (RAG) |
 | `GET /freshness` | When each source was last refreshed, and its state |
 | `GET /checks?failed_only=true` | The 46 data checks (for the checker agent) |
@@ -166,6 +166,8 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range` |
 | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
+| Both | `deadline(rule_id, trigger_date, unit_override)` | Due date from a trigger date, calculation detail (skipped weekends/holidays), article, status, open conflict with the other reading |
+| Both | `deadline_rules(scope)` | Rule ids for `deadline` (procurement, zone fence/build, 4-month land rule) |
 | Afif | `tuneps_notices(kind, ref, limit)` | AFI public tenders and consultations; no staff names |
 | Both | `jort_watch(topic, limit)` | JORT issue entries and extraction status; keyword-based watch, not an exhaustive legal search |
 

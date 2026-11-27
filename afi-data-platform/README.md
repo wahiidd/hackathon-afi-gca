@@ -102,7 +102,7 @@ docker compose up -d --build scheduler
   - A chunk scores one point per concept it matches, so "huilerie Kef" ranks the Kef ban first.
   - The index ignores accents and folds Arabic letter variants.
   - Once `cli embed` has run with a model, vector results are merged in automatically.
-- **Tools for numbers** (`pipelines/core/tools.py`, `GET /tools` lists them, `GET /tools/<name>?...` runs one). Typed arguments only, no free SQL from the model. Each returns `{tool, data, sources: [source_id, last_success, data_as_of, state], notes}`:
+- **Tools for numbers** (`pipelines/core/tools.py`, `GET /tools` lists them, `GET /tools/<name>?...` runs one). Typed arguments only, no free SQL from the model; on the API, a missing, unknown or badly typed parameter (`min_area_m2=abc`) gives HTTP 400 with the reason, never 500. Each returns `{tool, data, sources: [source_id, last_success, data_as_of, state], notes}`:
 
   | Agent | Tool | Answers |
   |---|---|---|
@@ -115,6 +115,8 @@ docker compose up -d --build scheduler
   | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders`, `simplified` or `below_simplified_range` (no rule in our data: ask the team). Flags the HT/TTC question. |
   | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0, J60, J90, J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts. |
   | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Rate × amount × days, capped at 5 %; a draft for a person to validate. |
+  | Both | `deadline(rule_id, trigger_date, unit_override)` | Due date of a legal, internal or zone deadline (`legal.rules`) from its trigger date: calendar, working days (weekends and `legal.holidays` skipped, each listed) or months; article and source, status `active` / `to_confirm`, the other reading of an open conflict (15 calendar vs working days), holidays unknown after 2027. |
+  | Both | `deadline_rules(scope)` | The rule ids `deadline` knows, with duration, unit, trigger event, article and status. |
   | Afif | `tuneps_notices(kind, ref, limit)` | AFI's public TUNEPS notices, without staff names. |
   | Both | `jort_watch(topic, limit)` | Recent JORT issue titles and extraction status, filtered by topic. |
 

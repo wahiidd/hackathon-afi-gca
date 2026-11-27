@@ -1,0 +1,13 @@
+# Relectures demandées automatiquement (décision Q36). Pas de protection de branche : personne n'est bloqué.
+# La dernière règle qui correspond l'emporte.
+
+*                          @wahiidd
+/afi-data-platform/        @AzizGh69
+/gca-agents/afif/          @AzizGh69
+/gca-agents/tests/afif/    @AzizGh69
+/gca-agents/afifa/         @wahiidd
+/gca-agents/tests/afifa/   @wahiidd
+# Partagé par les deux agents : les deux relisent
+/gca-agents/commun/        @wahiidd @AzizGh69
+/gca-agents/config/        @wahiidd @AzizGh69
+/gca-agents/docs/exigences.md  @wahiidd @AzizGh69

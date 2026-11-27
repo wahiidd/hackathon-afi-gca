@@ -47,8 +47,9 @@ BLOC_REFLEXION = re.compile(r"<think>.*?</think>", re.DOTALL)
 CORRECTION_JSON = ("Ta réponse précédente n'était pas un JSON valide pour le schéma demandé. "
                    "Réponds uniquement par ce JSON, sans aucun autre texte.")
 CORRECTION_CONTROLE = ("Contrôle automatique : ta réponse précédente a été refusée pour ces raisons :\n{motifs}\n"
-                       "Réécris toute la réponse en corrigeant ces points. N'écris aucun chiffre en clair : seulement "
-                       "les étiquettes {{F…}} des faits, près de la balise {{Z…}} de leur zone.")
+                       "Ne recopie pas ta réponse précédente : écris une réponse nouvelle, formulée autrement, plus "
+                       "courte, avec une ligne par zone qui commence par sa balise {{Z…}}. N'écris aucun chiffre en "
+                       "clair : seulement les étiquettes {{F…}} des faits, sur la ligne de la balise de leur zone.")
 
 
 class SortieInvalide(Exception):
@@ -101,7 +102,7 @@ class Passerelle:
 
     def _cascade(self, messages: list[dict], traiter: Callable[[dict], Any], tentatives: int,
                  format: dict | None = None, tools: list[dict] | None = None, echeance: float | None = None,
-                 rejets: list[list[str]] | None = None
+                 rejets: list[list[str]] | None = None, reessai: bool = False
                  ) -> tuple[Source, str | None, Any, list[Essai], float]:
         """Essaie chaque niveau avant l'échéance. Rend (source, modèle, résultat, essais, durée en ms).
         Un Rejet (refus par le contrôle) compte dans `rejets` : au-delà de `tentatives` rejets, on s'arrête,
@@ -113,6 +114,7 @@ class Passerelle:
         for source, client in self._niveaux:
             modele = client.reglages.modele
             conversation = list(messages)
+            chaud = reessai                                 # Q41 : nouvel essai, température plus haute
             for _ in range(tentatives):
                 delai = min(client.reglages.delai_s, fin - self._horloge())
                 if delai < DELAI_MIN_S:
@@ -120,7 +122,8 @@ class Passerelle:
                     break
                 t0 = self._horloge()
                 try:
-                    reponse = client.chat(conversation, delai, format=format, tools=tools)
+                    temperature = client.reglages.temperature_reessai if chaud else None
+                    reponse = client.chat(conversation, delai, format=format, tools=tools, temperature=temperature)
                 except LLMIndisponible as e:
                     essais.append(Essai(modele=modele, ok=False, erreur=str(e), duree_ms=self._ms(t0)))
                     break                                   # une panne : inutile d'insister, niveau suivant
@@ -132,6 +135,7 @@ class Passerelle:
                     essais.append(Essai(modele=modele, ok=False, erreur=f"rejet : {e}", duree_ms=self._ms(t0),
                                         jetons=reponse.get("eval_count")))
                     rejets.append(e.motifs)
+                    chaud = True
                     if len(rejets) >= tentatives:
                         return "sans_ia", None, None, essais, self._ms(debut)
                     motifs = "\n".join(f"- {m}" for m in e.motifs)
@@ -158,7 +162,7 @@ class Passerelle:
     def generer(self, tache: str, messages: list[dict], schema: type[BaseModel] | None = None,
                 langue: str | None = "fr", repli: Callable[[], str] | None = None,
                 valider: Callable[[str], list[str]] | None = None, essais: int = 2,
-                echeance: float | None = None) -> SortieLLM:
+                echeance: float | None = None, reessai: bool = False) -> SortieLLM:
         """Un texte (ou un objet `schema` validé) ; sans LLM, le texte de `repli()` ou un message poli.
         `valider(texte)` rend les raisons de refus (liste vide : accepté) ; `essais` rédactions au plus (Q29)."""
         def traiter(message: dict) -> tuple[str, Any]:
@@ -177,7 +181,8 @@ class Passerelle:
         rejets: list[list[str]] = []
         source, modele, resultat, faits_essais, duree = self._cascade(
             messages, traiter, tentatives=essais if valider else (2 if schema else 1),
-            format=schema.model_json_schema() if schema else None, echeance=echeance, rejets=rejets)
+            format=schema.model_json_schema() if schema else None, echeance=echeance, rejets=rejets,
+            reessai=reessai)
         if resultat is not None:
             texte, objet = resultat
             return SortieLLM(tache=tache, source=source, texte=texte, objet=objet, modele=modele,
