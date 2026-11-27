@@ -1,0 +1,297 @@
+{
+ "chemin": "/tools/deadline_rules",
+ "params": {
+  "scope": "procurement"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "deadline_rules",
+  "data": [
+   {
+    "rule_id": "deadline-art101-supply",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 15,
+     "unit": "calendar",
+     "event": "delivery",
+     "direction": "after"
+    },
+    "summary": "Constatation fournitures ≤ 15 jours",
+    "verified": false,
+    "article": "101",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 15,
+    "event": "delivery",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art101-works",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 8,
+     "unit": "calendar",
+     "event": "provisional_statement",
+     "direction": "after"
+    },
+    "summary": "Constatation travaux ≤ 8 jours",
+    "verified": false,
+    "article": "101",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 8,
+    "event": "provisional_statement",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art102",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 15,
+     "unit": "calendar",
+     "event": "statement",
+     "direction": "after"
+    },
+    "summary": "Notifier les motifs de blocage ≤ 15 jours",
+    "verified": false,
+    "article": "102",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 15,
+    "event": "statement",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art103-order",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 30,
+     "unit": "calendar",
+     "event": "rights_established",
+     "direction": "after",
+     "special_case_days": 45
+    },
+    "summary": "Mandatement ≤ 30 jours (45 cas particulier)",
+    "verified": false,
+    "article": "103",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 30,
+    "event": "rights_established",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art103-pay",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 15,
+     "unit": "calendar",
+     "event": "payment_order_received",
+     "direction": "after"
+    },
+    "summary": "Paiement ≤ 15 jours",
+    "verified": false,
+    "article": "103",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 15,
+    "event": "payment_order_received",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art104-exam",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 20,
+     "unit": "calendar",
+     "event": "all_documents_received",
+     "direction": "after"
+    },
+    "summary": "Examen du règlement définitif ≤ 20 jours",
+    "verified": false,
+    "article": "104",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 20,
+    "event": "all_documents_received",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art104-file",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 90,
+     "unit": "calendar",
+     "event": "final_acceptance",
+     "direction": "after"
+    },
+    "summary": "Règlement définitif soumis ≤ 90 jours",
+    "verified": false,
+    "article": "104",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 90,
+    "event": "final_acceptance",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art51-invite",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 3,
+     "unit": "working",
+     "event": "bid_opening",
+     "direction": "before"
+    },
+    "summary": "Inviter la commission d'achats ≥ 3 jours ouvrables avant l'ouverture",
+    "verified": false,
+    "article": "51",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "working",
+    "n": 3,
+    "event": "bid_opening",
+    "direction": "before",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art58-invite",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 3,
+     "unit": "calendar",
+     "event": "bid_opening",
+     "direction": "before"
+    },
+    "summary": "Convoquer la commission d'ouverture ≥ 3 jours avant",
+    "verified": false,
+    "article": "58",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 3,
+    "event": "bid_opening",
+    "direction": "before",
+    "status": "active"
+   },
+   {
+    "rule_id": "deadline-art72-opinion",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 20,
+     "unit": "calendar",
+     "event": "complete_file_received",
+     "direction": "after"
+    },
+    "summary": "Avis de la commission de contrôle ≤ 20 jours",
+    "verified": false,
+    "article": "72",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "unit": "calendar",
+    "n": 20,
+    "event": "complete_file_received",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "spec-eval-15-working",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 15,
+     "unit": "working",
+     "basis": "note DG (non fournie)",
+     "event": "sent_for_evaluation",
+     "direction": "after"
+    },
+    "summary": "Évaluation ≤ 15 jours ouvrables (cahier des charges [06], note DG)",
+    "verified": false,
+    "article": null,
+    "document": null,
+    "unit": "working",
+    "n": 15,
+    "event": "sent_for_evaluation",
+    "direction": "after",
+    "status": "to_confirm"
+   },
+   {
+    "rule_id": "tracker-bid-validity",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "unit": "calendar",
+     "event": "bid_opening",
+     "j0_offset": 1,
+     "milestones": [
+      60,
+      90,
+      120
+     ],
+     "alert_before_j120": 45
+    },
+    "summary": "J0 = ouverture + 1 ; J60/J90/J120 ; alerte J120 − 45",
+    "verified": false,
+    "article": "J0-J120",
+    "document": "Tableau de suivi des AO 2026 (version 1.1) — formules de délais",
+    "unit": "calendar",
+    "n": null,
+    "event": "bid_opening",
+    "direction": "after",
+    "status": "active"
+   },
+   {
+    "rule_id": "tracker-eval-15-calendar",
+    "kind": "deadline",
+    "scope": "procurement",
+    "params": {
+     "days": 15,
+     "unit": "calendar",
+     "event": "sent_for_evaluation",
+     "direction": "after",
+     "over_limit": "dg_authorisation"
+    },
+    "summary": "Évaluation ≤ 15 jours calendaires (tableau AFI)",
+    "verified": false,
+    "article": "dépouillement",
+    "document": "Tableau de suivi des AO 2026 (version 1.1) — formules de délais",
+    "unit": "calendar",
+    "n": 15,
+    "event": "sent_for_evaluation",
+    "direction": "after",
+    "status": "to_confirm"
+   }
+  ],
+  "sources": [
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-27T18:15:11.529755+00:00",
+    "data_as_of": "2026-11-27T18:15:11.529755+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-27T18:15:12.387804+00:00",
+    "data_as_of": "2026-11-27T18:15:12.387804+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "status to_confirm: the rule is in an open conflict or has no article; show it as such"
+  ]
+ }
+}

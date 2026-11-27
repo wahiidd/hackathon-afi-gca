@@ -85,3 +85,23 @@ def test_la_vraie_page_se_regenere_depuis_la_vraie_matrice(racine, tmp_path):
     assert statuts["D-BNF2"] == attendus["D-BNF2"]
     assert "hackathon-afi-gca" in texte and "abc1234" in texte
     assert re.search(r"<script>\s*const D=", texte) and json.dumps(donnees)        # la page reste lisible
+
+
+def test_regenerer_deux_fois_ne_double_aucune_fusion(tmp_path):
+    """Une PR du dépôt unique déjà listée par une génération précédente n'est pas reprise comme « ancien dépôt »."""
+    donnees = {"branches": {}, "fait": [["B00", "Socle du dépôt", "PR #1"],            # écrite à la main avant le script
+                                        ["", "[D-BNF9] Contrôle dans un sous-dossier", "PR #11"]]}
+    page = tmp_path / "suivi.html"
+    page.write_text('<p class="sub">x</p>\n<script>const D=' + json.dumps(donnees, ensure_ascii=False) + ";\n</script>",
+                    encoding="utf-8")
+    journal = ("a1\t1\tMerge pull request #11 from wahiidd/chore/D-BNF9-verifier-depot-sous-dossier\t"
+               "[D-BNF9] Contrôle dans un sous-dossier\n"
+               "b2\t1\tMerge pull request #8 from wahiidd/fix/outils-parametres-400\t[fix] HTTP 400\n")
+    (tmp_path / "exigences.md").write_text(MATRICE, encoding="utf-8")
+    for _ in range(2):
+        generer(page=page, matrice=tmp_path / "exigences.md", suivi=tmp_path / "absent.yaml", journal_git=journal,
+                commit="abc1234")
+    fait = lire_donnees(page.read_text(encoding="utf-8"))["fait"]
+    assert fait == [["B00", "Socle du dépôt", "gca-agents#1 (ancien dépôt)"],
+                    ["", "[D-BNF9] Contrôle dans un sous-dossier", "PR #11"],
+                    ["", "[fix] HTTP 400", "PR #8"]]

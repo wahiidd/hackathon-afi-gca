@@ -141,9 +141,12 @@ def generer(page: Path = PAGE, matrice: Path = MATRICE, sortie: Path | None = No
     journal = lire_journal_git(depot) if journal_git is None else journal_git
     fusions = lire_fusions(journal, donnees["branches"])
     connues = {f[2] for f in fusions}
+    titres = {f[1] for f in fusions}
     # Entrées écrites à la main avant ce script : leurs « PR #n » sont celles de l'ancien dépôt gca-agents.
+    # Une entrée dont le titre est déjà lu dans Git vient d'une génération précédente : on ne la reprend pas,
+    # sinon chaque génération ajouterait une copie « ancien dépôt » des PR du dépôt unique.
     anciennes = [[f[0], f[1], re.sub(r"^PR #(\d+)$", r"gca-agents#\1 (ancien dépôt)", f[2])]
-                 for f in donnees.get("fait", [])]
+                 for f in donnees.get("fait", []) if f[1] not in titres]
     anciennes = [f for f in anciennes if f[2] not in connues and "(ancien dépôt)" in f[2]]
     donnees["fait"] = anciennes + fusions if fusions else donnees.get("fait", [])
 

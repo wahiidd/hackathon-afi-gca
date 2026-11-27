@@ -48,3 +48,7 @@
 # Fil d'Afifa sans IA (cas graves de l'étude) : cours seul ; règles d'une zone sans cahier de zone
 - {nom: exchange_rate_eur, chemin: /tools/exchange_rate, params: {currency: EUR}}
 - {nom: zone_rules_sans_cahier, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: usine plastique}}
+
+# Moteur de délais (PR-P5, A-ANX2) : les règles des marchés ; l'art. 104 (90 j) depuis une réception définitive
+- {nom: deadline_rules_procurement, chemin: /tools/deadline_rules, params: {scope: procurement}}
+- {nom: deadline_art104_file, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-11-02"}}
