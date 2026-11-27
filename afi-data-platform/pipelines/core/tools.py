@@ -7,7 +7,7 @@ a few typed arguments (no free SQL from the model), and returns JSON-ready dicts
 
 so the answer can always say where a figure comes from and how fresh it is.
 
-Afifa:  search_zones, zone_details, zone_rules, exchange_rate
+Afifa:  search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs
 Afif:   procedure_for_amount, tender_deadlines, late_penalty
 Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
@@ -202,6 +202,69 @@ def exchange_rate(currency="EUR", amount_tnd=None, kind="interbank_avg"):
             data["amount_in_currency"] = round(Decimal(str(amount_tnd)) / per_unit, 2)
         return _out(cur, "exchange_rate", data, ["fx_rates"],
                     ["BCT average rate of the day shown (rate_date); banks apply their own rate: informative only"])
+
+
+def lot_shapes(code_zone, only_available=False):
+    """The zone's plots as a GeoJSON FeatureCollection for the map (polygons in WGS84, EPSG:4326).
+    Properties: plot number, areas, available or not, sector of activity only. Never an owner, investor or contract.
+    only_available: keep the available plots only."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT code_zone, name_fr, name_ar FROM territory.public_zones WHERE code_zone = %s",
+                    (str(code_zone),))
+        zone = cur.fetchone()
+        if not zone:
+            raise LookupError(f"unknown zone: {code_zone}")
+        # Explicit public columns only: territory.lots_private is never joined here.
+        cur.execute("""SELECT s.id AS shape_id, s.lot_num, l.lot_id, l.area_lotted_m2, l.area_staked_m2,
+                              round(s.area_m2, 1) AS shape_area_m2, l.available, l.project_sector,
+                              ST_AsGeoJSON(s.geom, 7)::json AS geometry,
+                              ST_X(s.centroid) AS centroid_lon, ST_Y(s.centroid) AS centroid_lat
+                       FROM territory.lot_shapes s
+                       LEFT JOIN territory.public_lots l ON l.code_zone = s.code_zone AND l.lot_num = s.lot_num
+                       WHERE s.code_zone = %s AND (NOT %s OR coalesce(l.available, false))
+                       ORDER BY s.lot_num, s.id""", (zone["code_zone"], bool(only_available)))
+        rows = cur.fetchall()
+        features = [{"type": "Feature", "id": r["shape_id"], "geometry": r.pop("geometry"),
+                     "properties": dict(r, matched_plot=r["lot_id"] is not None)} for r in rows]
+        unmatched = sum(1 for f in features if not f["properties"]["matched_plot"])
+        cur.execute("""SELECT ST_XMin(e) xmin, ST_YMin(e) ymin, ST_XMax(e) xmax, ST_YMax(e) ymax
+                       FROM (SELECT ST_Extent(geom) e FROM territory.lot_shapes WHERE code_zone = %s) x""",
+                    (zone["code_zone"],))
+        b = cur.fetchone()
+        fc = {"type": "FeatureCollection", "code_zone": zone["code_zone"], "name_fr": zone["name_fr"],
+              "name_ar": zone["name_ar"], "only_available": bool(only_available), "count": len(features),
+              "bbox": [b["xmin"], b["ymin"], b["xmax"], b["ymax"]] if b and b["xmin"] is not None else None,
+              "features": features}
+        return _out(cur, "lot_shapes", fc, ["afi_dump"],
+                    [AVAILABLE_NOTE, "neighbours are shown by sector only (project_sector); owners are never available",
+                     "no plot shapes for this zone in AFI's data: show the zone marker only" if not features
+                     and not only_available else None,
+                     f"{unmatched} shapes have no matching plot row (lot number not in AFI's plot table): "
+                     "availability unknown for them" if unmatched else None])
+
+
+def score_inputs(activity, place=None, code_zone=None, limit=10):
+    """Inputs for the compatibility score between a project and a place (the formula is decided by the agent):
+    the activity (ban category), the place (industrial or not), and the nearest AFI zones with ban, regional
+    development, price, distance, available plots, zone spec on hand. place: a free-text place ('Carthage',
+    'قرطاج'); or code_zone: an AFI zone. Nothing is combined into a score here."""
+    if place and code_zone:
+        raise ValueError("give place or code_zone, not both")
+    limit = max(1, min(int(limit), 50))
+    from .score_inputs import score_inputs as _inputs
+    r = _inputs(activity, place, limit=limit, code_zone=code_zone)
+    if r["activity"] is None:
+        raise LookupError(f"unknown activity: {activity} (add it to seed/vocabulary.yaml)")
+    if place and r["place"] is None:
+        raise LookupError(f"unknown place: {place}")
+    notes = list(r.pop("notes"))
+    with connect() as conn, conn.cursor() as cur:
+        return _out(cur, "score_inputs", r, ["afi_dump", "zone_specs", "vocabulary"],
+                    notes + ["price_m2 null = no price in AFI's data: say you don't know, never estimate",
+                             "distance_km null: the zone has no or wrong coordinates in AFI's data"
+                             if any(c["distance_km"] is None for c in r["candidates"]) and r["place"] else None,
+                             "banned comes from the zone spec; call zone_rules for the article and page"
+                             if any(c["banned"] for c in r["candidates"]) else None])
 
 
 # --- Afif -------------------------------------------------------------------------------------------
@@ -539,9 +602,10 @@ def parse_args(name, items):
     return args
 
 
-TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
-                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch, deadline, deadline_rules)}
-AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch", "deadline",
-                         "deadline_rules"],
+TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
+                                 procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
+                                 deadline, deadline_rules)}
+AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
+                         "jort_watch", "deadline", "deadline_rules"],
                "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
                         "deadline", "deadline_rules"]}
