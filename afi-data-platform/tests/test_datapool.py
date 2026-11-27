@@ -390,3 +390,9 @@ def test_jort_key_accepts_duplicate_titles(cur):
     finally:
         cur.execute('ROLLBACK TO SAVEPOINT jort_key_test')
         cur.execute('RELEASE SAVEPOINT jort_key_test')
+
+
+def test_zone_lots_geojson_hides_owners():
+    d = _sourced(T.zone_lots_geojson("932119"))
+    assert d["type"] == "FeatureCollection" and d["features"]
+    assert set(d["features"][0]["properties"]) == {"lot_num", "area_m2", "available", "project_sector"}

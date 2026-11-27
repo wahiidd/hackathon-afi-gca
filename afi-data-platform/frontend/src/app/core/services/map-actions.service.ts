@@ -1,0 +1,291 @@
+import { Injectable, inject, signal } from '@angular/core';
+import * as maplibregl from 'maplibre-gl';
+import { firstValueFrom } from 'rxjs';
+import transformScale from '@turf/transform-scale';
+import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import { BuildingLayer } from '../map/building-layer';
+import { DataPlatformService, LotCollection, LotProperties, PlatformZoneDetails } from './data-platform.service';
+
+/** Seul point d'entrée pour piloter la carte (bulle Afifa, panneau de zone…). */
+const LOTS = 'afifa-lots';
+const LOTS_3D = 'afifa-lots-3d';
+const LOT_HL = 'afifa-lot-highlight';
+const ZONE = 'afifa-zone';
+const ZONE_LINE = 'afifa-zone-line';
+const PROJECT = 'afifa-project';
+const PROJECT_3D = 'afifa-project-3d';
+const PROJECT_ROOF = 'afifa-project-roof';
+const SERVICES = 'afifa-services';
+const SERVICES_DOT = 'afifa-services-dot';
+const SERVICES_LABEL = 'afifa-services-label';
+const TERRAIN = 'afifa-terrain';
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
+const NONE = ['==', ['get', 'lot_num'], '__none__'] as maplibregl.FilterSpecification;
+
+type LotFeature = Feature<Polygon | MultiPolygon, LotProperties>;
+
+export interface ProjectState { code: string; lot: string; height: number; maxHeight: number; cos: number }
+
+@Injectable({ providedIn: 'root' })
+export class MapActionsService {
+  private readonly api = inject(DataPlatformService);
+  private map?: maplibregl.Map;
+  private notes: maplibregl.Popup[] = [];
+  private hover?: maplibregl.Popup;
+  private lotsZone?: string;
+  private lots?: LotCollection;
+  private volume?: Feature;
+  private building?: BuildingLayer;
+  private details = new Map<string, PlatformZoneDetails>();
+
+  /** États lus par l'interface (chargement, légende 3D, panneau du projet, rotation, services). */
+  readonly loading = signal(false);
+  readonly lotsShown = signal(false);
+  readonly project = signal<ProjectState | null>(null);
+  readonly rotating = signal(false);
+  readonly servicesShown = signal(false);
+
+  /** Appelé par MapView au chargement de la carte. */
+  attach(map: maplibregl.Map, mapTilerKey: string): void {
+    this.map = map;
+    this.lotsZone = undefined;
+    this.lotsShown.set(false);
+    this.project.set(null);
+    map.addSource(LOTS, { type: 'geojson', data: EMPTY });
+    map.addSource(ZONE, { type: 'geojson', data: EMPTY });
+    map.addSource(PROJECT, { type: 'geojson', data: EMPTY });
+    map.addSource(SERVICES, { type: 'geojson', data: EMPTY });
+    map.addLayer({ id: ZONE_LINE, type: 'line', source: ZONE,
+      paint: { 'line-color': '#f2a33a', 'line-width': 3, 'line-dasharray': [2, 1] } });
+    map.addLayer({ id: LOTS_3D, type: 'fill-extrusion', source: LOTS, minzoom: 12,
+      paint: {
+        'fill-extrusion-color': ['case', ['get', 'available'], '#2f9e6b', '#b0b7bf'],
+        'fill-extrusion-height': ['case', ['get', 'available'], 4, 1.5],
+        'fill-extrusion-opacity': 0.85,
+      } });
+    map.addLayer({ id: LOT_HL, type: 'fill-extrusion', source: LOTS, filter: NONE,
+      paint: { 'fill-extrusion-color': '#f2a33a', 'fill-extrusion-height': 6, 'fill-extrusion-opacity': 0.95 } });
+    map.addLayer({ id: PROJECT_3D, type: 'fill-extrusion', source: PROJECT,
+      paint: { 'fill-extrusion-color': '#145674', 'fill-extrusion-height': ['get', 'height'],
+        'fill-extrusion-base': 0.5, 'fill-extrusion-opacity': 0.22 } });
+    map.addLayer({ id: PROJECT_ROOF, type: 'fill-extrusion', source: PROJECT,
+      paint: { 'fill-extrusion-color': '#8cc7e0', 'fill-extrusion-height': ['+', ['get', 'height'], 0.4],
+        'fill-extrusion-base': ['get', 'height'], 'fill-extrusion-opacity': 0.35 } });
+    this.building = new BuildingLayer();
+    map.addLayer(this.building);
+    map.addLayer({ id: SERVICES_DOT, type: 'circle', source: SERVICES,
+      paint: { 'circle-color': '#7b4fd6', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    map.addLayer({ id: SERVICES_LABEL, type: 'symbol', source: SERVICES,
+      layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top' },
+      paint: { 'text-color': '#3b2a6b', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+
+    map.on('click', LOTS_3D, (e) => {
+      const lot = e.features?.[0]?.properties?.['lot_num'];
+      if (this.lotsZone && typeof lot === 'string') void this.show3DProject(this.lotsZone, lot);
+    });
+    map.on('mousemove', LOTS_3D, (e) => {
+      const p = e.features?.[0]?.properties;
+      if (!p) return;
+      map.getCanvas().style.cursor = 'pointer';
+      const area = p['area_m2'] ? `${Math.round(Number(p['area_m2'])).toLocaleString('fr-FR')} m²` : 'surface inconnue';
+      const state = p['available'] === true || p['available'] === 'true' ? 'Disponible' : 'Non disponible';
+      const sector = p['project_sector'] ? ` · secteur : ${p['project_sector']}` : '';
+      this.hover ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'afifa-note', offset: 8 });
+      this.hover.setLngLat(e.lngLat).setText(`Lot ${p['lot_num'] ?? '?'} · ${area} · ${state}${sector}`).addTo(map);
+    });
+    map.on('mouseleave', LOTS_3D, () => { map.getCanvas().style.cursor = ''; this.hover?.remove(); });
+    map.on('mousedown', () => this.rotating.set(false));
+    map.on('touchstart', () => this.rotating.set(false));
+    map.on('moveend', () => { if (this.rotating()) this.rotateStep(); });
+
+    if (mapTilerKey) {
+      map.addSource(TERRAIN, { type: 'raster-dem',
+        url: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${encodeURIComponent(mapTilerKey)}` });
+      map.setTerrain({ source: TERRAIN, exaggeration: 1.3 });
+    }
+  }
+
+  /** Vol de caméra incliné vers la zone, puis affichage des lots en 3D. */
+  async flyToZone(code: string): Promise<void> {
+    const map = this.map;
+    await this.busy(async () => {
+      const zone = (await this.zone(code)).zone;
+      if (!map || zone.lat == null || zone.lon == null || !zone.location_ok) return;
+      const arrived = new Promise<void>((resolve) => map.once('moveend', () => resolve()));
+      map.flyTo({ center: [zone.lon, zone.lat], zoom: 16, pitch: 60, bearing: -20, duration: 3000, essential: true });
+      await Promise.all([arrived, this.loadLots(code)]);
+      if (this.servicesShown()) await this.loadServices(code);
+    });
+  }
+
+  /** Contour (emprise) de la zone. */
+  async highlightZone(code: string): Promise<void> {
+    const extent = (await this.zone(code)).zone.extent;
+    const data = extent ? { type: 'Feature', geometry: extent, properties: {} } : EMPTY;
+    (this.map?.getSource(ZONE) as maplibregl.GeoJSONSource | undefined)?.setData(data as never);
+  }
+
+  /** Met un lot en évidence (orange, plus haut) et le cadre. */
+  async highlightLot(code: string, lotNum: string): Promise<void> {
+    const lot = await this.findLot(code, lotNum);
+    if (!this.map || !lot) return;
+    this.map.setFilter(LOT_HL, ['==', ['get', 'lot_num'], lotNum]);
+    this.map.fitBounds(bounds(lot), { padding: 120, pitch: 60, duration: 1500, maxZoom: 18 });
+  }
+
+  /** Note d'Afifa posée sur la carte (suit la caméra). */
+  addNote(lngLat: [number, number], text: string): void {
+    if (!this.map) return;
+    const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'afifa-note' })
+      .setLngLat(lngLat).setText(text).addTo(this.map);
+    this.notes.push(popup);
+  }
+
+  /** Volume indicatif du projet : emprise = COS × lot, hauteur max du cahier de la zone. */
+  async show3DProject(code: string, lotNum: string): Promise<void> {
+    await this.busy(async () => {
+      const lot = await this.findLot(code, lotNum);
+      if (!this.map || !lot) return;
+      const urban = (await this.zone(code)).rules.find((r) => r.kind === 'zone_urbanism')?.params ?? {};
+      const cos = Math.min(parseFloat(String(urban['cos'] ?? '0.5').replace(',', '.')) || 0.5, 1);
+      const heights = String(urban['height'] ?? '').split('m')[0].match(/\d+(?:[.,]\d+)?/g) ?? [];
+      const maxHeight = heights.length ? Math.max(...heights.map((h) => parseFloat(h.replace(',', '.')))) : 10;
+      this.volume = { type: 'Feature', geometry: transformScale(lot, Math.sqrt(cos)).geometry, properties: {} };
+      this.project.set({ code, lot: lotNum, height: maxHeight, maxHeight, cos });
+      this.drawVolume(maxHeight);
+      const area = Number(lot.properties.area_m2) || 0;
+      const side = area > 0 ? Math.sqrt(area * cos) * 0.9 : 30;
+      this.building?.place({ lngLat: centroid(lot), sideM: side, heightM: maxHeight, bearingDeg: longestEdgeBearing(lot) });
+      this.map.setFilter(LOT_HL, ['==', ['get', 'lot_num'], lotNum]);
+      const b = bounds(lot);
+      this.map.fitBounds(b, { padding: 140, pitch: 60, bearing: 30, duration: 1500, maxZoom: 18 });
+      this.clearNotes();
+      this.addNote(b.getCenter().toArray() as [number, number],
+        `Lot ${lotNum} · bâtiment indicatif · emprise ${Math.round(cos * 100)} % · hauteur max ${maxHeight} m (règles OCR non vérifiées)`);
+    });
+  }
+
+  /** Curseur de hauteur du volume (limité à la hauteur max du cahier). */
+  setProjectHeight(height: number): void {
+    const p = this.project();
+    if (!p) return;
+    const h = Math.max(3, Math.min(height, p.maxHeight));
+    this.project.set({ ...p, height: h });
+    this.building?.setHeight(h);
+  }
+
+  /** Rotation lente autour du point regardé (s'arrête au moindre clic). */
+  toggleRotation(): void {
+    this.rotating.update((r) => !r);
+    if (this.rotating()) this.rotateStep();
+  }
+
+  /** Affiche ou masque les services proches de la zone affichée (OpenStreetMap). */
+  async toggleServices(): Promise<void> {
+    this.servicesShown.update((s) => !s);
+    if (!this.servicesShown()) {
+      (this.map?.getSource(SERVICES) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY);
+    } else if (this.lotsZone) {
+      await this.loadServices(this.lotsZone);
+    }
+  }
+
+  /** Enlève surlignages, notes et volume. */
+  clear(): void {
+    this.clearNotes();
+    this.rotating.set(false);
+    this.project.set(null);
+    this.building?.hide();
+    this.map?.setFilter(LOT_HL, NONE);
+    (this.map?.getSource(PROJECT) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY);
+    (this.map?.getSource(ZONE) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY);
+  }
+
+  /** Retour à la vue d'ensemble : tout effacer, y compris les lots 3D et les services. */
+  reset(): void {
+    this.clear();
+    this.lotsZone = undefined;
+    this.lotsShown.set(false);
+    (this.map?.getSource(LOTS) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY);
+    (this.map?.getSource(SERVICES) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY);
+  }
+
+  private drawVolume(height: number): void {
+    if (!this.volume) return;
+    const f = { ...this.volume, properties: { height } };
+    (this.map?.getSource(PROJECT) as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [f] });
+  }
+
+  private rotateStep(): void {
+    if (!this.map || !this.rotating()) return;
+    this.map.rotateTo(this.map.getBearing() + 45, { duration: 6000, easing: (t) => t });
+  }
+
+  private clearNotes(): void {
+    this.notes.forEach((n) => n.remove());
+    this.notes = [];
+  }
+
+  private async busy(work: () => Promise<void>): Promise<void> {
+    this.loading.set(true);
+    try { await work(); } finally { this.loading.set(false); }
+  }
+
+  private async zone(code: string): Promise<PlatformZoneDetails> {
+    const cached = this.details.get(code);
+    if (cached) return cached;
+    const data = (await firstValueFrom(this.api.zoneDetails(code))).data;
+    this.details.set(code, data);
+    return data;
+  }
+
+  private async loadLots(code: string): Promise<void> {
+    if (this.lotsZone === code) return;
+    this.lots = (await firstValueFrom(this.api.zoneLots(code))).data;
+    this.lotsZone = code;
+    this.clear();
+    (this.map?.getSource(LOTS) as maplibregl.GeoJSONSource | undefined)?.setData(this.lots);
+    this.lotsShown.set(this.lots.features.length > 0);
+  }
+
+  private async loadServices(code: string): Promise<void> {
+    const services = (await this.zone(code)).nearest_services.filter((s) => s.lat != null && s.lon != null);
+    const features = services.map((s) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [s.lon as number, s.lat as number] },
+      properties: { label: `${s.name ?? s.category}${s.distance_km != null ? ` · ${s.distance_km} km` : ''}` },
+    }));
+    (this.map?.getSource(SERVICES) as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
+  }
+
+  private async findLot(code: string, lotNum: string): Promise<LotFeature | undefined> {
+    await this.loadLots(code);
+    return this.lots?.features.find((f) => f.properties.lot_num === lotNum) as LotFeature | undefined;
+  }
+}
+
+function bounds(f: LotFeature): maplibregl.LngLatBounds {
+  const rings = f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat();
+  const b = new maplibregl.LngLatBounds();
+  rings.flat().forEach((p) => b.extend(p as [number, number]));
+  return b;
+}
+
+function centroid(f: LotFeature): [number, number] {
+  const ring = (f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0]) as number[][];
+  const pts = ring.slice(0, -1);
+  return [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+}
+
+/** Orientation (degrés depuis le nord) du plus grand côté du lot, pour aligner le bâtiment. */
+function longestEdgeBearing(f: LotFeature): number {
+  const ring = (f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0]) as number[][];
+  let best = 0, bearing = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const k = Math.cos((ring[i][1] * Math.PI) / 180);
+    const dx = (ring[i + 1][0] - ring[i][0]) * k, dy = ring[i + 1][1] - ring[i][1];
+    const len = dx * dx + dy * dy;
+    if (len > best) { best = len; bearing = (Math.atan2(dx, dy) * 180) / Math.PI; }
+  }
+  return bearing;
+}

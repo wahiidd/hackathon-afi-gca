@@ -1,0 +1,164 @@
+<section class="zone-details">
+  <button class="text-button zone-back-button" type="button" (click)="filters.clearSelection()">← Retour aux zones</button>
+  <div class="zone-details-heading">
+    <div>
+      <p class="zone-card-governorate">{{ record().governorate }}</p>
+      <h2>{{ record().name }}</h2>
+    </div>
+    <span class="zone-code">{{ record().code }}</span>
+  </div>
+
+  <details class="zone-info-card" open>
+    <summary><span class="detail-section-icon">◉</span> Données de la plateforme AFI <span class="advanced-chevron">⌃</span></summary>
+    @if (platformStatus() === 'loading') {
+      <p class="empty-hint">Chargement des données actualisées…</p>
+    } @else if (platformStatus() === 'error') {
+      <p class="error-message" role="alert">{{ platformError() }}</p>
+    } @else if (platformDetails(); as response) {
+      @let zone = response.data.zone;
+      <div class="detail-tile-grid">
+        <div class="detail-tile"><span class="detail-tile-label">Lots disponibles</span><strong class="detail-tile-value">{{ zone.lots_available }}</strong></div>
+        <div class="detail-tile"><span class="detail-tile-label">Lots au total</span><strong class="detail-tile-value">{{ zone.lot_count }}</strong></div>
+        <div class="detail-tile"><span class="detail-tile-label">Superficie totale</span><strong class="detail-tile-value">{{ zone.area_total_m2 ?? 'Non renseignée' }} m²</strong></div>
+        <div class="detail-tile"><span class="detail-tile-label">Prix au m²</span><strong class="detail-tile-value">{{ zone.price_m2 ?? 'Inconnu' }} TND/m²</strong></div>
+      </div>
+      @if (!zone.location_ok) {
+        <p class="empty-hint">Coordonnées signalées comme incorrectes par la plateforme; distances masquées.</p>
+      }
+
+      <h3>Lots disponibles</h3>
+      <div class="documents-grid">
+        @for (lot of response.data.available_lots; track lot.lot_num ?? $index) {
+          <div class="document-tile">
+            <strong class="document-title">Lot {{ lot.lot_num ?? '—' }}</strong>
+            <small class="document-status">{{ lot.area_lotted_m2 ?? 'Superficie inconnue' }} m² · {{ lot.project_sector ?? 'Secteur non indiqué' }}</small>
+          </div>
+        } @empty {
+          <p class="empty-hint">Aucun lot disponible indiqué par la plateforme.</p>
+        }
+      </div>
+
+      @if (response.data.amenities.length) {
+        <h3>Commodités (plateforme)</h3>
+        <ul>
+          @for (amenity of response.data.amenities; track $index) {
+            <li>{{ amenity.label_fr }}{{ amenity.value_text ? ': ' + amenity.value_text : '' }}</li>
+          }
+        </ul>
+      }
+      @if (response.data.nearest_services.length) {
+        <h3>Services à proximité</h3>
+        <ul>
+          @for (service of response.data.nearest_services; track service.category) {
+            <li>{{ service.category }}{{ service.name ? ' · ' + service.name : '' }}{{ service.distance_km !== null ? ' · ' + service.distance_km + ' km' : '' }}</li>
+          }
+        </ul>
+      }
+      @if (response.notes.length) {
+        <ul class="empty-hint">
+          @for (note of response.notes; track note) { <li>{{ note }}</li> }
+        </ul>
+      }
+      <p class="document-status">
+        Sources:
+        @for (source of response.sources; track source.source_id) {
+          {{ source.source_id }} ({{ source.state }}, données du {{ source.data_as_of ?? 'date inconnue' }}){{ !$last ? ' · ' : '' }}
+        }
+      </p>
+    }
+  </details>
+
+  <div class="lot-search">
+    <label class="visually-hidden" for="lot-filter">Lot industriel</label>
+    <select id="lot-filter" aria-label="Lots" (change)="setLot($event)">
+      <option value="" [selected]="!lotValue()">Lots</option>
+      @if (record().currentLots.length) {
+        <optgroup label="Fiche actuelle">
+          @for (lot of record().currentLots; track $index) {
+            <option [value]="'current:' + $index" [selected]="lotValue() === 'current:' + $index">{{ lot.numero || 'Lot' }}</option>
+          }
+        </optgroup>
+      }
+      @if (record().historicLots.length) {
+        <optgroup label="Ancienne liste · à confirmer">
+          @for (lot of record().historicLots; track $index) {
+            <option [value]="'historic:' + $index" [selected]="lotValue() === 'historic:' + $index">{{ lot.numero || 'Lot' }}</option>
+          }
+        </optgroup>
+      }
+    </select>
+    <div class="filter-actions">
+      <button class="button button-quiet" type="button" (click)="resetLot()">↶&nbsp; Réinitialiser</button>
+      <button class="button button-primary" type="button" (click)="applyLot()">▽&nbsp; Filtrer</button>
+    </div>
+  </div>
+
+  @if (lotView(); as lot) {
+    <div class="selected-lot-details">
+      <h3>{{ lot.title }}</h3>
+      @if (lot.details) {
+        <p class="zone-card-facts">{{ lot.details }}</p>
+      } @else {
+        <div class="lot-facts-grid">
+          <div class="detail-tile"><span class="detail-tile-label">Superficie</span><span class="detail-tile-icon">▧</span><strong class="detail-tile-value">{{ lot.area }}</strong></div>
+          <div class="detail-tile"><span class="detail-tile-label">Prix unitaire</span><span class="detail-tile-icon">¤</span><strong class="detail-tile-value">{{ lot.price }}</strong></div>
+        </div>
+      }
+    </div>
+  }
+
+  <details class="zone-info-card" open>
+    <summary><span class="detail-section-icon">☆</span> Commodités <span class="advanced-chevron">⌃</span></summary>
+    <div class="detail-tile-grid">
+      @for (tile of amenityTiles(); track $index) {
+        <div class="detail-tile">
+          <span class="detail-tile-label">{{ tile.label }}</span>
+          <span class="detail-tile-icon">{{ tile.icon }}</span>
+          <strong class="detail-tile-value">{{ tile.value }}</strong>
+          @if (tile.unit) { <small class="detail-tile-unit">{{ tile.unit }}</small> }
+        </div>
+      } @empty {
+        <p class="empty-hint">Commodités non relevées dans cette fiche.</p>
+      }
+    </div>
+  </details>
+
+  <details class="zone-info-card" open>
+    <summary><span class="detail-section-icon">➤</span> À proximité <span class="advanced-chevron">⌃</span></summary>
+    <div class="detail-tile-grid">
+      @for (tile of proximityTiles(); track $index) {
+        <div class="detail-tile">
+          <span class="detail-tile-label">{{ tile.label }}</span>
+          <span class="detail-tile-icon">{{ tile.icon }}</span>
+          <strong class="detail-tile-value">{{ tile.value }}</strong>
+          @if (tile.unit) { <small class="detail-tile-unit">{{ tile.unit }}</small> }
+        </div>
+      } @empty {
+        <p class="empty-hint">Informations de proximité non relevées.</p>
+      }
+    </div>
+  </details>
+
+  <details class="zone-info-card" open>
+    <summary><span class="detail-section-icon">☆</span> Documents <span class="advanced-chevron">⌃</span></summary>
+    <div class="documents-grid">
+      @for (doc of record().documents; track $index) {
+        @if (doc.url) {
+          <a class="document-tile" [href]="doc.url" target="_blank" rel="noopener noreferrer">
+            <span class="pdf-icon">PDF</span>
+            <strong class="document-title">{{ doc.titre || 'Document' }}</strong>
+            <small class="document-status">Ouvrir</small>
+          </a>
+        } @else {
+          <div class="document-tile document-unavailable">
+            <span class="pdf-icon">PDF</span>
+            <strong class="document-title">{{ doc.titre || 'Document' }}</strong>
+            <small class="document-status">Lien non disponible</small>
+          </div>
+        }
+      } @empty {
+        <p class="empty-hint">Aucun document relevé.</p>
+      }
+    </div>
+  </details>
+</section>

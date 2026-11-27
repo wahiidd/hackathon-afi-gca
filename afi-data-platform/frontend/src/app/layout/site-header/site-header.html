@@ -1,0 +1,24 @@
+<header class="site-header">
+  <a class="site-banner" href="./" aria-label="AFI — Carte interactive : découvrez les zones industrielles en Tunisie">
+    <img src="images/entete-carte-fr.png" width="1918" height="173" alt="AFI — Carte interactive : découvrez les zones industrielles en Tunisie — République Tunisienne, Ministère de l’Industrie, des Mines et de l’Énergie">
+  </a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <div class="nav-left">
+      <a class="nav-link" href="#" (click)="goBack($event)">{{ i18n.t('back') }}</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-link" href="./">{{ i18n.t('home') }}</a>
+    </div>
+    <div class="nav-right">
+      <a class="nav-link" href="https://carte.afi.nat.tn/" target="_blank" rel="noopener noreferrer">{{ i18n.t('auctions') }}</a>
+      <label class="lang-switch">
+        <span class="visually-hidden">Langue</span>
+        <select aria-label="Langue" (change)="changeLang($event)">
+          <option value="fr" [selected]="i18n.lang() === 'fr'">FR</option>
+          <option value="ar" [selected]="i18n.lang() === 'ar'">العربية</option>
+          <option value="en" [selected]="i18n.lang() === 'en'">EN</option>
+        </select>
+      </label>
+      <a class="button button-primary nav-login" href="https://carte.afi.nat.tn/" target="_blank" rel="noopener noreferrer">{{ i18n.t('login') }}</a>
+    </div>
+  </nav>
+</header>

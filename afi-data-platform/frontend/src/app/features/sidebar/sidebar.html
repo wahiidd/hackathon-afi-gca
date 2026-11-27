@@ -1,0 +1,43 @@
+<aside class="sidebar" aria-label="Filtres et données">
+  <div class="side-tabs" role="tablist">
+    <button class="side-tab" [class.is-active]="ui.tab() === 'zones'" role="tab" [attr.aria-selected]="ui.tab() === 'zones'" type="button" (click)="ui.tab.set('zones')">
+      {{ i18n.t('tabZones') }}
+    </button>
+    <button class="side-tab" [class.is-active]="ui.tab() === 'favorites'" role="tab" [attr.aria-selected]="ui.tab() === 'favorites'" type="button" (click)="ui.tab.set('favorites')">
+      {{ i18n.t('tabFavorites') }} <span class="fav-count">{{ favorites.count() }}</span>
+    </button>
+  </div>
+
+  @if (ui.tab() === 'zones') {
+    <section class="intro">
+      <p class="eyebrow">EXPLORER LE TERRITOIRE</p>
+      <h1>Zones d’investissement</h1>
+      <p class="muted">Filtrez les zones industrielles et consultez les informations disponibles dans l’inventaire.</p>
+    </section>
+
+    <app-search-panel />
+
+    @if (filters.applied()) {
+      <section class="results-section">
+        @if (filters.selected(); as zone) {
+          @for (z of [zone]; track z.code) {
+            <app-zone-details [record]="z" />
+          }
+        } @else {
+          <app-zone-list [records]="filters.results()" (picked)="filters.select($event)" />
+        }
+      </section>
+    }
+
+    @if (inventory.status() === 'error') {
+      <div class="data-status error" role="status">{{ inventory.error() }} Lancez l’application depuis un serveur (ng serve).</div>
+    }
+  } @else {
+    <app-favorites-panel />
+  }
+
+  <footer class="sidebar-footer">
+    <span class="status-indicator" [class.ready]="map.status().state === 'ready'" [class.error]="map.status().state === 'error'"></span>
+    <span>{{ map.status().message }}</span>
+  </footer>
+</aside>

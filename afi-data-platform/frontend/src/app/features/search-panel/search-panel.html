@@ -1,0 +1,138 @@
+<section class="filter-section" id="search-panel">
+  <div class="search-title">
+    <span class="search-title-icon" aria-hidden="true">⌕</span>
+    <h2>{{ i18n.t('searchTitle') }}</h2>
+  </div>
+
+  <div class="search-select">
+    <span aria-hidden="true">▤</span>
+    <select #governorateSelect aria-label="Gouvernorat" [disabled]="!ready()" (change)="f.setGovernorate(value($event))">
+      <option value="" [selected]="!f.governorate()">{{ i18n.t('governorate') }}</option>
+      @for (g of f.governorates(); track g) {
+        <option [value]="g" [selected]="g === f.governorate()">{{ g }}</option>
+      }
+    </select>
+    <span class="select-chevron" aria-hidden="true">▾</span>
+  </div>
+
+  <div class="search-select">
+    <span aria-hidden="true">⌖</span>
+    <select aria-label="Zone industrielle" [disabled]="!ready()" (change)="f.zone.set(value($event)); f.apply()">
+      <option value="" [selected]="!f.zone()">{{ i18n.t('industrialZone') }}</option>
+      @for (z of f.zoneOptions(); track z.code) {
+        <option [value]="z.code" [selected]="z.code === f.zone()">{{ z.name }}</option>
+      }
+    </select>
+    <span class="select-chevron" aria-hidden="true">▾</span>
+  </div>
+
+  <div class="filter-actions">
+    <button class="button button-quiet" type="button" [disabled]="!ready()" (click)="reset()">↶&nbsp; {{ i18n.t('reset') }}</button>
+    <button class="button button-primary" type="button" [disabled]="!ready()" (click)="f.apply()">▽&nbsp; {{ i18n.t('filter') }}</button>
+  </div>
+
+  <div class="api-search">
+    <strong>Recherche intelligente</strong>
+    <input #act type="text" placeholder="Activité (ex. huilerie, textile)" aria-label="Activité">
+    <input #area type="number" min="0" step="500" placeholder="Surface minimale (m²)" aria-label="Surface minimale">
+    <button class="button button-primary" type="button" [disabled]="f.apiBusy()" (click)="f.searchApi(act.value, +area.value)">
+      {{ f.apiBusy() ? 'Recherche…' : 'Chercher' }}
+    </button>
+    @if (f.apiMessage()) { <small>{{ f.apiMessage() }}</small> }
+  </div>
+
+  <p class="result-summary" aria-live="polite">{{ summary() }}</p>
+
+  <details class="advanced-filter-card" [open]="advancedOpen()" (toggle)="advancedOpen.set($any($event.target).open)">
+    <summary>
+      <span class="advanced-icon" aria-hidden="true">☷</span>
+      <span class="advanced-title">{{ i18n.t('advanced') }}<small>{{ i18n.t('refine') }}</small></span>
+      <span class="advanced-chevron" aria-hidden="true">⌄</span>
+    </summary>
+
+    <div class="advanced-filter-content">
+      <div class="filter-control range-control">
+        <label>{{ i18n.t('price') }} <output>{{ f.priceLabel() }}</output></label>
+        <div class="range-pair">
+          <input type="range" min="0" [max]="PRICE_MAX" step="5" [value]="f.priceMin()" [disabled]="!ready()" aria-label="Prix minimum" (input)="f.setPriceMin(num($event))">
+          <input type="range" min="0" [max]="PRICE_MAX" step="5" [value]="f.priceMax()" [disabled]="!ready()" aria-label="Prix maximum" (input)="f.setPriceMax(num($event))">
+        </div>
+        <div class="range-scale"><span>0</span><span>{{ PRICE_MAX }}</span></div>
+      </div>
+
+      <div class="filter-control range-control">
+        <label>{{ i18n.t('area') }} <output>{{ f.areaLabel() }}</output></label>
+        <div class="range-pair">
+          <input type="range" min="0" [max]="AREA_MAX" step="250" [value]="f.areaMin()" [disabled]="!ready()" aria-label="Superficie minimum" (input)="f.setAreaMin(num($event))">
+          <input type="range" min="0" [max]="AREA_MAX" step="250" [value]="f.areaMax()" [disabled]="!ready()" aria-label="Superficie maximum" (input)="f.setAreaMax(num($event))">
+        </div>
+        <div class="range-scale"><span>0</span><span>16 K</span></div>
+      </div>
+
+      <div class="filter-control">
+        <label>{{ i18n.t('financial') }}</label>
+        <div class="filter-options">
+          @for (option of financialOptions; track option.value) {
+            <label class="filter-option">
+              <input type="checkbox" [checked]="f.financialZones().includes(option.value)" [disabled]="!ready()" (change)="f.toggleFinancialZone(option.value)">
+              <span>{{ option.label }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="filter-control">
+        <span class="control-label">{{ i18n.t('saleType') }}</span>
+        <div class="segmented" role="group" aria-label="Type de vente">
+          <button type="button" [class.is-active]="f.saleType() === 'all'" [attr.aria-pressed]="f.saleType() === 'all'" (click)="f.saleType.set('all')">{{ i18n.t('saleAll') }}</button>
+          <button type="button" [class.is-active]="f.saleType() === 'direct'" [attr.aria-pressed]="f.saleType() === 'direct'" (click)="f.saleType.set('direct')">{{ i18n.t('saleDirect') }}</button>
+          <button type="button" [class.is-active]="f.saleType() === 'auction'" [attr.aria-pressed]="f.saleType() === 'auction'" (click)="f.saleType.set('auction')">{{ i18n.t('saleAuction') }}</button>
+        </div>
+      </div>
+
+      <div class="filter-control">
+        <label>{{ i18n.t('amenities') }}</label>
+        <div class="filter-options">
+          @for (a of f.amenityOptions(); track a) {
+            <label class="filter-option">
+              <input type="checkbox" [checked]="f.amenities().includes(a)" [disabled]="!ready()" (change)="f.toggleAmenity(a)">
+              <span>{{ a }}</span>
+            </label>
+          } @empty {
+            <p class="empty-hint">Commodités non relevées dans l’inventaire.</p>
+          }
+        </div>
+      </div>
+
+      <div class="filter-control">
+        <label>{{ i18n.t('transport') }}</label>
+        <div class="filter-options">
+          @for (p of f.proximityOptions(); track p) {
+            <label class="filter-option">
+              <input type="checkbox" [checked]="f.proximities().includes(p)" [disabled]="!ready()" (change)="f.toggleProximity(p)">
+              <span>{{ p }}</span>
+            </label>
+          } @empty {
+            <p class="empty-hint">Transports non relevés dans l’inventaire.</p>
+          }
+        </div>
+      </div>
+
+      <button type="button" class="text-button more-toggle" [attr.aria-expanded]="moreOpen()" (click)="moreOpen.set(!moreOpen())">
+        {{ i18n.t(moreOpen() ? 'hideFilters' : 'seeMore') }} ▾
+      </button>
+
+      @if (moreOpen()) {
+        <div class="filter-control">
+          <label>État de la fiche</label>
+          <select [disabled]="!ready()" (change)="f.status.set(value($event))">
+            <option value="" [selected]="!f.status()">Tous les états</option>
+            @for (s of f.statuses(); track s) {
+              <option [value]="s" [selected]="s === f.status()">{{ s }}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+  </details>
+</section>

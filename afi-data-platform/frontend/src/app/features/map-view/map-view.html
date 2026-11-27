@@ -1,0 +1,61 @@
+<section class="map-area" aria-label="Carte interactive de la Tunisie">
+  <div #mapEl id="map" role="application" aria-label="Carte des zones d’investissement tunisiennes"></div>
+
+  <div class="map-toolbar">
+    <button class="map-control" type="button" aria-label="Zoom avant" (click)="zoomIn()">＋</button>
+    <button class="map-control" type="button" aria-label="Zoom arrière" (click)="zoomOut()">−</button>
+    <button class="map-control home-control" type="button" aria-label="Recentrer la carte" (click)="resetView()">⌖</button>
+    <button class="map-control" type="button" aria-label="Configurer la clé MapTiler" title="Clé MapTiler" (click)="openSettings()">⚙</button>
+  </div>
+
+  <div class="map-legend">
+    <strong>{{ i18n.t('legend') }}</strong>
+    <p>Nombre de lots par zone</p>
+    <ul>
+      <li><span class="dot dot-zone"></span>Sans avantages</li>
+      <li><span class="dot dot-z1"></span>Zone 1 (65%)</li>
+      <li><span class="dot dot-z2"></span>Zone 2 (85%)</li>
+    </ul>
+  </div>
+
+  @if (actions.loading()) {
+    <div class="map-loading" role="status"><span class="map-spinner"></span>Chargement de la zone…</div>
+  }
+
+  @if (actions.lotsShown()) {
+    <div class="map-panel map-legend-3d">
+      <strong>Lots en 3D</strong>
+      <ul>
+        <li><span class="dot" style="background:#2f9e6b"></span>Disponible</li>
+        <li><span class="dot" style="background:#b0b7bf"></span>Non disponible</li>
+        <li><span class="dot" style="background:#f2a33a"></span>Sélectionné</li>
+        <li><span class="dot" style="background:#145674"></span>Gabarit max (cahier)</li>
+        <li><span class="dot" style="background:#5b6f86"></span>Bâtiment indicatif</li>
+      </ul>
+      <button class="map-chip" type="button" [class.on]="actions.servicesShown()" (click)="actions.toggleServices()">
+        {{ actions.servicesShown() ? 'Masquer' : 'Afficher' }} les services proches
+      </button>
+      <small>Cliquez sur un lot pour y poser un bâtiment.</small>
+    </div>
+  }
+
+  @if (actions.project(); as p) {
+    <div class="map-panel map-project">
+      <strong>Bâtiment sur le lot {{ p.lot }}</strong>
+      <label>Hauteur : {{ p.height }} m <small>(max {{ p.maxHeight }} m)</small>
+        <input type="range" min="3" [max]="p.maxHeight" step="0.5" [value]="p.height" (input)="heightInput($event)">
+      </label>
+      <small>Emprise au sol : {{ (p.cos * 100).toFixed(0) }} % du lot (COS). Règles issues de l'OCR, non vérifiées. Modèle 3D : Kenney (CC0).</small>
+      <div class="map-project-actions">
+        <button class="map-chip" type="button" [class.on]="actions.rotating()" (click)="actions.toggleRotation()">
+          {{ actions.rotating() ? '⏸ Arrêter' : '⟳ Tourner' }}
+        </button>
+        <button class="map-chip" type="button" (click)="actions.clear()">✕ Effacer</button>
+      </div>
+    </div>
+  }
+
+  <div class="map-data-note">
+    Sélectionnez un marqueur pour afficher la zone et la centrer sur la carte.
+  </div>
+</section>

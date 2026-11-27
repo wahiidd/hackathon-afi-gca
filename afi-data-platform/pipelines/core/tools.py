@@ -127,13 +127,14 @@ def zone_details(code_zone):
         cur.execute("""SELECT label_fr, label_ar, value_text FROM territory.amenities WHERE code_zone = %s
                        ORDER BY id""", (zone["code_zone"],))
         amenities = cur.fetchall()
-        cur.execute("""SELECT DISTINCT ON (category) category, name, distance_km, origin, source_id FROM territory.services
+        cur.execute("""SELECT DISTINCT ON (category) category, name, distance_km, origin, source_id,
+                              ST_Y(location) AS lat, ST_X(location) AS lon FROM territory.services
                        WHERE code_zone = %s ORDER BY category, distance_km NULLS LAST""", (zone["code_zone"],))
         services = cur.fetchall()
         cur.execute("""SELECT code, label, period, value, unit, derived, note FROM territory.region_indicators_latest
                        WHERE gouv_id = %s ORDER BY code""", (zone["gouv_id"],))
         region = cur.fetchall()
-        cur.execute("""SELECT id, kind, summary, verified FROM legal.rules WHERE scope = %s ORDER BY kind, id""",
+        cur.execute("""SELECT id, kind, summary, verified, params FROM legal.rules WHERE scope = %s ORDER BY kind, id""",
                     ("zone:" + zone["code_zone"],))
         rules = cur.fetchall()
         procedure = None
@@ -325,7 +326,22 @@ def jort_watch(topic=None, limit=20):
                      'PDF extraction is unverified; consult the official original, and do not infer effective dates.'])
 
 
+def zone_lots_geojson(code_zone):
+    """Plot outlines of one zone as GeoJSON for the map: number, area, availability. Never the owner."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT s.lot_num, COALESCE(l.area_lotted_m2, s.area_m2) AS area_m2,
+                              COALESCE(l.available, false) AS available, l.project_sector,
+                              ST_AsGeoJSON(s.geom, 7)::json AS geometry
+                       FROM territory.lot_shapes s
+                       LEFT JOIN territory.public_lots l USING (code_zone, lot_num)
+                       WHERE s.code_zone = %s""", (str(code_zone),))
+        rows = cur.fetchall()
+        features = [{"type": "Feature", "geometry": r.pop("geometry"), "properties": r} for r in rows]
+        return _out(cur, "zone_lots_geojson", {"type": "FeatureCollection", "features": features},
+                    ["afi_dump"], [AVAILABLE_NOTE, None if rows else "no plot outlines for this zone"])
+
+
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
-                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch)}
-AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch"],
+                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch, zone_lots_geojson)}
+AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch", "zone_lots_geojson"],
                "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]}

@@ -28,6 +28,12 @@ Every row carries `source_id` and `fetched_at`, so an answer can say "source X, 
 - Data is stored **as is**, in its original language.
 - `territory.labels` and `knowledge.synonyms` are a FR/AR/EN/arabizi **index**, not a translation. That's why "oil mill", "huilerie", "معصرة" and "ma3sra" find the same rules and the same pages.
 
+## Angular map frontend
+
+The standalone Angular application is in `frontend/`. Run it with `cd frontend`, `npm ci`, then `npm start`; build it with `npm run build`.
+The zone detail panel calls `/tools/zone_details` through the development proxy at `frontend/proxy.conf.json`, so the data-platform API must be running on `127.0.0.1:8800`. Search and map markers still use the frontend's local JSON files, which may be partial or stale; the API remains the source of truth for live, sourced figures.
+Configure a restricted MapTiler browser key through the app settings; no key is committed.
+
 ## Run it
 
 **Folder layout first.** The repo folder must sit **next to** AFI's Drive export (or set `AFI_SOURCE_DIR` in `.env`
