@@ -100,6 +100,15 @@ def test_un_nombre_colle_a_son_unite_est_controle(table, zones):
     assert _verifier("Un lot de 12530m² est libre.", table, zones).ok
 
 
+def test_un_nombre_colle_a_un_mot_quelconque_est_controle(table, zones):
+    """Seul un chiffre isolé de l'arabizi (« 3andi ») est un mot ; « 3000dinars » reste un nombre."""
+    assert not _verifier("Un budget de 3000dinars suffit.", table, zones).ok
+
+
+def test_les_ordinaux_ne_sont_pas_des_chiffres_de_donnees(table, zones):
+    assert _verifier("Le 1er lot et la 2ème zone : 100 DT/m².", table, zones).ok
+
+
 def test_les_chiffres_arabes_orientaux_sont_lus(table, zones):
     assert _verifier("السعر ١٠٠ دينار للمتر المربع", table, zones, langue="ar").ok
 

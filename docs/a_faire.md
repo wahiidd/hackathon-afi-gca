@@ -10,3 +10,6 @@
 | 27/11/2026 | B01 | `geometries_lots(code_zone)` reporté en B06 (carte), avec la lecture SQL `afifa_ro` ou l'outil PR-P6 | D-PRD1, D-PRD6 |
 | 27/11/2026 | B01 | Réenregistrer les fixtures (`outils/enregistrer_fixtures.py`) quand la plateforme change ; `pytest -m plateforme` le signale | D-BNF1 |
 | 27/11/2026 | B01 | Les données de la plateforme ont changé dans la nuit du 26 au 27/11 (JORT chargé, tous les contrôles passent) : vérifier qui lance les sources et le noter | D-BF15, A-ANX1 |
+| 27/11/2026 | B03 | Faire relire par des locuteurs : la mention « à vérifier sur l'original » dans les 8 langues (`commun/verificateur/sources.py`) et les nombres en lettres (`commun/verificateur/chiffres.py`) | D-BNF1, D-BF3 |
+| 27/11/2026 | B03 | Le vérificateur est strict : « plan 2026 » ou « 31 EUR » sont rejetés s'ils ne sont pas déclarés comme faits. Les agents (B04, B05) doivent déclarer ces chiffres ; mesurer le taux de rejet (risque R4) au banc (B07) | D-BNF1, D-BNF4 |
+| 27/11/2026 | B03 | Le contrôle de l'écriture arabizi repose sur la présence d'au moins un mot avec un chiffre (« 9rib ») : à mesurer sur le jeu de test tunisien (B10) | D-BF3 |

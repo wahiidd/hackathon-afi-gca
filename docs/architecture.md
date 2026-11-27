@@ -197,6 +197,12 @@ C'est la pièce la plus importante pour D-BNF1, D-BNF13 et A-BF02. Deux mécanis
    - mots interdits : promesse de prix ou d'attribution (« garanti », « réservé pour vous »…), nom de propriétaire.
 3. **En cas de rejet** : une seule nouvelle tentative avec une consigne plus stricte, puis **la réponse sans IA**. Le rejet est journalisé et compté dans `mesures.md`.
 
+**Ce que fait B03** (`commun/verificateur/`) :
+- `TableFaits` déclare chaque chiffre permis, par son chemin dans les données d'un outil (`zones[0].price_m2`) ou comme fait dérivé (`len(zones)`) ; `pour_llm()` présente les étiquettes au LLM ; `remplir()` écrit les valeurs selon la langue (12 530 en français, 12,530 en anglais, 12.530 en allemand et en turc ; dates en JJ/MM/AAAA).
+- `verifier()` permet seulement : les faits déclarés, les nombres du message du visiteur, les nombres des citations de la réponse (« décret 2014-1039, art. 50 »), et les dates des faits, des citations et des sources. **Un chiffre présent dans les données mais non déclaré est refusé** : il pourrait être attribué à la mauvaise zone.
+- Ne sont pas lus comme des chiffres : un chiffre arabizi collé à des lettres (« 3andi », « 9rib »), un ordinal (« 1er »), les balises, les adresses, les repères J0…J120, et les noms tirés des données (noms de zones, références, intitulés). Un nombre collé à une unité (« 3000m2 ») ou à un autre mot (« 3000dinars ») reste contrôlé.
+- La nouvelle tentative et le repli sans IA en cas de rejet seront branchés dans le graphe de chaque agent (B04, B05).
+
 ### 4.5 Module langue (`commun/langue/`)
 
 - **Détection** en trois couches : (a) l'écriture (arabe, latine, arabizi si des chiffres 2, 3, 5, 7, 8, 9 sont collés aux lettres) ; (b) des marqueurs propres à chaque langue dans `config/langues.yaml` (tunisien : « n7eb », « barcha », « chnowa », « 9adech », « famma » ; algérien : « bezzaf », « wesh », « rani », « kifach » ; libyen : « shni », « hala », « gaeed », « tawwa ») ; (c) en cas de doute, une question au LLM avec réponse structurée. Le turc et l'allemand se repèrent à leurs lettres (ç, ğ, ı, ş ; ä, ö, ü, ß) et à des mots fréquents.
