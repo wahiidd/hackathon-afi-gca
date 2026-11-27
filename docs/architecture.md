@@ -159,15 +159,18 @@ Ports : plateforme **8800**, Afifa **8810**, Afif **8820**, Ollama **11434**. Af
 ### 4.2 Passerelle LLM locale (`commun/llm/`)
 
 - Deux fonctions :
-  - `generer(tache, messages, schema=None, langue=None) -> SortieLLM` ;
-  - `choisir_outils(tache, messages, outils) -> list[AppelOutil] | ReponseFinale`, qui utilise l'**appel d'outils** d'Ollama (paramètre `tools`).
-- `tache` choisit le modèle et les réglages dans `config/moteurs.yaml` (`agent_outils`, `redaction`, `apprentissage`…).
+  - `generer(tache, messages, schema=None, langue="fr", repli=None) -> SortieLLM` ;
+  - `choisir_outils(tache, messages, outils, langue="fr") -> DecisionOutils`, qui utilise l'**appel d'outils** d'Ollama (paramètre `tools`).
+- `tache` (`agent_outils`, `redaction`, `comprehension`…) est journalisée dans la sortie. Toutes les tâches suivent la même cascade ; des réglages par tâche viendront seulement si le banc d'essai (B07) les justifie.
 - `schema` : un modèle Pydantic. On utilise les **sorties structurées** d'Ollama (`format` = schéma JSON) ; la sortie est validée par Pydantic et refaite une fois si elle est invalide. On ne combine pas `format` et `tools` dans un même appel : leur fonctionnement ensemble n'est pas garanti.
+- **Garde sur les arguments** (`commun/llm/garde_arguments.py`, D-BF10, D-BF6) : après chaque choix d'outils, un critère (lieu, gouvernorat, activité, surface, montant, devise, filtre « développement régional ») n'est gardé que si le visiteur l'a écrit (messages `user`), arabe, arabizi, chiffres arabes orientaux, nombres en lettres et unités compris. Un identifiant (code de zone, référence) peut venir d'un résultat d'outil ; un résultat d'outil ne justifie jamais un critère. Ce qui est retiré est signalé dans `DecisionOutils.notes` ; un appel qui perd un argument obligatoire est retiré. Un lieu donné comme activité passe dans `near` s'il est vide ; « port de Sfax » pour « un port » est ramené à « port ».
 - Les arguments de chaque appel d'outil proposé par le LLM sont validés par Pydantic avant l'appel réel. Un outil hors de la liste de l'agent, ou un argument invalide, est refusé, et le refus est renvoyé au LLM.
-- Repli en cascade, avec un délai par niveau : principal (12 s), secours (8 s), puis `sans_ia`. La réponse indique le niveau utilisé (`source: "llm" | "llm_secours" | "sans_ia"`).
+- Repli en cascade, avec un délai par niveau : principal (12 s), secours (8 s), puis `sans_ia`, dans un **budget total** (`llm.budget_s`, 25 s, sous les 35 s de D-BNF2) : quand il est épuisé, on ne tente plus le niveau suivant. La réponse indique le niveau utilisé (`source: "llm" | "llm_secours" | "sans_ia"`) et garde chaque essai (modèle, erreur, durée, jetons). En `sans_ia`, `generer` rend le texte de `repli()` fourni par l'agent, sinon un message poli dans la langue du visiteur ; jamais d'exception.
+- `keep_alive` (30 min) garde le modèle en mémoire : un rechargement à froid coûte environ 3 s (mesuré le 27/11 pour le 8B).
+- Tests : `commun/llm/factice.py` est un faux Ollama qui rejoue un scénario (décision Q3) ; `pytest -m llm` lance les tests contre le vrai Ollama.
 - Réflexion coupée (`think: false`, Q20). Réglages recommandés par Qwen pour ce mode : température 0,7, top_p 0,8, top_k 20, min_p 0. Les balises `<think>` restantes sont retirées (voir la réserve du §2.2).
 - Consigne système en préfixe fixe, pour profiter du cache de contexte d'Ollama et gagner du temps de lecture.
-- **Garde réseau** : la passerelle refuse toute adresse qui n'est pas `localhost` ou une adresse du réseau local listée dans `config/moteurs.yaml` (D-BNF9, A-SEC).
+- **Garde réseau** : la passerelle (`ClientOllama`) refuse toute adresse qui n'est ni la machine, ni un réseau privé, ni un nom en `.local`, même passée directement (D-BNF9, A-SEC).
 
 ### 4.3 Contrats Pydantic (`commun/contrats.py`)
 
@@ -196,6 +199,12 @@ C'est la pièce la plus importante pour D-BNF1, D-BNF13 et A-BF02. Deux mécanis
    - Afif : toute réponse juridique a texte + article + version + lien (A-BF02), une étiquette de rang (A-BF03) et, pour un document, la mention « PROJET À VALIDER » (A-BF07, A-BF18) ;
    - mots interdits : promesse de prix ou d'attribution (« garanti », « réservé pour vous »…), nom de propriétaire.
 3. **En cas de rejet** : une seule nouvelle tentative avec une consigne plus stricte, puis **la réponse sans IA**. Le rejet est journalisé et compté dans `mesures.md`.
+
+**Ce que fait B03** (`commun/verificateur/`) :
+- `TableFaits` déclare chaque chiffre permis, par son chemin dans les données d'un outil (`zones[0].price_m2`) ou comme fait dérivé (`len(zones)`) ; `pour_llm()` présente les étiquettes au LLM ; `remplir()` écrit les valeurs selon la langue (12 530 en français, 12,530 en anglais, 12.530 en allemand et en turc ; dates en JJ/MM/AAAA).
+- `verifier()` permet seulement : les faits déclarés, les nombres du message du visiteur, les nombres des citations de la réponse (« décret 2014-1039, art. 50 »), et les dates des faits, des citations et des sources. **Un chiffre présent dans les données mais non déclaré est refusé** : il pourrait être attribué à la mauvaise zone.
+- Ne sont pas lus comme des chiffres : un chiffre arabizi collé à des lettres (« 3andi », « 9rib »), un ordinal (« 1er »), les balises, les adresses, les repères J0…J120, et les noms tirés des données (noms de zones, références, intitulés). Un nombre collé à une unité (« 3000m2 ») ou à un autre mot (« 3000dinars ») reste contrôlé.
+- La nouvelle tentative et le repli sans IA en cas de rejet seront branchés dans le graphe de chaque agent (B04, B05).
 
 ### 4.5 Module langue (`commun/langue/`)
 
