@@ -125,3 +125,8 @@
 - {nom: deadline_art72_20261203, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-03"}}
 - {nom: recherche_aiguillage_commission, chemin: /search, params: {q: "la commission a combien de temps pour répondre ?", agent: afif, limit: "6"}}
 - {nom: recherche_aiguillage_les_deux, chemin: /search, params: {q: "Article 72 : ce qu'il prévoit, et l'échéance pour un dossier complet reçu le 3 ?", agent: afif, limit: "6"}}
+
+# Suivi des commissions (B35) : délai de l'avis (art. 72) depuis le dossier complet des dossiers fictifs de afif/commissions/demo.yaml
+- {nom: deadline_art72_20261116, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-16"}}
+- {nom: deadline_art72_20261005, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-10-05"}}
+- {nom: deadline_art72_20261201, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-01"}}

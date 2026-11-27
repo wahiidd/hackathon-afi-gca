@@ -148,6 +148,12 @@ def demander_au_llm(afif: Afif, tour: Tour, delai: DemandeDelai) -> Choix:
                  motif=f"aiguilleur : {a.type}")
 
 
+def cas_evident(afif: Afif, tour: Tour) -> Choix | None:
+    """Les seuls cas évidents (règles fixes) : d'autres chemins typés (commissions, B35) passent entre eux et le LLM."""
+    message = tour.requete.message
+    return evident(message, lire(message, afif.aujourd_hui()))
+
+
 def choisir(afif: Afif, tour: Tour) -> Choix:
     message = tour.requete.message
     delai = lire(message, afif.aujourd_hui())
