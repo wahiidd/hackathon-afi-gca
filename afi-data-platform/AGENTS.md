@@ -174,6 +174,19 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 **Search results** (`knowledge.chunks`) carry `citation`, `url`, `as_of`, `verified`, `lang`, `code_zone`, `page`, `tool`.
 If `verified` is false, say "check the original". If `tool` is set, call that tool for the figures.
 
+**Text versions (A-BF02, Q15).** Every legal rule a tool returns (`zone_rules`, `procedure_for_amount`, `late_penalty`)
+and every legal passage from `/search` carries five fields. Only the first two describe the law:
+
+| Field | Means | Today |
+|---|---|---|
+| `legal_version` | The text's version as published (original wording, or consolidated on a date) | `null` everywhere = **unknown**: say so |
+| `in_force_from` | The text's entry into force | `null` for all 34 texts |
+| `stored_revision` | Our copy counter: +1 each time the stored body changes | `1` everywhere |
+| `stored_from` / `stored_to` | Day we loaded / replaced that copy | load day / `null` |
+
+Never quote `stored_*` as the law's version or date. When `legal_version` is `null`, the tool adds a note saying so.
+`legal_version` is filled by hand in `legal.texts` only from the original (JORT), never guessed.
+
 **Direct SQL**: agents connect with the read-only roles `afifa_ro` / `afif_ro` (passwords in `.env`), never `afi_admin`.
 `afifa_ro` sees `territory.public_*` views, `legal`, `knowledge`, `meta`; `afif_ro` sees `procurement`, `legal`, `meta`.
 Nobody can read `territory.lots_private` (owners, contracts) through an agent role.
@@ -204,7 +217,7 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 - **Zone rules come from OCR.** Checked on the PDFs only for the 10 demo zones (deadlines and bans): Kef extension, Kef Oued Rmal, Ras El Marj, Staftimi, Kasserine, Kastilia, Béni Khalled, Mghira 1/2/3. COS, height and CUF are unverified everywhere.
 - **Only 23 of 185 zones have a zone spec.** Elsewhere, bans are unknown (`has_zone_spec = false`).
 - **Prices**: up to 75 zones have no price, so the agent must say it doesn't know. 37 zones have no coordinates.
-- **Decree texts** in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text.
+- **Decree texts** in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text, and **no text has a known legal version** (`legal_version` and `in_force_from` are null, Q15). Legal answers that require a version stay in fallback until someone fills them from the original.
 - **Open conflicts** (in `legal.conflicts`): evaluation in 15 calendar days (AFI's sheet) vs working days (DG note); plan costs HT or TTC; the 4-month rule vs the zone deadlines.
 - **ONMP** (marchespublics.gov.tn) is fetched without certificate verification because its certificate expired on 16 Nov 2026. This applies to that host only (`NO_TLS_CHECK` in `pipelines/core/fetch.py`); remove it once the certificate is renewed. Never add other hosts without the team's approval.
 - **Dump pages** were crawled by AFI on 23 Oct 2026; live sources refresh the sites they cover (not FIPA yet).
