@@ -23,3 +23,4 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B11_langues_campagne.html` | B11 (langues) | Turc, algérien, libyen : détection, contrôle de la langue de la réponse, repli sans IA en de et tr ; turc 1/6 → 6/6 |
 | `B15_aides_delais_conseiller.html` | B15 | Aides (APII, APIA, TIA), verdict du cahier zone par zone, 4 mois et délais de la zone côte à côte sans trancher, bouton « parler à un conseiller » ; scénario de Sami en réel |
 | `B19_apprentissage.html` | B19 | L'apprentissage contrôlé : questions mal comprises, 6 contrôles, publication, journal, annulation, versions ; « jkendouba » appris puis annulé en réel |
+| `B53_back_office.html` | B53a, B53b | Back-office de l'agent de l'AFI : état des sources et relance, questions mal comprises (CSV), ce qui est appris et annulation ; architecture en couches |

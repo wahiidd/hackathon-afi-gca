@@ -141,6 +141,7 @@ class Afifa:
         self.journal_apprentissage: Path | None = None                    # B19 : activé par depuis_config seulement
         self.noms_propres = None
         self.index_apprentissage = None
+        self.vocabulaire_de_base: Vocabulaire | None = None             # avant les ajouts appris (BF21 : annuler)
         self.outils = [schema_outil(n) for n in OUTILS_PLATEFORME] + list(OUTILS_INTERNES.values())
 
     @classmethod
@@ -153,14 +154,24 @@ class Afifa:
             vocabulaire = None
         from afifa import apprentissage
         from afifa.ontologie.comprendre import enrichir_si_possible          # B17 : synonymes de l'ontologie
-        vocabulaire = apprentissage.appliquer_si_possible(enrichir_si_possible(vocabulaire))   # B19 : ajouts publiés
-        afifa = cls(config, Passerelle(config.moteurs), ClientPlateforme("afifa"), vocabulaire)
+        base = enrichir_si_possible(vocabulaire)
+        afifa = cls(config, Passerelle(config.moteurs), ClientPlateforme("afifa"), base)
+        afifa.vocabulaire_de_base = base
         afifa.journal_apprentissage = apprentissage.QUESTIONS
-        afifa.noms_propres = apprentissage.noms_propres(vocabulaire)
-        if vocabulaire is not None:
-            from afifa.apprentissage.proposer import Index
-            afifa.index_apprentissage = Index(vocabulaire)
+        afifa.appliquer_apprentissage()                                  # B19 : ajouts publiés
         return afifa
+
+    def appliquer_apprentissage(self, chemin: Path | None = None) -> None:
+        """B19, BF21 : (re)charge les ajouts publiés sur le vocabulaire de base ; un ajout annulé n'est plus utilisé
+        dès le tour suivant, sans redémarrer Afifa."""
+        from afifa import apprentissage
+        if self.vocabulaire_de_base is None:
+            return
+        self.vocabulaire = apprentissage.appliquer_si_possible(self.vocabulaire_de_base,
+                                                                chemin or apprentissage.APPRIS)
+        self.noms_propres = apprentissage.noms_propres(self.vocabulaire)
+        from afifa.apprentissage.proposer import Index
+        self.index_apprentissage = Index(self.vocabulaire)
 
     # -------------------------------------------------- le tour complet
 
