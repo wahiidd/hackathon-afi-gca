@@ -42,9 +42,35 @@ TEXTES = {
            "inconnue": "{Z} : لا يوجد كراس شروط للمنطقة، فلا نعرف إن كان هذا النشاط ممنوعا"},
 }
 
+# Campagne du 28/11 : un repli sans IA en turc ou en allemand sortait en français. Traduction de l'équipe, à relire.
+TEXTES["de"] = {
+    "intro": "Hier sind die AFI-Zonen, die ich gefunden habe:",
+    "elargi": "Keine Zone erfüllt alle Ihre Kriterien; hier sind die nächstliegenden:",
+    "aucune": "Ich habe in den Daten der AFI keine passende Zone gefunden.",
+    "prix": "Preis {F} TND/m²", "prix_inconnu": "Preis unbekannt", "lots": "{F} freie Grundstücke",
+    "max": "größtes freies Grundstück {F} m²",
+    "change": "{montant} TND = {converti} {devise}, zum BCT-Kurs vom {date} (Richtwert)",
+    "cours": "1 {devise} = {cours} TND, zum BCT-Kurs vom {date} (Richtwert)",
+    "interdite": "{Z}: Tätigkeit laut Lastenheft der Zone verboten",
+    "permise": "{Z}: Tätigkeit laut Lastenheft der Zone nicht verboten",
+    "inconnue": "{Z}: kein Lastenheft der Zone, daher ist nicht bekannt, ob diese Tätigkeit verboten ist",
+}
+TEXTES["tr"] = {
+    "intro": "Bulduğum AFI bölgeleri şunlar:",
+    "elargi": "Tüm kriterlerinize uyan bölge yok; en yakın olanlar şunlar:",
+    "aucune": "AFI verilerinde uygun bir bölge bulamadım.",
+    "prix": "fiyat {F} TND/m²", "prix_inconnu": "fiyat bilinmiyor", "lots": "{F} boş arsa",
+    "max": "en büyük boş arsa {F} m²",
+    "change": "{montant} TND = {converti} {devise}, BCT'nin {date} kuruyla (yaklaşık)",
+    "cours": "1 {devise} = {cours} TND, BCT'nin {date} kuruyla (yaklaşık)",
+    "interdite": "{Z}: bölgenin şartnamesine göre bu faaliyet yasak",
+    "permise": "{Z}: bölgenin şartnamesine göre bu faaliyet yasak değil",
+    "inconnue": "{Z}: bölgenin şartnamesi yok, bu faaliyetin yasak olup olmadığı bilinmiyor",
+}
+
 
 def textes(langue: str, ecriture: str | None = None) -> dict[str, str]:
-    if langue == "tn":                                 # B10-tn : lexique tunisien, dans l'écriture du visiteur
+    if langue in ("tn", "dz", "ly"):                   # B10-tn : lexique tunisien, dans l'écriture du visiteur (Q63)
         from commun.langue.tunisien import textes as textes_tunisiens
         return textes_tunisiens(ecriture or "arabizi")
     return TEXTES.get(langue if langue != "tn" else "fr", TEXTES["fr"])

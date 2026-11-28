@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from afifa.graphe import regles
+from afifa.graphe.langue import NOMS_LANGUES
 from afifa.traitement.score import calculer
 from commun.llm.garde_arguments import normaliser, _dans
 
@@ -188,7 +189,9 @@ def contexte_score(tour):
               "lieu convient ou non et ce qui reste inconnu" + (", puis invite à regarder les zones proposées"
                                                               if zones else "")
             + ". Le code ajoute sous ton texte le score, le détail de chaque critère et la liste des zones : ne les "
-              "recopie pas. Ne garantis ni autorisation ni aide.")
+              "recopie pas. Ne garantis ni autorisation ni aide."
+            # Campagne du 28/11 : en allemand, l'explication du score revenait en français (consigne en français)
+            + f" Écris en {NOMS_LANGUES.get(tour.langue.code, 'français')}, la langue du visiteur.")
 
 
 NOMS = {
