@@ -285,12 +285,33 @@ CATEGORIES = {"works": "art50-works", "it_studies_supplies": "art50-it", "suppli
               "studies_other": "art50-studies"}
 
 
-def procedure_for_amount(category, amount_tnd, tax="TTC"):
+TAXES = ("HT", "TTC")
+
+
+def _convert_tax(amount, tax, to_tax, vat_rate):
+    """HT <-> TTC with the caller's VAT rate (percent). Returns the converted amount and the calculation shown."""
+    factor = 1 + vat_rate / Decimal(100)
+    converted = (amount * factor if to_tax == "TTC" else amount / factor).quantize(Decimal("0.001"))
+    return converted, {"from": {"amount_tnd": amount, "tax": tax}, "vat_rate_pct": vat_rate,
+                       "to": {"amount_tnd": converted, "tax": to_tax},
+                       "formula": (f"{amount} x (1 + {vat_rate}/100) = {converted}" if to_tax == "TTC"
+                                   else f"{amount} / (1 + {vat_rate}/100) = {converted}")}
+
+
+def procedure_for_amount(category, amount_tnd, tax="TTC", vat_rate=None):
     """Art. 50 thresholds: which procedure for this purchase? category: works | it_studies_supplies |
-    supplies_other | studies_other. Fixed rule, no AI guess; the HT/TTC question is flagged, never decided."""
+    supplies_other | studies_other. tax: HT | TTC (of amount_tnd). The thresholds are TTC: an HT amount is
+    converted only with vat_rate (percent, e.g. 19, given by the caller; never guessed). Without it, no procedure
+    is returned (status needs_ttc_amount): never a procedure computed from HT alone."""
     if category not in CATEGORIES:
         raise LookupError(f"category must be one of {sorted(CATEGORIES)}")
+    tax = str(tax).strip().upper()
+    if tax not in TAXES:
+        raise LookupError(f"tax must be one of {list(TAXES)}")
     amount = Decimal(str(amount_tnd))
+    rate = None if vat_rate is None else Decimal(str(vat_rate))
+    if rate is not None and not (rate == 0 or Decimal(1) <= rate < Decimal(100)):
+        raise ValueError(f"vat_rate is a percentage (e.g. 19 for 19 %), got {vat_rate}")
     with connect() as conn, conn.cursor() as cur:
         cur.execute("""SELECT r.id, r.params, r.summary, r.verified, a.number AS article, t.title AS document,
                               """ + VERSION_COLS + """
@@ -298,22 +319,35 @@ def procedure_for_amount(category, amount_tnd, tax="TTC"):
                        LEFT JOIN legal.texts t ON t.id = r.text_id WHERE r.id = %s""", (CATEGORIES[category],))
         rule = cur.fetchone()
         lo, hi = Decimal(str(rule["params"]["min"])), Decimal(str(rule["params"]["max"]))
-        if amount > hi:
-            procedure = "call_for_tenders"
-        elif amount >= lo:
-            procedure = "simplified"
-        else:
-            procedure = "below_simplified_range"
+        threshold_tax = rule["params"].get("tax")
+        calculation, compared, status, procedure = None, amount, "ok", None
+        if tax != threshold_tax:
+            if rate is None:
+                compared, status = None, f"needs_{threshold_tax.lower()}_amount"
+            else:
+                compared, calculation = _convert_tax(amount, tax, threshold_tax, rate)
+        if compared is not None:
+            if compared > hi:
+                procedure = "call_for_tenders"
+            elif compared >= lo:
+                procedure = "simplified"
+            else:
+                procedure = "below_simplified_range"
         cur.execute("SELECT id, subject, side_a, side_b FROM legal.conflicts WHERE id = 'plan-cost-tax'")
         conflict = cur.fetchone()
         return _out(cur, "procedure_for_amount",
-                    {"category": category, "amount_tnd": amount, "tax": tax, "procedure": procedure,
-                     "range_tnd": {"min": lo, "max": hi, "tax": rule["params"].get("tax")}, "rule": rule},
+                    {"category": category, "amount_tnd": amount, "tax": tax, "vat_rate_pct": rate,
+                     "status": status, "procedure": procedure, "calculation": calculation,
+                     "compared_amount_tnd": compared,
+                     "range_tnd": {"min": lo, "max": hi, "tax": threshold_tax}, "rule": rule},
                     ["legal_seed"],
                     ["below_simplified_range: no rule for this case in our data, ask the procurement team"
                      if procedure == "below_simplified_range" else None,
-                     f"thresholds are {rule['params'].get('tax')}; the amount given is {tax}: convert before comparing"
-                     if tax != rule["params"].get("tax") else None,
+                     f"thresholds are {threshold_tax}; the amount given is {tax}: no procedure without the "
+                     f"{threshold_tax} amount or the VAT rate (vat_rate) to convert it; ask the procurement team"
+                     if status != "ok" else None,
+                     f"amount converted {tax} -> {threshold_tax} with the VAT rate given by the caller "
+                     f"({rate} %), not checked by the platform: {calculation['formula']}" if calculation else None,
                      f"open question: {conflict['subject']}" if conflict else None,
                      "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None,
                      _version_note(rule)])
@@ -672,7 +706,7 @@ def deadline(rule_id, trigger_date, unit_override=None):
 
 # --- HTTP arguments -> typed Python arguments (GET /tools/<name>?...) --------------------------------------
 # Parameters whose default is None get their type here; the others take the type of their default.
-PARAM_TYPES = {"min_area_m2": "number", "amount_tnd": "number", "amount_ht": "number", "final_amount_ht": "number",
+PARAM_TYPES = {"min_area_m2": "number", "amount_tnd": "number", "vat_rate": "number", "amount_ht": "number", "final_amount_ht": "number",
                "days_late": "int", "row_no": "int", "limit": "int", "regional_dev": "bool", "only_available": "bool",
                "with_alerts": "bool"}
 _BOOL = {"true": True, "1": True, "yes": True, "false": False, "0": False, "no": False}
