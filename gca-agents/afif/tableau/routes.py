@@ -1,6 +1,6 @@
 """Routes du tableau de bord de la Direction Générale (B36, A-BF16, A-UI), sans LLM.
 
-- `GET /afif/tableau-de-bord` : la page HTML (Chart.js, français et arabe de droite à gauche) ;
+- `GET /afif/tableau-de-bord` : la page HTML (français et arabe de droite à gauche, barres en CSS, sans réseau) ;
 - `GET /afif/tableau-de-bord/donnees?a_la_date=AAAA-MM-JJ` : les indicateurs en JSON, chacun avec sa fiche
   (définition, calcul, sources datées, date, fictif, nature) ; la page ne lit que cette route.
 Rien n'est stocké : tout est recalculé à chaque appel (décision Q80).

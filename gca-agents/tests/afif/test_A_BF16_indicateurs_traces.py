@@ -188,7 +188,7 @@ def test_page_francais_et_arabe_rtl(client):
     r = c.get("/afif/tableau-de-bord")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
     page = r.text
-    assert "cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/" in page            # version figée
+    assert "cdnjs" not in page                                                 # rien d'externe (démo hors ligne)
     assert "/afif/tableau-de-bord/donnees" in page
     assert 'dir = langue === "ar" ? "rtl" : "ltr"' in page
     assert "لوحة قيادة الإدارة العامة" in page and "Tableau de bord de la Direction Générale" in page
