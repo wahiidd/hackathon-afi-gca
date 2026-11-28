@@ -63,7 +63,8 @@ def controler(r: dict, attendu: dict) -> list[str]:
         ecarts.append(f"langue {r['langue']['code']} au lieu de {attendu['langue']}")
     if (champ := attendu.get("champ")) and not r.get(champ):
         ecarts.append(f"champ « {champ} » vide")
-    if attendu.get("question") and not message.rstrip().endswith(("?", "؟")) and "[[CHOIX" not in message:
+    sans_contact = message.split("Agence Foncière Industrielle :")[0]
+    if attendu.get("question") and not re.search(r"[?؟]", sans_contact) and "[[CHOIX" not in message:
         ecarts.append("aucune question au visiteur")
     if attendu.get("zones") and "[[ZONE:" not in message:
         ecarts.append("aucune zone")

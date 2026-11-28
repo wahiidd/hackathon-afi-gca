@@ -18,7 +18,7 @@ def test_l_etude_observe_sans_planter_et_ecrit_un_rapport(fabriquer):
     afifa, _ = fabriquer({PRINCIPAL: [outils([("search_zones", {"governorate": "Sfax", "limit": 5})]),
                                       texte("Voici."), panne()], SECOURS: [panne()]})
     messages = [Message(id="A00", categorie="A", langue="fr", message="Un terrain à Sfax", attendu="zones"),
-                Message(id="K00", categorie="K", langue="fr", message="Bonjour", attendu="salutation")]
+                Message(id="K00", categorie="K", langue="fr", message="J'ai une question", attendu="salutation")]
     obs = etudier(afifa, messages, CONFIG.afifa.contact_afi.texte)
     assert obs[0].appels and obs[0].appels[0][0] == "search_zones" and obs[0].source == "llm"
     assert obs[1].source == "sans_ia" and obs[1].contact
