@@ -35,3 +35,8 @@ branches_ajoutees:
     exig: D-BNF1, D-BF6, D-BF10, D-BNF4
     liv: "Les 8 cas graves de l'étude corrigés : lieux, interdictions sans verdict, sens du change, garanties, appel recopié"
     fini: "Étude de 90 messages : 0 réponse grave ; mesure des 30 questions : chiffres 100 %"
+  B11a:
+    branche: feat/D-BF10-D-BNF4-memoire-conversation
+    exig: D-BF10, D-BNF4, D-BNF1
+    liv: "Mémoire de conversation : relances avec les chiffres du tour précédent ; critère nouveau cherché par le code"
+    fini: "46 tours de conversation : réponses vagues 11 → 1 ; seuils Q32 tenus sur les 30 questions"
