@@ -283,6 +283,44 @@ The maps of how these fit together are [MINDMAP.md](resources/MINDMAP.md) and [M
 | JORT | Official Journal of the Tunisian Republic |
 | INPDP | Tunisian personal-data protection authority |
 
+## After the requirements: planned extras (Aziz, 28/11/2026)
+
+These come **after** the required functions (BF) of both specs. They are not in either spec, so they get no requirement ID until the team adopts them.
+
+### 1. A chat bot for AFI staff: Slack, Teams, Discord
+
+- **What it is**: a bot that a team adds to its own workspace (Slack, Microsoft Teams or Discord). It answers in the channel, using the same Afif or Afifa pipeline, with the same checker and sources.
+- **Reminders** are its main job: it posts the deadlines and alerts that Afif already computes:
+  - the tender milestones (J0, J60, J90, J120, the J120 − 45 alert), from `tender_deadlines` (B32);
+  - the legal and internal deadlines, from the `deadline` tool (B30);
+  - new watch items (ONMP/HAICOP, JORT), from `onmp_watch` and `jort_watch` (B37).
+- **Design**: one adapter per platform, thin, on top of the existing HTTP API (`POST /afif/chat`). The engine stays the same.
+- **Rules that still apply**:
+  - a reminder is an internal alert for staff. It is never a notification to a bidder or a decision (A-BF18 : Afif never notifies);
+  - every reminder carries its rule, its reference date and its source (A-BF10);
+  - "PROJET À VALIDER" stays on anything Afif drafts.
+- **Conflict with "everything runs locally"**: Slack, Teams and Discord are external cloud services. Sending procurement data there may break the confidentiality rule (A-SEC, part XI of [06]). Two options to decide:
+  - send only non-confidential reminders (public tender reference, date, link), never offers, prices or names;
+  - use a self-hosted chat tool instead (Mattermost or Rocket.Chat on AFI's own server).
+  - The AFI must say which is allowed (linked to open question 4).
+- *The rest of this idea was cut off in the message: to be completed by Aziz.*
+
+### 2. An admin dashboard for Afifa
+
+A back-office page for the AFI and the team, to see and steer Afifa:
+
+- **Afifa's general stats**: questions per day, languages, answers given vs. "I don't know", checker rejections, response time, top zones and activities asked about. The data comes from the anonymised log (D-BNF16) and is never personal.
+- **Data pipelines and their metadata**: for each source, show its trigger, whether it is enabled, its last success, its last failure and error, its state (ok or stale) and the next scheduled run. The platform already serves all of this:
+  - `GET /freshness` (state, last success, last error, staleness);
+  - `GET /jobs` (next run);
+  - `GET /checks` (data-quality checks).
+- **Run a fetch now**: a button per source, calling the platform's `POST /run/{sid}`, with the result shown when it ends (`POST /events/{sid}` for event triggers).
+- **Add a source quickly**: paste a link (URL or PDF), pick a category and a trigger, and the new source is fetched and indexed. The answers then cite it with its date (D-BF14).
+  - The platform has no endpoint for this yet: sources are added in its `sources.yaml`. It needs a small platform PR.
+  - A page's content stays data, never instructions (D-BNF14).
+- **It covers**: D-BF15 (the state of each URL, relaunching it), D-BF14 (a source added without changing code), D-BF12 and D-UC15 (back-office pages). Branch B53 in `gca-agents/docs/plan.md` is the natural home.
+- **Access**: behind the local password of the back-office (D-SEC); running a fetch or adding a source is an admin action.
+
 ## Open questions
 
 1. What do the lot and zone codes mean (stage, state, nature, type, level)?
@@ -292,6 +330,7 @@ The maps of how these fit together are [MINDMAP.md](resources/MINDMAP.md) and [M
 5. What is "C4" among the legal sources in the Launch Notes? *(assumption)* Possibly the CCAG.
 6. The pipeline design is decided (daily, monthly and event triggers). Still open: the exact list of live sources and which trigger each one gets.
 7. What latency is acceptable, given the slow current model?
+8. May the staff bot post reminders in an external chat (Slack, Teams, Discord), or only in a chat hosted by AFI (Mattermost, Rocket.Chat)? Which details may a reminder contain?
 
 ## Next steps
 

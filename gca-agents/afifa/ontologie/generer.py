@@ -189,6 +189,30 @@ def construire(instantane: Instantane, version: str | None = None) -> Graph:
     for zone, com_id in instantane.commodites:
         if zone in zones and com_id in c["commodites"]:
             g.add((AFI[f"zone_{zone}"], AFI.offre, AFI[f"commodite_{c['commodites'][com_id]['code']}"]))
+    seuils = c.get("proximite_km", {})                                   # B20 : « proche de » sous le seuil
+    for zone, com_id, km in instantane.distances:
+        d = c["commodites"].get(com_id)
+        if zone in zones and d is not None and d["code"] in seuils and km <= seuils[d["code"]]:
+            g.add((AFI[f"zone_{zone}"], AFI.procheDe, AFI[f"commodite_{d['code']}"]))
+
+    # ------------------------------------------------------------ B20 : secteurs-conseils et organismes (sourcés)
+    secteurs_iri = {code: AFI[f"secteur_{_slug(code)}"] for code in c["secteurs"]}
+    for cle, sc in c.get("secteurs_conseil", {}).items():
+        iri = b.individu(AFI[f"secteur_{cle}"], AFI.Secteur, sc["noms"], code=cle)
+        for l, textes in sc.get("synonymes", {}).items():
+            for texte in textes:
+                b.synonyme(iri, texte, l)
+        for sigle in sc.get("organismes", []):
+            g.add((iri, AFI.relevantDeLOrganisme, AFI[f"organisme_{sigle}"]))
+        for code in sc.get("besoins", []):
+            g.add((iri, AFI.aBesoinDe, AFI[f"commodite_{code}"]))
+        for source in sc.get("sources", {}).values():
+            g.add((iri, DCTERMS.source, Literal(source, lang="fr")))
+    for sigle, so in c.get("secteurs_organismes", {}).items():
+        for code in so["secteurs"]:
+            if code in secteurs_iri:
+                g.add((secteurs_iri[code], AFI.relevantDeLOrganisme, AFI[f"organisme_{sigle}"]))
+                g.add((secteurs_iri[code], DCTERMS.source, Literal(so["source"], lang="fr")))
     for zone, cat in instantane.services_proches:
         if zone in zones and cat in c["services_proches"]:
             g.add((AFI[f"zone_{zone}"], AFI.offre, AFI[f"proximite_{cat}"]))
