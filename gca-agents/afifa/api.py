@@ -11,13 +11,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from afifa.communication.admin import routes_admin
+from afifa.communication.admin import Chemins, routes_admin
 from afifa.communication.contrat import ReponseChat, RequeteChat
 from afifa.graphe.pipeline import Afifa
 from commun.config import charger_config
 
 
-def creer_app(afifa: Afifa | None = None) -> FastAPI:
+def creer_app(afifa: Afifa | None = None, chemins_backoffice: Chemins | None = None) -> FastAPI:
     etat: dict = {"afifa": afifa}
 
     @asynccontextmanager
@@ -34,7 +34,7 @@ def creer_app(afifa: Afifa | None = None) -> FastAPI:
     if origines:                                     # front de la carte (Walid) : appels depuis le navigateur
         app.add_middleware(CORSMiddleware, allow_origins=origines, allow_methods=["GET", "POST"],
                            allow_headers=["Authorization", "Content-Type"])
-    app.include_router(routes_admin(lambda: etat["afifa"].config, lambda: etat["afifa"].plateforme))
+    app.include_router(routes_admin(lambda: etat["afifa"], chemins_backoffice))
 
     def discuter(requete: RequeteChat) -> ReponseChat:
         return etat["afifa"].repondre(requete)

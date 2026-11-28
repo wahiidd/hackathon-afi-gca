@@ -432,6 +432,11 @@ Couches : `afifa/backoffice/` (logique, sans HTTP) → `afifa/communication/admi
 |---|---|---|
 | `GET /afifa/admin/sources?tous=false` | État de chaque source (celles d'Afifa, ou toutes) | `TableauSources` : `resume` (état → nombre), `sources[]` (`id`, `etat`, `etat_libelle`, `derniere_lecture`, `dernier_echec`, `erreur`, `prochaine_lecture`, `relance`), `controles_en_echec[]` |
 | `POST /afifa/admin/sources/{id}/relancer` | Relance la lecture (en arrière-plan) | 202, `ResultatRelance` ; suivre `sources[].relance.statut` (`en_cours`, `terminee`, `echec`) en relisant `GET /sources` |
+| `GET /afifa/admin/questions?langue=&dialectes=false&depuis=&limite=200` | D-BF12 : questions mal comprises, regroupées, dialectes d'abord | `ListeQuestions` : `total`, `par_langue`, `groupes[]` (`question`, `langue`, `dialecte`, `motifs_libelles`, `nombre`, `conversations`, `premiere`, `derniere`, `exemples`, `apprentissage[]`) |
+| `GET /afifa/admin/questions.csv` | D-BF12 : la même liste pour un tableur (séparateur `;`, UTF-8 avec BOM) | fichier `questions_mal_comprises.csv` |
+| `GET /afifa/admin/apprentissage` | D-BF21 : ajouts appris (publiés, rejetés, annulés) avec leurs 6 contrôles, et le journal | `VueApprentissage` : `resume`, `ajouts[]`, `journal[]` |
+| `POST /afifa/admin/apprentissage/{id}/annuler` | D-BF21 : annuler un ajout ; il n'est plus utilisé dès la réponse suivante | l'`Ajout` annulé |
+| `POST /afifa/admin/apprentissage/cycle` | BF19 : lancer un cycle (propositions → 6 contrôles → publication ou rejet) | les `Ajout` traités |
 
 États d'une source, du plus urgent au moins urgent : `echec_derniere_lecture` (la version précédente reste
 utilisée), `perimee`, `jamais_lue`, `desactivee`, `a_jour`.
