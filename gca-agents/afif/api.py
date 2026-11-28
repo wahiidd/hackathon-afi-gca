@@ -22,6 +22,7 @@ from afif.graphe.pipeline import Afif
 from afif.plan import routes as plan_routes
 from afif.veille import routes as veille
 from afif.penalites import routes as penalites_routes
+from afif.tableau import routes as tableau_routes
 
 # ---------------------------------------------------------------- routeurs d'Afif : une ligne par branche
 ROUTEURS: list[APIRouter] = [
@@ -33,6 +34,7 @@ ROUTEURS: list[APIRouter] = [
     veille.routeur,               # B37 : /afif/veille (relevé du jour, validations du juriste)
     suivi_routes.routeur,         # B32 : GET /afif/suivi/ao/{row_no}, /afif/suivi/alertes
     execution_routes.routeur,     # B39 : GET /afif/execution, /afif/execution/{ref} (données fictives)
+    tableau_routes.routeur,       # B36 : GET /afif/tableau-de-bord (page), /afif/tableau-de-bord/donnees (JSON)
 ]
 # ----------------------------------------------------------------
 

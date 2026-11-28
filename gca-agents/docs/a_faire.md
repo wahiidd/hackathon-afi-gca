@@ -136,3 +136,6 @@
 | 28/11/2026 | B32 | Suivi des appels d'offres en français seulement (gabarits arabes avec B38) ; saisie d'un événement daté par une personne (`POST /events/tender_step`) à brancher dans l'écran | A-BF01, A-BF08 |
 | 28/11/2026 | B39 | Le texte des art. 83 à 87 (avenants) manque dans `legal.rules` : l'avis préalable requis est une donnée fictive à confirmer par le juriste ; à signaler à Aziz pour l'ajouter | A-BF13 |
 | 28/11/2026 | B39 | Suivi d'exécution en français seulement (gabarits arabes avec B38) ; garanties (cautionnement, retenue de garantie) et avancement physique non couverts par les données fictives | A-BF11, A-BF12 |
+| 28/11/2026 | B36 | Tableau de bord : relier le plan 2026 au tableau de suivi (pas de clé commune, seul `code_zone`) pour un vrai taux de réalisation du plan ; demander à Aziz une colonne `plan_id` dans `procurement.tenders` ou l'outil `procurement_plan` | A-BF16, A-CBF2 |
+| 28/11/2026 | B36 | Tableau de bord : ajouter les nouveautés de veille à valider (B37, registre `var/afif/veille.jsonl`) et les profils (page réservée au profil Direction Générale, B38) ; Chart.js vient de cdnjs : le copier en local pour une démo sans réseau | A-BF16, A-ANX1, A-SEC |
+| 28/11/2026 | B36 | Les notes des outils (en anglais) sont montrées telles quelles sous les indicateurs, aussi en arabe : à traduire | A-UI |
