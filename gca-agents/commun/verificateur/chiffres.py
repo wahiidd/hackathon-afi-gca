@@ -52,7 +52,9 @@ MOTS_NOMBRES: dict[str, dict[str, int]] = {
                 "thmenya": 8, "3echra": 10, "mitin": 200, "miyetin": 200, "alfin": 2000, "alaf": 1000,
                 "malayin": 1_000_000, "milyoun": 1_000_000, "milyar": 1_000_000_000,
                 # tn (relecture D-BF3)
-                "khmsa": 5, "ellef": 1000, "malayen": 1_000_000, "mleyen": 1_000_000},
+                "khmsa": 5, "ellef": 1000, "malayen": 1_000_000, "mleyen": 1_000_000,
+                # ly (relecture D-BF3) ; « tlata » exclu : c'est aussi mardi
+                "tlat": 3},
     "de": {"zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10,
            "zwanzig": 20, "hundert": 100, "tausend": 1000, "million": 1_000_000, "millionen": 1_000_000},
     "tr": {"iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10,
