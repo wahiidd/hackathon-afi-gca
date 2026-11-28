@@ -43,7 +43,10 @@ TEXTES = {
 }
 
 
-def textes(langue: str) -> dict[str, str]:
+def textes(langue: str, ecriture: str | None = None) -> dict[str, str]:
+    if langue == "tn":                                 # B10-tn : lexique tunisien, dans l'écriture du visiteur
+        from commun.langue.tunisien import textes as textes_tunisiens
+        return textes_tunisiens(ecriture or "arabizi")
     return TEXTES.get(langue if langue != "tn" else "fr", TEXTES["fr"])
 
 
@@ -99,9 +102,9 @@ def _lignes_regles(enveloppes: list[EnveloppeOutil], table: TableFaits, t: dict[
 
 
 def gabarit_sans_ia(enveloppes: list[EnveloppeOutil], table: TableFaits, langue: str, elargi: bool,
-                    zones_max: int = 5) -> str | None:
+                    zones_max: int = 5, ecriture: str | None = None) -> str | None:
     """Une liste des zones avec leurs faits (étiquettes) ; None s'il n'y a aucune zone."""
-    t = textes(langue)
+    t = textes(langue, ecriture)
     codes = zones_des_enveloppes(enveloppes)[:zones_max]
     change = _ligne_change(enveloppes, table, t)
     regles = _lignes_regles(enveloppes, table, t)

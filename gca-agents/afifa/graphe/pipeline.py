@@ -33,10 +33,11 @@ from typing import Any
 from afifa.communication.contrat import (LangueDetectee, ReponseChat, RequeteChat, SourceReponse,
                                          VerificationReponse)
 from afifa.graphe import regles
-from afifa.graphe.langue import detecter
+from afifa.graphe.langue import detecter, ecriture_parasite, langue_de_reponse_fausse
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from commun.config import Config, charger_config
+from commun.langue import tunisien
 from commun.contrats import EnveloppeOutil, ReponseAgent
 from commun.llm.garde_arguments import garder_appels
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle, appel_ecrit_en_texte
@@ -58,6 +59,8 @@ MEMOIRE_MAX = 3                       # zones rappelées au plus : au-delà, la 
 # Un message qui apporte du nouveau (« une autre », « ailleurs ») ou une politesse ne charge pas la mémoire
 NOUVEAU = re.compile(r"\b(autres?|ailleurs|other|another|else|akhra|okhra|o5ra|ghirha|ghir)\b|(أخرى|آخر|اخرى|غير)",
                      re.IGNORECASE)
+SALUTATION = re.compile(r"^\W*(aslema|3aslema|asslema|salem|salam|slm|ahla|ahlan|marhba|bonjour|salut|hi|hello|"
+                        r"عسلامة|السلام|سلام|أهلا|اهلا|مرحبا)\b", re.IGNORECASE)
 POLITESSE = re.compile(r"^\W*(merci\w*|thanks?|thank you|danke|teşekkür\w*|y3aych\w*|ya3tik \w+|choukran|chokran|"
                        r"barcha|behi|ok|d'accord|parfait|au revoir|bye|bslama|بالسلامة|شكرا\w*|يعيشك|يعطيك \w+|"
                        r"مع السلامة|بارك الله فيك)(\W+(beaucoup|barcha|bien|merci|a lot|so much|جزيلا|برشا))*\W*$",
@@ -144,7 +147,7 @@ class Afifa:
     def repondre_et_tracer(self, requete: RequeteChat) -> tuple[ReponseChat, Tour]:
         """La réponse, et l'état du tour (appels, rejets) pour les mesures (outils/mesurer.py)."""
         debut = self._horloge()
-        tour = Tour(requete=requete, langue=detecter(requete.message, requete.lang),
+        tour = Tour(requete=requete, langue=detecter(requete.message, requete.lang, requete.history),
                     echeance=self.passerelle.fin_du_tour())
         try:
             return self._repondre(tour, debut), tour
@@ -163,6 +166,8 @@ class Afifa:
                 self._plan_par_regles(tour)
             return self._sortie_sans_ia(tour, debut)
 
+        if tour.langue.code == "tn":                                       # B10-tn : la réponse en tunisien
+            gabarit = self._gabarit_tunisien(tour, gabarit)
         motifs = self._controler(gabarit, tour) if gabarit is not None else ["aucune rédaction"]
         if motifs:
             if gabarit is not None:
@@ -239,6 +244,30 @@ class Afifa:
             "Recherche faite par le code avec les critères de la conversation. " + contenu +
             "\nRédige maintenant ta réponse avec ces résultats.")})
         return True
+
+    def _gabarit_tunisien(self, tour: Tour, gabarit: str | None) -> str | None:
+        """B10-tn : Qwen ne sait pas écrire le tunisien (études du 27-28/11). Avec des données, les lignes sont
+        écrites par le code avec le lexique tunisien (commun/langue/tunisien.yaml), dans l'écriture du visiteur ;
+        sans données, une salutation, un remerciement ou une question du modèle qui n'est pas en tunisien est
+        remplacé par la phrase tunisienne correspondante."""
+        t = tunisien.textes(tour.langue.ecriture)
+        actuelles = tour.enveloppes if tour.enveloppes else tour.memoire
+        code = gabarit_sans_ia(actuelles, tour.table, "tn", tour.elargi or tour.elargi_par_code or len(
+            [e for e in actuelles if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max,
+            ecriture=tour.langue.ecriture)
+        if code is not None:
+            return code
+        message = tour.requete.message
+        court = len(re.findall(r"[^\W_]+", message)) <= 3                 # « salem, 3andi projet… » : pas un simple salut
+        if POLITESSE.match(message):
+            return t["merci"]
+        if SALUTATION.match(message) and court:
+            return t["bonjour"]
+        # Le tunisien libre du modèle n'est pas fiable (« A3a7a 9t7ab 5000 metre… », étude du 28/11) : sans données,
+        # la réponse est toujours une phrase validée du lexique
+        if tour.orienter:
+            return t["inconnu"]
+        return t["choix"] if tour.choix else t["question"]
 
     def _relance_pure(self, tour: Tour) -> bool:
         """Vrai si le message relance sur la réponse précédente sans rien apporter de nouveau : pas de lieu, de
@@ -412,7 +441,11 @@ class Afifa:
 
     def _controler(self, gabarit: str, tour: Tour) -> list[str]:
         message = tour.requete.message
-        motifs = affirmations_sans_verdict(gabarit, tour.enveloppes + tour.memoire, tour.table) + controler_gabarit(
+        ecriture = ecriture_parasite(gabarit)
+        motifs = ([ecriture] if ecriture else []) + (
+            ["réponse en français à une question en anglais : réponds en anglais"]
+            if langue_de_reponse_fausse(tour.langue.code, gabarit) else [])
+        motifs += affirmations_sans_verdict(gabarit, tour.enveloppes + tour.memoire, tour.table) + controler_gabarit(
             gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
         if motifs:
             return motifs
@@ -451,7 +484,8 @@ class Afifa:
     def _sortie_sans_ia(self, tour: Tour, debut: float) -> ReponseChat:
         actuelles = tour.enveloppes if zones_des_enveloppes(tour.enveloppes) else tour.enveloppes + tour.memoire
         gabarit = gabarit_sans_ia(actuelles, tour.table, tour.langue.code, tour.elargi or len(
-            [e for e in tour.enveloppes if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max)
+            [e for e in tour.enveloppes if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max,
+            ecriture=tour.langue.ecriture)
         if gabarit is not None and not self._controler(gabarit, tour):
             texte, verification = self._finaliser(gabarit, tour)
             return self._reponse(tour, debut, texte, "sans_ia", verification, gabarit=gabarit)

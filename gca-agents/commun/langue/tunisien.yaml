@@ -1,0 +1,97 @@
+# Lexique tunisien d'Afifa (B10-tn, 28/11/2026) : À RELIRE PAR UN LOCUTEUR (Wahid). D-BF1, D-BF2, D-BF3.
+#
+# « preuves » : nombre d'occurrences de chaque mot clé dans le corpus tunisien (164 448 mots : TSAC, LGPL-3.0 ;
+# linagora/linto-dataset-text-ar-tn, Apache-2.0), calculé par `python -m outils.corpus_tunisien frequences …`.
+# Les textes du corpus ne sont pas dans le dépôt (gca-agents/var/, ignoré par Git), seulement ces comptes.
+# Un mot arabizi peu présent dans le corpus est accepté si sa forme en lettres arabes est attestée (colonne « via »).
+
+# Détection : un message en lettres arabes qui contient un de ces mots est du tunisien, pas de l'arabe standard
+marqueurs_arabe: [برشا, باش, توا, فمة, فما, متاع, متاعك, ياسر, قداش, كيفاش, علاش, موش, ماهوش, تنجم, يعيشك, بربي,
+                  نحب, وين, هذي, شنوة, شنو, عسلامة, نعمل, زادة, هكا, سوم, هوني, لقيت, هاذم, نعرفش, نعاونك]
+# Détection : mots arabizi tunisiens (en plus des chiffres-lettres comme n7eb, 9adech)
+marqueurs_arabizi: [n7eb, nheb, famma, fama, barcha, chnowa, chnoua, 9adech, 9adeh, 3andi, mel, 9rib, behi, bahi,
+                    chkoun, bech, tawa, mta3, mte3, yesser, mouch, kifech, 3lech, haka, aslema, 3aslema, y3aychek,
+                    ya3tik, sa7a, chwaya, 7aja, soum, mafamech, hedhi, hedha, ena, enti, walla]
+
+preuves:
+  # mot : [compte, via]   (via = forme en lettres arabes, quand l'arabizi est rare dans le corpus)
+  برشا: [460, null]
+  باش: [552, null]
+  توا: [223, null]
+  فمة: [146, null]
+  متاع: [247, null]
+  متاعك: [46, null]
+  ياسر: [238, null]
+  قداش: [111, null]
+  كيفاش: [89, null]
+  علاش: [84, null]
+  موش: [306, null]
+  تنجم: [113, null]
+  يعيشك: [133, null]
+  نحب: [171, null]
+  هاذم: [17, null]
+  لقيت: [14, null]
+  هوني: [47, null]
+  نعرفش: [16, null]
+  حتى: [262, null]
+  تحب: [79, null]
+  barcha: [410, null]
+  mouch: [111, null]
+  yesser: [53, null]
+  bech: [36, null]
+  mta3: [27, null]
+  9adech: [26, null]
+  behi: [24, null]
+  tawa: [22, null]
+  n7eb: [15, null]
+  fama: [13, null]
+  7ata: [25, null]
+  7aja: [26, null]
+  chwaya: [17, null]
+  ken: [106, null]
+  o5ra: [9, null]
+  ya3tik: [35, null]
+  sa7a: [34, null]
+  hedhom: [0, هاذم]
+  l9it: [0, لقيت]
+  houni: [0, هوني]
+  na3rafch: [0, نعرفش]
+
+# Réponses écrites par le code, par écriture du visiteur (mêmes clés que afifa/graphe/sans_ia.py)
+textes:
+  arabizi:
+    intro: "Hedhom les zones mta3 l'AFI elli l9ithom :"
+    elargi: "Mafamech zone fiha kol chay elli t7eb ; ama fama hedhom :"
+    aucune: "Ma l9it 7ata zone fil données mta3 l'AFI."
+    prix: "soum el metre {F} DT/m²"
+    prix_inconnu: "soum el metre mouch ma3rouf"
+    lots: "{F} lots fer8in"
+    max: "akbar lot fer8 {F} m²"
+    change: "{montant} DT = {converti} {devise}, 7asb taux el BCT nhar {date} (ta9riban)"
+    cours: "1 {devise} = {cours} DT, 7asb taux el BCT nhar {date} (ta9riban)"
+    interdite: "{Z} : el activité hedhi mamnou3a fil cahier des charges mta3 el zone"
+    permise: "{Z} : el activité hedhi mouch mamnou3a fil cahier des charges mta3 el zone"
+    inconnue: "{Z} : mafamech cahier des charges, ma na3rfouch ken el activité mamnou3a walla le"
+    bonjour: "Aslema ! Ena Afifa, n3awnek bech tal9a terrain fil zones industrielles mta3 l'AFI. Chnowa el projet mte3ek, w win t7eb ?"
+    merci: "Bla jmil ! Ken t7eb 7aja o5ra, ena houni."
+    question: "Chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb, w fi ana wileya ?"
+    inconnu: "Ma na3rafch, ama tnajjem tkallem l'AFI."
+    choix: "Ekhtar wa7ed :"
+  arabe:
+    intro: "هاذم المناطق متاع الوكالة اللي لقيتهم :"
+    elargi: "ما فمة حتى منطقة فيها كل شي تحب عليه ؛ أما فمة هاذم :"
+    aucune: "ما لقيت حتى منطقة في معطيات الوكالة."
+    prix: "سوم المتر {F} دينار"
+    prix_inconnu: "السوم موش معروف"
+    lots: "{F} مقاسم فارغين"
+    max: "أكبر مقسم فارغ {F} متر مربع"
+    change: "{montant} دينار = {converti} {devise}، حسب سعر البنك المركزي نهار {date} (تقريبا)"
+    cours: "1 {devise} = {cours} دينار، حسب سعر البنك المركزي نهار {date} (تقريبا)"
+    interdite: "{Z} : النشاط هذا ممنوع في كراس الشروط متاع المنطقة"
+    permise: "{Z} : النشاط هذا موش ممنوع في كراس الشروط متاع المنطقة"
+    inconnue: "{Z} : ما فمة حتى كراس شروط، ما نعرفوش كان النشاط ممنوع ولا لا"
+    bonjour: "عسلامة ! أنا عفيفة، نعاونك باش تلقى أرض في المناطق الصناعية متاع الوكالة. شنوة المشروع متاعك، ووين تحب ؟"
+    merci: "بلا جميل ! كان تحب حاجة أخرى، أنا هوني."
+    question: "شنوة النشاط متاع المشروع متاعك، قداش من متر تحب، ووين ؟"
+    inconnu: "ما نعرفش، أما تنجم تكلم الوكالة."
+    choix: "اختار واحد :"
