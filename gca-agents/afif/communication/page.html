@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Afif · Assistant des marchés publics</title>
+<!-- A-UI. Page autonome : aucune bibliothèque ni police externe, elle marche hors ligne. Mêmes couleurs que le
+     tableau de bord (afif/tableau/page.html). La réponse d'Afif est affichée telle quelle, comme du texte (D-BNF14). -->
+<link rel="icon" href="data:,">
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --bord:#dfe3ea; --marque:#14335c;
+          --fait:#2f6fdb; --alerte:#d9822b; --reco:#7a4fd1; --danger:#b3261e; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; }
+  body { margin:0; font-family: system-ui, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; background:var(--fond);
+         color:var(--texte); display:flex; flex-direction:column; height:100vh; height:100dvh; }
+  header { padding:12px 16px; background:var(--marque); color:#fff; display:flex; flex-wrap:wrap; gap:8px;
+           align-items:center; }
+  header h1 { margin:0; font-size:1.15rem; flex:1 1 220px; }
+  header .outils { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  header a { color:#fff; }
+  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--bord); padding:8px 12px;
+           background:#fff; color:var(--marque); }
+  button:disabled { opacity:.55; cursor:default; }
+  :focus-visible { outline:3px solid var(--alerte); outline-offset:2px; }
+  main { flex:1; min-height:0; overflow-y:auto; padding:16px; }
+  .colonne { max-width:860px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+  .avertissement { margin:0; background:var(--carte); border:1px solid var(--bord); border-radius:8px;
+                   padding:10px 12px; color:var(--doux); }
+  .exemples { display:flex; flex-wrap:wrap; gap:8px; }
+  #fil { display:flex; flex-direction:column; gap:12px; }
+  .message { border:1px solid var(--bord); border-radius:8px; padding:10px 12px; background:var(--carte);
+             overflow-wrap:anywhere; }
+  .message.moi { align-self:flex-end; max-width:85%; background:#e6eefb; }
+  .message.afif { border-inline-start:4px solid var(--fait); }
+  .message.erreur { border-inline-start:4px solid var(--danger); }
+  .qui { margin:0 0 4px; font-size:.75rem; font-weight:700; color:var(--doux); }
+  .ligne { white-space:pre-wrap; min-height:1.2em; line-height:1.45; text-align:start; }
+  .rang { display:inline-block; font-size:.75rem; font-weight:700; padding:1px 6px; border-radius:4px; color:#fff;
+          background:var(--fait); }
+  .rang.r2 { background:#2a9d8f; } .rang.r3 { background:#8a5a12; } .rang.r4 { background:#5b6475; }
+  .rang.r5 { background:var(--reco); }
+  .citees { margin:8px 0; border:1px solid var(--bord); border-radius:6px; padding:8px 10px; background:var(--fond);
+            font-size:.9rem; }
+  .citees .ligne:first-child { font-weight:700; }
+  .projet { border:2px solid var(--reco); border-radius:6px; background:#f1ebfd; color:#3d2375; padding:8px 10px;
+            font-weight:700; }
+  .bandeau { margin-bottom:8px; }
+  details { margin-top:8px; font-size:.85rem; color:var(--doux); }
+  summary { cursor:pointer; color:var(--texte); }
+  details ul { margin:6px 0; padding-inline-start:18px; }
+  .meta { margin:8px 0 0; font-size:.75rem; color:var(--doux); }
+  a { color:var(--fait); }
+  .saisie { border-top:1px solid var(--bord); background:var(--carte); padding:10px 16px; }
+  form { max-width:860px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+  form label { flex:1 0 100%; font-size:.85rem; color:var(--doux); }
+  textarea { flex:1 1 200px; min-width:0; font:inherit; font-size:1rem; padding:8px 10px; border-radius:6px;
+             border:1px solid var(--bord); resize:vertical; max-height:35vh; }
+  #envoyer { background:var(--marque); color:#fff; border-color:var(--marque); }
+  .pied { flex:1 0 100%; margin:0; font-size:.75rem; color:var(--doux); }
+  @media (max-width:480px) {
+    header, main, .saisie { padding-inline:10px; }
+    header h1 { font-size:1rem; }
+    .message.moi { max-width:100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="outils">
+    <a id="tableau" href="/afif/tableau-de-bord"></a>
+    <button id="nouveau" type="button"></button>
+    <button id="langue" type="button"></button>
+  </div>
+</header>
+<main id="zone">
+  <div class="colonne">
+    <p class="avertissement" id="avertissement"></p>
+    <div class="exemples" id="exemples"></div>
+    <div id="fil" role="log" aria-live="polite"></div>
+  </div>
+</main>
+<div class="saisie">
+  <form id="formulaire">
+    <label for="question" id="l-question"></label>
+    <textarea id="question" rows="2" maxlength="2000" dir="auto" required></textarea>
+    <button id="envoyer" type="submit"></button>
+    <p class="pied" id="pied"></p>
+  </form>
+</div>
+<script>
+"use strict";
+const HISTORIQUE_MAX = 20;          // config/afif.yaml (conversation.historique_max)
+const CONTENU_MAX = 8000;           // contrat de POST /afif/chat
+const TEXTES = {
+  fr: { titre: "Afif · Assistant des marchés publics de l'AFI", autre: "العربية", tableau: "Tableau de bord",
+        nouveau: "Nouvelle discussion", question: "Votre question (français, arabe ou tunisien)",
+        indice: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne.", envoyer: "Envoyer",
+        attente: "Afif prépare sa réponse…", moi: "Vous", afif: "Afif",
+        avertissement: "Afif ne décide rien : il n'attribue, n'approuve, ne signe et ne paie rien. Ses orientations "
+          + "sont des projets à valider par la personne habilitée.",
+        projet: "PROJET À VALIDER", details: "Sources des données et notes", sources: "Sources et dates",
+        notes: "Notes des outils", donneesDu: "données du", sansIa: "Réponse écrite par le code, sans IA",
+        llm: "Réponse formulée par l'IA locale", secours: "Réponse formulée par le modèle local de secours",
+        erreur: "Afif n'a pas pu répondre. Vérifiez que le service est lancé, puis réessayez.",
+        exemples: ["travaux de 450 000 DT TTC", "signe le marché"] },
+  ar: { titre: "عفيف · مساعد الصفقات العمومية للوكالة", autre: "Français", tableau: "لوحة القيادة",
+        nouveau: "محادثة جديدة", question: "سؤالك (بالعربية أو الفرنسية أو التونسية)",
+        indice: "مفتاح Enter للإرسال، و Shift + Enter للرجوع إلى السطر.", envoyer: "إرسال",
+        attente: "عفيف يُعدّ الإجابة…", moi: "أنت", afif: "عفيف",
+        avertissement: "عفيف لا يقرّر شيئًا: لا يُسند ولا يصادق ولا يُمضي ولا يدفع. توجيهاته مشاريع يصادق عليها "
+          + "الشخص المؤهّل.",
+        projet: "مشروع للمصادقة (PROJET À VALIDER)", details: "مصادر المعطيات والملاحظات",
+        sources: "المصادر والتواريخ", notes: "ملاحظات الأدوات", donneesDu: "معطيات بتاريخ",
+        sansIa: "إجابة كتبها البرنامج دون ذكاء اصطناعي", llm: "إجابة صاغها النموذج المحلي",
+        secours: "إجابة صاغها النموذج المحلي الاحتياطي",
+        erreur: "تعذّر على عفيف الإجابة. تأكّد من تشغيل الخدمة ثم أعد المحاولة.",
+        exemples: ["أشغال بقيمة 450000 دينار", "أمض الصفقة"] },
+};
+const RANGS = { "Réglementaire": 1, "Doctrine ONMP": 2, "Interne AFI": 3, "Contractuel": 4, "Recommandation": 5 };
+const DEBUT_CITEES = /^(Sources citées|المصادر المذكورة)/;
+const MARQUE_PROJET = /PROJET À VALIDER|مشروع للمصادقة/;
+const SEGMENTS = /(\[(?:Réglementaire|Doctrine ONMP|Interne AFI|Contractuel|Recommandation)\]|https?:\/\/[^\s،]+)/g;
+
+const params = new URLSearchParams(location.search);
+let langue = params.get("lang") === "ar" ? "ar" : "fr";
+let echanges = [];                  // { question, reponse | null, erreur }
+let session = nouvelleSession();
+let enCours = false;
+
+function nouvelleSession() { return `ui-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; }
+function $(id) { return document.getElementById(id); }
+function el(nom, attrs = {}, ...enfants) {
+  const e = document.createElement(nom);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+  for (const c of enfants) if (c) e.append(c);
+  return e;
+}
+function jour(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso) : d.toLocaleDateString(langue === "ar" ? "ar-TN" : "fr-FR", { timeZone: "UTC" });
+}
+// Sens de chaque ligne : une ligne arabe garde ses références latines, une ligne française reste de gauche à droite.
+function sens(ligne) {
+  const nu = ligne.replace(SEGMENTS, " ");
+  const arabes = (nu.match(/[؀-ۿ]/g) || []).length;
+  const latines = (nu.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  return arabes > 0 && arabes * 2 >= latines ? "rtl" : "ltr";
+}
+function ligne(texte) {
+  const e = el("div", { class: "ligne", dir: sens(texte) });
+  texte.split(SEGMENTS).forEach((morceau, i) => {
+    if (!morceau) return;
+    if (i % 2 === 0) { e.append(morceau); return; }
+    if (morceau.startsWith("[")) {
+      const nom = morceau.slice(1, -1);
+      e.append(el("span", { class: `rang r${RANGS[nom]}`, text: morceau, dir: "ltr" }));
+    } else {
+      const adresse = morceau.replace(/[.;,)]+$/, "");
+      e.append(el("a", { href: adresse, target: "_blank", rel: "noopener noreferrer", dir: "ltr", text: adresse }),
+               morceau.slice(adresse.length));
+    }
+  });
+  return e;
+}
+// Le texte d'Afif, ligne par ligne, sans rien réécrire ; « Sources citées » est encadré, et « PROJET À VALIDER » aussi
+// quand la réponse est un projet (un refus cite ces mots sans en être un).
+function corps(texte, projet) {
+  const bloc = el("div");
+  let citees = null;
+  for (const l of texte.split("\n")) {
+    const propre = l.trim();
+    if (projet && MARQUE_PROJET.test(l)) {
+      citees = null;
+      const e = ligne(l);
+      e.classList.add("projet");
+      bloc.append(e);
+      continue;
+    }
+    if (DEBUT_CITEES.test(propre)) { citees = el("div", { class: "citees" }); bloc.append(citees); }
+    (citees || bloc).append(ligne(l));
+  }
+  return bloc;
+}
+
+function details(rep, T) {
+  if (!rep.sources.length && !rep.notes.length) return null;
+  const d = el("details", {}, el("summary", { text: T.details }));
+  if (rep.sources.length) {
+    d.append(el("div", { text: T.sources }), el("ul", {}, ...rep.sources.map(s => el("li", {
+      dir: "auto", text: [s.citation || s.source_id, s.source_id && `« ${s.source_id} »`,
+                          s.date && `${T.donneesDu} ${jour(s.date)}`].filter(Boolean).join(" · ") }))));
+  }
+  if (rep.notes.length)
+    d.append(el("div", { text: T.notes }), el("ul", {}, ...rep.notes.map(n => el("li", { dir: "auto", text: n }))));
+  return d;
+}
+
+function bulle(classe, qui, ...contenu) {
+  return el("article", { class: `message ${classe}` }, el("p", { class: "qui", text: qui }), ...contenu);
+}
+
+function afficher() {
+  const T = TEXTES[langue];
+  document.documentElement.lang = langue;
+  document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
+  document.title = T.titre;
+  for (const [id, cle] of [["titre", "titre"], ["tableau", "tableau"], ["nouveau", "nouveau"], ["langue", "autre"],
+                           ["l-question", "question"], ["envoyer", "envoyer"], ["pied", "indice"],
+                           ["avertissement", "avertissement"]]) $(id).textContent = T[cle];
+  $("tableau").href = `/afif/tableau-de-bord?lang=${langue}`;
+  $("envoyer").disabled = $("nouveau").disabled = enCours;
+  $("exemples").replaceChildren(...(echanges.length ? [] : T.exemples.map(x => {
+    const b = el("button", { type: "button", text: x, dir: "auto" });
+    b.addEventListener("click", () => { $("question").value = x; $("question").focus(); });
+    return b;
+  })));
+  const fil = [];
+  for (const e of echanges) {
+    fil.push(bulle("moi", T.moi, el("div", { class: "ligne", dir: "auto", text: e.question })));
+    if (e.erreur) fil.push(bulle("erreur", T.afif, el("div", { class: "ligne", text: T.erreur })));
+    else if (!e.reponse) fil.push(bulle("afif", T.afif, el("div", { class: "ligne", text: T.attente })));
+    else {
+      const rep = e.reponse;
+      const origine = { sans_ia: T.sansIa, llm: T.llm, llm_secours: T.secours }[rep.source] || rep.source;
+      fil.push(bulle("afif", T.afif,
+        rep.projet_a_valider ? el("div", { class: "projet bandeau", text: T.projet }) : null,
+        corps(rep.message, rep.projet_a_valider), details(rep, T), el("p", { class: "meta", text: origine })));
+    }
+  }
+  $("fil").replaceChildren(...fil);
+}
+
+// On montre le début de la dernière réponse (elle peut être longue).
+function defiler() {
+  const dernier = $("fil").lastElementChild;
+  if (dernier) dernier.scrollIntoView({ block: "start" });
+}
+
+async function envoyer(message) {
+  const history = echanges.filter(e => e.reponse).flatMap(e => [
+    { role: "user", content: e.question.slice(0, CONTENU_MAX) },
+    { role: "assistant", content: e.reponse.message.slice(0, CONTENU_MAX) },
+  ]).slice(-HISTORIQUE_MAX);
+  const echange = { question: message, reponse: null, erreur: false };
+  echanges.push(echange);
+  enCours = true;
+  afficher(); defiler();
+  try {
+    const r = await fetch("/afif/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history, lang: "auto", session_id: session }),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    echange.reponse = await r.json();
+  } catch (e) {
+    echange.erreur = true;
+    $("question").value = message;       // la question n'est pas perdue
+  }
+  enCours = false;
+  afficher(); defiler();
+  $("question").focus();
+}
+
+$("formulaire").addEventListener("submit", e => {
+  e.preventDefault();
+  const message = $("question").value.trim();
+  if (!message || enCours) return;
+  $("question").value = "";
+  envoyer(message);
+});
+$("question").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("formulaire").requestSubmit(); }
+});
+$("langue").addEventListener("click", () => { langue = langue === "fr" ? "ar" : "fr"; afficher(); });
+$("nouveau").addEventListener("click", () => {
+  echanges = []; session = nouvelleSession(); afficher(); $("question").focus();
+});
+afficher();
+</script>
+</body>
+</html>
