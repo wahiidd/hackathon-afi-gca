@@ -27,6 +27,7 @@ class Source:
 
     # --- framework -------------------------------------------------------
     data_as_of = None   # a source sets this when its data has its own date (e.g. dump generation date)
+    notes = ()          # a source appends what a successful run skipped (shown as last_note in /freshness)
 
     def run(self, triggered_by="manual", retries=3, payload=None):
         self.payload = payload or {}
@@ -38,15 +39,17 @@ class Source:
             conn.commit()
             last_err = None
             for attempt in range(1, retries + 1):
+                self.notes = []
                 try:
                     records = self.parse(self.fetch())
                     with conn.cursor() as cur:
                         seen, changed = self.load(cur, records)
                         cur.execute("UPDATE meta.pipeline_runs SET finished_at = now(), status = 'success', "
-                                    "rows_seen = %s, rows_changed = %s, data_as_of = coalesce(%s, now()) WHERE id = %s",
-                                    (seen, changed, self.data_as_of, run_id))
+                                    "rows_seen = %s, rows_changed = %s, data_as_of = coalesce(%s, now()), message = %s WHERE id = %s",
+                                    (seen, changed, self.data_as_of, "; ".join(self.notes) or None, run_id))
                     conn.commit()
-                    return {"source": self.id, "status": "success", "seen": seen, "changed": changed}
+                    out = {"source": self.id, "status": "success", "seen": seen, "changed": changed}
+                    return {**out, "notes": list(self.notes)} if self.notes else out
                 except Exception as e:  # noqa: BLE001 - logged and retried
                     conn.rollback()
                     last_err = f"{type(e).__name__}: {e}\n{traceback.format_exc(limit=3)}"

@@ -321,6 +321,30 @@ def test_tool_procurement_plan_filters_and_bad_sheet():
     assert T.procurement_plan(sheet="ao", row_no=999)["data"] == []
     with pytest.raises(LookupError, match="sheet must be"):
         T.procurement_plan(sheet="plan")
+def test_procedure_ht_without_vat_rate_gives_no_procedure():
+    """[A-BF04] an HT amount is never compared to the TTC thresholds as is."""
+    r = T.procedure_for_amount("works", 450_000, tax="HT")
+    d = _sourced(r)
+    assert d["procedure"] is None and d["status"] == "needs_ttc_amount" and d["compared_amount_tnd"] is None
+    assert any("vat_rate" in n and "TTC" in n for n in r["notes"])
+
+
+def test_procedure_ht_with_vat_rate_converts_then_compares():
+    """[A-BF04] 450 000 HT at 19 % = 535 500 TTC > 500 000: call for tenders (HT alone would say simplified)."""
+    r = T.procedure_for_amount("works", 450_000, tax="HT", vat_rate=19)
+    d = _sourced(r)
+    assert d["status"] == "ok" and d["procedure"] == "call_for_tenders"
+    assert float(d["calculation"]["to"]["amount_tnd"]) == 535500.0 and d["calculation"]["to"]["tax"] == "TTC"
+    assert any("535500" in n and "not checked" in n for n in r["notes"])
+
+
+def test_procedure_ttc_ignores_vat_rate_and_bad_values_fail():
+    d = _sourced(T.procedure_for_amount("works", 450_000, tax="TTC", vat_rate=19))
+    assert d["procedure"] == "simplified" and d["calculation"] is None
+    with pytest.raises(ValueError, match="percentage"):
+        T.procedure_for_amount("works", 450_000, tax="HT", vat_rate=0.19)
+    with pytest.raises(LookupError, match="tax must be"):
+        T.procedure_for_amount("works", 450_000, tax="HTVA")
 
 
 def test_tool_late_penalty_capped_at_5pct():
