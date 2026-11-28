@@ -44,6 +44,7 @@ from commun.config import Config, charger_config
 from commun.langue import tunisien
 from commun.contrats import EnveloppeOutil, ReponseAgent
 from commun.llm.garde_arguments import garder_appels
+from commun.verificateur.notes import pour_l_agent
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle, appel_ecrit_en_texte
 from commun.llm.sans_ia import message_indisponible
 from commun.plateforme import ClientPlateforme, ErreurPlateforme, PlateformeIndisponible, schema_outil
@@ -54,6 +55,9 @@ from commun.verificateur.sources import MENTIONS_A_VERIFIER
 from commun.vocabulaire import Vocabulaire, charger_vocabulaire
 
 journal = logging.getLogger("afifa")
+# Campagne du 28/11 : un nom d'outil interne écrit pour le visiteur (« appelez `zone_rules` ») est refusé
+NOM_D_OUTIL = re.compile(r"\b(?:search_zones|zone_details|zone_rules|score_inputs|exchange_rate|deadline_rules|"
+                         r"orienter_vers_afi|poser_question_a_choix)\b")
 BALISE_ZONE = re.compile(r"\[\[ZONE:[^\]]+\]\]")
 CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
 OUTILS_PLATEFORME = ["search_zones", "zone_details", "zone_rules", "exchange_rate", "score_inputs"]
@@ -121,7 +125,7 @@ class Tour:
         """Règle 2 de CLAUDE.md : les notes des outils, et la mention « à vérifier » si un fait ne l'est pas."""
         notes: list[str] = []
         for e in self.enveloppes + self.memoire:                         # B11a : les notes de la mémoire aussi
-            notes += [n for n in e.notes if n not in notes]
+            notes += [n for n in e.notes if n not in notes and not pour_l_agent(n)]
         if any(f.verifie is False for f in self.table.faits):
             notes.append(MENTIONS_A_VERIFIER.get(self.langue.code, MENTIONS_A_VERIFIER["fr"]))
         return notes
@@ -435,8 +439,10 @@ class Afifa:
         if nom == "score_inputs":
             tour.qualification = preparer(tour, enveloppe, self.config.score)
             if tour.qualification:
-                return contexte_score(tour) + "\n" + "\n".join(enveloppe.notes)
-        notes = "\n".join(f"Note de l'outil (à dire au visiteur) : {n}" for n in enveloppe.notes)
+                return contexte_score(tour) + "\n" + "\n".join(n for n in enveloppe.notes if not pour_l_agent(n))
+        notes = "\n".join(f"Consigne de l'outil (pour toi, ne la répète pas au visiteur) : {n}"
+                          if pour_l_agent(n) else f"Note de l'outil (à dire au visiteur) : {n}"
+                          for n in enveloppe.notes)
         if nom == "search_zones" and arguments.get("activity"):               # étude, L02 : interdiction inconnue
             sans_cahier = [z.get("name_fr") or z.get("code_zone") for z in (enveloppe.data or {}).get("zones") or []
                            if not z.get("has_zone_spec") and not z.get("ban_rule")]
@@ -499,6 +505,8 @@ class Afifa:
         motifs = ([ecriture] if ecriture else []) + (
             ["réponse en français à une question en anglais : réponds en anglais"]
             if langue_de_reponse_fausse(tour.langue.code, gabarit) else [])
+        if NOM_D_OUTIL.search(gabarit):
+            motifs.append("un nom d'outil interne est écrit pour le visiteur : retire-le")
         motifs += affirmations_sans_verdict(gabarit, tour.enveloppes + tour.memoire, tour.table) + controler_gabarit(
             gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
         if motifs:

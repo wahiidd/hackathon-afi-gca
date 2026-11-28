@@ -79,8 +79,11 @@ def calculer(data: dict, config: Score, besoin: dict | None = None) -> dict:
     score = _score(z, chemin, place.get('industrial_ok'), config, besoin)
     score['cible'] = {"code_zone": place.get('code_zone'), "nom": place.get('name_fr') or place.get('name_ar'),
                       "note": place.get('note')}
+    # Campagne du 28/11 : Mghira, 55/100 « favorable » sans aucun lot libre et sans autre zone. Une zone de l'AFI
+    # sans lot libre appelle aussi la réorientation (vers des zones avec des lots, même moins bien notées).
+    score['sans_lot_libre'] = bool(cible) and z.get('lots_available') == 0
     alternatives = []
-    if score['valeur'] < config.seuil_reorientation or score['eliminatoire']:
+    if score['valeur'] < config.seuil_reorientation or score['eliminatoire'] or score['sans_lot_libre']:
         vus = set()
         for i, z in enumerate(candidates):
             code = str(z.get('code_zone') or '')
@@ -90,7 +93,7 @@ def calculer(data: dict, config: Score, besoin: dict | None = None) -> dict:
             if not _nombre(z.get('lots_available')) or z['lots_available'] <= 0 or z.get('banned') is True:
                 continue
             s = _score(z, f'candidates[{i}]', True, config, besoin)
-            if s['valeur'] <= score['valeur']:
+            if s['valeur'] <= score['valeur'] and not score['sans_lot_libre']:
                 continue
             alternatives.append({"code_zone":code, "score":s['valeur'], "detail":s,
                                  "regional_dev":z.get('regional_dev') is True,
