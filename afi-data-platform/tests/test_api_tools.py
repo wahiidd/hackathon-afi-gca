@@ -46,6 +46,8 @@ def get(app, path, **params):
     ("/tools/late_penalty", {"amount_ht": "1000", "final_amount_ht": "inf", "daily_rate": "0.001", "days_late": "3"},
      "final_amount_ht must be a finite number"),
     ("/tools/zone_details", {"code_zone": "000000"}, "unknown zone"),
+    ("/tools/procedure_for_amount", {"category": "works", "amount_tnd": "1", "tax": "HT", "vat_rate": "0.19"},
+     "vat_rate is a percentage"),
 ])
 def test_bad_parameters_give_400(app, path, params, message):
     status, body = get(app, path, **params)
