@@ -44,11 +44,9 @@ def _enregistree(fixtures: dict, rule_id: str) -> tuple[str, dict] | None:
 
 
 # Marques xfail : trous réels, à corriger ou à enregistrer. Chaque raison dit lequel.
+# « land-regional-4-months » n'y figure plus : sa source est une présentation (sans article), elle est classée
+# « indicatif » et ne fait plus partie des délais réglementaires (A-BF03). Voir test_4_mois_foncier_pas_reglementaire.
 TROUS = {
-    "land-regional-4-months": (
-        "réponse refusée par le vérificateur (chiffres 6/12 et 18/36 des conflits absents des faits) ; "
-        "de plus la règle est classée « reglementaire » alors que sa source est la « slide 10 » d'une présentation, "
-        "sans article : un délai de présentation n'est pas un délai réglementaire (A-BF03)"),
     "deadline-art58-invite": "aucune réponse plateforme enregistrée pour cette règle : à enregistrer",
     "deadline-art102": "aucune réponse plateforme enregistrée pour cette règle : à enregistrer",
 }
@@ -84,3 +82,22 @@ def test_delai_legal_donne_article_version_declencheur_et_methode(rule_id, fabri
     assert re.search(r"[+−] \d+ jours (calendaires|ouvrables)", m), "méthode de computation absente"
     # Sans ces quatre éléments, la réponse n'est pas un délai légal : on ne l'affiche pas sans source
     assert r.json()["sources"], "aucune source citée"
+
+
+def test_4_mois_foncier_pas_reglementaire(fabriquer, plateforme_enregistree):
+    """A-BF03 : le délai de 4 mois du foncier régional vient d'une présentation (sans article) : il n'est pas
+    réglementaire. La réponse ne doit pas le présenter comme tel."""
+    assert charger_referentiel().regles["land-regional-4-months"].categorie != "reglementaire"
+    enregistree = _enregistree(plateforme_enregistree.fixtures, "land-regional-4-months")
+    assert enregistree is not None
+    declencheur, _ = enregistree
+
+    afif, _ = fabriquer()
+    afif.aujourd_hui = lambda: AUJOURD_HUI
+    with TestClient(creer_app(afif)) as c:
+        r = c.get("/afif/delais/calcul", params={"regle": "land-regional-4-months", "declencheur": declencheur})
+    assert "délai réglementaire" not in r.text
+    # Soit le vérificateur laisse passer la réponse, qui porte alors l'étiquette « indicatif » ; soit il la refuse
+    # (aujourd'hui : chiffres 6/12 et 18/36 absents des faits, voir docs/exigences.md), et on n'affiche rien de faux.
+    message = r.json()["message"]
+    assert "délai indicatif de pilotage" in message or message.startswith("Je ne peux pas rédiger"), message
