@@ -58,6 +58,7 @@ from afif.veille import releve as veille_releve
 from afif.veille import routes as veille_routes
 from commun.config import Config, charger_config
 from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
+from commun.langue.notes_outils import traduction, traduire
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
 from commun.llm.sans_ia import message_indisponible
 from commun.plateforme import ClientPlateforme, ErreurPlateforme, PlateformeIndisponible, schema_outil
@@ -70,6 +71,8 @@ CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md
 OUTILS_AFIF = ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]
 # Outils appelés par le code seulement (chemins par règles), jamais proposés au LLM : décision Q54
 OUTILS_CODE = ["deadline", "deadline_rules"]
+# Enveloppes fabriquées par Afif : leurs notes sont déjà écrites par le code (jamais marquées « non traduite »)
+ENVELOPPES_DU_CODE = {"plan_2026", "execution_fictive", "deadline_referentiel", "deadline_rules_referentiel", "freshness"}
 TYPES = {"procedure_for_amount": "seuil_art50", "tender_deadlines": "delai", "late_penalty": "penalite",
          "tuneps_notices": "suivi_ao", "jort_watch": "veille"}
 ARABIZI = re.compile(r"\b[a-z]*[2356789][a-z]+\b|\b[a-z]+[2356789][a-z]*\b", re.IGNORECASE)
@@ -110,6 +113,14 @@ class Tour:
             if mention not in notes:
                 notes.append(mention)
         return notes
+
+    def notes_affichees(self) -> list[str]:
+        """Les mêmes notes, dans la langue de l'utilisateur (A-BF01) : chacune traduite par la table fixe, ou
+        gardée telle quelle. Le vérificateur et le journal d'audit lisent les originaux."""
+        langue = self.parle.rendu if self.parle else self.langue
+        outils = {n for e in self.enveloppes if e.tool not in ENVELOPPES_DU_CODE for n in e.notes}
+        rendues = (traduire(n, langue) if n in outils else traduction(n, langue) or n for n in self.notes())
+        return list(dict.fromkeys(rendues))
 
 
 class Afif:
@@ -641,7 +652,7 @@ class Afif:
             log_id=f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}-{uuid.uuid4().hex[:6]}",
             source=source, type_demande=type_demande, langue=tour.langue, projet_a_valider=projet,
             action_reservee=action, faits=faits, citations=tour.citations, sources=self._sources(tour),
-            notes=tour.notes(), verification=verification, details=details or {},
+            notes=tour.notes_affichees(), verification=verification, details=details or {},
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
                        "outils": round(tour.durees["outils"], 1)})
         self._journaliser(tour, reponse)

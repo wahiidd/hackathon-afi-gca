@@ -124,7 +124,7 @@ def test_route_typee_rapide_et_projet_a_valider(client):
     assert rep["details"]["calcul"]["situation"] == "depassee"
     assert "échéance dépassée" in rep["message"] and "PROJET À VALIDER" in rep["message"]
     assert rep["sources"][0]["source_id"] == "legal_seed" and rep["sources"][0]["date"]
-    assert "computed date for a person to check; the agent never notifies or decides" in rep["notes"]
+    assert "date calculée, à vérifier par une personne ; l'agent ne notifie et ne décide jamais" in rep["notes"]
     assert faux.requetes == []
 
 

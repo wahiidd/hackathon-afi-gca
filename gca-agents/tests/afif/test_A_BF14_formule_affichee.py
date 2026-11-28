@@ -18,7 +18,7 @@ from afif.penalites.regles import lire_penalite
 
 PLAFONNE = ("Calcule la pénalité de retard : marché de 100 000 DT HT, montant définitif 100 000 DT HT, "
             "taux 1/1000, 80 jours de retard")
-NOTE_OUTIL = "draft only: a person checks the contract's own rate and validates before anything is applied"
+NOTE_OUTIL = "projet seulement : une personne vérifie le taux du contrat et valide avant toute application"
 
 
 def _chiffres(texte: str) -> str:

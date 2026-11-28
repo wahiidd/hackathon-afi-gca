@@ -23,6 +23,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from commun.contrats import EnveloppeOutil, ReponseAgent
+from commun.langue.notes_outils import traduire
 from commun.plateforme import ClientPlateforme, ErreurPlateforme, PlateformeIndisponible
 from commun.verificateur import TableFaits, formater, verifier
 
@@ -275,6 +276,10 @@ def suivre(d: Dossier, plateforme: ClientPlateforme, aujourdhui: Callable[[], da
     faits = TableFaits().depuis_enveloppe(env) if env else []
     v = verifier(ReponseAgent(texte=texte, faits=faits, notes=notes, source="sans_ia"), enveloppes=[env] if env else [],
                  message_visiteur=saisie(d, aujourdhui))
+    if echeance and echeance.notes:                      # A-BF01 : notes de l'outil dites en français (route en français)
+        rendues = [traduire(n, "fr") for n in echeance.notes]
+        notes = rendues + notes[len(rendues):]
+        echeance = echeance.model_copy(update={"notes": rendues})
     return SuiviDossier(ref=d.ref, objet=d.objet, commission=d.commission, nom_commission=c["nom"], fictif=d.fictif,
                         historique=evenements, avis=avis, texte=texte, notes=notes, verifie=v.ok,
                         **{k: s[k] for k in ("statut", "pieces_demandees", "reserves_ouvertes", "alertes", "anomalies")},

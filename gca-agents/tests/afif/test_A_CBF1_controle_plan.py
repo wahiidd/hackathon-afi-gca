@@ -86,7 +86,7 @@ def test_ht_ttc_montre_et_jamais_de_conclusion_sur_un_montant_ht(afif_plan, plat
     assert not lignes["AO-1"]["depend_ht_ttc"] and lignes["AO-1"]["lecture_ht"] == LECTURE_HT_STABLE
     assert rep.details["resume"]["dependent_ht_ttc"] == 15                     # 10 simplifiées + 5 consultations
     assert "montant HT : TTC à confirmer" in rep.message
-    assert "open question: Coûts du plan 2026 : HT ou TTC ?" in rep.notes      # note de l'outil transmise
+    assert "question ouverte : Coûts du plan 2026 : HT ou TTC ?" in rep.notes      # note de l'outil transmise
 
 
 def test_message_source_date_article_et_projet_a_valider(afif_plan):
