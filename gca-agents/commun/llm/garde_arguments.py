@@ -83,11 +83,13 @@ GOUVERNORATS = {
     "kebili": ["kébili", "9bili", "kbeli", "قبلي"],
 }
 LIEUX_GENERIQUES = {
-    "port": ["port", "ports", "mina", "ميناء", "مرسى", "harbour", "harbor", "seaport", "hafen", "liman"],
+    "port": ["port", "ports", "mina", "minaa", "ميناء", "مرسى", "harbour", "harbor", "seaport",
+             "hafen", "liman"],
     "aeroport": ["aéroport", "airport", "matar", "mtar", "مطار", "flughafen", "havalimanı", "havaalanı"],
-    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة"],
+    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة",
+                  "الطريق السيار"],
     "gare": ["gare", "train station", "محطة القطار", "bahnhof", "gar", "station train"],
-    "frontiere": ["frontière", "border", "حدود", "hdoud", "7oudoud", "grenze", "sınır"],
+    "frontiere": ["frontière", "border", "حدود", "hdoud", "7doud", "houdoud", "7oudoud", "grenze", "sınır"],
     "mer": ["mer", "sea", "بحر", "b7ar", "bhar", "ba7r", "meer", "deniz", "plage", "beach"],
 }
 CODES = {
@@ -102,7 +104,8 @@ CODES = {
 # Un filtre oui/non qui réduit les résultats : « oui » seulement si le visiteur l'a demandé.
 DRAPEAUX = {
     "regional_dev": ["développement régional", "regional development", "zone de développement", "تنمية جهوية",
-                     "tanmia jihawia", "regionalentwicklung", "bölgesel kalkınma"],
+                     "tanmia jihawia", "tanmiya jihawia", "التنمية الجهوية", "regionalentwicklung",
+                     "bölgesel kalkınma"],
 }
 MOTS_VIDES = {"de", "du", "des", "d", "la", "le", "les", "l", "un", "une", "en", "au", "aux", "a", "the", "of", "an",
               "near", "close", "to", "pres", "proche", "et", "and", "f", "fi", "mel", "men", "el", "al", "من", "في",
