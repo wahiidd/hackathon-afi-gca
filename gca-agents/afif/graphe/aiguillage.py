@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
-from afif.delais.lecture import MOIS, DemandeDelai, lire_delai
+from afif.delais.lecture import AUJOURD_HUI, MOIS, DemandeDelai, lire_delai
 from afif.garde import normaliser
 from afif.graphe.regles import CHIFFRES_ORIENTAUX
 from afif.juridique import questions as juridique_questions
@@ -52,6 +52,7 @@ CONTENU = re.compile(r"que dit|que pr[ée]voit|explique|qu.?est.?ce que|selon l.
                      r"ماذا يقول|ماذا ينص|اشرح|شنوا يقول", re.IGNORECASE)
 ARTICLE = re.compile(r"(?:\barticles?|\bart\.?|الفصل|el fasl|lfasl)\s*(\d{1,3})\b", re.IGNORECASE)
 JOUR_MOIS = re.compile(r"(?<!\d)(\d{1,2})(?:er)?\s+(" + "|".join(MOIS) + r")(?!\s+\d{4})")
+ANNEE = re.compile(r"(?<!\d)\d{4}(?!\d)")
 NOMBRES = re.compile(r"(?<!\d)\d{1,2}(?!\d)")
 
 Chemin = Literal["delai", "juridique", "les_deux", "question", "agent"]
@@ -73,16 +74,32 @@ class Choix(BaseModel):
 
 # ---------------------------------------------------------------- lecture par règles
 
+def prochaine_date(jour: int, mois: int | None, aujourd_hui: date) -> date | None:
+    """La prochaine date de ce jour (et de ce mois, s'il est donné) à partir d'aujourd'hui inclus."""
+    for k in range(49):                                   # quatre ans de mois : le 29 février compris
+        a, m = divmod(aujourd_hui.month - 1 + k, 12)
+        annee, mois_k = aujourd_hui.year + a, m + 1
+        if mois is not None and mois_k != mois:
+            continue
+        try:
+            d = date(annee, mois_k, jour)
+        except ValueError:
+            continue
+        if d >= aujourd_hui:
+            return d
+    return None
+
+
 def _date_sans_annee(message: str, aujourd_hui: date) -> date | None:
-    """« le 3 décembre » : l'année du jour, ou la suivante si la date est passée depuis plus de six mois."""
+    """« le 3 décembre » sans année : la prochaine date à partir d'aujourd'hui (hypothèse dite dans la réponse)."""
     m = JOUR_MOIS.search(normaliser(message.translate(CHIFFRES_ORIENTAUX)))
-    if not m:
-        return None
-    try:
-        d = date(aujourd_hui.year, MOIS[m.group(2)], int(m.group(1)))
-    except ValueError:
-        return None
-    return d.replace(year=d.year + 1) if (aujourd_hui - d).days > 183 else d
+    return prochaine_date(int(m.group(1)), MOIS[m.group(2)], aujourd_hui) if m else None
+
+
+def annee_supposee(message: str) -> bool:
+    """Vrai si le message ne donne ni année ni « aujourd'hui » : la date retenue est alors une hypothèse."""
+    texte = normaliser(message.translate(CHIFFRES_ORIENTAUX))
+    return ANNEE.search(texte) is None and AUJOURD_HUI.search(texte) is None
 
 
 def lire(message: str, aujourd_hui: date) -> DemandeDelai:
@@ -115,12 +132,17 @@ def evident(message: str, delai: DemandeDelai) -> Choix | None:
 
 # ---------------------------------------------------------------- le LLM, pour les cas restants
 
-def _date_du_llm(proposee: date | None, message: str) -> date | None:
-    """La date du LLM n'est gardée que si son jour est écrit dans le message (jamais une date inventée)."""
+def _date_du_llm(proposee: date | None, message: str, aujourd_hui: date) -> date | None:
+    """La date du LLM n'est gardée que si son jour est écrit dans le message (jamais une date inventée). Sans année
+    dans le message (« le 3 »), le code la recalcule : la prochaine date de ce jour à partir d'aujourd'hui."""
     if proposee is None:
         return None
     jours = {int(n) for n in NOMBRES.findall(message.translate(CHIFFRES_ORIENTAUX))}
-    return proposee if proposee.day in jours else None
+    if proposee.day not in jours:
+        return None
+    if annee_supposee(message):
+        return _date_sans_annee(message, aujourd_hui) or prochaine_date(proposee.day, None, aujourd_hui)
+    return proposee
 
 
 def demander_au_llm(afif: Afif, tour: Tour, delai: DemandeDelai) -> Choix:
@@ -142,7 +164,7 @@ def demander_au_llm(afif: Afif, tour: Tour, delai: DemandeDelai) -> Choix:
         regles = lire_delai(a.regle_ou_article, afif.aujourd_hui()).regles
     if len(regles) != 1:
         return Choix(chemin="question", par="llm", motif="aiguilleur : date, mais règle introuvable ou ambiguë")
-    declencheur = delai.declencheur or _date_du_llm(a.date, message)
+    declencheur = delai.declencheur or _date_du_llm(a.date, message, afif.aujourd_hui())
     demande = delai.model_copy(update={"regles": regles, "declencheur": declencheur})
     return Choix(chemin="delai" if a.type == "date" else "les_deux", par="llm", delai=demande,
                  motif=f"aiguilleur : {a.type}")
@@ -173,6 +195,8 @@ QUESTIONS = {
     "ar": ("هل تريدون تاريخ انتهاء الأجل أم مضمون الفصل {n}؟",
            "هل تريدون تاريخ انتهاء الأجل (مع ذكر القاعدة وتاريخ الانطلاق) أم مضمون القاعدة؟"),
 }
+HYPOTHESES = {"fr": "Hypothèse : votre message ne donne pas l'année ; je retiens la prochaine date à venir, le {d}.",
+              "ar": "فرضية: رسالتكم لا تذكر السنة؛ اعتمدت أقرب تاريخ قادم، أي {d}."}
 TITRES = {"fr": ("Échéance", "Ce que dit le texte"), "ar": ("تاريخ انتهاء الأجل", "ما ينص عليه النص")}
 
 
@@ -180,6 +204,14 @@ def question_de_precision(langue: str, message: str) -> str:
     avec, sans = QUESTIONS["ar" if langue == "ar" else "fr"]
     n = numero_article(message)
     return avec.format(n=n) if n else sans
+
+
+def hypothese(tour: Tour, choix: Choix) -> str:
+    """La phrase qui dit l'année supposée (« le 3 décembre » → le 03/12/2026), vérifiée avec le reste de la réponse."""
+    d = choix.delai.declencheur if choix.delai else None
+    if d is None or not annee_supposee(tour.requete.message):
+        return ""
+    return HYPOTHESES["ar" if tour.langue == "ar" else "fr"].format(d=d.strftime("%d/%m/%Y"))
 
 
 def repondre(afif: Afif, tour: Tour, debut: float, choix: Choix) -> ReponseAfif | None:
@@ -194,9 +226,9 @@ def repondre(afif: Afif, tour: Tour, debut: float, choix: Choix) -> ReponseAfif 
     if choix.chemin == "juridique":
         rep = juridique.repondre_question_juridique(afif, tour, debut)
     elif choix.chemin == "delai":
-        rep = afif._chemin_delai(tour, debut, choix.delai, afif.aujourd_hui())
+        rep = afif._chemin_delai(tour, debut, choix.delai, afif.aujourd_hui(), avant=hypothese(tour, choix))
     else:                                                          # les deux : deux tours, deux parties vérifiées
-        rep_delai = afif._chemin_delai(tour, debut, choix.delai, afif.aujourd_hui())
+        rep_delai = afif._chemin_delai(tour, debut, choix.delai, afif.aujourd_hui(), avant=hypothese(tour, choix))
         tour2 = TourAfif(requete=tour.requete, langue=tour.langue, echeance=tour.echeance)
         rep_juridique = juridique.repondre_question_juridique(afif, tour2, debut)
         rep = combiner(rep_delai, rep_juridique, tour.langue)
