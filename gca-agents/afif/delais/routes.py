@@ -17,6 +17,7 @@ from pydantic import BaseModel
 from afif.communication.contrat import ReponseAfif, SourceReponse
 from afif.delais import moteur
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
+from commun.langue.notes_outils import traduire
 from commun.plateforme import ErreurPlateforme, PlateformeIndisponible
 
 routeur = APIRouter(tags=["délais"])
@@ -70,7 +71,7 @@ def regles(request: Request, scope: str | None = Query(None, pattern=r"^(procure
             piece=fiche.piece, responsable=fiche.responsable))
     sources = [SourceReponse(source_id=s.source_id, citation=f"Plateforme de données de l'AFI, source « {s.source_id} »",
                              date=s.data_as_of or s.last_success) for s in enveloppe.sources]
-    notes = list(enveloppe.notes)
+    notes = [traduire(n, "fr") for n in enveloppe.notes]            # A-BF01 : route en français
     # A-ANX2 : les règles que seul le référentiel YAML définit (bloc `calcul`), dans la version valable aujourd'hui
     locales = moteur.regles_du_referentiel(referentiel, afif.aujourd_hui(), exclure={x.rule_id for x in lignes})
     if not scope or scope == "procurement":

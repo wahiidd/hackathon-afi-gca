@@ -40,7 +40,7 @@ def test_echeance_depuis_le_dossier_complet_jamais_depuis_la_transmission(client
     assert [e["type"] for e in d["historique"]] == ["transmis", "complement_demande", "complet"]
     assert d["pieces_demandees"] == ["rapport d'évaluation signé"]
     assert d["verifie"] and d["projet_a_valider"] and "PROJET À VALIDER" in d["texte"]
-    assert any("non-working day" in n for n in d["notes"])                        # notes de l'outil gardées
+    assert any("jour non ouvrable" in n for n in d["notes"])                        # notes de l'outil gardées
     assert faux.requetes == []
 
 

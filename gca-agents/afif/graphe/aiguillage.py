@@ -229,7 +229,7 @@ def repondre(afif: Afif, tour: Tour, debut: float, choix: Choix) -> ReponseAfif 
         rep = afif._chemin_delai(tour, debut, choix.delai, afif.aujourd_hui(), avant=hypothese(tour, choix))
     else:                                                          # les deux : deux tours, deux parties vérifiées
         rep_delai = afif._chemin_delai(tour, debut, choix.delai, afif.aujourd_hui(), avant=hypothese(tour, choix))
-        tour2 = TourAfif(requete=tour.requete, langue=tour.langue, echeance=tour.echeance)
+        tour2 = TourAfif(requete=tour.requete, langue=tour.langue, echeance=tour.echeance, parle=tour.parle)
         rep_juridique = juridique.repondre_question_juridique(afif, tour2, debut)
         rep = combiner(rep_delai, rep_juridique, tour.langue)
     rep.details = {**rep.details, **trace}
