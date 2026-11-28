@@ -34,7 +34,7 @@ regles:
     declencheur: réception du dossier complet par la commission de contrôle
     piece: accusé de réception du dossier complet (complétude constatée par un agent habilité)
     responsable: commission de contrôle des marchés
-    mots: [[art 72], [article 72], [avis, commission de controle], [الفصل 72], [راي, لجنه مراقبه]]
+    mots: [[art 72], [article 72], [avis, commission de controle], [avis, dossier complet], [الفصل 72], [راي, لجنه مراقبه]]
   deadline-art101-works:
     categorie: reglementaire
     phase: Réceptions et décomptes
