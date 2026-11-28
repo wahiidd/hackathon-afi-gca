@@ -41,7 +41,7 @@ def test_sans_llm_les_criteres_sont_lus_dans_d_autres_langues(fabriquer, platefo
 
 def test_sans_llm_et_sans_critere_le_message_poli_et_le_contact(fabriquer):
     afifa, _ = fabriquer(COUPE)
-    reponse = afifa.repondre(_requete("Bonjour"))
+    reponse = afifa.repondre(_requete("J'ai une question"))          # « Bonjour » : accueil sans LLM (D-GR5)
     assert reponse.source == "sans_ia" and reponse.verification.ok
     assert CONFIG.afifa.contact_afi.texte in reponse.message
 

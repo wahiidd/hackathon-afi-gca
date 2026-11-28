@@ -39,16 +39,17 @@ def test_en_lettres_arabes_les_zones_sont_ecrites_en_tunisien_arabe(fabriquer):
 
 def test_une_salutation_tunisienne_recoit_une_salutation_tunisienne(fabriquer):
     afifa, _ = fabriquer({PRINCIPAL: [texte("Bonjour ! Comment puis-je vous aider ?")]})
-    assert afifa.repondre(_requete("aslema")).message.startswith(textes("arabizi")["bonjour"])
+    r = afifa.repondre(_requete("aslema"))                               # D-GR5 : accueil écrit par le code
+    assert r.message.startswith("Aslema !") and "Ena Afifa" in r.message and r.langue.code == "tn"
     afifa, _ = fabriquer({PRINCIPAL: [texte("مع السلامة! كيف يمكنني مساعدتك؟")]})
-    assert afifa.repondre(_requete("عسلامة")).message.startswith(textes("arabe")["bonjour"])
+    assert afifa.repondre(_requete("عسلامة")).message.startswith("عسلامة !")
 
 
 def test_un_remerciement_tunisien_recoit_un_remerciement_tunisien(fabriquer):
     afifa, _ = fabriquer({PRINCIPAL: [texte("N7eb 3ala 7adidat ?")]})
-    assert afifa.repondre(_requete("y3aychek")).message.startswith(textes("arabizi")["merci"])
+    assert afifa.repondre(_requete("y3aychek")).message.startswith("Bla jmil !")
     afifa, _ = fabriquer({PRINCIPAL: [texte("أهلاً وسهلاً! كيف يمكنني مساعدتك اليوم؟")]})
-    assert afifa.repondre(_requete("يعيشك")).message.startswith(textes("arabe")["merci"])
+    assert afifa.repondre(_requete("يعيشك")).message.startswith("بلا جميل !")
 
 
 def test_une_question_du_modele_en_francais_devient_la_question_tunisienne(fabriquer):
