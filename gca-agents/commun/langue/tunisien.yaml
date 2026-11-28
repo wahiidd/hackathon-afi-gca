@@ -77,6 +77,11 @@ textes:
     question: "Chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb, w fi ana wileya ?"
     inconnu: "Ma na3rafch, ama tnajjem tkallem l'AFI."
     choix: "Ekhtar wa7ed :"
+    # B13 : le score (le détail chiffré suit, écrit par le code)
+    score_faible: "{L} : el blasa hedhi ma tsal7ech barcha lel projet mte3ek."
+    score_favorable: "{L} : 3al 9ad ma na3rfou, el blasa hedhi tsal7 lel projet mte3ek ; lazem tetsabbet m3a l'AFI."
+    score_avertissement: "Hedha score ta9ribi, mouch autorisation."
+    score_pistes: "Chouf el zones mta3 l'AFI elli ta7t, fihom lots fer8in."
   arabe:
     intro: "هاذم المناطق متاع الوكالة اللي لقيتهم :"
     elargi: "ما فمة حتى منطقة فيها كل شي تحب عليه ؛ أما فمة هاذم :"
@@ -95,3 +100,7 @@ textes:
     question: "شنوة النشاط متاع المشروع متاعك، قداش من متر تحب، ووين ؟"
     inconnu: "ما نعرفش، أما تنجم تكلم الوكالة."
     choix: "اختار واحد :"
+    score_faible: "{L} : البلاصة هاذي ما تصلحش برشا للمشروع متاعك."
+    score_favorable: "{L} : على قد ما نعرفو، البلاصة هاذي تصلح للمشروع متاعك ؛ لازم تتثبت مع الوكالة."
+    score_avertissement: "هذا تقييم تقريبي، موش ترخيص."
+    score_pistes: "شوف المناطق متاع الوكالة اللي تحت، فيهم مقاسم فارغين."

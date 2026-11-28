@@ -17,3 +17,4 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B14_services_afi.html` | B14 | Les 8 services de l'AFI : guide par une question, fiches relues aux frais de la source, hors liste vers le contact et le journal des besoins ; exemples réels |
 | `B61_modeles_licences.html` | B61 | Licences et coûts : 54 éléments, 0 € de licence, 4 points à régler avant la production ; liste tenue à jour par un test |
 | `B16_ontologie.html` | B16 | Ontologie OWL/RDF : 9 familles reliées aux données, 8 langues, Turtle, owlrl et HermiT ; un mot → un concept |
+| `B13_score_reorientation.html` | B13 | Score de compatibilité expliqué critère par critère et réorientation vers 3 zones mieux notées ; Carthage en réel ; reprise du travail de Codex |

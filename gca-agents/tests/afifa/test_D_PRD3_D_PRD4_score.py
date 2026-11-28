@@ -128,3 +128,95 @@ def test_une_recherche_simple_ne_declenche_pas_de_score(fabriquer):
     from afifa.communication.contrat import RequeteChat
     afifa,_=fabriquer({PRINCIPAL:[texte('Bonjour !')]})
     assert afifa.repondre(RequeteChat(message='Bonjour')).score is None
+
+
+# ---- Reprise du 28/11 (Claude Code, après Codex) : déclencheur, consigne, assemblage
+
+@pytest.mark.parametrize('message', ['Puis-je installer une tannerie à Sfax ?', 'Implanter une tannerie à Gafsa',
+                                     'rani n7awes 3la ardh f Bizerte bach nbni usine',
+                                     'مشروع معصرة زيتون في صفاقس، ما هي المناطق المناسبة؟'])
+def test_un_gouvernorat_garde_la_recherche_de_zones(message, vocabulaire):
+    """« Une tannerie à Sfax » attend une liste de zones (search_zones, B15 Sami), pas le score d'une ville ;
+    GAFSA est aussi le nom d'une zone : lu comme le gouvernorat."""
+    from afifa.traitement.qualification import arguments_score
+    assert arguments_score(message, vocabulaire) is None
+
+
+@pytest.mark.parametrize('message, activite', [('Usine de plastique à Carthage', 'plastique'),
+                                               ('plastic factory in Carthage', 'plastic'),
+                                               ('مصنع بلاستيك في قرطاج', 'بلاستيك'),
+                                               ('nheb na3mel masna3 blastik f Carthage', 'blastik')])
+def test_carthage_est_note_avec_l_activite_precise(message, activite, vocabulaire):
+    from afifa.traitement.qualification import arguments_score
+    assert arguments_score(message, vocabulaire) == {'activity': activite, 'place': 'Carthage', 'limit': 50}
+
+
+def test_aucun_message_des_etudes_n_est_detourne_vers_le_score(racine, vocabulaire):
+    """Les 167 messages des études et du jeu de test gardent leur fil (aucun ne nomme une ville + un projet)."""
+    import yaml
+    from afifa.traitement.qualification import arguments_score
+    messages = set()
+
+    def parcourir(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k in ('message', 'question') and isinstance(v, str):
+                    messages.add(v)
+                else:
+                    parcourir(v)
+        elif isinstance(x, list):
+            for v in x:
+                parcourir(v)
+    for p in [*(racine / 'tests' / 'jeu_test').rglob('*'), racine / 'docs' / 'etude_comportement.json',
+              racine / 'docs' / 'etude_conversations.json']:
+        if p.suffix == '.json':
+            parcourir(json.loads(p.read_text(encoding='utf-8')))
+        elif p.suffix in ('.yaml', '.yml'):
+            parcourir(yaml.safe_load(p.read_text(encoding='utf-8')))
+    assert len(messages) > 100
+    assert [m for m in messages if arguments_score(m, vocabulaire)] == []
+
+
+def test_un_statut_regional_absent_est_dit_inconnu():
+    d = donnees(zone(regional_dev=None))
+    aides = next(c for c in calcul(d)['score']['criteres'] if c['code'] == 'aides')
+    assert aides['etat'] == 'inconnu' and 'inconnu' in aides['explication']
+
+
+def test_la_consigne_ne_donne_pas_le_detail_a_recopier(fabriquer):
+    """Mesure du 28/11 : avec le détail dans la consigne, le 14B le recopiait (réponse en double, 20 s)."""
+    from commun.llm.factice import texte
+    from tests.afifa.conftest import PRINCIPAL
+    from afifa.communication.contrat import RequeteChat
+    afifa, faux = fabriquer({PRINCIPAL: [texte('Carthage est un site résidentiel.')]})
+    afifa.repondre(RequeteChat(message='Une usine plastique à Carthage', lang='fr'))
+    consigne = [m for m in faux.requetes[0]['messages'] if m['role'] == 'tool'][-1]['content']
+    assert 'Nature du lieu :' not in consigne and 'UNESCO' in consigne and 'sans liste' in consigne
+    assert '{F' not in consigne and 'niveau faible' in consigne
+
+
+def test_la_liste_recopiee_par_le_modele_est_retiree(fabriquer, table_attendue):
+    """Vu en arabe le 28/11 : le modèle refait la liste des zones ; seule celle du code reste."""
+    from commun.llm.factice import texte
+    from tests.afifa.conftest import PRINCIPAL
+    from afifa.communication.contrat import RequeteChat
+    t = table_attendue('score_inputs_carthage')
+    afifa, _ = fabriquer({PRINCIPAL: [texte('هناك مناطق أخرى:\n- {Z1}\n- {Z2}\nيمكنك الاطلاع عليها.')]})
+    r = afifa.repondre(RequeteChat(message='مصنع بلاستيك في قرطاج', lang='ar'))
+    assert r.verification.ok and 'هناك مناطق أخرى' in r.message
+    for a in r.alternatives:
+        assert r.message.count(f"[[ZONE:{a['code_zone']}:") == 1
+
+
+def test_en_tunisien_l_introduction_vient_du_lexique(fabriquer):
+    """B10-tn : le modèle n'écrit pas le tunisien ; avant, la réponse redemandait l'activité et le lieu."""
+    from commun.langue.tunisien import textes
+    from commun.llm.factice import texte
+    from tests.afifa.conftest import PRINCIPAL
+    from afifa.communication.contrat import RequeteChat
+    afifa, _ = fabriquer({PRINCIPAL: [texte('Carthage mouch zone industrielle.')]})
+    r = afifa.repondre(RequeteChat(message='nheb na3mel masna3 blastik f Carthage', lang='auto'))
+    t = textes('arabizi')
+    assert r.langue.code == 'tn' and r.verification.ok and r.score['valeur'] == 0
+    assert r.message.startswith(t['score_faible'].replace('{L}', 'Carthage'))
+    assert t['question'] not in r.message and len(r.alternatives) == 3

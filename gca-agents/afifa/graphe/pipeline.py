@@ -33,12 +33,13 @@ from typing import Any
 from afifa.communication.contrat import (LangueDetectee, ReponseChat, RequeteChat, SourceReponse,
                                          VerificationReponse)
 from afifa.graphe import regles
-from afifa.traitement.qualification import arguments_score, preparer, contexte_score, gabarit_score
 from afifa.graphe.etapes import construire_etapes
 from afifa.graphe.langue import detecter, ecriture_parasite, langue_de_reponse_fausse
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from afifa import services
+from afifa.traitement.qualification import (arguments_score, assembler, contexte_score, intro_tunisienne,
+                                            preparer)
 from commun.config import Config, charger_config
 from commun.langue import tunisien
 from commun.contrats import EnveloppeOutil, ReponseAgent
@@ -288,6 +289,8 @@ class Afifa:
         sans données, une salutation, un remerciement ou une question du modèle qui n'est pas en tunisien est
         remplacé par la phrase tunisienne correspondante."""
         t = tunisien.textes(tour.langue.ecriture)
+        if tour.qualification:                                             # B13 : le score suit, écrit par le code
+            return intro_tunisienne(tour, t)
         actuelles = tour.enveloppes if tour.enveloppes else tour.memoire
         code = gabarit_sans_ia(actuelles, tour.table, "tn", tour.elargi or tour.elargi_par_code or len(
             [e for e in actuelles if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max,
@@ -490,7 +493,7 @@ class Afifa:
     # -------------------------------------------------- nœud 7 : contrôle
 
     def _controler(self, gabarit: str, tour: Tour) -> list[str]:
-        gabarit = gabarit + "\n\n" + gabarit_score(tour) if tour.qualification else gabarit
+        gabarit = assembler(gabarit, tour) if tour.qualification else gabarit
         message = tour.requete.message
         ecriture = ecriture_parasite(gabarit)
         motifs = ([ecriture] if ecriture else []) + (
@@ -511,7 +514,7 @@ class Afifa:
                         langue=tour.langue.code, ecriture=ecriture)
 
     def _finaliser(self, gabarit: str, tour: Tour) -> tuple[str, VerificationReponse]:
-        gabarit = gabarit + "\n\n" + gabarit_score(tour) if tour.qualification else gabarit
+        gabarit = assembler(gabarit, tour) if tour.qualification else gabarit
         texte = remplir(gabarit, tour.table, tour.langue.code).strip()
         v = self._verifier(texte, tour)
         if tour.choix:
@@ -537,8 +540,10 @@ class Afifa:
                 self._executer("search_zones", {k: v for k, v in criteres.items() if k != retire}, tour)
 
     def _sortie_sans_ia(self, tour: Tour, debut: float) -> ReponseChat:
-        if tour.qualification and not self._controler("", tour):
-            texte, verification = self._finaliser("", tour)
+        intro = (intro_tunisienne(tour, tunisien.textes(tour.langue.ecriture))
+                 if tour.qualification and tour.langue.code == "tn" else "")
+        if tour.qualification and not self._controler(intro, tour):         # B13 : synthèse du code, sans IA
+            texte, verification = self._finaliser(intro, tour)
             return self._reponse(tour, debut, texte, "sans_ia", verification)
         actuelles = tour.enveloppes if zones_des_enveloppes(tour.enveloppes) else tour.enveloppes + tour.memoire
         gabarit = gabarit_sans_ia(actuelles, tour.table, tour.langue.code, tour.elargi or len(

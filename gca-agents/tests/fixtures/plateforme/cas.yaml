@@ -113,3 +113,5 @@
 # B13 : entrées réelles du score, sans calcul dans le modèle
 - {nom: score_inputs_carthage, chemin: /tools/score_inputs, params: {activity: "usine plastique", place: Carthage, limit: "50"}}
 - {nom: score_inputs_carthage_court, chemin: /tools/score_inputs, params: {activity: "plastique", place: Carthage, limit: "50"}}
+- {nom: score_inputs_carthage_ar, chemin: /tools/score_inputs, params: {activity: "بلاستيك", place: Carthage, limit: "50"}}
+- {nom: score_inputs_carthage_tn, chemin: /tools/score_inputs, params: {activity: blastik, place: Carthage, limit: "50"}}

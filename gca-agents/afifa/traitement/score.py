@@ -46,8 +46,11 @@ def _score(zone, chemin, industriel, config, besoin):
     # fiable vers l'accès demandé. La distance au lieu visé n'est pas celle au port.
     critere('acces_demande', explication="Accès non évalué : besoin ou distance structurée vers cet accès indisponible")
     regional = zone.get('regional_dev')
-    critere('aides', int(regional) if isinstance(regional, bool) else None,
-            "Statut de développement régional ; éligibilité de l'aide à confirmer", ('regional_dev',))
+    if isinstance(regional, bool):
+        critere('aides', int(regional), "Zone de développement régional ; éligibilité de l'aide à confirmer"
+                if regional else "Zone hors développement régional", ('regional_dev',))
+    else:
+        critere('aides', explication="Statut de développement régional inconnu")
     prix, budget = zone.get('price_m2'), besoin.get('budget_m2')
     if _nombre(prix) and _nombre(budget):
         critere('prix', int(prix <= budget), "Prix unitaire comparé au budget par mètre carré", ('price_m2',))
@@ -74,7 +77,8 @@ def calculer(data: dict, config: Score, besoin: dict | None = None) -> dict:
     i, z = cible if cible else (None, place)
     chemin = f'candidates[{i}]' if cible else 'place'
     score = _score(z, chemin, place.get('industrial_ok'), config, besoin)
-    score['cible'] = {"code_zone": place.get('code_zone'), "nom": place.get('name_fr') or place.get('name_ar')}
+    score['cible'] = {"code_zone": place.get('code_zone'), "nom": place.get('name_fr') or place.get('name_ar'),
+                      "note": place.get('note')}
     alternatives = []
     if score['valeur'] < config.seuil_reorientation or score['eliminatoire']:
         vus = set()
