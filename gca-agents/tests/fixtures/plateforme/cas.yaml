@@ -202,3 +202,5 @@
 # A-CBF1 : fractionnement, total des lignes de même objet (fibre optique ; missions de contrôle de travaux)
 - {nom: paf_fraction_works_1120000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "1120000", tax: TTC}}
 - {nom: paf_fraction_studies_other_320000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "320000", tax: TTC}}
+# D-GR6 (budget) : un budget trop bas dans une région : le code cherche ailleurs, avec la surface demandée
+- {nom: search_zones_disponibles_3000, chemin: /tools/search_zones, params: {min_area_m2: "3000", only_available: "true", limit: "50"}}

@@ -160,9 +160,8 @@ def test_une_surface_donnee_n_est_pas_redemandee(fabriquer):
     afifa, _ = fabriquer({PRINCIPAL: [outils([("search_zones", {"governorate": "Sfax", "min_area_m2": 3000,
                                                                 "limit": 5})]),
                                       texte("Voici les zones de l'AFI à Sfax.")]})
-    r = afifa.repondre(_req("Je cherche 3000 m² à Sfax, budget 50 DT"))
-    assert "activité" in r.message and "surface vous faut-il" not in r.message and "budget" not in r.message.split(
-        "Pour affiner")[-1]
+    r = afifa.repondre(_req("Je cherche 3000 m² à Sfax"))
+    assert "activité" in r.message and "surface vous faut-il" not in r.message
 
 
 @pytest.mark.parametrize("message", ["Quelles sont les étapes pour obtenir un terrain ?",
@@ -298,3 +297,11 @@ def test_le_singulier_apres_un():
     assert accorder("[[ZONE:1:Kondar 2]] : 1 lots libres ; [[ZONE:2:X]] : 21 lots libres, 1 001 lots") == \
         "[[ZONE:1:Kondar 2]] : 1 lot libre ; [[ZONE:2:X]] : 21 lots libres, 1 001 lots"
     assert accorder("1 free plots") == "1 free plot" and accorder("1 lots fer8in") == "1 lot fer8"
+
+
+def test_une_question_generale_du_modele_est_remplacee_par_la_question_precise(fabriquer):
+    """Campagne du 28/11 (I-1) : « Souhaitez-vous plus d'informations ? » remplaçait la question sur ce qui manque."""
+    afifa, _ = fabriquer({PRINCIPAL: [outils([("search_zones", {"governorate": "Sfax", "limit": 5})]),
+                                      texte("Voici les zones de l'AFI à Sfax.\n\nSouhaitez-vous plus d'informations ?")]})
+    r = afifa.repondre(_req("Je cherche un terrain pour installer une usine dans la région de Sfax"))
+    assert "Souhaitez-vous plus d'informations" not in r.message and "quelle est l'activité de votre projet" in r.message
