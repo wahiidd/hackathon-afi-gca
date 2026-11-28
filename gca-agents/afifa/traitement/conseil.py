@@ -18,10 +18,15 @@ from afifa.ontologie.raisonner import Conseil, Raisonneur
 
 ZONES_MAX = 3
 TEXTES = {
-    "fr": {"pourquoi": "Pourquoi", "releve": "à contacter", "besoin": "a besoin de", "zones": "Zones de l'AFI proches ({c}), avec des lots libres :",
+    "fr": {"pourquoi": "Pourquoi", "releve": "À contacter", "besoin": "a besoin de", "zones": "Zones de l'AFI proches ({c}), avec des lots libres :",
            "aucune": "Aucune zone de l'AFI proche ({c}) n'a de lot libre aujourd'hui.", "lots": "lots libres", "source": "source : ontologie de l'AFI et pages officielles citées"},
-    "en": {"pourquoi": "Why", "releve": "to contact", "besoin": "needs", "zones": "AFI zones near ({c}), with free plots:",
+    "en": {"pourquoi": "Why", "releve": "To contact", "besoin": "needs", "zones": "AFI zones near ({c}), with free plots:",
            "aucune": "No AFI zone near ({c}) has a free plot today.", "lots": "free plots", "source": "source: AFI ontology and cited official pages"},
+    # Campagne du 28/11 : en allemand, le détail en français était recopié par le modèle. Traduction de l'équipe, à relire.
+    "de": {"pourquoi": "Warum", "releve": "Ansprechpartner", "besoin": "braucht", "zones": "AFI-Zonen in der Nähe ({c}) mit freien Grundstücken:",
+           "aucune": "Keine AFI-Zone in der Nähe ({c}) hat heute ein freies Grundstück.", "lots": "freie Grundstücke", "source": "Quelle: Ontologie der AFI und zitierte offizielle Seiten"},
+    "tr": {"pourquoi": "Neden", "releve": "Başvurulacak kurum", "besoin": "ihtiyaç duyar", "zones": "Yakındaki ({c}) boş arsası olan AFI bölgeleri:",
+           "aucune": "Bugün yakında ({c}) boş arsası olan AFI bölgesi yok.", "lots": "boş arsa", "source": "Kaynak: AFI ontolojisi ve belirtilen resmî sayfalar"},
     "ar": {"pourquoi": "السبب", "releve": "الجهة المعنية", "besoin": "يحتاج إلى", "zones": "مناطق الوكالة القريبة ({c})، وفيها مقاسم شاغرة:",
            "aucune": "لا توجد اليوم منطقة للوكالة قريبة ({c}) فيها مقاسم شاغرة.", "lots": "مقاسم شاغرة", "source": "المصدر: أنطولوجيا الوكالة والصفحات الرسمية المذكورة"},
 }
@@ -32,8 +37,13 @@ def secteurs_conseil() -> set[str]:
     return {f"secteur_{k}" for k in c.get("secteurs_conseil", {})}
 
 
-def declencher(message: str, langue: str, raisonneur: Raisonneur | None) -> Conseil | None:
+def declencher(message: str, langue: str, raisonneur: Raisonneur | None, vocabulaire=None) -> Conseil | None:
+    """Le conseil, seulement si le message ne donne ni activité connue de la plateforme ni surface : « 1 hectare à
+    Gabès pour une conserverie de poisson » garde la recherche habituelle (études du 27/11), qui tient ces critères."""
     if raisonneur is None:
+        return None
+    criteres = regles.criteres(message, langue, vocabulaire)
+    if "activity" in criteres or "min_area_m2" in criteres:
         return None
     conseil = raisonneur.conseiller(message, langue, gouvernorat=regles.gouvernorat(message))
     if conseil is None or conseil.concept.id not in secteurs_conseil():
