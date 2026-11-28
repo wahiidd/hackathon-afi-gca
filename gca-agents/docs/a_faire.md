@@ -127,3 +127,7 @@
 | 28/11/2026 | B15 | Échéances depuis la **date du contrat** (clôture, construction de la zone) : `deadline(rule_id=zone-<code>-fence, trigger_date)` existe, pas encore branché ; dates écrites en lettres (« le 1er décembre ») non lues | D-PRD5 |
 | 28/11/2026 | B15 | Les activités en allemand ou en turc (« Ölmühle ») ne sont pas dans le vocabulaire : pas de verdict du cahier pour elles (même cause que la ligne « campagne » sur `search_zones`) | D-PRD5, D-BF2 |
 | 28/11/2026 | B15 | Les notes des outils (en anglais) s'accumulent sous une réponse à 3 zones (10 notes) : les regrouper et les traduire | D-BF3, D-BNF5 |
+| 28/11/2026 | B19 | Demander à Aziz `GRANT SELECT ON knowledge.questions TO afifa_ro` (PR plateforme à part) : l'apprentissage pourrait partir aussi des questions posées à Dalila (38 conversations) | D-BF18 |
+| 28/11/2026 | B19 | « Mal notées » (BF18) : le contrat n'a pas encore de note du visiteur ; à ajouter avec le front (pouce bas) et à brancher sur `afifa/apprentissage/journal.py` | D-BF18, D-UC15 |
+| 28/11/2026 | B19 | Écran pour l'agent de l'AFI : journal de ce qui est appris et bouton « annuler » (aujourd'hui en ligne de commande) ; lancer `cycle` toutes les `intervalle_minutes` | D-BF21, D-BF19 |
+| 28/11/2026 | B19 | Apprendre aussi des synonymes de services (B14) et des activités hors vocabulaire (« bijoux », « jouets ») : il faut une source vérifiable (activité de la plateforme) avant de les relier | D-BF18 |

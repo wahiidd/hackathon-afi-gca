@@ -22,3 +22,4 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B17_sens_ontologie.html` | B17 | L'ontologie branchée sur la compréhension : Ölmühle → huilerie, Karthago → Carthage, terrain/plot/أرض/9at3a → Lot ; avant / après sur la campagne |
 | `B11_langues_campagne.html` | B11 (langues) | Turc, algérien, libyen : détection, contrôle de la langue de la réponse, repli sans IA en de et tr ; turc 1/6 → 6/6 |
 | `B15_aides_delais_conseiller.html` | B15 | Aides (APII, APIA, TIA), verdict du cahier zone par zone, 4 mois et délais de la zone côte à côte sans trancher, bouton « parler à un conseiller » ; scénario de Sami en réel |
+| `B19_apprentissage.html` | B19 | L'apprentissage contrôlé : questions mal comprises, 6 contrôles, publication, journal, annulation, versions ; « jkendouba » appris puis annulé en réel |

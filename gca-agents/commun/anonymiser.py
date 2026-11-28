@@ -23,8 +23,31 @@ REGLES = [
 ]
 
 
-def anonymiser(texte: str) -> str:
-    """Le texte sans ses données personnelles (les marques [nom], [telephone]… restent à leur place)."""
+# B19 (campagne du 28/11) : dans les vraies questions, un prénom et un nom écrits seuls (« Prénom Nom formation… »)
+# passaient. Deux ou trois mots à majuscule qui se suivent sont un nom, sauf s'ils forment un nom connu (lieu, zone,
+# organisme : « Sidi Bouzid », « Menzel Chekir ») : la règle ne s'applique qu'avec la liste des noms connus.
+NOM_PROPRE = re.compile(r"\b[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ'’-]+(?:\s+[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ'’-]+){1,2}\b")
+
+
+def _forme(texte: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", texte.lower())
+    return " ".join("".join(c for c in t if not unicodedata.combining(c)).split())
+
+
+def anonymiser(texte: str, connus: set[str] | None = None) -> str:
+    """Le texte sans ses données personnelles (les marques [nom], [telephone]… restent à leur place).
+
+    connus : noms propres connus (formes minuscules sans accents) ; s'il est donné, toute suite de 2 ou 3 mots à
+    majuscule qui n'en est pas un est aussi retirée (apprentissage, D-BNF16)."""
     for motif, remplacement in REGLES:
         texte = motif.sub(remplacement, texte)
+    if connus is not None:
+        def remplacer(m: re.Match) -> str:
+            groupe = _forme(m.group(0))
+            mots = groupe.split()
+            if groupe in connus or all(mot in connus for mot in mots):
+                return m.group(0)
+            return "[nom]"
+        texte = NOM_PROPRE.sub(remplacer, texte)
     return texte

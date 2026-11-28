@@ -154,6 +154,18 @@ def construire(instantane: Instantane, version: str | None = None) -> Graph:
         if a.categorie:
             g.add((iri, AFI.reglementeeComme, AFI[f"categorie_{a.categorie}"]))
     activites = {a.code for a in instantane.activites}
+    try:                                                                  # B19 : synonymes appris et publiés
+        from afifa.apprentissage import APPRIS, LANGUES_BCP47, charger as charger_appris
+        appris = charger_appris(APPRIS).publies() if APPRIS.exists() else []
+    except Exception:                                                     # noqa: BLE001
+        appris = []
+    for x in appris:
+        if x.cible.sorte == "activite" and x.cible.cle in activites:
+            b.synonyme(AFI[f"activite_{x.cible.cle}"], x.terme, LANGUES_BCP47.get(x.langues[0] if x.langues else "fr", "fr"))
+        elif x.cible.sorte == "zone" and x.cible.cle in {z.code for z in instantane.zones}:
+            b.synonyme(AFI[f"zone_{x.cible.cle}"], x.terme, LANGUES_BCP47.get(x.langues[0] if x.langues else "fr", "fr"))
+        elif x.cible.sorte == "lieu" and (iri := lieux_iri.get(_slug(x.cible.cle))) is not None:
+            b.synonyme(iri, x.terme, LANGUES_BCP47.get(x.langues[0] if x.langues else "fr", "fr"))
     for code, langues in c.get("synonymes_activites", {}).items():      # B17 : formes courantes de et tr
         if code in activites:
             for l, textes in langues.items():
