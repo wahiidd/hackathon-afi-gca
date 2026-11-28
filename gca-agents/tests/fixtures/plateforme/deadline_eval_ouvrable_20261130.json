@@ -1,0 +1,97 @@
+{
+ "chemin": "/tools/deadline",
+ "params": {
+  "rule_id": "spec-eval-15-working",
+  "trigger_date": "2026-11-30"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "deadline",
+  "data": {
+   "rule_id": "spec-eval-15-working",
+   "trigger_date": "2026-11-30",
+   "trigger_event": "sent_for_evaluation",
+   "direction": "after",
+   "duration": 15,
+   "unit": "working",
+   "rule_unit": "working",
+   "due_date": "2026-12-21",
+   "special_case_due_date": null,
+   "milestones": null,
+   "calculation": {
+    "unit": "working",
+    "days_counted": 15,
+    "skipped": [
+     {
+      "day": "2026-12-05",
+      "reason": "saturday"
+     },
+     {
+      "day": "2026-12-06",
+      "reason": "sunday"
+     },
+     {
+      "day": "2026-12-12",
+      "reason": "saturday"
+     },
+     {
+      "day": "2026-12-13",
+      "reason": "sunday"
+     },
+     {
+      "day": "2026-12-19",
+      "reason": "saturday"
+     },
+     {
+      "day": "2026-12-20",
+      "reason": "sunday"
+     }
+    ],
+    "rule": "Monday to Friday, minus public holidays (legal.holidays); the trigger day not counted",
+    "due_day_kind": null
+   },
+   "status": "to_confirm",
+   "verified": false,
+   "conflicts": [
+    {
+     "conflict": "eval-15-days",
+     "subject": "Délai d'évaluation des offres : 15 jours calendaires ou ouvrables ?",
+     "side_a": "Tableau de suivi AFI : date d'envoi + 15 (jours calendaires)",
+     "side_b": "Cahier des charges assistant IA [06] : 15 jours ouvrables fixés par note DG",
+     "other_rule": "tracker-eval-15-calendar",
+     "other_unit": "calendar",
+     "other_due_date": "2026-12-15"
+    }
+   ],
+   "rule": {
+    "summary": "Évaluation ≤ 15 jours ouvrables (cahier des charges [06], note DG)",
+    "article": null,
+    "document": null,
+    "document_kind": null,
+    "location": null,
+    "scope": "procurement",
+    "params": {
+     "days": 15,
+     "unit": "working",
+     "basis": "note DG (non fournie)",
+     "event": "sent_for_evaluation",
+     "direction": "after"
+    }
+   }
+  },
+  "sources": [
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-27T18:15:11.529755+00:00",
+    "data_as_of": "2026-11-27T18:15:11.529755+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "open conflict, not decided: Délai d'évaluation des offres : 15 jours calendaires ou ouvrables ? — show both due dates",
+   "status to_confirm: no article for this rule in our data",
+   "not verified on the original document: check it",
+   "computed date for a person to check; the agent never notifies or decides"
+  ]
+ }
+}
