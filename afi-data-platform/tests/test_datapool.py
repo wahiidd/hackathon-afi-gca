@@ -347,6 +347,29 @@ def test_procedure_ttc_ignores_vat_rate_and_bad_values_fail():
         T.procedure_for_amount("works", 450_000, tax="HTVA")
 
 
+RAW_DATES = {"plan_date", "tuneps_date", "opening_at", "sent_eval_date", "report_date", "committee_no",
+             "committee_date", "committee_note", "board_no", "board_date", "signed_date", "registered_date"}
+
+
+def test_tool_tender_deadlines_exposes_raw_dates_not_awardee():
+    """[A-BF08] the tracker's own dates and committee fields come with the computed deadlines."""
+    d = _sourced(T.tender_deadlines(row_no=23))[0]
+    assert RAW_DATES <= set(d) and d["committee_no"] == "06/2026" and d["committee_note"] == "Approuvé"
+    assert str(d["sent_eval_date"]) == "2026-06-23" and "awardee" not in d and "amount_tnd" not in d
+
+
+def test_tool_tender_deadlines_as_of():
+    """[A-BF10] eval_days / needs_dg_authorisation for a given day: row 27 sent for evaluation on 19/08/2026,
+    no report yet."""
+    on = lambda day: _sourced(T.tender_deadlines(row_no=27, as_of=dt.date.fromisoformat(day)))[0]
+    assert (on("2026-08-30")["eval_days"], on("2026-08-30")["needs_dg_authorisation"]) == (11, False)
+    assert (on("2026-09-10")["eval_days"], on("2026-09-10")["needs_dg_authorisation"]) == (22, True)
+    assert on("2026-08-01")["eval_days"] is None                 # not sent yet on that day
+    row8 = lambda day: _sourced(T.tender_deadlines(row_no=8, as_of=dt.date.fromisoformat(day)))[0]["eval_days"]
+    assert row8("2026-06-01") == 10 and row8("2026-12-01") == 45   # report on 06/07: 45 days, then frozen
+    r = T.tender_deadlines(row_no=27, as_of=dt.date(2026, 9, 10))
+    assert any("2026-09-10" in n for n in r["notes"]) and str(r["data"][0]["as_of"]) == "2026-09-10"
+
 def test_kb_phone_corrected_from_a_sourced_seed(cur):
     """[D-BF24] kb_qa n° 3 gave AFI's phone with its digit groups reversed; the fix is sourced and only applies
     while AFI's text still has the error."""

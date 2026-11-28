@@ -12,6 +12,7 @@ Afif:   procedure_for_amount, procurement_plan, tender_deadlines, late_penalty, 
 Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
+import datetime as dt
 import inspect
 from decimal import Decimal
 
@@ -363,6 +364,12 @@ def procedure_for_amount(category, amount_tnd, tax="TTC", vat_rate=None):
                      _version_note(rule)])
 
 
+# raw tracker dates and committee fields the agent may show (never the awardee or the contract amount)
+TENDER_RAW = """t.contract_days, t.plan_date, t.tuneps_date, t.opening_at, t.sent_eval_date, t.report_date,
+                t.committee_no, t.committee_date, t.committee_note, t.board_no, t.board_date, t.board_note,
+                t.signed_date, t.registered_date, t.unsuccessful"""
+
+
 PLAN_SHEETS = {"ao": "call_for_tenders", "consultation": "consultation"}
 
 
@@ -403,15 +410,30 @@ def procurement_plan(sheet=None, row_no=None, code_zone=None, procedure=None, li
                      "a draft for a person: Afif never decides, approves or launches a procurement"])
 
 
-def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_alerts=True):
-    """Deadlines of the tracked tenders (J0, J60, J90, J120, alert J120-45, evaluation due), computed in SQL."""
+
+def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_alerts=True, as_of=None):
+    """Deadlines of the tracked tenders (J0, J60, J90, J120, alert J120-45, evaluation due), computed in SQL, with the
+    tracker's raw dates (tuneps_date, opening_at, sent_eval_date, report_date, committee_date, board_date...) and
+    committee_no / committee_note. as_of (YYYY-MM-DD, default today): eval_days and needs_dg_authorisation are
+    computed for that day (an evaluation not sent yet on that day -> null; a report dated later -> still running)."""
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT * FROM procurement.tender_deadlines
-                       WHERE (%(ref)s::text IS NULL OR ref = %(ref)s) AND (%(row)s::int IS NULL OR row_no = %(row)s)
-                         AND (%(zone)s::text IS NULL OR code_zone = %(zone)s)
-                         AND (%(status)s::text IS NULL OR status = %(status)s)
-                       ORDER BY row_no""", {"ref": ref, "row": row_no, "zone": code_zone, "status": status})
+        cur.execute("""SELECT d.*, """ + TENDER_RAW + """,
+                              coalesce(%(as_of)s::date, current_date) AS as_of,
+                              CASE WHEN t.sent_eval_date IS NULL OR t.sent_eval_date > coalesce(%(as_of)s::date, current_date)
+                                   THEN NULL
+                                   ELSE least(coalesce(t.report_date, coalesce(%(as_of)s::date, current_date)),
+                                              coalesce(%(as_of)s::date, current_date)) - t.sent_eval_date
+                              END AS eval_days_as_of
+                       FROM procurement.tender_deadlines d JOIN procurement.tenders t USING (row_no)
+                       WHERE (%(ref)s::text IS NULL OR d.ref = %(ref)s) AND (%(row)s::int IS NULL OR d.row_no = %(row)s)
+                         AND (%(zone)s::text IS NULL OR d.code_zone = %(zone)s)
+                         AND (%(status)s::text IS NULL OR d.status = %(status)s)
+                       ORDER BY d.row_no""",
+                    {"ref": ref, "row": row_no, "zone": code_zone, "status": status, "as_of": as_of})
         rows = cur.fetchall()
+        for r in rows:                                   # same formula as the view, for the as_of day
+            r["eval_days"] = r.pop("eval_days_as_of")
+            r["needs_dg_authorisation"] = None if r["eval_days"] is None else r["eval_days"] > 15
         if with_alerts and rows:
             cur.execute("""SELECT tender_row, kind, due_date, rule_id, message FROM procurement.alerts
                            WHERE status = 'open' AND tender_row = ANY(%s) ORDER BY due_date""",
@@ -426,6 +448,8 @@ def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_al
         return _out(cur, "tender_deadlines", rows, ["tender_tracker", "legal_seed"],
                     ["eval_due_calendar follows AFI's sheet; eval_due_working follows the DG note: show both "
                      f"({conflict['subject']})" if conflict else None,
+                     f"eval_days and needs_dg_authorisation computed for {as_of}; status and alerts are as of today"
+                     if as_of else None,
                      "drafts for a person: Afif never notifies, approves or signs"])
 
 
@@ -764,7 +788,8 @@ def deadline(rule_id, trigger_date, unit_override=None):
 
 # --- HTTP arguments -> typed Python arguments (GET /tools/<name>?...) --------------------------------------
 # Parameters whose default is None get their type here; the others take the type of their default.
-PARAM_TYPES = {"min_area_m2": "number", "amount_tnd": "number", "vat_rate": "number", "amount_ht": "number", "final_amount_ht": "number",
+PARAM_TYPES = {"min_area_m2": "number", "amount_tnd": "number", "vat_rate": "number", "amount_ht": "number",
+               "final_amount_ht": "number", "as_of": "date",
                "days_late": "int", "row_no": "int", "limit": "int", "regional_dev": "bool", "only_available": "bool",
                "with_alerts": "bool"}
 _BOOL = {"true": True, "1": True, "yes": True, "false": False, "0": False, "no": False}
@@ -787,6 +812,11 @@ def _typed(name, param, value):
             return int(v)
         except ValueError:
             raise ValueError(f"{param} must be a whole number, got {value!r}") from None
+    if kind == "date":
+        try:
+            return dt.date.fromisoformat(v)
+        except ValueError:
+            raise ValueError(f"{param} must be a date YYYY-MM-DD, got {value!r}") from None
     if kind == "number":
         try:
             n = Decimal(v)
