@@ -144,6 +144,33 @@
 # B17 : « Ölmühle » (de) envoyé à la plateforme comme « huilerie » grâce à l'ontologie
 - {nom: search_zones_huilerie_sfax, chemin: /tools/search_zones, params: {activity: huilerie, governorate: Sfax, limit: "5"}}
 - {nom: score_inputs_plasturgie_carthage, chemin: /tools/score_inputs, params: {activity: plasturgie, place: Carthage, limit: "50"}}
+# B15 (D-PRD5, D-PRD7) : scénario de Sami, huilerie d'olive près de Sfax. Menzel Chekir (seule zone de Sfax) n'a
+# pas de cahier de zone ; Lassouda a un cahier sans interdiction des huileries ; Kairouan II les interdit.
+- {nom: search_zones_huilerie_sfax_3000, chemin: /tools/search_zones, params: {governorate: Sfax, activity: huilerie, min_area_m2: "3000", limit: "5"}}
+- {nom: search_zones_regional_huilerie_sfax, chemin: /tools/search_zones, params: {near: Sfax, activity: huilerie, regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_details_931011, chemin: /tools/zone_details, params: {code_zone: "931011"}}
+- {nom: zone_details_931900, chemin: /tools/zone_details, params: {code_zone: "931900"}}
+- {nom: zone_details_931402, chemin: /tools/zone_details, params: {code_zone: "931402"}}
+- {nom: zone_rules_931011_huilerie, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: huilerie}}
+- {nom: zone_rules_931900_huilerie, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: huilerie}}
+- {nom: zone_rules_931402_huilerie, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: huilerie}}
+- {nom: zone_rules_931900, chemin: /tools/zone_rules, params: {code_zone: "931900"}}
+- {nom: deadline_rules_land, chemin: /tools/deadline_rules, params: {scope: land}}
+- {nom: deadline_land_4_mois, chemin: /tools/deadline, params: {rule_id: land-regional-4-months, trigger_date: "2026-12-01"}}
+# B15 : la même recherche avec l'activité telle que le visiteur l'écrit (fr « huile d'olive », en, ar)
+- {nom: search_zones_regional_sfax_huile_olive, chemin: /tools/search_zones, params: {near: Sfax, activity: "huile d'olive", regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_rules_931011_huile_olive, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: "huile d'olive"}}
+- {nom: zone_rules_931900_huile_olive, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: "huile d'olive"}}
+- {nom: zone_rules_931402_huile_olive, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: "huile d'olive"}}
+- {nom: search_zones_regional_sfax_olive_oil_mill, chemin: /tools/search_zones, params: {near: Sfax, activity: "olive oil mill", regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_rules_931011_olive_oil_mill, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: "olive oil mill"}}
+- {nom: zone_rules_931900_olive_oil_mill, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: "olive oil mill"}}
+- {nom: zone_rules_931402_olive_oil_mill, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: "olive oil mill"}}
+- {nom: search_zones_regional_sfax_ar, chemin: /tools/search_zones, params: {near: Sfax, activity: "معصرة زيتون", regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_rules_931011_ar, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: "معصرة زيتون"}}
+- {nom: zone_rules_931900_ar, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: "معصرة زيتون"}}
+- {nom: zone_rules_931402_ar, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: "معصرة زيتون"}}
+
 
 # Suivi des appels d'offres (B32) : tous les AO ; 12/2026 en évaluation (alerte J120 − 45, évaluation en retard) ;
 # 15/2026 (lot 1 attribué, lot 2 infructueux) ; 16/2026 publié ; art. 72 depuis un dossier complet du 20/11/2026
