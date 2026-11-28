@@ -29,6 +29,7 @@ checks:
   - {id: holidays_next_12_months, category: legal, op: ">=", expected: 8, sql: "SELECT count(*) FROM legal.holidays WHERE day BETWEEN current_date AND current_date + 365", description: "Holiday calendar covers the next year (working-day deadlines)"}
 
   # --- knowledge (what the RAG reads) -----------------------------------------------
+  - {id: kb_reversed_phone, category: knowledge, op: "=", expected: 0, sql: "SELECT count(*) FROM knowledge.kb_qa WHERE answer ~ '[+]216 [0-9]{3} [0-9]{3} 7[0-9]'", description: "No AFI phone number with its digit groups reversed (seed/kb_corrections.yaml)"}
   - {id: kb_count, category: knowledge, op: "=", expected: 85, sql: "SELECT count(*) FROM knowledge.kb_qa", description: "AFI knowledge-base entries"}
   - {id: official_pages_count, category: knowledge, op: ">=", expected: 150, sql: "SELECT count(*) FROM knowledge.official_pages WHERE site NOT LIKE 'announce:%'", description: "Official pages (dump + live)"}
   - {id: chunks_count, category: knowledge, op: ">=", expected: 2500, sql: "SELECT count(*) FROM knowledge.chunks", description: "Search chunks"}

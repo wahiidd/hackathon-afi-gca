@@ -149,7 +149,7 @@ Done when: **100 tests pass** and http://127.0.0.1:8800/tools answers (some test
 | `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties. A missing, unknown or badly typed parameter, or an unknown zone/rule, gives HTTP 400 with the reason in `detail` |
 | `GET /search?q=...&agent=afifa\|afif&code_zone=...&kinds=...&limit=8` | Text passages to explain and cite (RAG) |
 | `GET /freshness` | When each source was last refreshed, and its state |
-| `GET /checks?failed_only=true` | The 46 data checks (for the checker agent) |
+| `GET /checks?failed_only=true` | The 47 data checks (for the checker agent) |
 | `POST /events/lot_status`, `POST /events/tender_step` | A plot is sold, a tender changes step |
 
 **Tools** (`pipelines/core/tools.py`). Each returns `{tool, data, sources[{source_id, last_success, data_as_of, state}], notes[]}`.
@@ -157,7 +157,7 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 
 | Agent | Tool | Gives |
 |---|---|---|
-| Afifa | `search_zones(governorate, activity, min_area_m2, regional_dev, only_available, near, limit)` | Matching zones: available plots, price, aid status, distance from a place, activity banned or not |
+| Afifa | `search_zones(governorate, activity, min_area_m2, regional_dev, only_available, near, limit)` | Matching zones: available plots, price, aid status, distance from a place, activity banned or not. An activity outside the vocabulary gives `activity.recognised = false`, `activity_check` « unknown: activity not recognised » and an « activité non reconnue » note |
 | Afifa | `zone_details(code_zone)` | Zone figures, map extent (GeoJSON), available plots (no owners), amenities, nearest services (OSM), governorate indicators (INS), rules, land procedure |
 | Afifa | `zone_rules(code_zone, activity)` | Bans, deadlines, urbanism with article, page, PDF, `verified`; verdict `banned` / `not banned in the zone spec` / `unknown: no zone spec` |
 | Afifa | `exchange_rate(currency, amount_tnd, kind)` | BCT average rate of the latest day; optional conversion (informative only) |
@@ -220,6 +220,7 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 - **Availability rule awaits AFI's confirmation.** `LOT_ETAPE = 1 AND LOT_NATURE = 1` matches AFI's public map on 14 zones (894 plots). 75 such plots already have a sold area; zone 88888 seems to duplicate Gabès 931101/931102/931104.
 - **Zone rules come from OCR.** Checked on the PDFs only for the 10 demo zones (deadlines and bans): Kef extension, Kef Oued Rmal, Ras El Marj, Staftimi, Kasserine, Kastilia, Béni Khalled, Mghira 1/2/3. COS, height and CUF are unverified everywhere.
 - **Only 23 of 185 zones have a zone spec.** Elsewhere, bans are unknown (`has_zone_spec = false`).
+- **AFI's knowledge base** (`kb_qa`) is kept as is, except sourced fixes in `seed/kb_corrections.yaml` (entry 3: phone digit groups reversed), applied by `afi_dump` while the error is still in AFI's text.
 - **Prices**: up to 75 zones have no price, so the agent must say it doesn't know. 37 zones have no coordinates.
 - **Decree texts** in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text (`verified = false`). Decree 2014-1039 now has its version and entry into force, read in the JORT originals on the HAICOP portal (`version_source`); amendments after 2018-416 are not checked. The other texts have no known legal version (Q15).
 - **Open conflicts** (in `legal.conflicts`): evaluation in 15 calendar days (AFI's sheet) vs working days (DG note); plan costs HT or TTC; the 4-month rule vs the zone deadlines.
