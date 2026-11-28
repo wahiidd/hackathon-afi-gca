@@ -282,6 +282,38 @@ const T: Record<string, Row> = {
   'Cette réponse vous a-t-elle aidé ?': ['Was this answer helpful?', 'هل أفادتك هذه الإجابة؟'],
   'Utile': ['Helpful', 'مفيدة'],
   'Pas utile': ['Not helpful', 'غير مفيدة'],
+  'Lire la réponse': ['Read the answer', 'قراءة الإجابة'],
+  'Terminer et envoyer': ['Finish and send', 'إنهاء الإملاء وإرسال'],
+  'Autoriser le micro ?': ['Allow microphone access?', 'السماح باستخدام الميكروفون؟'],
+  "Après votre accord, l’audio est envoyé uniquement à l’application locale pour transcription, puis supprimé. Aucun service externe n’est utilisé.":
+    ['With your consent, audio is sent only to this local app for transcription and then deleted. No external service is used.',
+     'بعد موافقتك، يُرسل الصوت إلى التطبيق المحلي فقط للتفريغ ثم يُحذف. لا تُستخدم أي خدمة خارجية.'],
+  'Autoriser': ['Allow', 'السماح'],
+  'Je vous écoute… une pause enverra votre message.': ['Listening… a pause will send your message.', 'أنا أستمع… أرسل رسالتك عند التوقف عن الكلام.'],
+  'Je vous écoute…': ['Listening…', 'أنا أستمع…'],
+  'Je traite votre message vocal localement…': ['Processing your voice message locally…', 'أعالج رسالتك الصوتية محلياً…'],
+  'Je n’ai rien entendu. Réessayez ou saisissez votre question.': ['I didn’t hear anything. Try again or type your question.', 'لم أسمع شيئاً. حاول مجدداً أو اكتب سؤالك.'],
+  'Le traitement vocal a échoué. Vous pouvez saisir votre question.': ['Voice processing failed. You can type your question.', 'تعذرت معالجة الصوت. يمكنك كتابة سؤالك.'],
+  'L’enregistrement audio n’est pas pris en charge dans ce navigateur.': ['Audio recording is not supported in this browser.', 'تسجيل الصوت غير مدعوم في هذا المتصفح.'],
+  'Bonjour et bienvenue ! Je suis': ['Hello and welcome! I am', 'مرحباً بك! أنا'],
+  "Afifa, votre assistante IA de l'AFI": ['Afifa, your AFI AI assistant', 'عفيفة، مستشارتك الذكية في الوكالة'],
+  "Je suis là pour vous accompagner dans votre projet d'investissement industriel en Tunisie, de la recherche du terrain idéal jusqu'à la préparation de votre demande d'affectation.":
+    ['I am here to guide you through your industrial investment project in Tunisia, from finding the ideal industrial land to preparing your allocation request.',
+     'أنا هنا لمرافقتك في مشروع استثمارك الصناعي في تونس، من البحث عن الأرض الصناعية المثالية حتى إعداد طلب التخصيص.'],
+  'Continuer': ['Continue', 'متابعة'],
+  'Passer': ['Skip', 'تخطي'],
+  'Explorez les zones industrielles sur la carte :': ['Explore industrial zones on the map:', 'استكشف المناطق الصناعية على الخريطة:'],
+  'Cliquez sur un marqueur ou zoomez sur un gouvernorat pour consulter les lots disponibles, les prix au m² et les avantages de développement régional.':
+    ['Click a marker or zoom into a governorate to check available plots, prices per m², and regional development incentives.',
+     'انقر على علامة أو قرّب الخريطة نحو ولاية للاطلاع على المقاسم المتاحة والأسعار للمتر المربع وامتيازات التنمية الجهوية.'],
+  'Vue 3D, indicateurs et itinéraires :': ['3D view, indicators & routes:', 'العرض ثلاثي الأبعاد والمؤشرات والمسارات:'],
+  "Sélectionnez une zone pour afficher ses lots en 3D, comparer les indicateurs ou tracer l'itinéraire vers l'aéroport, le port ou l'autoroute le plus proche.":
+    ['Select a zone to view its plots in 3D, compare indicators, or compute the route to the nearest airport, port, or highway.',
+     'اختر منطقة لعرض مقاسمها ثلاثية الأبعاد، ومقارنة المؤشرات، أو حساب المسار نحو أقرب مطار أو ميناء أو طريق سيارة.'],
+  'Assistance vocale et demande guidée :': ['Voice assistant & guided application:', 'المساعدة الصوتية والطلب الموجّه:'],
+  "Ouvrez l'assistant à tout moment pour poser vos questions à l'écrit ou à la voix, et lancez votre demande d'acquisition étape par étape.":
+    ['Open the assistant at any time to ask questions by text or voice, and start your step-by-step acquisition request.',
+     'افتح المساعد في أي وقت لطرح أسئلتك كتابةً أو صوتياً، وابدأ طلب الاقتناء خطوة بخطوة.'],
 
   // Dalila : réponses écrites d'avance (en attendant le LLM)
   'Zones disponibles ?': ['Available zones?', 'المناطق المتاحة؟'],

@@ -3277,6 +3277,236 @@ app-site-header, app-site-footer, app-sidebar, app-map-view, app-favorites-panel
   color: #007684;
 }
 
+.btn-input-mic.is-recording {
+  color: #ffffff;
+  background: #007684;
+}
+
+.btn-speak-msg {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  color: #475569;
+  width: 26px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  cursor: pointer;
+  margin-inline-start: 4px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-speak-msg:hover,
+.btn-speak-msg.is-speaking {
+  color: #ffffff;
+  background: #007684;
+  border-color: #007684;
+}
+
+.voice-status-banner {
+  width: 100%;
+  max-width: 760px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #fff3d4;
+  color: #5e3b00;
+  font-size: 12px;
+}
+
+.voice-consent-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 42, 67, 0.55);
+  backdrop-filter: blur(5px);
+}
+
+.voice-consent-dialog {
+  width: min(400px, calc(100vw - 28px));
+  padding: 24px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #1b3345;
+  box-shadow: 0 20px 60px rgba(16, 42, 67, 0.35);
+}
+
+.voice-consent-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: #0c2d48;
+}
+
+.voice-consent-dialog p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #536b7d;
+}
+
+.voice-consent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-consent-cancel {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: #ffffff;
+  color: #334c60;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-consent-accept {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: #075985;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.landing-guide {
+  position: absolute;
+  z-index: 40;
+  inset-inline: 0;
+  bottom: 0;
+  overflow: hidden;
+  padding: 64px 22px 0;
+  background: linear-gradient(to top, rgba(12, 45, 72, 0.96) 0%, rgba(12, 45, 72, 0.85) 58%, rgba(12, 45, 72, 0) 100%);
+  pointer-events: none;
+}
+
+.landing-content {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.landing-avatar {
+  flex: 0 0 auto;
+  width: 165px;
+  height: 210px;
+  object-fit: cover;
+  object-position: top center;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.35));
+}
+
+.landing-copy {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 20px;
+  color: #f8fafc;
+}
+
+.landing-text {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.58;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.landing-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.landing-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.landing-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  transition: width 0.2s, background 0.2s;
+}
+
+.landing-dots span.is-active {
+  width: 20px;
+  background: #ffffff;
+}
+
+.landing-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-inline-start: auto;
+}
+
+.landing-skip,
+.landing-prev {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 4px 2px;
+  color: rgba(248, 250, 252, 0.8);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.landing-skip:hover,
+.landing-prev:hover {
+  color: #ffffff;
+}
+
+.landing-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-bottom: 2px solid #ffffff;
+  padding: 4px 2px;
+  color: #ffffff;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.landing-continue:hover {
+  opacity: 0.88;
+}
+
+[dir="rtl"] .landing-continue span:last-child,
+[dir="rtl"] .landing-prev span:first-child {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 640px) {
+  .landing-guide {
+    padding: 56px 14px 0;
+  }
+  .landing-avatar {
+    width: 112px;
+    height: 150px;
+  }
+  .landing-copy {
+    padding-bottom: 16px;
+  }
+  .landing-text {
+    font-size: 13.5px;
+  }
+}
+
 .btn-input-mic svg {
   width: 16px;
   height: 16px;

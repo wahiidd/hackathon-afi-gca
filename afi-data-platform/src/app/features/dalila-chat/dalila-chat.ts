@@ -1,4 +1,5 @@
 import { I18nService } from '../../core/services/i18n.service';
+import { VoiceService } from '../../core/services/voice.service';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -31,6 +32,7 @@ export interface ChatMessage {
 })
 export class DalilaChat {
   protected readonly i18n = inject(I18nService);
+  protected readonly voice = inject(VoiceService);
   protected readonly ui = inject(UiStateService);
   protected readonly filters = inject(ZoneFilterService);
   protected readonly inventory = inject(InventoryService);
@@ -149,6 +151,18 @@ export class DalilaChat {
 
   protected setFeedback(msg: ChatMessage, type: 'like' | 'dislike'): void {
     msg.feedback = type;
+  }
+
+  protected speakMessage(msg: ChatMessage): void {
+    const text = (msg.texts ?? []).map((t) => this.i18n.tr(t)).join(' ');
+    void this.voice.toggleSpeak(msg.id, text, this.i18n.lang());
+  }
+
+  protected onMicClick(): void {
+    void this.voice.toggleRecording(this.i18n.lang(), (transcript) => {
+      this.userInput.set(transcript);
+      this.onSubmit();
+    });
   }
 
   private askQuestion(questionText: string, dalilaReplies: string[], chips?: string[], highlight?: string): void {

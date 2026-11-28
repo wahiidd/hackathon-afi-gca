@@ -13,6 +13,7 @@ import { MapActionsService } from '../../core/services/map-actions.service';
 import { ZoneExplorer } from '../zone-explorer/zone-explorer';
 import { LotSheet } from '../lot-sheet/lot-sheet';
 import { ZoneIndicatorsPanel } from '../zone-indicators/zone-indicators';
+import { LandingGuide } from '../landing-guide/landing-guide';
 import { ZonePhoto, ZonePhotoService } from '../../core/services/zone-photo.service';
 import { PoiKind, RouteResult, nearestRoute } from '../../core/map/route-finder';
 import { DecimalPipe } from '@angular/common';
@@ -50,7 +51,7 @@ let rtlPluginPromise: Promise<void> | undefined;
   selector: 'app-map-view',
   templateUrl: './map-view.html',
   styles: [':host { display: contents; }'],
-  imports: [ZoneExplorer, LotSheet, ZoneIndicatorsPanel, DecimalPipe],
+  imports: [ZoneExplorer, LotSheet, ZoneIndicatorsPanel, DecimalPipe, LandingGuide],
 })
 export class MapView implements OnDestroy {
   protected readonly i18n = inject(I18nService);

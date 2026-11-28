@@ -1,41 +1,108 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dalila 2.0 · Carte des zones industrielles</title>
+<meta name="theme-color" content="#0c2d48">
+<title>Afifa · Carte des zones industrielles</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="barre">
-  <div class="marque"><span class="pastille">AFI</span> Carte des zones industrielles <small>· prototype Dalila 2.0 (équipe GCA)</small></div>
-  <button id="btnVisite" class="btn-clair">▶ Visite guidée</button>
+  <div class="marque"><span class="pastille">AFI</span><span data-i18n="mapTitle">Carte des zones industrielles</span><small>· Afifa</small></div>
+  <div class="barre-actions">
+    <div class="language-switch" role="group" aria-label="Langue" data-i18n-aria="language">
+      <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">ع</button>
+    </div>
+    <button id="btnVisite" class="btn-clair" data-i18n="guidedTour">▶ Visite guidée</button>
+  </div>
 </header>
-<main id="carte"></main>
+<main id="carte" role="region" aria-label="Carte des zones industrielles" data-i18n-aria="map"></main>
 
-<!-- Bouton flottant : Dalila -->
-<button id="fab" class="fab" aria-label="Parler à Dalila">
-  <img src="assets/dalila.png" alt=""><span class="fab-bulle">Besoin d'aide ?</span>
+<section id="landing-guide" class="landing-guide" role="region" aria-label="Afifa" hidden>
+  <div class="landing-content">
+    <img class="landing-avatar" src="assets/dalila.png" alt="Afifa">
+    <div class="landing-copy">
+      <p id="landing-text" class="landing-text"></p>
+      <div class="landing-actions">
+        <button id="landing-continue" class="landing-continue" type="button">
+          <span data-i18n="landingContinue">Continuer</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button id="fab" class="fab" aria-label="Parler à Afifa" aria-expanded="false" aria-controls="chat" data-i18n-aria="talk">
+  <img src="assets/dalila.png" alt=""><span class="fab-bulle" data-i18n="talk">Parler à Afifa</span>
+  <span id="notification-dot" class="notification-dot" aria-label="Nouveau message" data-i18n-aria="newMessage"></span>
 </button>
 
-<!-- Fenêtre de discussion -->
-<section id="chat" class="chat" aria-label="Discussion avec Dalila" hidden>
-  <header>
+<section id="chat" class="chat" aria-label="Dialogue avec Afifa" data-i18n-aria="dialogue" hidden>
+  <header class="chat-header">
     <img src="assets/dalila.png" alt="">
-    <div><b>Dalila</b><small>Conseillère virtuelle de l'AFI</small></div>
-    <button id="chatFermer" aria-label="Fermer">✕</button>
+    <div class="agent-heading"><b>Afifa</b><small data-i18n="role">Conseillère de l’AFI</small></div>
+    <button id="dialogue-review-btn" class="icon-button review-trigger" type="button" aria-label="Revue du dialogue" title="Revue du dialogue" data-i18n-aria="dialogueReview" data-i18n-title="dialogueReview">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        <line x1="8" y1="8" x2="16" y2="8"/>
+        <line x1="8" y1="12" x2="14" y2="12"/>
+      </svg>
+    </button>
+    <button id="chatFermer" class="close-button" aria-label="Fermer" data-i18n-aria="close">✕</button>
   </header>
   <div id="messages" class="messages" aria-live="polite"></div>
+  <div id="chat-status" class="chat-status" role="status" hidden></div>
   <div id="suggestions" class="suggestions"></div>
   <form id="formulaire">
-    <input id="saisie" maxlength="500" autocomplete="off" placeholder="Décrivez votre projet…">
-    <button type="submit" aria-label="Envoyer">➤</button>
+    <button id="microphone" class="icon-button" type="button" aria-label="Activer le micro" title="Activer le micro" data-i18n-aria="microphone" data-i18n-title="microphone">⌁</button>
+    <input id="saisie" maxlength="500" autocomplete="off" placeholder="Décrivez votre projet…" data-i18n-placeholder="placeholder">
+    <button id="speak" class="icon-button" type="button" aria-label="Lire la réponse" title="Lire la réponse" data-i18n-aria="readAnswer" data-i18n-title="readAnswer">♫</button>
+    <button id="send-button" type="submit" aria-label="Envoyer" data-i18n-aria="send">➤</button>
   </form>
+  <footer class="dialogue-footer">
+    <span class="privacy-note" data-i18n="localVoice">Voix locale; l’audio reste sur cette machine.</span>
+    <button id="stop-voice" class="secondary-button" type="button" data-i18n="stopVoice" hidden>Arrêter la conversation vocale</button>
+    <button id="next-button" class="next-button" type="button" disabled>
+      <span data-i18n="next">Suivant</span><span aria-hidden="true">➜</span>
+    </button>
+  </footer>
+</section>
+
+<dialog id="voice-consent" class="consent-dialog">
+  <form method="dialog">
+    <h2 data-i18n="consentTitle">Autoriser le micro ?</h2>
+    <p data-i18n="consentText">Après votre accord, l’audio est envoyé uniquement à l’application locale pour transcription, puis supprimé. Aucun service externe n’est utilisé.</p>
+    <div class="consent-actions">
+      <button class="secondary-button" value="cancel" data-i18n="cancel">Annuler</button>
+      <button id="consent-accept" class="primary-button" value="accept" data-i18n="allow">Autoriser</button>
+    </div>
+  </form>
+</dialog>
+
+<section id="dialogue-review" class="dialogue-review" role="dialog" aria-modal="true" aria-labelledby="dialogue-review-title" hidden>
+  <header class="review-header">
+    <div class="review-title-group">
+      <span class="review-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="14" y2="12"/>
+        </svg>
+      </span>
+      <h2 id="dialogue-review-title" data-i18n="dialogueReview">Revue du dialogue</h2>
+    </div>
+    <button id="review-close" class="review-close" type="button" aria-label="Fermer" data-i18n-aria="close">✕</button>
+  </header>
+  <div id="review-list" class="review-list"></div>
 </section>
 
 <script src="vendor/leaflet.js"></script>
 <script src="guide.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

@@ -10,7 +10,14 @@
  */
 const Guide = (() => {
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const libelles = {
+    fr: { name: 'Afifa', previous: 'Précédent', next: 'Suivant ▶', finish: 'Terminer ✓', skip: 'Passer la visite ✕' },
+    en: { name: 'Afifa', previous: 'Previous', next: 'Next ▶', finish: 'Finish ✓', skip: 'Skip tour ✕' },
+    ar: { name: 'عفيفة', previous: 'السابق', next: 'التالي ▶', finish: 'إنهاء ✓', skip: 'تخطي الجولة ✕' },
+  };
+  let langue = 'fr';
   let s = null;   // état de la visite en cours
+  const libelle = (cle) => libelles[langue][cle];
 
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const echapper = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -23,11 +30,12 @@ const Guide = (() => {
     const halo = el('div', 'g-halo');
     const carte = el('div', 'g-carte cachee');
     carte.innerHTML = `<img class="g-avatar" src="assets/dalila.png" alt="">
-      <div class="g-bulle"><div class="g-nom">Dalila</div><div class="g-texte"></div><div class="g-choix"></div>
-      <div class="g-pied"><div class="g-points"></div><div><button class="g-prec">◀</button> <button class="g-suiv">Suivant ▶</button></div></div></div>`;
-    const passer = el('button', 'g-passer', 'Passer la visite ✕');
+      <div class="g-bulle"><div class="g-nom">${libelle('name')}</div><div class="g-texte"></div><div class="g-choix"></div>
+      <div class="g-pied"><div class="g-points"></div><div><button class="g-prec">${libelle('previous')}</button> <button class="g-suiv">${libelle('next')}</button></div></div></div>`;
+    const passer = el('button', 'g-passer', libelle('skip'));
     document.body.append(voile, halo, carte, passer);
     return { voile, halo, carte, passer, trou: voile.querySelector('#g-trou'),
+             nom: carte.querySelector('.g-nom'),
              texte: carte.querySelector('.g-texte'), choix: carte.querySelector('.g-choix'),
              points: carte.querySelector('.g-points'), prec: carte.querySelector('.g-prec'), suiv: carte.querySelector('.g-suiv') };
   }
@@ -124,7 +132,7 @@ const Guide = (() => {
     d.points.innerHTML = s.etapes.map((_, k) => `<i class="${k === n ? 'on' : ''}"></i>`).join('');
     d.prec.style.visibility = n ? 'visible' : 'hidden';
     d.suiv.style.display = e.choix ? 'none' : '';
-    d.suiv.textContent = n === s.etapes.length - 1 ? 'Terminer ✓' : 'Suivant ▶';
+    d.suiv.textContent = n === s.etapes.length - 1 ? libelle('finish') : libelle('next');
     d.choix.innerHTML = '';
     (e.choix || []).forEach(c => {
       const b = el('button', '', echapper(c.label));
@@ -175,5 +183,17 @@ const Guide = (() => {
     document.body.classList.remove('en-visite');
     if (!silencieux && fini.surFin) fini.surFin();
   }
-  return { jouer, fermer, actif: () => !!s };
+  function setLangue(nouvelleLangue) {
+    langue = libelles[nouvelleLangue] ? nouvelleLangue : 'fr';
+    if (!s) return;
+    s.dom.carte.dir = langue === 'ar' ? 'rtl' : 'ltr';
+    s.dom.nom.textContent = libelle('name');
+    s.dom.prec.textContent = libelle('previous');
+    s.dom.passer.textContent = libelle('skip');
+    s.dom.suiv.textContent = s.etapes[s.i].choix ? '' : (s.i === s.etapes.length - 1 ? libelle('finish') : libelle('next'));
+  }
+
+  return { jouer, fermer, actif: () => !!s, setLangue };
 })();
+
+window.Guide = Guide;

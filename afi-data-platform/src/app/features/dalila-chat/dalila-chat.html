@@ -214,7 +214,7 @@
                     </div>
                   }
 
-                  <!-- Helpful feedback rating -->
+                  <!-- Helpful feedback rating & Voice playback -->
                   <div class="dalila-feedback-row">
                     <span class="feedback-caption">{{ i18n.tr('Cette réponse vous a-t-elle aidé ?') }}</span>
                     <button
@@ -234,6 +234,17 @@
                       (click)="setFeedback(msg, 'dislike')"
                     >
                       👎
+                    </button>
+                    <button
+                      class="btn-speak-msg"
+                      [class.is-speaking]="voice.speakingId() === msg.id"
+                      type="button"
+                      [attr.aria-label]="i18n.tr('Lire la réponse')"
+                      [attr.title]="i18n.tr('Lire la réponse')"
+                      [attr.aria-pressed]="voice.speakingId() === msg.id"
+                      (click)="speakMessage(msg)"
+                    >
+                      ♫
                     </button>
                   </div>
                 </div>
@@ -260,6 +271,9 @@
 
       <!-- Bottom Question Input Bar -->
       <footer class="dalila-input-footer">
+        @if (voice.statusMessage()) {
+          <div class="voice-status-banner" role="status">{{ i18n.tr(voice.statusMessage()) }}</div>
+        }
         <form class="chat-input-form" (ngSubmit)="onSubmit()">
           <input
             type="text"
@@ -271,7 +285,16 @@
             autocomplete="off"
           />
 
-          <button class="btn-input-mic" type="button" [attr.aria-label]="i18n.tr('Entrée vocale')" [attr.title]="i18n.tr('Entrée vocale')">
+          <button
+            class="btn-input-mic"
+            [class.is-recording]="voice.isRecording()"
+            type="button"
+            [attr.aria-label]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
+            [attr.title]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
+            [attr.aria-pressed]="voice.isRecording()"
+            [disabled]="voice.isProcessing()"
+            (click)="onMicClick()"
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -295,3 +318,16 @@
     </div>
   </main>
 </div>
+
+@if (voice.consentModalOpen()) {
+  <div class="voice-consent-backdrop" role="dialog" aria-modal="true" aria-labelledby="voice-consent-title">
+    <div class="voice-consent-dialog">
+      <h2 id="voice-consent-title">{{ i18n.tr('Autoriser le micro ?') }}</h2>
+      <p>{{ i18n.tr("Après votre accord, l’audio est envoyé uniquement à l’application locale pour transcription, puis supprimé. Aucun service externe n’est utilisé.") }}</p>
+      <div class="voice-consent-actions">
+        <button class="btn-consent-cancel" type="button" (click)="voice.cancelConsent()">{{ i18n.tr('Annuler') }}</button>
+        <button class="btn-consent-accept" type="button" (click)="voice.acceptConsent()">{{ i18n.tr('Autoriser') }}</button>
+      </div>
+    </div>
+  </div>
+}

@@ -209,6 +209,8 @@
         <img src="images/dalila-avatar.webp" [attr.alt]="i18n.tr('Assistante virtuelle Dalila')" class="assistant-img">
       </div>
     </div>
+
+    <app-landing-guide />
   </div>
   @if (actions.selectedLot(); as sel) {
     <app-lot-sheet [code]="sel.code" [lotNum]="sel.lot"
