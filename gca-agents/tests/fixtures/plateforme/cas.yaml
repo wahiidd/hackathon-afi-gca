@@ -119,7 +119,7 @@
 # Réponses juridiques d'Afif (B34) : une question sur l'art. 72 (passages sans version : réponse bloquée) ; une question sans texte juridique
 - {nom: recherche_juridique_art72, chemin: /search, params: {q: "Que dit l'article 72 sur l'avis de la commission de contrôle ?", agent: afif, limit: "6"}}
 - {nom: recherche_juridique_sans_texte, chemin: /search, params: {q: "Que dit la loi sur le télétravail ?", agent: afif, limit: "6"}}
-# Aiguillage délai / juridique (Q62) : « que dit l'article 72 », avis de l'art. 72 pour un dossier complet le 03/12/2026,
+# Aiguillage délai / juridique (Q63) : « que dit l'article 72 », avis de l'art. 72 pour un dossier complet le 03/12/2026,
 # une question sur la commission (vers la réponse juridique), une question qui demande les deux
 - {nom: recherche_aiguillage_art72, chemin: /search, params: {q: "Que dit l'article 72 ?", agent: afif, limit: "6"}}
 - {nom: deadline_art72_20261203, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-03"}}
@@ -133,3 +133,6 @@
 # Campagne du 28/11 : zone sans lot libre (Mghira) et activité interdite par le cahier (tannerie à Korba)
 - {nom: score_inputs_mghira, chemin: /tools/score_inputs, params: {activity: plastique, code_zone: "930207", limit: "50"}}
 - {nom: score_inputs_korba_tannerie, chemin: /tools/score_inputs, params: {activity: tannerie, code_zone: "932112", limit: "50"}}
+# B17 : « Ölmühle » (de) envoyé à la plateforme comme « huilerie » grâce à l'ontologie
+- {nom: search_zones_huilerie_sfax, chemin: /tools/search_zones, params: {activity: huilerie, governorate: Sfax, limit: "5"}}
+- {nom: score_inputs_plasturgie_carthage, chemin: /tools/score_inputs, params: {activity: plasturgie, place: Carthage, limit: "50"}}

@@ -16,13 +16,17 @@ def arguments_score(message, vocabulaire):
     if vocabulaire is None:
         return None
     texte = normaliser(message)
-    explicite = re.search(r'\b(score|compatibilite|implantation|implanter|installer)\b', texte)
-    projet = re.search(r'\b(usine|projet|unite|factory|plant|masna3)\b|مصنع|مشروع', texte)
+    explicite = re.search(r'\b(score|compatibilite|implantation|implanter|installer|bauen|errichten|ansiedeln|'
+                          r'kurmak|kurabilir\w*|kurmayi)\b', texte)                       # B17 : de et tr aussi
+    projet = re.search(r'\b(usine|projet|unite|factory|plant|masna3|projekt|proje|tesis)\b|fabri[kq]|مصنع|مشروع',
+                       texte)
     if not explicite and (not projet or re.search(r'\b(pres|near|terrain|lot)\b', texte)):
         return None
     # « plastic factory » : l'activité précise (plastique) passe avant l'usine en général (factory_generic)
     precises = [l for a in vocabulaire.activites if a.code != GENERIQUE for l in a.libelles
                 if normaliser(l).strip() and _dans(normaliser(l).strip(), texte)]
+    precises += [a.canonique for a in vocabulaire.activites if a.code != GENERIQUE and a.canonique   # B17
+                 for l in a.synonymes if normaliser(l).strip() and _dans(normaliser(l).strip(), texte)]
     activite = max(precises, key=len) if precises else regles.activite(message, vocabulaire)
     if not activite:
         return None
@@ -31,7 +35,7 @@ def arguments_score(message, vocabulaire):
     # gouvernorat (GAFSA, ZAGHOUAN…) est lue comme le gouvernorat.
     zones = [(len(n), z.code) for z in vocabulaire.zones for n in z.noms
              if len(n) >= 3 and normaliser(n) not in GOUVERNORATS and _dans(normaliser(n), texte)]
-    lieux = [(len(n), l.cle) for l in vocabulaire.lieux for n in [l.cle, *l.noms]
+    lieux = [(len(n), l.cle) for l in vocabulaire.lieux for n in [l.cle, *l.noms, *l.synonymes]
              if len(n) >= 3 and normaliser(l.cle) not in GOUVERNORATS and _dans(normaliser(n), texte)]
     cible = {'code_zone':max(zones)[1]} if zones else {'place':max(lieux)[1]} if lieux else None
     return {'activity':activite, **cible, 'limit':50} if cible else None
