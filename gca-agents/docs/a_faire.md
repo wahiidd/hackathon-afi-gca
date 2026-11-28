@@ -65,3 +65,8 @@
 | 28/11/2026 | B30 | Garde : « validité des offres » était bloquée comme « valider » (arabizi `validi…`) ; corrigé pour « validité » seulement, à revoir avec la relecture des listes de verbes | A-BF18 |
 | 28/11/2026 | B33 | Pénalités : la réponse est en français pour les trois langues (réponse trilingue en B38) ; faire relire les mots-clés arabes et tunisiens de `afif/penalites/regles.py` et l'action « appliquer_penalite » de `afif/garde.py` | A-BF01, A-BF14, A-BF18 |
 | 28/11/2026 | B33 | Pénalités : le marché et le CCAG ne sont pas dans les données (taux réel, exonérations, suspensions, assiette d'une partie des travaux) ; à brancher sur le suivi d'exécution fictif de B39 | A-BF14, A-BF12 |
+
+## B08 : intégration du front
+
+- B06/B12 : jouer le contrat `architecture.md §7.2` (les prototypes `dev/` ont un ancien format), ancrer les objets sans position sur la cible et rendre les sources et notes accessibles pendant la visite. Validation Playwright encore à faire.
+- B10/B11 : traduire les notes de carte tn/dz/ly/de/tr ; B08 utilise temporairement le français.
