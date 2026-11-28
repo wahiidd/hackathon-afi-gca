@@ -6,6 +6,7 @@ pour l'écran « Plan 2026 ».
 """
 from __future__ import annotations
 
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Request
@@ -17,5 +18,6 @@ routeur = APIRouter(tags=["plan 2026"])
 
 @routeur.get("/afif/plan-2026/controle", response_model=ReponseAfif,
              summary="Contrôle du plan 2026, ligne par ligne (A-BF04, A-CBF1)")
-def controler_plan(request: Request, lang: Literal["fr", "ar", "tn"] = "fr") -> ReponseAfif:
-    return request.app.state.afif.controler_plan(lang)
+def controler_plan(request: Request, lang: Literal["fr", "ar", "tn"] = "fr",
+                   as_of: date | None = None) -> ReponseAfif:
+    return request.app.state.afif.controler_plan(lang, as_of)

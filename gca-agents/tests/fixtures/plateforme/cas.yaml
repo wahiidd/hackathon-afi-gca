@@ -199,3 +199,6 @@
 # B20 (D-BF20) : zones disponibles, croisées avec les zones proches d'un port du graphe (« projet de pêche »)
 - {nom: search_zones_disponibles, chemin: /tools/search_zones, params: {only_available: "true", limit: "50"}}
 - {nom: search_zones_disponibles_sfax, chemin: /tools/search_zones, params: {only_available: "true", limit: "50", governorate: Sfax}}
+# A-CBF1 : fractionnement, total des lignes de même objet (fibre optique ; missions de contrôle de travaux)
+- {nom: paf_fraction_works_1120000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "1120000", tax: TTC}}
+- {nom: paf_fraction_studies_other_320000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "320000", tax: TTC}}
