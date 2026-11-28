@@ -13,7 +13,7 @@ ext:
   - ["Q21", "Heure de fin du hackathon", "À confirmer auprès des organisateurs"]
 
 ordre:
-  - ["Cerveau d'Afifa (priorité actuelle)", ["B08", "B13", "B15", "B14", "B10", "B11", "B16", "B17", "B19"]]
+  - ["Cerveau d'Afifa (priorité actuelle)", ["B13", "B15", "B14", "B10", "B11", "B16", "B17", "B19"]]
   - ["Front d'Afifa (autres membres de l'équipe)", ["B06", "B12", "B21", "B22", "B18"]]
   - ["Afif (après validation d'Afifa)", ["B05", "B30", "B31", "B32", "B34", "B33", "B35", "B36", "B37", "B38", "B39"]]
   - ["Souhaités, selon le temps", ["B50", "B51", "B52", "B53", "B54", "B55", "B56"]]
@@ -21,10 +21,10 @@ ordre:
 
 branches_ajoutees:
   B08:
-    branche: feat/D-PRD1-etapes-carte
+    branche: feat/D-PRD1-D-BF5-etapes-carte
     exig: D-PRD1, D-BF5
     liv: "`etapes[]` construit par le code à partir des faits : voler vers une zone, mettre en évidence, poser une note"
-    fini: "Une réponse sur 3 zones donne 3 étapes avec code de zone, centre et note ; aucune géométrie venue du modèle"
+    fini: "Une réponse sur 3 zones donne 3 étapes avec code de zone, position fiable si disponible et note ; aucune géométrie venue du modèle"
   B09:
     branche: nfr/D-BNF4-D-BF10-secours-reessai-garde
     exig: D-BNF4, D-BNF1, D-BF10

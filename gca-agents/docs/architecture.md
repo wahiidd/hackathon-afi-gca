@@ -405,6 +405,11 @@ Règles du contrat :
 - `source` vaut `llm`, `llm_secours`, `sans_ia` ou `base_connaissances` : le front affiche un bandeau discret en mode dégradé.
 - `etapes` peut être vide : la réponse reste alors dans la fenêtre de discussion. `cible.type` vaut `zone`, `zones`, `lot`, `point` ou `null`. `avancer` vaut `auto`, `clic` ou `choix`.
 - `scene3d` (quand un lot est choisi) : `{"lot_id": 5135, "emprise_m2": 3000, "hauteur_m": 9, "hauteur_source": "hypothèse" | "zone_rules", "verifie": false}`.
+- B08 produit une étape par zone citée et connue des outils, dans l'ordre du message, sans doublon et cinq au plus ; `n` commence à 1. Aucun appel supplémentaire au modèle ou à la plateforme.
+- `camera.position` et `objets[].position`, lorsqu'ils existent, sont **[latitude, longitude]** (pas l'ordre GeoJSON). Sans coordonnées fiables, ces champs sont omis : le front utilise `cible.code_zone` pour cadrer l'emprise et ancrer l'étiquette. `location_ok = false` interdit les positions ; les deux anomalies connues 930904 et 931303 sont aussi exclues pour les anciennes données sans indicateur.
+- L'objet prix n'existe que si le fait est disponible (zéro est une valeur connue). Sa valeur et son unité viennent du fait. Les notes sont écrites par le code en fr/en/ar ; les autres langues utilisent temporairement le français, limite B08 à lever avec B10/B11.
+- Les faits cités dans les notes et objets sont inclus dans `faits`, avec leur source et leur date, même s'ils ne sont pas utilisés dans `message`. Les notes d'outils restent dans `notes` ; le front doit les rendre accessibles pendant la visite. Les paramètres d'animation (`n`, zoom, inclinaison, durée) ne sont pas des chiffres métier.
+- `choix` contient les chaînes de `tour.choix` sur la dernière étape seulement : `avancer = "choix"` ; sinon `choix = []` et `avancer = "auto"`. Les balises et `action` restent disponibles pour le front historique. Les prototypes `dev/` utilisent un ancien format et ne définissent pas ce contrat.
 - `action` reste au format de Dalila pour la compatibilité ; `etapes` est notre extension.
 - Toute réponse a un `message` texte, même quand la voix est active (D-BNF7).
 
