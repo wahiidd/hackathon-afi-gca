@@ -2,6 +2,10 @@
 
 langues: [ar, fr, tn]       # A-BF01
 
+conversation:               # limites de POST /afif/chat (B05) ; un texte juridique cité peut être long
+  message_max: 2000
+  historique_max: 20
+
 alertes:
   # Paramètre interne de l'AFI : il ne crée aucun délai légal ([06] VI).
   rappel_jours_avant: 5

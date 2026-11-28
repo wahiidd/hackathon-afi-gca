@@ -48,6 +48,11 @@
 | 27/11/2026 | B09b | Suite de conversation en arabe (« وفي سوسة؟ ») : réponse sans recherche (M06) | D-BF10, D-BF3 |
 | 27/11/2026 | B09b | « Quelles activités sont interdites à Beni Khalled ? » : question au visiteur au lieu de zone_rules sans activité (L03) | D-PRD5 |
 | 27/11/2026 | B09b | Mesure : 1 réponse sans IA sur 30 (3,3 %, seuil Q32 ≤ 3 %) après deux refus justes ; passer à 60 questions pour un seuil moins sensible à une seule question | D-BNF4, D-BNF17 |
+| 27/11/2026 | B05 | Signaler à Aziz : `procedure_for_amount` avec `tax=HT` compare le montant HT aux seuils TTC sans conversion (450 000 DT HT → « simplified », alors qu'en TTC il dépasserait sans doute 500 000). Proposer que l'outil convertisse (taux de TVA en donnée sourcée) ou rende `procedure: null` (Q47) | A-BF04, A-CBF1 |
+| 27/11/2026 | B05 | Faire relire par des locuteurs les listes de verbes de `afif/garde.py` (arabe, tunisien en lettres arabes et en arabizi) et les refus ; compléter avec le jeu de test d'Afif (B38) | A-BF18, A-BF01 |
+| 27/11/2026 | B05 | Afif répond en tunisien avec le gabarit français (module langue en B10, réponse trilingue en B38) | A-BF01 |
+| 27/11/2026 | B05 | La citation de l'art. 50 n'a pas de lien (`url`) : la plateforme n'en donne pas pour `legal_seed`. B34 devra l'exiger (`exiger_citation_juridique=True`) quand la plateforme l'aura (Q15) | A-BF02 |
+| 27/11/2026 | B05 | `pytest -m plateforme` : `jort_watch` rend aujourd'hui une liste sans les champs enregistrés (fixture du 26/11) ; réenregistrer les fixtures après vérification de la source JORT | A-ANX1, D-BNF1 |
 | 28/11/2026 | B11a | « هل توجد مناطق قريبة أخرى؟ » (d'autres zones proches ?) : chercher autour des zones déjà vues (near = la zone) au lieu d'une réponse vague | D-BF10 |
 | 28/11/2026 | B11a | Réponses en arabe : « Lots libres » laissé en français ; imposer les libellés arabes de la plateforme (مقاسم شاغرة) | D-BF3 |
 | 28/11/2026 | B11a | Tunisien : « y3aychek » → « N7eb 3ala 7adidat ? », « يعيشك » → « أهلاً وسهلاً » ; branche tunisien (B10-tn) | D-BF1, D-BF2, D-BF3 |

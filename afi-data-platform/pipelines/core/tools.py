@@ -7,8 +7,8 @@ a few typed arguments (no free SQL from the model), and returns JSON-ready dicts
 
 so the answer can always say where a figure comes from and how fresh it is.
 
-Afifa:  search_zones, zone_details, zone_rules, exchange_rate
-Afif:   procedure_for_amount, tender_deadlines, late_penalty
+Afifa:  search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs
+Afif:   procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, onmp_watch
 Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
@@ -20,6 +20,19 @@ from .score_inputs import resolve
 
 AVAILABLE_NOTE = ("available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, "
                   "awaiting AFI's confirmation")
+
+
+# A-BF02 / Q15: every cited article carries its version fields. legal_version and in_force_from are the law's own
+# (NULL = unknown); stored_* only describe the platform's copy and must never be quoted as a legal version.
+VERSION_COLS = """t.legal_version, t.in_force_from, a.version AS stored_revision, a.valid_from AS stored_from,
+                  a.valid_to AS stored_to"""
+VERSION_NOTE = ("legal_version null = the text's version is unknown: say so; stored_revision/stored_from/stored_to "
+                "only count our own copies of the text, never quote them as the law's version or date")
+
+
+def _version_note(*rules):
+    """The note, when a cited rule has no known legal version."""
+    return VERSION_NOTE if any(r and r.get("legal_version") is None for r in rules) else None
 
 
 def _sources(cur, *ids):
@@ -161,7 +174,7 @@ def zone_rules(code_zone, activity=None):
     with connect() as conn, conn.cursor() as cur:
         act = _activity(cur, activity)
         cur.execute("""SELECT r.id, r.kind, r.params, r.summary, r.verified, a.number AS article, a.page,
-                              t.title AS document, t.location AS pdf
+                              t.title AS document, t.location AS pdf, """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id
                        WHERE r.scope = %s ORDER BY r.kind, r.id""", ("zone:" + str(code_zone),))
@@ -183,7 +196,7 @@ def zone_rules(code_zone, activity=None):
         return _out(cur, "zone_rules", out, ["zone_specs"],
                     ["verified = false: read from OCR, say 'check the original' and give the article and page",
                      f"known conflict to mention with deadlines: {conflict['subject']}" if conflict and out["deadlines"]
-                     else None])
+                     else None, _version_note(*rules)])
 
 
 def exchange_rate(currency="EUR", amount_tnd=None, kind="interbank_avg"):
@@ -204,6 +217,69 @@ def exchange_rate(currency="EUR", amount_tnd=None, kind="interbank_avg"):
                     ["BCT average rate of the day shown (rate_date); banks apply their own rate: informative only"])
 
 
+def lot_shapes(code_zone, only_available=False):
+    """The zone's plots as a GeoJSON FeatureCollection for the map (polygons in WGS84, EPSG:4326).
+    Properties: plot number, areas, available or not, sector of activity only. Never an owner, investor or contract.
+    only_available: keep the available plots only."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT code_zone, name_fr, name_ar FROM territory.public_zones WHERE code_zone = %s",
+                    (str(code_zone),))
+        zone = cur.fetchone()
+        if not zone:
+            raise LookupError(f"unknown zone: {code_zone}")
+        # Explicit public columns only: territory.lots_private is never joined here.
+        cur.execute("""SELECT s.id AS shape_id, s.lot_num, l.lot_id, l.area_lotted_m2, l.area_staked_m2,
+                              round(s.area_m2, 1) AS shape_area_m2, l.available, l.project_sector,
+                              ST_AsGeoJSON(s.geom, 7)::json AS geometry,
+                              ST_X(s.centroid) AS centroid_lon, ST_Y(s.centroid) AS centroid_lat
+                       FROM territory.lot_shapes s
+                       LEFT JOIN territory.public_lots l ON l.code_zone = s.code_zone AND l.lot_num = s.lot_num
+                       WHERE s.code_zone = %s AND (NOT %s OR coalesce(l.available, false))
+                       ORDER BY s.lot_num, s.id""", (zone["code_zone"], bool(only_available)))
+        rows = cur.fetchall()
+        features = [{"type": "Feature", "id": r["shape_id"], "geometry": r.pop("geometry"),
+                     "properties": dict(r, matched_plot=r["lot_id"] is not None)} for r in rows]
+        unmatched = sum(1 for f in features if not f["properties"]["matched_plot"])
+        cur.execute("""SELECT ST_XMin(e) xmin, ST_YMin(e) ymin, ST_XMax(e) xmax, ST_YMax(e) ymax
+                       FROM (SELECT ST_Extent(geom) e FROM territory.lot_shapes WHERE code_zone = %s) x""",
+                    (zone["code_zone"],))
+        b = cur.fetchone()
+        fc = {"type": "FeatureCollection", "code_zone": zone["code_zone"], "name_fr": zone["name_fr"],
+              "name_ar": zone["name_ar"], "only_available": bool(only_available), "count": len(features),
+              "bbox": [b["xmin"], b["ymin"], b["xmax"], b["ymax"]] if b and b["xmin"] is not None else None,
+              "features": features}
+        return _out(cur, "lot_shapes", fc, ["afi_dump"],
+                    [AVAILABLE_NOTE, "neighbours are shown by sector only (project_sector); owners are never available",
+                     "no plot shapes for this zone in AFI's data: show the zone marker only" if not features
+                     and not only_available else None,
+                     f"{unmatched} shapes have no matching plot row (lot number not in AFI's plot table): "
+                     "availability unknown for them" if unmatched else None])
+
+
+def score_inputs(activity, place=None, code_zone=None, limit=10):
+    """Inputs for the compatibility score between a project and a place (the formula is decided by the agent):
+    the activity (ban category), the place (industrial or not), and the nearest AFI zones with ban, regional
+    development, price, distance, available plots, zone spec on hand. place: a free-text place ('Carthage',
+    'قرطاج'); or code_zone: an AFI zone. Nothing is combined into a score here."""
+    if place and code_zone:
+        raise ValueError("give place or code_zone, not both")
+    limit = max(1, min(int(limit), 50))
+    from .score_inputs import score_inputs as _inputs
+    r = _inputs(activity, place, limit=limit, code_zone=code_zone)
+    if r["activity"] is None:
+        raise LookupError(f"unknown activity: {activity} (add it to seed/vocabulary.yaml)")
+    if place and r["place"] is None:
+        raise LookupError(f"unknown place: {place}")
+    notes = list(r.pop("notes"))
+    with connect() as conn, conn.cursor() as cur:
+        return _out(cur, "score_inputs", r, ["afi_dump", "zone_specs", "vocabulary"],
+                    notes + ["price_m2 null = no price in AFI's data: say you don't know, never estimate",
+                             "distance_km null: the zone has no or wrong coordinates in AFI's data"
+                             if any(c["distance_km"] is None for c in r["candidates"]) and r["place"] else None,
+                             "banned comes from the zone spec; call zone_rules for the article and page"
+                             if any(c["banned"] for c in r["candidates"]) else None])
+
+
 # --- Afif -------------------------------------------------------------------------------------------
 CATEGORIES = {"works": "art50-works", "it_studies_supplies": "art50-it", "supplies_other": "art50-supplies",
               "studies_other": "art50-studies"}
@@ -216,7 +292,8 @@ def procedure_for_amount(category, amount_tnd, tax="TTC"):
         raise LookupError(f"category must be one of {sorted(CATEGORIES)}")
     amount = Decimal(str(amount_tnd))
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT r.id, r.params, r.summary, r.verified, a.number AS article, t.title AS document
+        cur.execute("""SELECT r.id, r.params, r.summary, r.verified, a.number AS article, t.title AS document,
+                              """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id WHERE r.id = %s""", (CATEGORIES[category],))
         rule = cur.fetchone()
@@ -238,7 +315,8 @@ def procedure_for_amount(category, amount_tnd, tax="TTC"):
                      f"thresholds are {rule['params'].get('tax')}; the amount given is {tax}: convert before comparing"
                      if tax != rule["params"].get("tax") else None,
                      f"open question: {conflict['subject']}" if conflict else None,
-                     "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None])
+                     "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None,
+                     _version_note(rule)])
 
 
 def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_alerts=True):
@@ -277,7 +355,8 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
         rate = Decimal(str(daily_rate))
     amount, final, days = Decimal(str(amount_ht)), Decimal(str(final_amount_ht)), int(days_late)
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT r.id, r.params, r.summary, a.number AS article, t.title AS document, t.location
+        cur.execute("""SELECT r.id, r.params, r.summary, a.number AS article, t.title AS document, t.location,
+                              """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id WHERE r.id = 'penalty-late'""")
         rule = cur.fetchone()
@@ -289,7 +368,8 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
                      "capped": raw > cap, "inputs": {"amount_ht": amount, "final_amount_ht": final,
                                                      "daily_rate": rate, "days_late": days}, "rule": rule},
                     ["legal_seed"],
-                    ["draft only: a person checks the contract's own rate and validates before anything is applied"])
+                    ["draft only: a person checks the contract's own rate and validates before anything is applied",
+                     _version_note(rule)])
 
 
 def tuneps_notices(kind=None, ref=None, limit=20):
@@ -309,6 +389,112 @@ def tuneps_notices(kind=None, ref=None, limit=20):
         return _out(cur, 'tuneps_notices', cur.fetchall(), ['tuneps_notices'],
                     ['Public notices only, not the internal tracker; results are limited and may be stale.',
                      'The anonymous TUNEPS portal API is undocumented and may change.'])
+
+
+# ONMP / HAICOP portal (marchespublics.gov.tn), read from the pages the onmp_watch source keeps
+ONMP_KINDS = (("/annonces/", "announcement"), ("/appels-doffres/", "tender"), ("/resultats/", "award"),
+              ("/projets-annuels/", "annual_plan_project"), ("/legislation", "legal_texts"),
+              ("/documentation", "legal_texts"), ("/avis-", "opinion"), ("/liste-dexclusion", "exclusion_list"),
+              ("/guides-pour", "guide"), ("/faq", "faq"))
+ONMP_LISTINGS = {"", "/fr", "/fr/annonces", "/fr/appels-doffres", "/fr/resultats", "/fr/projets-annuels"}
+ONMP_BASELINE = 600            # seconds: pages first seen in the source's first run are the baseline, not news
+
+
+def _onmp_kind(url):
+    import urllib.parse
+    path = urllib.parse.urlparse(url).path.rstrip("/")
+    if path in ONMP_LISTINGS or "/inscription" in path or "/password" in path or path.endswith("/contact"):
+        return "listing"                                            # index or account pages: never news
+    return next((k for frag, k in ONMP_KINDS if frag in path), "page")
+
+
+def _onmp_fields(content):
+    """Public header fields of a portal page (title/object, reference, buyer, date, state); nothing else is read,
+    so a winner's name or tax id on an award page never leaves the database."""
+    import datetime as dt
+    import re
+    lines = [ln.strip() for ln in (content or "").splitlines() if ln.strip()]
+    keys = [ln.rstrip(" :").strip().lower() for ln in lines]
+    # skip the portal's sign-up banner ("Acheteur public ... S'inscrire / Fournisseur ... S'inscrire")
+    start = max((i + 1 for i, k in enumerate(keys[:12]) if k == "s'inscrire"), default=0)
+
+    def after(*labels):
+        for i, k in enumerate(keys[start:], start):
+            if k in labels and i + 1 < len(lines):
+                return lines[i + 1]
+        return None
+
+    published = None
+    raw = after("date de publication", "date de publication de l'avis")
+    m = re.search(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})", raw or "")
+    if m:
+        try:
+            published = dt.date(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            published = None
+    title = after("objet")
+    if not title and "date de publication" in keys[start:]:      # annual plan project: title just above the date
+        i = keys.index("date de publication", start)
+        title = lines[i - 1] if i > start else None
+    return {"title": title, "ref": after("numéro a.o", "id", "numéro projet"),
+            "buyer": after("acheteur public"), "published_on": published,
+            "portal_status": after("etat", "catégorie de résultat")}
+
+
+def onmp_watch(since=None, kind=None, limit=20):
+    """Legal and procurement watch on the ONMP/HAICOP portal (A-ANX1): what appeared or changed since a date.
+    Each item: link, kind (announcement, tender, award, annual_plan_project, legal_texts, guide, faq, page),
+    title, reference, buyer, publication date, detection date, change (new / changed), portal status and
+    review status. If nothing: result 'no new publication detected'. since: YYYY-MM-DD (default: 7 days ago)."""
+    import datetime as dt
+    limit = max(1, min(int(limit), 100))
+    try:
+        since_d = dt.date.fromisoformat(str(since).strip()) if since else dt.date.today() - dt.timedelta(days=7)
+    except ValueError:
+        raise ValueError(f"since must be a date YYYY-MM-DD, got {since!r}") from None
+    kinds = {k for _, k in ONMP_KINDS} | {"page"}
+    if kind and kind not in kinds:
+        raise ValueError(f"kind must be one of {sorted(kinds)}")
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT min(first_seen) AS baseline_at, count(*) AS pages
+                       FROM knowledge.official_pages WHERE site = 'onmp'""")
+        base = cur.fetchone()
+        cur.execute("""SELECT url, title, content, first_seen, changed_at,
+                              CASE WHEN first_seen > %(base)s + make_interval(secs => %(grace)s)
+                                        AND first_seen::date >= %(since)s THEN 'new'
+                                   WHEN changed_at > first_seen + interval '1 minute'
+                                        AND changed_at::date >= %(since)s THEN 'changed' END AS change
+                       FROM knowledge.official_pages
+                       WHERE site = 'onmp' AND %(base)s IS NOT NULL""",
+                    {"base": base["baseline_at"], "grace": ONMP_BASELINE, "since": since_d})
+        items = []
+        for r in cur.fetchall():
+            k = _onmp_kind(r["url"])
+            if not r["change"] or k == "listing" or (kind and k != kind):
+                continue
+            f = _onmp_fields(r["content"])
+            title = f["title"] or (r["title"] if r["title"] and r["title"].strip().upper() != "HAICOP" else None) \
+                or next((ln.strip() for ln in (r["content"] or "").splitlines() if ln.strip()), "")[:160]
+            items.append({"url": r["url"], "kind": k, "title": title, "ref": f["ref"], "buyer": f["buyer"],
+                          "published_on": f["published_on"], "change": r["change"],
+                          "detected_at": r["first_seen"] if r["change"] == "new" else r["changed_at"],
+                          "portal_status": f["portal_status"], "review_status": "to_review"})
+        items.sort(key=lambda x: x["detected_at"], reverse=True)
+        cur.execute("SELECT last_success, state FROM meta.freshness WHERE source_id = 'onmp_watch'")
+        fr = cur.fetchone() or {}
+        data = {"since": since_d, "result": "new_items" if items else "no new publication detected",
+                "count": len(items), "items": items[:limit], "watched_pages": base["pages"],
+                "baseline_at": base["baseline_at"], "last_check": fr.get("last_success")}
+        return _out(cur, "onmp_watch", data, ["onmp_watch"],
+                    ["no new publication detected on the ONMP/HAICOP portal since " + since_d.isoformat()
+                     if not items else None,
+                     "never checked: the onmp_watch source has not run yet" if not base["baseline_at"] else None,
+                     f"the watch is {fr.get('state')}: results may miss recent publications"
+                     if fr.get("state") not in (None, "ok") else None,
+                     "pages first seen in the first run are the baseline, never reported as new"
+                     if base["baseline_at"] else None,
+                     "the watch follows the pages linked from the portal's home page: not an exhaustive legal search",
+                     "review_status to_review: a person checks each item before it is used as a legal source"])
 
 
 def jort_watch(topic=None, limit=20):
@@ -539,9 +725,10 @@ def parse_args(name, items):
     return args
 
 
-TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
-                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch, deadline, deadline_rules)}
-AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch", "deadline",
-                         "deadline_rules"],
+TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
+                                 procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
+                                 onmp_watch, deadline, deadline_rules)}
+AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
+                         "jort_watch", "deadline", "deadline_rules"],
                "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
-                        "deadline", "deadline_rules"]}
+                        "onmp_watch", "deadline", "deadline_rules"]}

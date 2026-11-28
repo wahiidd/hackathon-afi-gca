@@ -4,11 +4,11 @@
 encours: []
 
 ext:
-  - ["#6 #7 #8 #10 #12", "PR d'Aziz : outils deadline, lot_shapes, score_inputs, erreurs 400, recherche et veille, version des textes", "Relues le 27/11 (aucune ne casse Afifa) ; à fusionner par Aziz"]
-  - ["#9", "B05 : fil simple d'Afif", "Aziz : rebase sur main (conflit dans a_faire.md seulement)"]
   - ["PR-P1", "Embeddings bge-m3 dans la plateforme", "À refaire dans le dépôt unique depuis la branche feat/embeddings-bge-m3 (ancienne PR AzizGh69#1)"]
-  - ["#1 à #4", "Relecture des textes tn, dz, ly, tr par un locuteur", "Locuteurs à trouver"]
-  - ["Q15", "Texte consolidé des décrets 2014-1039 et 2018-416", "La PR #12 expose la version ; le texte du JORT reste à télécharger"]
+  - ["JORT", "Source jort en échec depuis le 27/11 : le numéro du jour (n°114) ne liste pas encore ses textes", "Correctif plateforme (Aziz) : sauter un numéro vide et le reprendre plus tard"]
+  - ["Q47", "procedure_for_amount?tax=HT compare le montant HT aux seuils TTC sans conversion", "Correctif plateforme (Aziz) ; en attendant, Afif demande le montant TTC"]
+  - ["#16 à #19", "Relecture des textes tn, dz, ly, tr par un locuteur", "PR ouvertes, locuteurs à trouver"]
+  - ["Q15", "Texte consolidé des décrets 2014-1039 et 2018-416", "La version est exposée (PR #12, fusionnée) ; le texte du JORT reste à télécharger"]
   - ["Q22", "Règle « lot libre », HT ou TTC, 15 jours calendaires ou ouvrables", "Questions à l'AFI samedi 14 h"]
   - ["Q21", "Heure de fin du hackathon", "À confirmer auprès des organisateurs"]
 
