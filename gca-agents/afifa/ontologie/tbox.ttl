@@ -26,6 +26,10 @@ afi:Lieu a owl:Class ;
 
 afi:Lot a owl:Class ;
   rdfs:label "Lot"@fr, "Plot"@en, "مقسم"@ar, "Grundstück"@de, "Arsa"@tr, "ma9sam"@aeb-Latn, "مقسم"@aeb-Arab, "9at3a"@arq-Latn, "9it3a"@ayl-Latn ;
+  # B17 : critère du cahier [01] BF17, « terrain », « plot », « أرض » et « 9at3a » mènent au même concept
+  skos:altLabel "terrain"@fr, "terrain industriel"@fr, "parcelle"@fr, "land"@en, "industrial land"@en, "أرض"@ar,
+    "قطعة أرض"@ar, "Gelände"@de, "Industriegrundstück"@de, "sanayi arsası"@tr, "arazi"@tr, "ardh"@aeb-Latn,
+    "أرض"@aeb-Arab, "9at3a"@aeb-Latn, "ard"@arq-Latn, "ardh"@ayl-Latn ;
   rdfs:comment "Le lien vers un lot de la base ; superficie, statut et prix restent dans la base."@fr .
 
 afi:SecteurActivite a owl:Class ;

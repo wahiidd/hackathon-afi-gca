@@ -107,6 +107,11 @@ def construire(instantane: Instantane, version: str | None = None) -> Graph:
                 b.synonyme(iri, t, l)
     lieux_iri = {_slug(p.fr): (AFI[f"gouvernorat_{p.gouv_id}"] if p.sorte == "governorate" and p.gouv_id
                                else AFI[f"ville_{_slug(p.fr)}"]) for p in instantane.lieux}
+    for nom, langues in c.get("lieux", {}).items():                      # B17 : noms de et tr (Karthago…)
+        if (iri := lieux_iri.get(_slug(nom))) is not None:
+            for l, textes in langues.items():
+                for texte in textes:
+                    b.synonyme(iri, texte, l)
     for s in [*instantane.libelles, *instantane.synonymes]:
         if s.sorte == "place" and (iri := lieux_iri.get(_slug(s.cle)) or (
                 AFI[f"gouvernorat_{gouv_par_nom[_slug(s.cle)]}"] if _slug(s.cle) in gouv_par_nom else None)):
@@ -149,6 +154,11 @@ def construire(instantane: Instantane, version: str | None = None) -> Graph:
         if a.categorie:
             g.add((iri, AFI.reglementeeComme, AFI[f"categorie_{a.categorie}"]))
     activites = {a.code for a in instantane.activites}
+    for code, langues in c.get("synonymes_activites", {}).items():      # B17 : formes courantes de et tr
+        if code in activites:
+            for l, textes in langues.items():
+                for texte in textes:
+                    b.synonyme(AFI[f"activite_{code}"], texte, l)
     for s in [*instantane.libelles, *instantane.synonymes]:
         l = langue.get(s.langue, s.langue)
         if s.sorte == "activity" and s.cle in activites:

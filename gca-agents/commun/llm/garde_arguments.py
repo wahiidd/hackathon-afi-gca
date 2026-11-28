@@ -287,7 +287,7 @@ def activite_du_vocabulaire(valeur: str, vocabulaire: Vocabulaire | None) -> str
     v = normaliser(valeur).strip()
     meilleur: tuple[int, str] | None = None
     for activite in vocabulaire.activites:
-        for libelle in activite.libelles:
+        for libelle in [*activite.libelles, *activite.synonymes]:                 # B17 : synonymes de l'ontologie
             l = normaliser(libelle).strip()
             if l and (_dans(l, v) or _dans(v, l)) and (meilleur is None or len(l) > meilleur[0]):
                 meilleur = (len(l), activite.code)
@@ -300,7 +300,7 @@ def activite_dite(valeur: str, visiteur: str, vocabulaire: Vocabulaire | None) -
     if code is None:
         return False
     texte = normaliser(visiteur)
-    libelles = next(a.libelles for a in vocabulaire.activites if a.code == code)
+    libelles = next([*a.libelles, *a.synonymes] for a in vocabulaire.activites if a.code == code)
     return any(_dans(normaliser(l).strip(), texte) for l in libelles if normaliser(l).strip())
 
 
@@ -320,7 +320,7 @@ def _lieu_dit_autrement(valeur: str, visiteur: str, vocabulaire: Vocabulaire | N
     if vocabulaire is None or not vocabulaire.lieux:
         return False
     v, texte = normaliser(valeur).strip(), normaliser(visiteur)
-    groupes = {lieu.cle: {normaliser(n) for n in [lieu.cle, *lieu.noms]} for lieu in vocabulaire.lieux}
+    groupes = {lieu.cle: {normaliser(n) for n in [lieu.cle, *lieu.noms, *lieu.synonymes]} for lieu in vocabulaire.lieux}
     return bool(_groupe_dit(v, groupes, texte, approche=True))
 
 
@@ -406,6 +406,12 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
             notes.append(f"{appel.nom} : critère « {champ} = {valeur} » retiré ({motif})")
         else:
             gardes[champ] = valeur
+            if vocabulaire is not None and isinstance(valeur, str):               # B17 : le nom que la plateforme
+                nom = (vocabulaire.activite_pour_la_plateforme(valeur) if sorte == "activite"    # connaît
+                       else vocabulaire.lieu_pour_la_plateforme(valeur) if sorte == "lieu" else valeur)
+                if nom != valeur:
+                    gardes[champ] = nom
+                    notes.append(f"{appel.nom} : « {valeur} » envoyé à la plateforme comme « {nom} » (ontologie)")
 
     if modele is not None:
         manquants = [c for c, f in modele.model_fields.items() if f.is_required() and c not in gardes]
