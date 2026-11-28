@@ -2,7 +2,7 @@
 
 - `GET /afif/veille?depuis=AAAA-MM-JJ` : le relevé (par défaut depuis le jour ouvrable précédent) ;
 - `POST /afif/veille/validations` : un juriste enregistre « validé » ou « rejeté » pour une nouveauté (registre en
-  ajout seul). Rien n'est activé : la réponse le dit.
+  ajout seul). Rien n'est activé : la réponse le dit. Mot de passe d'un profil exigé (afif/acces.py, A-SEC).
 Registre : `app.state.registre_veille` s'il existe (tests), sinon `var/afif/veille.jsonl`.
 """
 from __future__ import annotations
@@ -11,8 +11,9 @@ import re
 import time
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
+from afif.acces import exiger_profil
 from afif.communication.contrat import ReponseAfif, RequeteAfif
 from afif.veille import releve as releve_module
 from afif.veille.validations import Decision, RegistreValidations
@@ -43,7 +44,8 @@ def veille(request: Request, depuis: str | None = Query(None, pattern=r"^\d{4}-\
     return releve_module.releve(afif, tour, time.monotonic(), _registre(request), depuis=jour)
 
 
-@routeur.post("/afif/veille/validations", summary="Décision d'un juriste sur une nouveauté (A-ANX1)")
+@routeur.post("/afif/veille/validations", summary="Décision d'un juriste sur une nouveauté (A-ANX1)",
+              dependencies=[Depends(exiger_profil())])
 def valider(decision: Decision, request: Request) -> dict:
     ligne = _registre(request).ajouter(decision)
     return {"enregistre": ligne, "regle_activee": False,

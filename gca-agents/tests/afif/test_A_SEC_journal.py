@@ -17,8 +17,11 @@ from afif.api import creer_app
 from afif.audit import JournalAudit
 from afif.communication.contrat import RequeteAfif
 from afif.plan.lecture import lire_plan_fichier
+from commun.config import Secrets
 
 PLAN = Path(__file__).resolve().parents[1] / "fixtures" / "plan_2026" / "lignes.json"
+AGENT = {"Authorization": "Bearer change-me-agent"}
+DG = {"Authorization": "Bearer change-me-dg"}
 PENALITE = ("Calcule la pénalité de retard : marché de 100 000 DT HT, montant définitif 100 000 DT HT, taux 1/1000, "
             "80 jours de retard")
 
@@ -29,6 +32,8 @@ def afif(fabriquer, tmp_path):
     a.aujourd_hui = lambda: date(2026, 11, 28)
     a.lire_plan = lambda: lire_plan_fichier(PLAN)
     a.journal_audit = JournalAudit(tmp_path / "audit.db")
+    a.config = a.config.model_copy(update={"secrets": Secrets(afif_agent_password="change-me-agent",
+                                                            afif_dg_password="change-me-dg")})
     return a
 
 
@@ -124,22 +129,23 @@ def test_journal_en_ajout_seul(afif):
 def test_signaler_une_reponse_erronee(client, afif):
     rep = client.post("/afif/chat", json={"message": PENALITE}).json()
     r = client.post(f"/afif/journal/{rep['log_id']}/signalement", json={"motif": "le taux du marché est 1/2000"},
-                    headers={"X-Afif-Profil": "agent_marches"})
+                    headers=AGENT)
     assert r.status_code == 201
-    lignes = client.get("/afif/journal", params={"log_id": rep["log_id"]}).json()
+    lignes = client.get("/afif/journal", params={"log_id": rep["log_id"]}, headers=DG).json()
     assert [x["sorte"] for x in lignes] == ["signalement", "reponse"]           # la réponse d'origine reste intacte
     assert lignes[0]["motif"] == "le taux du marché est 1/2000" and lignes[0]["profil"] == "agent_marches"
-    assert client.post("/afif/journal/inconnu/signalement", json={"motif": "faux"}).status_code == 404
+    assert client.post("/afif/journal/inconnu/signalement", json={"motif": "faux"}, headers=AGENT).status_code == 404
 
 
 def test_lecture_filtree(client, afif):
     client.post("/afif/chat", json={"message": PENALITE})
     client.post("/afif/chat", json={"message": "signe le marché"})
-    tout = client.get("/afif/journal").json()
+    tout = client.get("/afif/journal", headers=DG).json()
     assert [x["type_demande"] for x in tout] == ["action_reservee", "penalite"]        # le plus récent d'abord
-    assert [x["type_demande"] for x in client.get("/afif/journal", params={"type_demande": "penalite"}).json()] \
+    assert [x["type_demande"] for x in client.get("/afif/journal", params={"type_demande": "penalite"},
+                                            headers=DG).json()] \
         == ["penalite"]
-    assert len(client.get("/afif/journal", params={"limite": 1}).json()) == 1
+    assert len(client.get("/afif/journal", params={"limite": 1}, headers=DG).json()) == 1
 
 
 def test_une_panne_du_journal_ne_bloque_pas_la_reponse(afif, tmp_path):
@@ -156,3 +162,61 @@ def test_le_journal_par_defaut_est_hors_de_git():
     racine = Path(__file__).resolve().parents[2]
     assert FICHIER_PAR_DEFAUT.relative_to(racine).parts[0] == "var"
     assert "var/" in (racine / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+
+# ---------------------------------------------------------------- mot de passe des profils (journal, administration)
+
+ADMINISTRATION = [
+    ("POST", "/afif/journal/x/signalement", {"motif": "taux faux"}),
+    ("POST", "/afif/veille/validations", {"url": "https://exemple.test/a", "statut": "validé", "par": "juriste"}),
+    ("POST", "/afif/commissions/evenements", {}),
+    ("GET", "/afif/journal", None),
+]
+
+
+@pytest.mark.parametrize("methode, chemin, corps", ADMINISTRATION)
+@pytest.mark.parametrize("entetes", [
+    {}, {"X-Afif-Profil": "direction_generale"}, {"Authorization": "Bearer faux"}, {"Authorization": "Bearer "},
+    {"Authorization": "change-me-dg"},
+])
+def test_sans_mot_de_passe_juste_rien_ne_passe(client, afif, methode, chemin, corps, entetes):
+    r = client.request(methode, chemin, json=corps, headers=entetes)
+    assert r.status_code == 401 and r.headers["WWW-Authenticate"] == "Bearer"
+    assert afif.journal_audit.lire() == []
+
+
+@pytest.mark.parametrize("methode, chemin, corps", ADMINISTRATION)
+def test_aucun_mot_de_passe_configure_les_routes_sont_fermees(client, afif, methode, chemin, corps):
+    afif.config = afif.config.model_copy(update={"secrets": Secrets()})
+    r = client.request(methode, chemin, json=corps, headers=DG)
+    assert r.status_code == 503 and "AFIF_" in r.json()["detail"]
+
+
+def test_le_journal_est_reserve_a_la_direction_generale(client):
+    assert client.get("/afif/journal", headers=AGENT).status_code == 403
+    assert client.get("/afif/journal", headers=DG).status_code == 200
+
+
+def test_le_profil_vient_du_mot_de_passe_pas_de_l_en_tete(client, afif):
+    rep = client.post("/afif/chat", json={"message": PENALITE}).json()
+    r = client.post(f"/afif/journal/{rep['log_id']}/signalement", json={"motif": "taux à revoir"},
+                    headers=AGENT | {"X-Afif-Profil": "direction_generale"})
+    assert r.status_code == 201 and _dernier(afif).profil == "agent_marches"
+
+
+def test_deux_profils_avec_le_meme_mot_de_passe_sont_refuses(client, afif):
+    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_agent_password="change-me-pareil",
+                                                                   afif_dg_password="change-me-pareil")})
+    assert client.get("/afif/journal", headers={"Authorization": "Bearer change-me-pareil"}).status_code == 503
+
+
+def test_un_seul_profil_configure_suffit(client, afif):
+    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_dg_password="change-me-dg")})
+    assert client.get("/afif/journal", headers=DG).status_code == 200
+    assert client.get("/afif/journal", headers=AGENT).status_code == 401
+
+
+def test_les_mots_de_passe_sont_documentes_sans_valeur():
+    racine = Path(__file__).resolve().parents[2]
+    lignes = (racine / ".env.example").read_text(encoding="utf-8").splitlines()
+    assert "AFIF_AGENT_PASSWORD=" in lignes and "AFIF_DG_PASSWORD=" in lignes
