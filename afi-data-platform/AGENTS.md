@@ -164,7 +164,7 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Afifa | `lot_shapes(code_zone, only_available)` | Plot polygons as GeoJSON (no owner or contract field), available or not, sector only |
 | Afifa | `score_inputs(activity, place \| code_zone, limit)` | Score inputs per nearby zone (ban, regional dev, price, distance, available plots); no formula |
 | Afif | `procedure_for_amount(category, amount_tnd, tax, vat_rate)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range`. Thresholds are TTC: an HT amount needs `vat_rate` (percent, from the caller), else `procedure` is null and `status` = `needs_ttc_amount` |
-| Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
+| Afif | `tender_deadlines(ref, row_no, code_zone, status, with_alerts, as_of)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts, the tracker's raw dates (`tuneps_date`, `opening_at`, `sent_eval_date`, `report_date`, `committee_date`, `board_date`…) and `committee_no` / `committee_note`; `eval_days` and `needs_dg_authorisation` for the `as_of` day (default today); never the awardee or contract amount |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
 | Both | `deadline(rule_id, trigger_date, unit_override)` | Due date from a trigger date, calculation detail (skipped weekends/holidays), article, status, open conflict with the other reading |
 | Both | `deadline_rules(scope)` | Rule ids for `deadline` (procurement, zone fence/build, 4-month land rule) |

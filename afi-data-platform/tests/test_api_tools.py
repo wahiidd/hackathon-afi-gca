@@ -46,6 +46,7 @@ def get(app, path, **params):
     ("/tools/late_penalty", {"amount_ht": "1000", "final_amount_ht": "inf", "daily_rate": "0.001", "days_late": "3"},
      "final_amount_ht must be a finite number"),
     ("/tools/zone_details", {"code_zone": "000000"}, "unknown zone"),
+    ("/tools/tender_deadlines", {"as_of": "10/09/2026"}, "as_of must be a date YYYY-MM-DD"),
     ("/tools/procedure_for_amount", {"category": "works", "amount_tnd": "1", "tax": "HT", "vat_rate": "0.19"},
      "vat_rate is a percentage"),
 ])
@@ -72,3 +73,8 @@ def test_parse_args_types_and_empty_values():
     assert a == {"min_area_m2": __import__("decimal").Decimal("3000.5"), "regional_dev": False, "limit": 4}
     with pytest.raises(ValueError, match="given twice"):
         parse_args("search_zones", [("limit", "3"), ("limit", "4")])
+
+
+def test_tender_deadlines_as_of_on_the_api(app):
+    status, body = get(app, "/tools/tender_deadlines", row_no="27", as_of="2026-09-10")
+    assert status == 200 and body["data"][0]["eval_days"] == 22 and body["data"][0]["needs_dg_authorisation"] is True
