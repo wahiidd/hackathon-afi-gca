@@ -14,6 +14,9 @@ DOCS = RACINE / "gca-agents" / "docs"
 GUIDE = (RACINE / "Notes explicatives" / "Guide_Walid_backend.html").read_text(encoding="utf-8")
 STYLE = GUIDE[GUIDE.index("<style>"):GUIDE.index("</style>") + len("</style>")]
 SORTIE = RACINE / "Notes explicatives" / "Recap_reponses_Afifa.html"
+sys.path.insert(0, str(RACINE / "gca-agents"))
+from commun.config import charger_config  # noqa: E402
+MODELE = charger_config(env={}).moteurs.llm.principal.modele
 
 L = json.loads((DOCS / "campagne_langues.json").read_text(encoding="utf-8"))
 P1 = json.loads((DOCS / "campagne_langues_passe1.json").read_text(encoding="utf-8"))
@@ -133,7 +136,7 @@ corps = f"""<main>
   <h1>Afifa dans 9 variantes de langue : ce qu'elle répond, en chiffres</h1>
   <p class="lead">Les mêmes cas de la grille du jury rejoués en réel dans le français, l'anglais, l'arabe standard, le tunisien (arabizi et lettres arabes),
   l'algérien, le libyen, l'allemand et le turc, deux essais chacun ; puis la grille complète. Corrections faites entre les passes.</p>
-  <p class="meta">API réelle d'Afifa, plateforme et Ollama (qwen3:14b) locaux. Chiffres calculés depuis <code>gca-agents/docs/campagne_langues.json</code>
+  <p class="meta">API réelle d'Afifa, plateforme et Ollama ({MODELE}) locaux. Chiffres calculés depuis <code>gca-agents/docs/campagne_langues.json</code>
   et <code>campagne_grille.json</code> ; le détail tour par tour est dans les <code>.md</code> du même dossier.</p>
 </header>
 
