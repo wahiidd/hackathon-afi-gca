@@ -46,6 +46,7 @@ def get(app, path, **params):
     ("/tools/late_penalty", {"amount_ht": "1000", "final_amount_ht": "inf", "daily_rate": "0.001", "days_late": "3"},
      "final_amount_ht must be a finite number"),
     ("/tools/zone_details", {"code_zone": "000000"}, "unknown zone"),
+    ("/tools/procurement_plan", {"row_no": "un"}, "row_no must be a whole number"),
 ])
 def test_bad_parameters_give_400(app, path, params, message):
     status, body = get(app, path, **params)
@@ -70,3 +71,8 @@ def test_parse_args_types_and_empty_values():
     assert a == {"min_area_m2": __import__("decimal").Decimal("3000.5"), "regional_dev": False, "limit": 4}
     with pytest.raises(ValueError, match="given twice"):
         parse_args("search_zones", [("limit", "3"), ("limit", "4")])
+
+
+def test_procurement_plan_on_the_api(app):
+    status, body = get(app, "/tools/procurement_plan", sheet="consultation")
+    assert status == 200 and body["data"] and body["sources"][0]["source_id"] == "annual_plan"

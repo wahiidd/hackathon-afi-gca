@@ -301,6 +301,28 @@ def test_tool_procedure_for_amount(cat, amount, proc):
     assert _sourced(T.procedure_for_amount(cat, amount))["procedure"] == proc
 
 
+def test_tool_procurement_plan_rows_sourced():
+    """[A-CBF1] the 2026 plan: 26 calls for tenders + 5 consultations, cost, procedure, planned months in step
+    order, import anomalies, and a dated source (annual_plan)."""
+    r = T.procurement_plan(limit=200)
+    rows = _sourced(r)
+    assert len(rows) == 31 and {x["sheet"] for x in rows} == {"ao", "consultation"}
+    assert r["sources"][0]["source_id"] == "annual_plan" and r["sources"][0]["data_as_of"]
+    ao1 = T.procurement_plan(sheet="ao", row_no=1)["data"][0]
+    assert ao1["cost_kdt"] > 0 and ao1["cost_tnd"] == ao1["cost_kdt"] * 1000 and ao1["cost_tax"] is None
+    assert [s["step"] for s in ao1["planned"]][:3] == ["specs", "announcement", "opening"]
+    assert all({"step", "text", "month"} <= set(s) for s in ao1["planned"])
+    assert "cost: excl./incl. tax not stated" in ao1["issues"]
+    assert any("HT or TTC" in n for n in r["notes"])
+
+
+def test_tool_procurement_plan_filters_and_bad_sheet():
+    assert all(x["sheet"] == "consultation" for x in T.procurement_plan(sheet="consultation")["data"])
+    assert T.procurement_plan(sheet="ao", row_no=999)["data"] == []
+    with pytest.raises(LookupError, match="sheet must be"):
+        T.procurement_plan(sheet="plan")
+
+
 def test_tool_late_penalty_capped_at_5pct():
     d = _sourced(T.late_penalty(100000, 100000, "1/1000", 80))
     assert (float(d["penalty_tnd"]), d["capped"]) == (5000.0, True)
