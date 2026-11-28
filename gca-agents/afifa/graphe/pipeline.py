@@ -37,6 +37,7 @@ from afifa.graphe.etapes import construire_etapes
 from afifa.graphe.langue import detecter, ecriture_parasite, langue_de_reponse_fausse
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
+from afifa import services
 from commun.config import Config, charger_config
 from commun.langue import tunisien
 from commun.contrats import EnveloppeOutil, ReponseAgent
@@ -128,6 +129,7 @@ class Afifa:
                  vocabulaire: Vocabulaire | None = None, horloge: Callable[[], float] = time.monotonic):
         self.config, self.passerelle, self.plateforme, self.vocabulaire = config, passerelle, plateforme, vocabulaire
         self._horloge = horloge
+        self.journal_besoins = services.JOURNAL                           # B14 : besoins hors liste (D-BF24)
         self.outils = [schema_outil(n) for n in OUTILS_PLATEFORME] + list(OUTILS_INTERNES.values())
 
     @classmethod
@@ -158,6 +160,8 @@ class Afifa:
                                  VerificationReponse(ok=True)), tour
 
     def _repondre(self, tour: Tour, debut: float) -> ReponseChat:
+        if (reponse := self._service_afi(tour, debut)) is not None:      # B14 : services de l'AFI, sans LLM
+            return reponse
         conversation = self._conversation(tour)
         self._charger_memoire(tour, conversation)
         gabarit, source = self._agent_a_outils(tour, conversation)
@@ -189,6 +193,24 @@ class Afifa:
 
         texte, verification = self._finaliser(gabarit, tour)
         return self._reponse(tour, debut, texte, source, verification, gabarit=gabarit)
+
+    # -------------------------------------------------- nœud 3 : les services de l'AFI (B14, décision Q58)
+
+    def _service_afi(self, tour: Tour, debut: float) -> ReponseChat | None:
+        """D-BF22 à D-BF24 : une demande de service reçoit la fiche, une question à choix ou le contact de l'AFI,
+        écrits par le code (afifa/services/). None : rien à voir avec un service, le tour continue comme avant."""
+        message = tour.requete.message
+        r = services.traiter(message, tour.requete.history, tour.langue.code, tour.langue.ecriture,
+                             bool(regles.criteres(message, tour.langue.code, self.vocabulaire)), self.journal_besoins)
+        if r is None:
+            return None
+        tour.table, tour.enveloppes, tour.choix, tour.orienter = r.table, r.enveloppes, r.choix, r.orienter
+        reponse = self._reponse(tour, debut, r.texte, "base_connaissances", VerificationReponse(
+            ok=r.verification.ok, chiffres_controles=r.verification.chiffres_controles), gabarit=r.gabarit)
+        fiches = [SourceReponse(source_id=e.sources[0].source_id, citation=c, url=u, date=e.sources[0].data_as_of)
+                  for e, (c, u) in zip(r.enveloppes, r.citations)]
+        return reponse.model_copy(update={"intention": r.intention, "sources": fiches + [
+            s for s in reponse.sources if s.source_id is None]})          # le contact de l'AFI, s'il est ajouté
 
     # -------------------------------------------------- nœud 4 : l'agent à outils
 
