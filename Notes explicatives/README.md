@@ -27,3 +27,4 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B20_raisonnement_graphe.html` | B20 | Raisonner sur le graphe : projet de pêche → APIA, port, zones proches avec lots libres, chemin expliqué ; champ `raisonnement` et routes `/afifa/graphe/*` pour le front |
 | `Etat_backend_28-11.html` | état, 28/11 | Ce qui marche côté back (routes vérifiées en réel), état du dépôt, grille du jury : tests par critère, exemples rejoués en réel, ce qui manque |
 | `Guide_Walid_backend.html` | guide front | Brancher le front sur Afifa : lancement, 13 routes, JSON réels, dessin du raisonnement, back-office, exemple de code, schémas |
+| `Afifa_configuration.html` | récapitulatif | Toute la configuration d'Afifa : parcours d'une question, fichiers, modèle et hyperparamètres, langues, score, apprentissage, ontologie, sources de données, seuils du code ; avec la justification de chaque choix |

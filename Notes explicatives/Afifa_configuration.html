@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration d’Afifa</title>
+<style>
+  :root {
+    --ink: #191919; --ink-2: #555b63; --ink-3: #80868e; --line: #d6d9de; --line-2: #e9ebee;
+    --surface: #ffffff; --panel: #f5f7fa;
+    --code: #257de0; --code-soft: #e8f1fc; --llm: #6a4ce2; --llm-soft: #efebfc;
+    --data: #00806a; --data-soft: #e3f4f0; --warn: #a86200; --warn-soft: #fdf1df;
+    --bad: #c62828; --bad-soft: #fbe9e9; --good: #00751a;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px 30px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 26px 0 10px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); } .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  pre { background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px;
+        font: 8.8pt/1.45 "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; margin: 6px 0 12px; }
+  h2, h3 { break-after: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  .svgwrap { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 560px; }
+  .tw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  .ok { color: var(--good); font-weight: 600; } .ko { color: var(--bad); font-weight: 600; } .wa { color: var(--warn); font-weight: 600; }
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note.good { border-left-color: var(--good); background: #e7f4ea; }
+  .verb { display: inline-block; font: 600 8pt "SF Mono", Menlo, monospace; padding: 1px 5px; border-radius: 3px; color: #fff; }
+  .verb.get { background: var(--data); } .verb.post { background: var(--code); }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  .bx { stroke-width: 1.5; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); } .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); } .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .t { font: 600 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .s { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .m { font: 10px "SF Mono", Menlo, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-3); stroke-width: 1.5; fill: none; marker-end: url(#fl); }
+  .ar.c { stroke: var(--code); } .ar.d { stroke: var(--data); } .ar.l { stroke: var(--llm); }
+  @media (max-width: 640px) { h1 { font-size: 20pt; } .cover { padding-top: 8mm; } }
+</style>
+<style>td.n{text-align:right;white-space:nowrap}</style>
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Afifa · récapitulatif de la configuration · 28/11/2026</div>
+  <h1>Comment Afifa est réglée, et pourquoi</h1>
+  <p class="lead">Tous les réglages d'Afifa en un seul endroit : le parcours d'une question, les fichiers de configuration, le modèle et
+  ses hyperparamètres, les langues, le score, l'apprentissage, l'ontologie, les sources de données et les seuils écrits dans le code.
+  Chaque valeur est donnée avec la raison du choix et la décision qui la fixe (<code>docs/decisions.md</code>).</p>
+  <p class="meta">État de <code>main</code> au 28/11 (commit <code>f304b57</code>). Les valeurs sont recopiées des fichiers ; en cas d'écart, le fichier fait foi.</p>
+</header>
+
+<div class="note"><b>Le principe qui explique presque tous les choix.</b> Le code décide et contrôle, le modèle rédige. Les chiffres viennent
+toujours d'un outil de la plateforme, avec leur source et leur date ; le modèle n'écrit que des étiquettes (<code>{F1}</code>) que le code
+remplace par les valeurs. Tout tourne en local (aucune API d'IA externe). Chaque réglage se change dans un fichier YAML, sans toucher au code (D-BNF10).</div>
+
+<h2><span class="num">1</span>Le parcours d'une question</h2>
+<figure class="svgwrap">
+<svg viewBox="0 0 760 420" role="img" aria-label="Parcours d'une question dans Afifa">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#80868e"/></marker></defs>
+  <rect class="bx g" x="10" y="10" width="200" height="44" rx="8"/><text class="t" x="22" y="30">Message du visiteur</text><text class="s" x="22" y="45">≤ 500 caractères, historique ≤ 20</text>
+  <rect class="bx c" x="10" y="74" width="200" height="44" rx="8"/><text class="t" x="22" y="94">1. Langue et écriture</text><text class="s" x="22" y="109">8 langues, arabizi, dialectes</text>
+  <rect class="bx c" x="10" y="138" width="200" height="60" rx="8"/><text class="t" x="22" y="158">2. Raccourcis par le code</text><text class="s" x="22" y="173">services (B14), aides et délais (B15),</text><text class="s" x="22" y="187">score (B13), conseil du graphe (B20)</text>
+  <rect class="bx l" x="10" y="218" width="200" height="60" rx="8"/><text class="t" x="22" y="238">3. Le modèle choisit les outils</text><text class="s" x="22" y="253">qwen3:14b, 3 tours au plus,</text><text class="s" x="22" y="267">liste fermée de 8 outils</text>
+  <rect class="bx c" x="10" y="298" width="200" height="44" rx="8"/><text class="t" x="22" y="318">4. Garde des arguments</text><text class="s" x="22" y="333">vocabulaire, lieux, ontologie</text>
+  <rect class="bx d" x="300" y="298" width="200" height="44" rx="8"/><text class="t" x="312" y="318">5. Outils de la plateforme</text><text class="s" x="312" y="333">GET /tools/… → chiffres sourcés</text>
+  <rect class="bx c" x="300" y="218" width="200" height="60" rx="8"/><text class="t" x="312" y="238">6. Table des faits</text><text class="s" x="312" y="253">{F1} = 100 DT/m², source, date ;</text><text class="s" x="312" y="267">{Z1} = zone</text>
+  <rect class="bx l" x="300" y="138" width="200" height="60" rx="8"/><text class="t" x="312" y="158">7. Le modèle rédige</text><text class="s" x="312" y="173">avec les étiquettes, jamais</text><text class="s" x="312" y="187">les chiffres</text>
+  <rect class="bx w" x="300" y="74" width="200" height="44" rx="8"/><text class="t" x="312" y="94">8. Contrôles et vérificateur</text><text class="s" x="312" y="109">2 essais au plus, puis sans IA</text>
+  <rect class="bx c" x="300" y="10" width="200" height="44" rx="8"/><text class="t" x="312" y="30">9. Remplissage et réponse</text><text class="s" x="312" y="45">message, etapes, score, sources</text>
+  <rect class="bx g" x="560" y="10" width="190" height="44" rx="8"/><text class="t" x="572" y="30">10. Journal d'apprentissage</text><text class="s" x="572" y="45">question anonymisée (B19)</text>
+  <rect class="bx d" x="560" y="138" width="190" height="60" rx="8"/><text class="t" x="572" y="158">Ontologie</text><text class="s" x="572" y="173">lexique 8 langues (B17),</text><text class="s" x="572" y="187">raisonneur SPARQL (B20)</text>
+  <rect class="bx w" x="560" y="298" width="190" height="60" rx="8"/><text class="t" x="572" y="318">Sans IA (secours)</text><text class="s" x="572" y="333">LLM coupé ou refusé : réponse</text><text class="s" x="572" y="347">écrite par le code</text>
+  <path d="M110 54 V74" class="ar"/><path d="M110 118 V138" class="ar"/><path d="M110 198 V218" class="ar"/><path d="M110 278 V298" class="ar"/>
+  <path d="M210 320 H300" class="ar"/><path d="M400 298 V278" class="ar"/><path d="M400 218 V198" class="ar"/><path d="M400 138 V118" class="ar"/><path d="M400 74 V54" class="ar"/>
+  <path d="M500 32 H560" class="ar"/><path d="M560 168 H500" class="ar"/><path d="M560 168 C 400 120 260 120 210 168" class="ar"/>
+  <path d="M500 96 C 620 140 650 250 650 298" class="ar"/>
+  <path d="M210 168 C 260 168 270 40 300 32" class="ar"/>
+  <text class="s" x="215" y="96">réponse directe</text><text class="s" x="560" y="250">rejet répété</text>
+</svg>
+<figcaption>En bleu le code, en violet le modèle, en vert les données, en orange les contrôles et le secours. Un raccourci (étape 2) peut répondre
+sans modèle, ou préparer les faits que le modèle mettra en mots.</figcaption>
+</figure>
+<div class="tw"><table>
+<tr><th>Étape</th><th>Ce qui se passe</th><th>Pourquoi ainsi</th></tr>
+<tr><td>Raccourcis par le code</td><td>Les services de l'AFI (fiches relues), les aides et délais, le score d'un lieu précis et le conseil du graphe sont reconnus par règles, avant le modèle</td><td>Exact par construction et en moins d'une seconde pour les demandes typées ; le modèle n'a pas à « savoir » (Q58, Q61, Q73, Q74)</td></tr>
+<tr><td>Le modèle choisit les outils</td><td>Appel d'outils d'Ollama, graphe écrit à la main autour</td><td>Rend l'agent réellement agentique (D-BF10 : enchaîner plusieurs actions) sans perdre le contrôle des chiffres ; LangGraph écarté (Q26) ; pas de serveur MCP, un intermédiaire de moins (Q38)</td></tr>
+<tr><td>Garde des arguments</td><td>Corrige ou retire un argument inventé : activité inconnue, lieu donné en gouvernorat, nom de zone en <code>near</code>, filtre non demandé</td><td>Les erreurs mesurées au banc et dans l'étude du 27/11 (Q31, Q41, Q44)</td></tr>
+<tr><td>Table des faits</td><td>Chaque valeur d'outil devient un fait étiqueté, rattaché à sa zone, avec sa source et sa date</td><td>Le prix d'une zone ne peut pas être écrit sous une autre (Q30) ; règle 1 et règle 2 du cahier</td></tr>
+<tr><td>Contrôles</td><td>Langue, écriture, nom d'outil dans le texte, affirmation « interdit / autorisé » sans verdict d'outil, chiffre absent des outils</td><td>D-BNF1, D-BNF13 ; cas graves de l'étude (Q44)</td></tr>
+<tr><td>Secours sans IA</td><td>Si le modèle est coupé ou refusé deux fois, le code écrit la réponse à partir des faits</td><td>D-BNF4 : Afifa répond toujours, même sans modèle (Q29)</td></tr>
+</table></div>
+
+<h2><span class="num">2</span>Les fichiers de configuration</h2>
+<div class="tw"><table>
+<tr><th>Fichier</th><th>Contenu</th><th>Qui le change</th></tr>
+<tr><td><code>gca-agents/config/moteurs.yaml</code></td><td>Modèles (principal, secours, banc), hyperparamètres, embeddings, voix</td><td>Responsable du cerveau ; un changement de modèle se fait <b>ici seulement</b> (D-BNF10)</td></tr>
+<tr><td><code>gca-agents/config/afifa.yaml</code></td><td>Limites de la conversation, apprentissage, contact de l'AFI sourcé</td><td>Responsable d'Afifa</td></tr>
+<tr><td><code>gca-agents/config/langues.yaml</code></td><td>Les 8 langues, écritures, sens d'écriture, voix régionales, interrupteur par langue</td><td>Responsable des langues</td></tr>
+<tr><td><code>gca-agents/config/score.yaml</code></td><td>Points des 6 critères, seuil de réorientation, nombre d'alternatives</td><td>P2 (Q27)</td></tr>
+<tr><td><code>gca-agents/config/services.yaml</code></td><td>Adresses : plateforme 8800, base 5433, Afifa 8810, Afif 8820 ; origines du front (CORS)</td><td>Toute l'équipe</td></tr>
+<tr><td><code>gca-agents/.env</code> (hors de Git)</td><td>Secrets : <code>AFIFA_RO_PASSWORD</code>, <code>AFIFA_ADMIN_PASSWORD</code>, et les adresses <code>OLLAMA_URL</code>, <code>PLATEFORME_URL</code> qui remplacent celles des YAML</td><td>Chaque poste</td></tr>
+<tr><td><code>gca-agents/donnees/ontologie/complements.yaml</code></td><td>Ce que la base n'a pas : libellés de et tr, sens des commodités, organismes, seuils de proximité, secteurs du conseil et leurs sources</td><td>Équipe, à faire relire</td></tr>
+<tr><td><code>gca-agents/donnees/afifa/services_afi.yaml</code>, <code>aides_demarches.yaml</code></td><td>Les 8 services de l'AFI et les démarches, extraits des fiches de la base et relus</td><td>Équipe</td></tr>
+<tr><td><code>gca-agents/commun/langue/tunisien.yaml</code></td><td>Lexique tunisien : chaque mot clé attesté dans un corpus</td><td>Équipe, à faire relire</td></tr>
+<tr><td><code>gca-agents/afifa/consignes/agent_outils.md</code></td><td>La consigne du modèle : 10 règles</td><td>Responsable du cerveau</td></tr>
+</table></div>
+
+<h2><span class="num">3</span>Le modèle de langue et ses hyperparamètres</h2>
+<p>Fournisseur unique : <b>Ollama</b>, en local. Une adresse qui n'est ni la machine, ni un réseau privé, ni un nom en <code>.local</code> est refusée par le code (D-BNF9).</p>
+<div class="tw"><table>
+<tr><th>Réglage</th><th class="n">Principal</th><th class="n">Secours</th><th>Justification</th></tr>
+<tr><td>Modèle</td><td class="n"><code>qwen3:14b</code></td><td class="n"><code>qwen3:4b-instruct</code></td><td>Famille Qwen : multilingue et solide en arabe, licence Apache-2.0. 14B : fil complet réussi à <b>97 %</b> contre 87 % pour le 8B au banc du 27/11, p95 de 15,4 s, sous les 35 s de D-BNF2 (Q20 tranchée). Secours 4B-instruct : <code>qwen3:4b</code> réfléchit toujours et ne choisissait le bon outil qu'à 23 % (Q41, R16)</td></tr>
+<tr><td>Mode réflexion</td><td class="n">coupé</td><td class="n">coupé</td><td>La réflexion multiplie les jetons : p95 de 34,9 s avec, contre 10,1 s sans, pour le 8B, et pas plus juste (80 % contre 87 %) (Q20)</td></tr>
+<tr><td><code>temperature</code></td><td class="n">0,7</td><td class="n">0,7</td><td>Réglage recommandé par Qwen sans réflexion ; Qwen déconseille les températures basses (répétitions). Les 0,2 et 0,4 prévus au départ ont été abandonnés (R16)</td></tr>
+<tr><td><code>temperature_reessai</code></td><td class="n">1,0</td><td class="n">1,0</td><td>Après un refus du contrôle, à 0,7 le 14B renvoyait le même texte ; 1,0 force une autre rédaction (Q41)</td></tr>
+<tr><td><code>top_p</code> / <code>top_k</code> / <code>min_p</code></td><td class="n">0,8 / 20 / 0</td><td class="n">0,8 / 20 / 0</td><td>Valeurs recommandées par Qwen pour le mode sans réflexion</td></tr>
+<tr><td><code>presence_penalty</code></td><td class="n">1,5</td><td class="n">1,5</td><td>Conseillée par Qwen contre les répétitions sans fin : un essai réel du 27/11 bouclait jusqu'au délai</td></tr>
+<tr><td><code>max_jetons</code></td><td class="n">350</td><td class="n">450</td><td>14B mesuré à 18 jetons/s : 350 jetons ≈ 19 s, donc une boucle s'arrête avant le délai de 20 s ; les réponses visées font 80 mots au plus. Le 4B, plus rapide (46 jetons/s), en a un peu plus</td></tr>
+<tr><td><code>contexte</code></td><td class="n">8192</td><td class="n">8192</td><td>Consigne + 8 outils + 20 messages + faits ≈ 2 000 jetons mesurés au 3e tour ; 8192 laisse de la marge sans gaspiller de mémoire</td></tr>
+<tr><td><code>delai_s</code> (par appel)</td><td class="n">20 s</td><td class="n">8 s</td><td>12 s suffisaient au 8B ; le 14B dépassait 12 s sur le détail d'une zone (mesure du 27/11)</td></tr>
+<tr><td><code>budget_s</code> (tour complet, secours compris)</td><td class="n" colspan="2">25 s</td><td>Une seule échéance pour tout le tour, fixée à la réception du message (Q29) ; tient sous les 35 s de D-BNF2 avec les outils</td></tr>
+<tr><td><code>keep_alive</code></td><td class="n" colspan="2">30 min</td><td>Garder le modèle en mémoire évite un rechargement de plusieurs secondes ; il est aussi préchargé au démarrage (Q29 : 3,1 s gagnées au premier visiteur)</td></tr>
+<tr><td>Essais de rédaction</td><td class="n" colspan="2">2 au plus</td><td>Le second avec les raisons du rejet, sans recommencer sur le secours ; puis réponse sans IA (Q29). Cible du banc : ≤ 10 % de rejets au premier essai, ≤ 3 % de replis sans IA (Q32)</td></tr>
+<tr><td>Tours d'outils</td><td class="n" colspan="2">3 au plus</td><td>Chaque tour est un appel au modèle de plus ; 3 suffisent pour chercher, élargir puis détailler (Q26, R1)</td></tr>
+<tr><td>Embeddings</td><td class="n" colspan="2"><code>bge-m3</code></td><td>Multilingue (dont l'arabe), local ; prévu pour la recherche par le sens et la ressemblance des questions (en attente des vecteurs côté plateforme)</td></tr>
+</table></div>
+<p class="small muted">Sur une machine de 16 Go ou moins, remplacer <code>qwen3:14b</code> par <code>qwen3:8b</code> dans <code>moteurs.yaml</code> : c'est le seul changement à faire (Q20).</p>
+
+<h3>Le banc d'essai qui a fixé ces choix (27/11, 30 questions, <code>docs/banc_llm.md</code>)</h3>
+<div class="tw"><table>
+<tr><th>Variante</th><th class="n">Bon outil</th><th class="n">Bons critères</th><th class="n">Critère inventé</th><th class="n">Fil complet réussi</th><th class="n">p95 du fil</th><th class="n">Jetons/s</th></tr>
+<tr><td><code>qwen3:14b</code> (retenu)</td><td class="n">100 %</td><td class="n">100 %</td><td class="n">0 %</td><td class="n ok">97 %</td><td class="n">15,4 s</td><td class="n">18</td></tr>
+<tr><td><code>qwen3:8b</code></td><td class="n">100 %</td><td class="n">93 %</td><td class="n">0 %</td><td class="n">87 %</td><td class="n">10,1 s</td><td class="n">32</td></tr>
+<tr><td><code>qwen3:8b</code> + réflexion</td><td class="n">83 %</td><td class="n">87 %</td><td class="n">0 %</td><td class="n">80 %</td><td class="n ko">34,9 s</td><td class="n">40</td></tr>
+<tr><td><code>qwen3:4b-instruct</code> (secours)</td><td class="n">97 %</td><td class="n">97 %</td><td class="n">0 %</td><td class="n">—</td><td class="n">—</td><td class="n">46</td></tr>
+<tr><td><code>qwen3:4b</code></td><td class="n ko">23 %</td><td class="n">33 %</td><td class="n">0 %</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+</table></div>
+
+<h2><span class="num">4</span>La conversation</h2>
+<div class="tw"><table>
+<tr><th>Réglage (<code>config/afifa.yaml</code>)</th><th class="n">Valeur</th><th>Justification</th></tr>
+<tr><td><code>message_max</code></td><td class="n">500</td><td>Exigence F01 du cahier [01]</td></tr>
+<tr><td><code>historique_max</code></td><td class="n">20 messages</td><td>Contrat de <code>/carte/chatbot</code> ; garde le contexte sous 8192 jetons</td></tr>
+<tr><td><code>outils_tours_max</code></td><td class="n">3</td><td>Q26 (voir plus haut)</td></tr>
+<tr><td><code>zones_max</code></td><td class="n">5</td><td>Zones demandées à <code>search_zones</code> quand le modèle ne précise pas ; la consigne en fait citer 3 au plus, une ligne chacune, 80 mots au plus : réponse lisible dans une bulle</td></tr>
+<tr><td><code>contact_afi</code></td><td class="n">texte + source</td><td>Fiche kb_qa n° 26 (site officiel), jamais de mémoire (Q14) ; le modèle n'écrit jamais de téléphone ni d'adresse, le code les ajoute</td></tr>
+<tr><td>Mémoire</td><td class="n">historique du front</td><td>Aucune conversation stockée côté serveur. Pour une relance, le code relit les zones de la dernière réponse (3 au plus, <code>MEMOIRE_MAX</code>) et redonne leurs chiffres à jour (Q48)</td></tr>
+<tr><td>Étapes de carte</td><td class="n">5 au plus</td><td>Une étape par zone citée, construite par le code ; aucune géométrie ne vient du modèle ; 2 zones mal placées exclues (Q40, Q56)</td></tr>
+</table></div>
+
+<h2><span class="num">5</span>Les langues</h2>
+<div class="tw"><table>
+<tr><th>Langue</th><th>Écritures</th><th>Qui écrit la réponse</th><th>Justification</th></tr>
+<tr><td>Français, anglais, arabe</td><td>latine ; arabe (RTL)</td><td>le modèle</td><td>Bien maîtrisées par Qwen</td></tr>
+<tr><td>Allemand, turc</td><td>latine</td><td>le modèle, contrôle de langue ; repli sans IA dans la langue</td><td>Une réponse en français est refusée (campagne du 28/11 : turc passé de 1/6 à 6/6) (Q63)</td></tr>
+<tr><td>Tunisien</td><td>arabe ou arabizi</td><td><b>le code</b>, avec le lexique attesté</td><td>Qwen n'écrit pas le tunisien ; réponse dans l'écriture du visiteur (D-BF3, Q57)</td></tr>
+<tr><td>Algérien, libyen</td><td>arabe ou arabizi</td><td>le code, phrases relues du lexique</td><td>Détectés par leurs marqueurs (« wesh », « shni »…) avant le tunisien (Q63)</td></tr>
+</table></div>
+<p>Étiquettes BCP 47 (<code>aeb-Latn</code> pour le tunisien en arabizi, etc.) : une norme reconnue plutôt qu'une étiquette maison (Q11, D-BNF19).
+Chaque langue peut être coupée par <code>actif: false</code> dans <code>langues.yaml</code>. Le cahier [01] prime sur les autres documents : 8 langues (conflit C8).</p>
+
+<h2><span class="num">6</span>Le score de compatibilité</h2>
+<div class="tw"><table>
+<tr><th>Critère (<code>config/score.yaml</code>)</th><th class="n">Points</th><th>Donnée</th></tr>
+<tr><td>Activité permise (éliminatoire)</td><td class="n">30</td><td><code>zone_rules</code> : une activité interdite par le cahier de zone donne 0</td></tr>
+<tr><td>Nature du lieu</td><td class="n">20</td><td><code>territory.places</code>, <code>search_zones</code></td></tr>
+<tr><td>Surface</td><td class="n">20</td><td><code>search_zones.largest_available_m2</code></td></tr>
+<tr><td>Accès demandé</td><td class="n">15</td><td><code>zone_details.amenities</code>, services proches</td></tr>
+<tr><td>Aides</td><td class="n">10</td><td><code>search_zones.regional_dev</code></td></tr>
+<tr><td>Prix</td><td class="n">5</td><td><code>search_zones.price_m2</code></td></tr>
+<tr><td>Seuil de réorientation · alternatives</td><td class="n">50 · 3</td><td>Sous 50, Afifa propose 3 zones mieux notées</td></tr>
+</table></div>
+<p><b>Pourquoi :</b> un score calculé par le code est explicable critère par critère et réglable sans code ; un score donné par le modèle ne serait ni
+vérifiable ni stable (Q27). L'activité pèse le plus et est éliminatoire, parce qu'une zone interdite ne peut pas convenir quel que soit le prix. Le modèle
+rédige le commentaire, sans aucun chiffre (Q61).</p>
+
+<h2><span class="num">7</span>L'apprentissage contrôlé</h2>
+<div class="tw"><table>
+<tr><th>Réglage</th><th class="n">Valeur</th><th>Justification</th></tr>
+<tr><td><code>sessions_distinctes_min</code></td><td class="n">3</td><td>D-BNF18 : un ajout exige plusieurs conversations distinctes ; un seul visiteur ne peut pas « enseigner » une erreur</td></tr>
+<tr><td><code>similarite_min</code></td><td class="n">0,85</td><td>« jkendouba » ressemble à « jendouba » à 0,94 ; en dessous de 0,85, les propositions devenaient fausses (même première lettre exigée en plus)</td></tr>
+<tr><td><code>intervalle_minutes</code></td><td class="n">10</td><td>Fréquence du cycle d'apprentissage</td></tr>
+<tr><td>Ce qui peut être appris</td><td class="n">synonymes</td><td>Seulement un autre nom pour un lieu ou une activité <b>déjà</b> dans les données de l'AFI ; jamais un chiffre ni une règle (Q64)</td></tr>
+<tr><td>Les 6 contrôles</td><td class="n">tous requis</td><td>anonyme ; ni chiffre ni condition ; plusieurs conversations ; source vérifiable ; ontologie cohérente (owlrl) ; aucun des 213 messages de référence ne change de sens</td></tr>
+<tr><td>Regroupement des questions (back-office)</td><td class="n">0,8</td><td><code>SEUIL_RESSEMBLANCE</code> : questions de même langue regroupées pour l'agent de l'AFI ; un peu plus large que l'apprentissage, car il ne fait que ranger</td></tr>
+</table></div>
+<p>Stockage local dans <code>var/</code> (hors de Git), avec un registre versionné et l'annulation d'un ajout depuis le back-office (Q9, D-BF21). Questions anonymisées avant tout usage (D-BNF16).</p>
+
+<h2><span class="num">8</span>L'ontologie et le raisonnement</h2>
+<div class="tw"><table>
+<tr><th>Élément</th><th>Réglage</th><th>Justification</th></tr>
+<tr><td>Structure</td><td>TBox écrite à la main (<code>afifa/ontologie/tbox.ttl</code>) : 9 familles disjointes, 11 sous-classes, 15 relations ; individus générés depuis la base</td><td>Les 9 familles du cahier [01] IV.5 ; la base reste la seule source des individus (Q60)</td></tr>
+<tr><td>Chiffres</td><td>aucun dans le graphe</td><td>Les chiffres restent dans la base et passent par les outils (règle 1)</td></tr>
+<tr><td>Raisonneurs</td><td>owlrl dans les tests ; HermiT une fois sur le Mac</td><td>owlrl marche sous Windows sans Java ; HermiT donne la preuve complète d'absence d'incohérence (Q12)</td></tr>
+<tr><td>Proximité (<code>proximite_km</code>)</td><td>port 30 km, aéroport 30 km, gare 10 km, autoroute 10 km</td><td>La base associe un port à 122 zones sur 185, même très loin ; « proche » est décidé à la génération (32 zones proches d'un port), et la distance n'entre pas dans le graphe (Q74)</td></tr>
+<tr><td>Secteurs du conseil</td><td>pêche et agriculture → APIA (et port pour la pêche)</td><td>Critère BF20 du cahier ; chaque lien porte sa source (page officielle de l'APIA)</td></tr>
+<tr><td>Déclenchement du conseil</td><td>seulement sans activité connue ni surface</td><td>Sinon la recherche habituelle garde ses critères (« 1 hectare à Gabès pour une conserverie »)</td></tr>
+<tr><td>Zones dans le conseil</td><td>3 au plus (<code>ZONES_MAX</code>)</td><td>Même règle de lisibilité que la recherche</td></tr>
+<tr><td>Lexique (B17)</td><td>chaque activité ou lieu → tous ses libellés dans les 8 langues</td><td>« Ölmühle » → huilerie, « Karthago » → Carthage ; la plateforme reçoit toujours son propre nom (Q62)</td></tr>
+</table></div>
+
+<h2><span class="num">9</span>Les sources de données</h2>
+<h3>Les outils que le modèle peut appeler (liste fermée)</h3>
+<div class="tw"><table>
+<tr><th>Outil</th><th>Paramètres</th><th>Ce qu'il donne</th></tr>
+<tr><td><code>search_zones</code></td><td>governorate, activity, min_area_m2, regional_dev, only_available, near, limit</td><td>Zones qui répondent aux critères : lots libres, prix, aides, contrôle de l'activité ; tri par distance avec <code>near</code></td></tr>
+<tr><td><code>zone_details</code></td><td>code_zone</td><td>Une zone : chiffres, lots libres (sans propriétaire), commodités, services proches</td></tr>
+<tr><td><code>zone_rules</code></td><td>code_zone, activity</td><td>Règles du cahier de zone avec article, page et vérification : interdictions, délais, urbanisme</td></tr>
+<tr><td><code>exchange_rate</code></td><td>currency, amount_tnd, kind</td><td>Cours moyen de la BCT</td></tr>
+<tr><td><code>score_inputs</code></td><td>activity, place, code_zone, limit</td><td>Entrées du score (la formule est dans <code>score.yaml</code>)</td></tr>
+<tr><td><code>deadline_rules</code></td><td>scope</td><td>Règles de délais connues</td></tr>
+<tr><td><code>poser_question_a_choix</code> (interne)</td><td>—</td><td>Question à boutons quand un critère clé manque</td></tr>
+<tr><td><code>orienter_vers_afi</code> (interne)</td><td>—</td><td>« Je ne sais pas », puis le contact de l'AFI (D-BF6)</td></tr>
+</table></div>
+<p class="small muted">Le code utilise aussi <code>lot_shapes</code> (carte) et ses propres outils internes (fiches de services, démarches). Un nouvel outil de la plateforme n'est utilisé
+qu'une fois ses paramètres déclarés dans <code>commun/parametres_outils.py</code> (Q38). Le vocabulaire (activités, lieux, libellés) est lu en SQL avec le rôle en lecture seule <code>afifa_ro</code>.</p>
+
+<h3>Les sources de la plateforme utilisées par Afifa (état réel du 28/11, 15 h)</h3>
+<div class="tw"><table>
+<tr><th>Source</th><th>Contenu</th><th>Mise à jour</th><th>État</th></tr>
+<tr><td><code>afi_dump</code></td><td>Base de l'AFI : zones, lots, formes, commodités, services, fiches, pages officielles</td><td>manuelle</td><td class="ok">données du 13/11</td></tr>
+<tr><td><code>vocabulary</code></td><td>Alias des zones, lieux, activités, libellés et synonymes multilingues</td><td>manuelle</td><td class="ok">26/11</td></tr>
+<tr><td><code>zone_specs</code></td><td>23 cahiers de zone (OCR) : articles, interdictions, urbanisme, délais</td><td>manuelle</td><td class="ok">26/11</td></tr>
+<tr><td><code>legal_seed</code></td><td>Seuils, délais, règles, conflits, jours fériés</td><td>manuelle</td><td class="ok">26/11</td></tr>
+<tr><td><code>chunks</code></td><td>Textes découpés pour la recherche</td><td>manuelle</td><td class="ok">27/11</td></tr>
+<tr><td><code>afi_site</code></td><td>Site de l'AFI : actualités, zones, offres</td><td>chaque jour</td><td class="ok">28/11</td></tr>
+<tr><td><code>afi_map</code></td><td>Carte interactive de l'AFI : disponibilité des lots</td><td>toutes les 6 h</td><td class="ko">en échec (site injoignable) ; version du 27/11 utilisée</td></tr>
+<tr><td><code>lot_status</code></td><td>Lot vendu, réservé ou libéré</td><td>sur événement</td><td class="wa">jamais lue</td></tr>
+<tr><td><code>apii_pages</code>, <code>tia_pages</code>, <code>apia_pages</code>, <code>sicad_pages</code></td><td>Pages officielles des organismes (aides, démarches)</td><td>chaque semaine + annonce</td><td class="ok">26/11</td></tr>
+<tr><td><code>formalites_archive</code></td><td>Formalités industrielles</td><td>chaque mois</td><td class="ok">26/11</td></tr>
+<tr><td><code>incentives_announcement</code>, <code>procedure_announcement</code></td><td>Détection d'une nouvelle aide ou d'une démarche modifiée</td><td>chaque jour</td><td class="ok">28/11</td></tr>
+<tr><td><code>jort</code></td><td>Journal officiel</td><td>chaque jour</td><td class="ko">en échec (mise en page changée) ; version du 24/11</td></tr>
+<tr><td><code>inbox_scan</code></td><td>Dossier de dépôt (nouveau cahier de zone, nouvelle base)</td><td>chaque jour</td><td class="ok">28/11</td></tr>
+<tr><td><code>osm_services</code></td><td>Service le plus proche de chaque zone, 11 catégories (OpenStreetMap)</td><td>chaque mois</td><td class="ok">26/11</td></tr>
+<tr><td><code>regional_indicators</code></td><td>Population et chômage par gouvernorat</td><td>chaque mois</td><td class="ok">26/11</td></tr>
+<tr><td><code>fx_rates</code></td><td>Cours de change de la BCT</td><td>jours ouvrés</td><td class="ok">25/11</td></tr>
+</table></div>
+<p><b>Pourquoi ces choix :</b> une seule plateforme de données (Aziz), interrogée par une seule porte (<code>ClientPlateforme</code>) ; chaque réponse d'outil
+porte sa source et sa date, que l'agent transmet. Quand une source est en échec, la version précédente reste utilisée et l'état est visible dans le back-office (D-BF15).</p>
+
+<h3>Les données tenues dans <code>gca-agents</code></h3>
+<div class="tw"><table>
+<tr><th>Fichier</th><th>Origine</th><th>Pourquoi ici</th></tr>
+<tr><td><code>donnees/afifa/services_afi.yaml</code></td><td>Fiches kb_qa 12 à 25 (23/09/2026), relues le 28/11</td><td>Les 8 services : chaque chiffre est un champ structuré, servi comme un outil interne (Q58)</td></tr>
+<tr><td><code>donnees/afifa/aides_demarches.yaml</code></td><td>Pages APII, APIA, TIA et cahiers de zone</td><td>Aides et délais, réponses écrites par le code (Q73)</td></tr>
+<tr><td><code>donnees/ontologie/complements.yaml</code></td><td>Équipe, avec sources</td><td>Ce que la base n'a pas (libellés de et tr, organismes, sens des commodités)</td></tr>
+<tr><td><code>commun/langue/tunisien.yaml</code></td><td>Corpus tunisiens (TSAC, linagora : seuls des comptes de mots)</td><td>Réponses tunisiennes écrites par le code (Q57)</td></tr>
+</table></div>
+
+<h2><span class="num">10</span>Les seuils écrits dans le code</h2>
+<div class="tw"><table>
+<tr><th>Constante</th><th>Fichier</th><th class="n">Valeur</th><th>Justification</th></tr>
+<tr><td><code>MEMOIRE_MAX</code></td><td><code>afifa/graphe/pipeline.py</code></td><td class="n">3</td><td>Zones rappelées d'une réponse précédente : au-delà, la consigne s'allonge et le modèle ralentit</td></tr>
+<tr><td><code>ZONES_MAX</code></td><td><code>afifa/traitement/conseil.py</code>, <code>afifa/demarches/reponse.py</code></td><td class="n">3</td><td>Lisibilité de la bulle</td></tr>
+<tr><td><code>DELAI_MIN_S</code></td><td><code>commun/llm/passerelle.py</code></td><td class="n">1,0 s</td><td>Sous ce temps restant, un essai n'a aucune chance d'aboutir : on passe au niveau suivant (secours ou sans IA)</td></tr>
+<tr><td><code>SEUIL_RESSEMBLANCE</code></td><td><code>afifa/backoffice/questions.py</code></td><td class="n">0,8</td><td>Regroupement des questions mal comprises</td></tr>
+<tr><td>Délai de la plateforme</td><td><code>config/services.yaml</code></td><td class="n">10 s</td><td>Un outil lent ne doit pas consommer le budget du tour ; la relance d'une source a 120 s et tourne en arrière-plan</td></tr>
+</table></div>
+<p class="small muted">Ces quelques constantes sont restées dans le code parce qu'elles règlent la forme de la réponse et pas le comportement métier ; elles pourront passer
+dans <code>afifa.yaml</code> si l'équipe veut les régler en démo.</p>
+
+<h2><span class="num">11</span>La voix (configurée, pas encore branchée)</h2>
+<div class="tw"><table>
+<tr><th>Réglage (<code>moteurs.yaml</code>)</th><th>Valeur</th><th>Justification</th></tr>
+<tr><td>Reconnaissance par défaut</td><td>whisper.cpp, <code>large-v3-turbo</code></td><td>Accéléré sur Mac ; vise D-BNF3 (4 s après la fin de la phrase)</td></tr>
+<tr><td>Reconnaissance du tunisien</td><td>faster-whisper, <code>whisper-tn-ct2</code></td><td>Licence Apache-2.0, temps compatible avec D-BNF3 (Q7)</td></tr>
+<tr><td>Synthèse</td><td>Piper : fr siwis, en lessac, ar kareem, de thorsten, tr dfki</td><td>Local ; licences listées dans <code>docs/modeles_licences.md</code> (Q59)</td></tr>
+<tr><td>Repli des dialectes</td><td>tn, dz, ly → voix arabe, <b>annoncé</b></td><td>Il n'existe pas de voix tunisienne libre ; D-BF8 accepte le repli s'il est dit (Q8)</td></tr>
+</table></div>
+<p>Le travail d'Ahmed s'y branchera : les champs <code>voix</code> de la requête et de la réponse existent déjà.</p>
+
+<h2><span class="num">12</span>Ce qui reste à confirmer</h2>
+<ul>
+  <li><b>Règle « lot libre »</b> et codes des lots : la note de l'outil est transmise à chaque réponse, en attendant la réponse de l'AFI (Q22).</li>
+  <li><b>Sens des codes de commodités</b> (<code>com_id</code>) : déduit par la plateforme, à confirmer ; le code 12 « OTC » reste inconnu.</li>
+  <li><b>Distance aux commodités</b> : demandée à Aziz pour pouvoir dire « port à X km » comme un fait vérifié.</li>
+  <li><b>Relectures</b> : libellés allemands et turcs, liens de l'ontologie, lexique tunisien.</li>
+  <li><b>Vecteurs bge-m3</b> : la recherche par le sens et la ressemblance des questions passeront aux embeddings quand la plateforme aura ses vecteurs.</li>
+</ul>
+<p class="small muted">Sources : <code>gca-agents/config/*.yaml</code>, <code>donnees/</code>, <code>afifa/consignes/agent_outils.md</code>, <code>docs/decisions.md</code>
+(Q7 à Q74), <code>docs/banc_llm.md</code>, <code>afi-data-platform/sources.yaml</code>, <code>GET /tools</code> et état des sources lus en réel le 28/11.</p>
+</main>
+</body>
+</html>
