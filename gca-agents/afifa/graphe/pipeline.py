@@ -783,7 +783,7 @@ class Afifa:
     def _reponse(self, tour: Tour, debut: float, texte: str, source: str, verification: VerificationReponse,
                  gabarit: str | None = None) -> ReponseChat:
         contact = self.config.afifa.contact_afi
-        texte = self._precisions(tour, self._presentation_apres_recherche(tour, texte))
+        texte = accorder(self._precisions(tour, self._presentation_apres_recherche(tour, texte)))
         sans_resultat = bool(tour.enveloppes) and not zones_des_enveloppes(tour.enveloppes) and \
             "search_zones" in tour.outils_appeles
         # D-BF6 : aucune donnée trouvée et pas de question au visiteur → on oriente vers l'AFI, même si le LLM
@@ -858,6 +858,21 @@ FRANCAIS_EN_ARABE = [(re.compile(r"(?<![\u0621-\u064A])لوت(?:ات)? (?:خال
                      (re.compile(r"(?<![\u0621-\u064A])لوت(?:ات)?(?![\u0621-\u064A])"), "مقاسم"),
                      (re.compile(r"\blots? (?:libres?|disponibles?)\b", re.IGNORECASE), "مقاسم شاغرة"),
                      (re.compile(r"\blots\b", re.IGNORECASE), "مقاسم"), (re.compile(r"\blot\b", re.IGNORECASE), "مقسم")]
+
+
+# Exemples du récapitulatif (28/11) : « 1 lots libres » ; le singulier après 1, hors des balises
+SINGULIERS = [(re.compile(r"(?<![\d.,])\b1 lots fer8in\b"), "1 lot fer8"),
+              (re.compile(r"(?<![\d.,])\b1 lots libres\b"), "1 lot libre"), (re.compile(r"(?<![\d.,])\b1 lots\b"), "1 lot"),
+              (re.compile(r"(?<![\d.,])\b1 free plots\b"), "1 free plot"),
+              (re.compile(r"(?<![\d.,])\b1 freie Grundstücke\b"), "1 freies Grundstück")]
+
+
+def accorder(texte: str) -> str:
+    morceaux = re.split(r"(\[\[[^\]]*\]\])", texte)
+    for i in range(0, len(morceaux), 2):
+        for motif, mot in SINGULIERS:
+            morceaux[i] = motif.sub(mot, morceaux[i])
+    return "".join(morceaux)
 
 
 def arabiser(texte: str) -> str:

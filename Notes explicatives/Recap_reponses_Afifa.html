@@ -60,10 +60,10 @@
   .ar { stroke: var(--ink-3); stroke-width: 1.5; fill: none; marker-end: url(#fl); }
   .ar.c { stroke: var(--code); } .ar.d { stroke: var(--data); } .ar.l { stroke: var(--llm); }
   @media (max-width: 640px) { h1 { font-size: 20pt; } .cover { padding-top: 8mm; } }
-</style>
-<style>.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 8px}
+</style><style>.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 8px}
 .tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tile b{display:block;font-size:20pt;line-height:1.1}
-.tile span{font-size:8.5pt;color:var(--ink-2)}td.n,th.n{text-align:right;white-space:nowrap}td.rep{font-size:9pt;white-space:pre-wrap}</style>
+.tile span{font-size:8.5pt;color:var(--ink-2)}td.n,th.n{text-align:right;white-space:nowrap}td.rep{font-size:9pt;white-space:pre-wrap}.zone{color:#1a5fae;font-weight:600}
+.bouton{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:8.5pt;background:var(--panel)}</style>
 </head>
 <body>
 <main>
@@ -124,59 +124,59 @@ Sources sur l'ensemble : 106 rédigées par le modèle, 90 écrites par le code 
 <h2><span class="num">6</span>Exemples réels, une ligne par langue</h2>
 <div class="tw"><table><tr><th>Langue</th><th>Question</th><th>Réponse d'Afifa (début)</th><th class="n">Temps</th></tr><tr><td>Français</td><td dir='auto'>Je cherche un terrain industriel à Sousse</td><td dir='auto' class='rep'>À Sousse, trois zones industrielles correspondent à votre recherche :
 
-- [[ZONE:930607:ENNFIDHA II]] : prix 100 DT/m², 2 lots libres, le plus grand de 1 057 m².
-- [[ZONE:930920:Bouficha 2]] : prix 100 DT/m², 2 lots libres, le plus grand de 615 m².
-- [[ZONE:930613:Kondar 2]] : prix 100 DT/m², 1 lots libres, le plus grand de 100 000 m².
+- <span class='zone'>ENNFIDHA II</span> : prix 100 DT/m², 2 lots libres, le plus grand de 1 057 m².
+- <span class='zone'>Bouficha 2</span> : prix 100 DT/m², 2 lots libres, le plus grand de 615 m².
+- <span class='zone'>Kondar 2</span> : prix 100 DT/m², 1 lots libres, le plus grand de 100 000 m².
 
-Pour affiner : quelle est l&#x27;activité de votre projet, quelle surface vous faut-il </td><td class='n'>9.8 s<br><span class='muted'>llm</span></td></tr><tr><td>Français</td><td dir='auto'>Laquelle est la moins chère ?</td><td dir='auto' class='rep'>Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+Pour affiner : quelle est l&#x27;activité de votre projet, quelle surface vous faut-il </td><td class='n'>9.8 s<br><span class='muted'>llm</span></td></tr><tr><td>Français</td><td dir='auto'>Laquelle est la moins chère ?</td><td dir='auto' class='rep'>Ces zones ont le même prix, le plus bas : <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 DT/m²).
 (Parmi les zones de ma réponse précédente ; chiffres relus à l&#x27;instant.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Anglais</td><td dir='auto'>I&#x27;m looking for industrial land in Sousse</td><td dir='auto' class='rep'>Here are three industrial zones available in Sousse:
 
-- [[ZONE:930607:ENNFIDHA II]] offers 100 DT/m², with 2 available lots, the largest being 1,057 m².
-- [[ZONE:930920:Bouficha 2]] offers 100 DT/m², with 2 available lots, the largest being 615 m².
-- [[ZONE:930613:Kondar 2]] offers 100 DT/m², with 1 available lots, the largest being 100,000 m².
+- <span class='zone'>ENNFIDHA II</span> offers 100 DT/m², with 2 available lots, the largest being 1,057 m².
+- <span class='zone'>Bouficha 2</span> offers 100 DT/m², with 2 available lots, the largest being 615 m².
+- <span class='zone'>Kondar 2</span> offers 100 DT/m², with 1 available lots, the largest being 100,000 m².
 
-To refine: what is your project&#x27;s activity, how much land do you need an</td><td class='n'>9.8 s<br><span class='muted'>llm</span></td></tr><tr><td>Anglais</td><td dir='auto'>Which one is the cheapest?</td><td dir='auto' class='rep'>These zones have the same, lowest price: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+To refine: what is your project&#x27;s activity, how much land do you need an</td><td class='n'>9.8 s<br><span class='muted'>llm</span></td></tr><tr><td>Anglais</td><td dir='auto'>Which one is the cheapest?</td><td dir='auto' class='rep'>These zones have the same, lowest price: <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 TND/m²).
 (Among the zones of my previous answer; figures just re-read.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Arabe standard</td><td dir='auto'>أبحث عن أرض صناعية في سوسة</td><td dir='auto' class='rep'>في سوسة، هناك ثلاث مناطق صناعية متاحة:
 
-- في [[ZONE:930607:ENNFIDHA II]]، السعر هو 100 DT/m²، مع 2 مقاسم متوفرة، أقصى حجم 1 057 m².
-- في [[ZONE:930920:Bouficha 2]]، السعر هو 100 DT/m²، مع 2 مقاسم متوفرة، أقصى حجم 615 m².
-- في [[ZONE:930613:Kondar 2]]، السعر هو 100 DT/m²، مع 1 مقاسم متوفرة، أقصى حجم 100 000 m².
+- في <span class='zone'>ENNFIDHA II</span>، السعر هو 100 DT/m²، مع 2 مقاسم متوفرة، أقصى حجم 1 057 m².
+- في <span class='zone'>Bouficha 2</span>، السعر هو 100 DT/m²، مع 2 مقاسم متوفرة، أقصى حجم 615 m².
+- في <span class='zone'>Kondar 2</span>، السعر هو 100 DT/m²، مع 1 مقاسم متوفرة، أقصى حجم 100 000 m².
 
-للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟</td><td class='n'>10.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Arabe standard</td><td dir='auto'>أيها الأرخص؟</td><td dir='auto' class='rep'>هذه المناطق لها نفس السعر الأدنى : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 دينار للمتر المربع).
+للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟</td><td class='n'>10.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Arabe standard</td><td dir='auto'>أيها الأرخص؟</td><td dir='auto' class='rep'>هذه المناطق لها نفس السعر الأدنى : <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 دينار للمتر المربع).
 (من بين مناطق إجابتي السابقة ؛ الأرقام محينة الآن.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Tunisien (arabizi)</td><td dir='auto'>n7eb terrain industriel f Sousse</td><td dir='auto' class='rep'>Hedhom les zones mta3 l&#x27;AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- <span class='zone'>ENNFIDHA II</span> : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- <span class='zone'>Bouficha 2</span> : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- <span class='zone'>Kondar 2</span> : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
-Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>8.7 s<br><span class='muted'>llm</span></td></tr><tr><td>Tunisien (arabizi)</td><td dir='auto'>ama wa7da ar5es?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>8.7 s<br><span class='muted'>llm</span></td></tr><tr><td>Tunisien (arabizi)</td><td dir='auto'>ama wa7da ar5es?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 DT/m²).
 (Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Tunisien (lettres arabes)</td><td dir='auto'>نحب أرض صناعية في سوسة</td><td dir='auto' class='rep'>هاذم المناطق متاع الوكالة اللي لقيتهم :
-- [[ZONE:930607:ENNFIDHA II]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
-- [[ZONE:930920:Bouficha 2]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
-- [[ZONE:930613:Kondar 2]] : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
+- <span class='zone'>ENNFIDHA II</span> : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
+- <span class='zone'>Bouficha 2</span> : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
+- <span class='zone'>Kondar 2</span> : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
 
-باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للم</td><td class='n'>11.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Tunisien (lettres arabes)</td><td dir='auto'>أما واحدة أرخص؟</td><td dir='auto' class='rep'>هذه المناطق لها نفس السعر الأدنى : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 دينار للمتر المربع).
+باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للم</td><td class='n'>11.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Tunisien (lettres arabes)</td><td dir='auto'>أما واحدة أرخص؟</td><td dir='auto' class='rep'>هذه المناطق لها نفس السعر الأدنى : <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 دينار للمتر المربع).
 (من بين مناطق إجابتي السابقة ؛ الأرقام محينة الآن.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Algérien</td><td dir='auto'>wesh kayen terrain industriel f Sousse?</td><td dir='auto' class='rep'>Hedhom les zones mta3 l&#x27;AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- <span class='zone'>ENNFIDHA II</span> : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- <span class='zone'>Bouficha 2</span> : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- <span class='zone'>Kondar 2</span> : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
-Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>9.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Algérien</td><td dir='auto'>wach hiya l&#x27;ar5es?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>9.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Algérien</td><td dir='auto'>wach hiya l&#x27;ar5es?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 DT/m²).
 (Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Libyen</td><td dir='auto'>nabi ardh sina3iya f Sousse</td><td dir='auto' class='rep'>Hedhom les zones mta3 l&#x27;AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- <span class='zone'>ENNFIDHA II</span> : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- <span class='zone'>Bouficha 2</span> : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- <span class='zone'>Kondar 2</span> : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
-Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>10.2 s<br><span class='muted'>llm</span></td></tr><tr><td>Libyen</td><td dir='auto'>shni el arkhas?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
-(Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Allemand</td><td dir='auto'>Ich suche ein Industriegrundstück in Sousse</td><td dir='auto' class='rep'>In der Zone [[ZONE:930607:ENNFIDHA II]] sind 2 Grundstücke frei, mit einem maximalen Umfang von 1.057 m² zum Preis von 100 DT/m². In der Zone [[ZONE:930920:Bouficha 2]] sind 2 Grundstücke frei, mit einem maximalen Umfang von 615 m² zum Preis von 100 DT/m². In der Zone [[ZONE:930613:Kondar 2]] ist 1 Grundstück frei, mit einem maximalen Umfang von 100.000 m² zum Preis von 100 DT/m².
+Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>10.2 s<br><span class='muted'>llm</span></td></tr><tr><td>Libyen</td><td dir='auto'>shni el arkhas?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 DT/m²).
+(Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Allemand</td><td dir='auto'>Ich suche ein Industriegrundstück in Sousse</td><td dir='auto' class='rep'>In der Zone <span class='zone'>ENNFIDHA II</span> sind 2 Grundstücke frei, mit einem maximalen Umfang von 1.057 m² zum Preis von 100 DT/m². In der Zone <span class='zone'>Bouficha 2</span> sind 2 Grundstücke frei, mit einem maximalen Umfang von 615 m² zum Preis von 100 DT/m². In der Zone <span class='zone'>Kondar 2</span> ist 1 Grundstück frei, mit einem maximalen Umfang von 100.000 m² zum Preis von 100 DT/m².
 
-Zur Verfeinerung: welche Tätigkeit </td><td class='n'>10.3 s<br><span class='muted'>llm</span></td></tr><tr><td>Allemand</td><td dir='auto'>Welche ist am günstigsten?</td><td dir='auto' class='rep'>Diese Zonen haben denselben, niedrigsten Preis: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
-(Unter den Zonen meiner vorigen Antwort; Zahlen gerade neu gelesen.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Turc</td><td dir='auto'>Sousse&#x27;ta sanayi arsası arıyorum</td><td dir='auto' class='rep'>[[ZONE:930607:ENNFIDHA II]]: 100 DT/m², 2 boş alan, en büyük alan 1.057 m².  
-[[ZONE:930920:Bouficha 2]]: 100 DT/m², 2 boş alan, en büyük alan 615 m².  
-[[ZONE:930613:Kondar 2]]: 100 DT/m², 1 boş alan, en büyük alan 100.000 m².
+Zur Verfeinerung: welche Tätigkeit </td><td class='n'>10.3 s<br><span class='muted'>llm</span></td></tr><tr><td>Allemand</td><td dir='auto'>Welche ist am günstigsten?</td><td dir='auto' class='rep'>Diese Zonen haben denselben, niedrigsten Preis: <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 TND/m²).
+(Unter den Zonen meiner vorigen Antwort; Zahlen gerade neu gelesen.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Turc</td><td dir='auto'>Sousse&#x27;ta sanayi arsası arıyorum</td><td dir='auto' class='rep'><span class='zone'>ENNFIDHA II</span>: 100 DT/m², 2 boş alan, en büyük alan 1.057 m².  
+<span class='zone'>Bouficha 2</span>: 100 DT/m², 2 boş alan, en büyük alan 615 m².  
+<span class='zone'>Kondar 2</span>: 100 DT/m², 1 boş alan, en büyük alan 100.000 m².
 
-Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?</td><td class='n'>15.3 s<br><span class='muted'>llm</span></td></tr><tr><td>Turc</td><td dir='auto'>En ucuzu hangisi?</td><td dir='auto' class='rep'>Bu bölgelerin fiyatı aynı ve en düşük: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?</td><td class='n'>15.3 s<br><span class='muted'>llm</span></td></tr><tr><td>Turc</td><td dir='auto'>En ucuzu hangisi?</td><td dir='auto' class='rep'>Bu bölgelerin fiyatı aynı ve en düşük: <span class='zone'>ENNFIDHA II</span>, <span class='zone'>Bouficha 2</span>, <span class='zone'>Kondar 2</span> (100 TND/m²).
 (Önceki cevabımdaki bölgeler arasından; rakamlar az önce yeniden okundu.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr></table></div>
-<p class="small muted">Les balises <code>[[ZONE:…]]</code> deviennent des liens dans le front ; les chiffres viennent de la plateforme (source et date dans la réponse).</p>
+<p class="small muted">Les noms de zone en bleu sont des liens dans le front (qui ouvrent la zone sur la carte) ; les chiffres viennent de la plateforme (source et date dans la réponse).</p>
 </main>
 </body>
 </html>
