@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mémoire de conversation</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B11a · Afifa</div>
+  <h1>La mémoire d'une conversation</h1>
+  <p class="lead">Comment Afifa se souvient des zones dont elle vient de parler, sans rien garder sur le serveur, et
+    pourquoi elle ne doit pas s'en servir à chaque message.</p>
+  <div class="tiles">
+    <div class="tile"><b>11 → 1</b><span>réponses vagues sur 46 tours de conversation</span></div>
+    <div class="tile"><b>15 → 23</b><span>tours qui répondent avec de vraies zones</span></div>
+    <div class="tile"><b>0 %</b><span>réponses sans IA sur les 30 questions de mesure (seuils Q32 tenus)</span></div>
+    <div class="tile"><b>8,2 s</b><span>temps moyen par tour (8,9 s avant)</span></div>
+  </div>
+  <div class="meta">Branche <code>feat/D-BF10-D-BNF4-memoire-conversation</code> · exigences D-BF10, D-BNF4, D-BNF1 ·
+    décision Q45 · étude : <code>gca-agents/docs/etude_conversations.md</code> (7 conversations, 46 tours) · 28/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Le problème</h2>
+  <p>Chaque message d'une conversation est traité à part : le front renvoie l'historique, mais les « faits » (les
+    chiffres des outils) ne valaient que pour le tour en cours. À une relance, le modèle réécrivait les chiffres de
+    sa réponse précédente ; le vérificateur, qui ne les trouvait dans aucun outil de ce tour, les refusait comme
+    inventés. Résultat : « Je ne peux pas rédiger de réponse détaillée pour le moment ».</p>
+  <table>
+    <tr><th style="width:30%">Tour</th><th>Avant</th></tr>
+    <tr><td>« À Sousse »</td><td>Zones de Sousse ✓</td></tr>
+    <tr><td>« Environ 3000 m² »</td><td class="bad">« Je ne peux pas rédiger de réponse détaillée pour le moment. »</td></tr>
+    <tr><td>« Laquelle est la moins chère ? »</td><td class="bad">même phrase</td></tr>
+    <tr><td dir="rtl" lang="ar">قداش سوم المتر؟</td><td class="bad" dir="rtl" lang="ar">لا يمكنني تحرير إجابة مفصّلة…</td></tr>
+  </table>
+
+  <h2><span class="num">2</span>Le principe : l'historique est la mémoire</h2>
+  <p>Les réponses d'Afifa contiennent des balises <code>[[ZONE:code:nom]]</code>, que le front renvoie dans
+    l'historique. Au début d'un tour, le code relit ces balises dans la <b>dernière</b> réponse d'Afifa (3 zones au
+    plus), redemande leurs chiffres à la plateforme (quelques millisecondes) et les donne au modèle comme faits
+    étiquetés. Rien n'est stocké sur le serveur ; les chiffres sont toujours ceux du moment.</p>
+  <figure>
+    <svg viewBox="0 0 680 270" role="img" aria-label="Choix entre mémoire, recherche et rien">
+      <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker></defs>
+      <rect class="bx g" x="230" y="8" width="220" height="40" rx="8"/>
+      <text class="t1" x="340" y="33" text-anchor="middle">Message du visiteur</text>
+      <line class="ar" x1="290" y1="48" x2="110" y2="98" marker-end="url(#m1)"/>
+      <line class="ar" x1="340" y1="48" x2="340" y2="98" marker-end="url(#m1)"/>
+      <line class="ar" x1="390" y1="48" x2="570" y2="98" marker-end="url(#m1)"/>
+      <rect class="bx w" x="10" y="100" width="200" height="70" rx="8"/>
+      <text class="t1" x="110" y="122" text-anchor="middle">Politesse</text>
+      <text class="t2" x="110" y="140" text-anchor="middle">« Merci », « يعيشك »</text>
+      <text class="t2" x="110" y="157" text-anchor="middle">→ ni mémoire, ni recherche</text>
+      <rect class="bx c" x="240" y="100" width="200" height="70" rx="8"/>
+      <text class="t1" x="340" y="122" text-anchor="middle">Vraie relance</text>
+      <text class="t2" x="340" y="140" text-anchor="middle">« la moins chère ? », « soum ? »</text>
+      <text class="t2" x="340" y="157" text-anchor="middle">→ mémoire des zones</text>
+      <rect class="bx d" x="470" y="100" width="200" height="70" rx="8"/>
+      <text class="t1" x="570" y="122" text-anchor="middle">Critère nouveau</text>
+      <text class="t2" x="570" y="140" text-anchor="middle">lieu, nombre, activité, « autre »</text>
+      <text class="t2" x="570" y="157" text-anchor="middle">→ le modèle cherche</text>
+      <line class="ar" x1="570" y1="170" x2="570" y2="198" marker-end="url(#m1)"/>
+      <rect class="bx c" x="420" y="200" width="250" height="60" rx="8"/>
+      <text class="t1" x="545" y="222" text-anchor="middle">S'il ne cherche pas, le code cherche</text>
+      <text class="t2" x="545" y="241" text-anchor="middle">avec les critères de toute la conversation</text>
+      <text class="lab" x="10" y="210">Exemple : « Je cherche 3000 m² » puis « À Sfax »</text>
+      <text class="lab" x="10" y="228">→ search_zones(Sfax, 3000 m²) : le plus récent l'emporte,</text>
+      <text class="lab" x="10" y="246">les autres critères sont gardés.</text>
+    </svg>
+    <figcaption>Le code décide, par des règles simples, si le message est une politesse, une vraie relance ou un
+      critère nouveau. Le modèle n'a pas à « se souvenir » : on lui donne ce qu'il faut.</figcaption>
+  </figure>
+</section>
+
+<section class="page">
+  <h2><span class="num">3</span>Un effet de bord, trouvé par la mesure</h2>
+  <p>La première version donnait la mémoire à chaque message. Le modèle est devenu paresseux : il répondait avec
+    ce qu'il avait sous la main au lieu de chercher.</p>
+  <table>
+    <tr><th style="width:28%">Message</th><th>Réponse de la première version</th></tr>
+    <tr><td>« Et à Monastir ? »</td><td class="bad">les zones de Gabès, présentées comme étant à Monastir</td></tr>
+    <tr><td dir="rtl" lang="ar">وفي بنزرت؟</td><td class="bad">la zone de Nabeul, présentée comme étant à Bizerte</td></tr>
+    <tr><td>« Merci », « شكرا »</td><td class="bad">les chiffres de la zone, répétés</td></tr>
+  </table>
+  <p>D'où la règle du schéma : la mémoire seulement pour une vraie relance ; un critère nouveau oblige à chercher ;
+    une politesse n'a besoin de rien. Les chiffres attachés à un mot en arabizi (« 9adeh ») ne comptent pas comme
+    des nombres.</p>
+
+  <h2><span class="num">4</span>Ce que disent les mesures</h2>
+  <table>
+    <tr><th>7 conversations, 46 tours (historique réel)</th><th class="n">Avant</th><th class="n">Après</th></tr>
+    <tr><td>Réponses vagues (« je ne peux pas rédiger »)</td><td class="n ko">11</td><td class="n"><b>1</b></td></tr>
+    <tr><td>Tours qui répondent avec de vraies zones</td><td class="n">15</td><td class="n"><b>23</b></td></tr>
+    <tr><td>Critères gardés d'un tour à l'autre</td><td class="n">11/16</td><td class="n">13/16</td></tr>
+    <tr><td>Réponses écrites par le code (justes, avec les zones)</td><td class="n">2</td><td class="n">7</td></tr>
+    <tr><td>Temps moyen par tour</td><td class="n">8,9 s</td><td class="n">8,2 s</td></tr>
+  </table>
+  <table>
+    <tr><th>Tour</th><th>Après (réponse réelle)</th></tr>
+    <tr><td>« Environ 3000 m² » (après « À Sousse »)</td><td>Kondar 2 : 100 DT/m², 1 lot libre de 100 000 m²</td></tr>
+    <tr><td>« Et à Monastir ? »</td><td>Ras El Morj Monastir : 70 DT/m², 54 lots libres (cherché avec textile et 3000 m² de la conversation)</td></tr>
+    <tr><td>« Laquelle est la moins chère ? »</td><td>« La zone la moins chère est Ras El Morj Monastir avec un prix de 70 DT/m² »</td></tr>
+    <tr><td dir="rtl" lang="ar">قداش سوم المتر؟</td><td dir="rtl" lang="ar">سعر المتر في منطقة Beni khalled Borj Ettoumi هو 100 DT/m²</td></tr>
+    <tr><td>« Merci beaucoup »</td><td>« Vous êtes le bienvenu ! … Bonne chance pour votre projet »</td></tr>
+  </table>
+  <table>
+    <tr><th>30 questions de mesure (une question à la fois)</th><th class="n">Résultat</th><th class="n">Seuil Q32</th></tr>
+    <tr><td>Chiffres justes</td><td class="n">100 %</td><td class="n">100 % <span class="ok">✓</span></td></tr>
+    <tr><td>Refus au premier essai</td><td class="n">7 % (2, justes)</td><td class="n">≤ 10 % <span class="ok">✓</span></td></tr>
+    <tr><td>Réponses sans IA</td><td class="n">0 %</td><td class="n">≤ 3 % <span class="ok">✓</span></td></tr>
+    <tr><td>Temps p50 · p95</td><td class="n">8,0 · 17,1 s</td><td class="n">≤ 35 s <span class="ok">✓</span></td></tr>
+  </table>
+
+  <h3>Les tests qui le prouvent</h3>
+  <p class="mono small">tests/afifa/test_D_BF10_D_BNF4_memoire_conversation.py (29 tests) : relance avec les chiffres
+    du tour précédent ; rappel placé après le message ; seule la dernière réponse compte ; 3 zones au plus ; pas de
+    mémoire pour 12 messages nouveaux ou polis (fr, ar, tn, en) ; mémoire pour 6 vraies relances ; recherche par
+    le code avec les critères de la conversation ; une question du modèle n'est pas remplacée ; sans IA, la relance
+    reprend les zones de la mémoire.</p>
+
+  <h2><span class="num">5</span>Ce qui reste</h2>
+  <ul>
+    <li><b>Le tunisien</b> : la mémoire tient, mais les réponses en tunisien restent du français ou du charabia (« N7eb 3ala 7adidat ? » à « y3aychek ») : c'est la prochaine branche.</li>
+    <li><b>« هل توجد مناطق قريبة أخرى؟ »</b> (« d'autres zones proches ? ») : une seule réponse vague reste ; il faudrait chercher autour des zones déjà vues.</li>
+    <li><b>Mots arabes</b> : « Lots libres » laissé en français dans des réponses arabes.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

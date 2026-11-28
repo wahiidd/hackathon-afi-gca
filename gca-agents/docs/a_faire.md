@@ -48,3 +48,6 @@
 | 27/11/2026 | B09b | Suite de conversation en arabe (« وفي سوسة؟ ») : réponse sans recherche (M06) | D-BF10, D-BF3 |
 | 27/11/2026 | B09b | « Quelles activités sont interdites à Beni Khalled ? » : question au visiteur au lieu de zone_rules sans activité (L03) | D-PRD5 |
 | 27/11/2026 | B09b | Mesure : 1 réponse sans IA sur 30 (3,3 %, seuil Q32 ≤ 3 %) après deux refus justes ; passer à 60 questions pour un seuil moins sensible à une seule question | D-BNF4, D-BNF17 |
+| 28/11/2026 | B11a | « هل توجد مناطق قريبة أخرى؟ » (d'autres zones proches ?) : chercher autour des zones déjà vues (near = la zone) au lieu d'une réponse vague | D-BF10 |
+| 28/11/2026 | B11a | Réponses en arabe : « Lots libres » laissé en français ; imposer les libellés arabes de la plateforme (مقاسم شاغرة) | D-BF3 |
+| 28/11/2026 | B11a | Tunisien : « y3aychek » → « N7eb 3ala 7adidat ? », « يعيشك » → « أهلاً وسهلاً » ; branche tunisien (B10-tn) | D-BF1, D-BF2, D-BF3 |
