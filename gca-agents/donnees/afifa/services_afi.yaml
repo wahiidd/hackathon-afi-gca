@@ -602,13 +602,15 @@ besoins:
     mots:
       fr: [acheter, achat, acquérir, acquisition, obtenir un terrain, obtenir un lot, avoir un terrain, avoir un lot,
            créer une entreprise, créer une usine, créer une société, créer un projet, monter une usine, monter un projet,
-           lancer un projet, s'installer, m'installer, s'implanter, m'implanter]
+           lancer un projet, s'installer, m'installer, s'implanter, m'implanter,
+           # essais du front (29/11) : « Quelle est la procédure pour un lot industriel ? » partait hors domaine
+           lot industriel, lots industriels, terrain industriel, demande de lot, demande de terrain]
       en: [buy, purchase, acquire, get land, get a plot, obtain land, obtain a plot, set up a company, set up a factory,
-           start a business, start a company]
+           start a business, start a company, industrial plot, industrial land, plot application]
       ar: [اقتناء, شراء, نشري, تشري, نقتني, الحصول على أرض, الحصول على مقسم, إنشاء شركة, إنشاء مصنع, بعث مشروع,
-           تأسيس شركة]
-      de: [kaufen, erwerben, Kauf, Grundstück bekommen, Firma gründen, Unternehmen gründen, Fabrik bauen]
-      tr: [satın, satın almak, almak, arsa almak, şirket kurmak, fabrika kurmak]
+           تأسيس شركة, مقسم صناعي, أرض صناعية]
+      de: [kaufen, erwerben, Kauf, Grundstück bekommen, Firma gründen, Unternehmen gründen, Fabrik bauen, Industriegrundstück]
+      tr: [satın, satın almak, almak, arsa almak, şirket kurmak, fabrika kurmak, sanayi arsası]
       arabizi: [nechri, nachri, techri, chra, nekhou terrain, na5ou terrain, nekhou ardh, n7el chirka, n7ell chirka,
                 n7el masna3, n7ell masna3]
     question:

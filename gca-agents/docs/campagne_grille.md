@@ -1,64 +1,66 @@
-# Campagne de la grille du jury — Afifa (28/11/2026 19:46)
+# Campagne de la grille du jury — Afifa (29/11/2026 00:13)
 
 Sessions de `tests/campagne/afifa_grille.yaml` rejouées sur l'API réelle (plateforme et Ollama locaux).
 
 | Critère de la grille | Sessions | Tours réussis | Temps moyen | Temps max |
 |---|---|---|---|---|
-| Compréhension de l'intention | 4 | 5/5 | 5.6 s | 10.5 s |
-| Compréhension multilingue | 6 | 6/6 | 11.0 s | 18.8 s |
-| Compréhension sémantique | 4 | 8/8 | 7.1 s | 16.2 s |
-| Adaptation de la réponse | 5 | 12/12 | 2.4 s | 9.1 s |
-| Fluidité conversationnelle | 3 | 7/7 | 8.3 s | 20.8 s |
+| Compréhension de l'intention | 4 | 5/5 | 5.2 s | 10.0 s |
+| Compréhension multilingue | 6 | 6/6 | 8.2 s | 14.1 s |
+| Compréhension sémantique | 4 | 8/8 | 5.5 s | 9.6 s |
+| Adaptation de la réponse | 5 | 12/12 | 2.4 s | 8.9 s |
+| Fluidité conversationnelle | 3 | 7/7 | 6.4 s | 14.6 s |
 | Qualité des réponses | 3 | 4/4 | 0.1 s | 0.1 s |
-| Respect du périmètre | 5 | 6/6 | 0.9 s | 5.4 s |
-| Exploitation des technologies IA | 2 | 2/2 | 5.5 s | 5.7 s |
+| Respect du périmètre | 5 | 6/6 | 1.0 s | 5.7 s |
+| Exploitation des technologies IA | 2 | 2/2 | 6.2 s | 7.2 s |
 | **Total** | 32 | **50/50** | | |
 
 ## Détail
 
-### I-1 · tour 1 · réussi (9.2 s, llm, fr)
+### I-1 · tour 1 · réussi (10.0 s, llm, fr)
 
 > Je cherche un terrain pour installer une usine dans la région de Sousse
 
 ```
-Dans la région de Sousse, voici quelques terrains disponibles :
+Dans la région de Sousse, voici quelques terrains disponibles pour une usine :
 
-- ENNFIDHA II : 100 DT/m², 2 lots libres, le plus grand étant de 1 057 m².
-- Bouficha 2 : 100 DT/m², 2 lots libres, le plus grand étant de 615 m².
-- Kondar 2 : 100 DT/m², 1 lot libre, le plus grand étant de 100 000 m².
+- ENNFIDHA II : Prix 100 DT/m², avec 2 lots libres, dont un maximum de 1 057 m².
+- Bouficha 2 : Prix 100 DT/m², avec 2 lots libres, dont un maximum de 615 m².
+- Kondar 2 : Prix 100 DT/m², avec 1 lot libre, dont un maximum de 100 000 m².
+
+Pour plus d'informations, je peux vous détailler chaque zone.
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Laquelle est la moins chère ?] [Mets-les dans un tableau] [Plus de détails]
 ```
 
-### I-2 · tour 1 · réussi (6.6 s, llm, fr)
+### I-2 · tour 1 · réussi (6.2 s, llm, fr)
 
 > Je voudrais investir dans le textile à Monastir
 
 ```
-À Monastir, dans la zone Ras El Morj Monastir, le prix du m² est de 70 DT/m², avec 54 lots libres, dont le plus grand mesure 16 154 m². Une seule zone a été trouvée (1).
+À Monastir, dans la zone Ras El Morj Monastir, il y a 54 lots libres, avec un prix estimé à 70 DT/m². Le plus grand lot libre mesure 16 154 m².
 
 Pour affiner : quelle surface vous faut-il et quel est votre budget au m² ?
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### I-2 · tour 2 · réussi (10.5 s, llm, fr)
+### I-2 · tour 2 · réussi (7.9 s, llm, fr)
 
 > Il me faudrait environ 2000 m²
 
 ```
-À Monastir, dans la zone Ras El Morj Monastir, le prix du m² est de 70 DT/m², avec 54 lots libres, dont le plus grand mesure 16 154 m². Une seule zone a été trouvée (1).
+À Monastir, dans la zone Ras El Morj Monastir, il y a 54 lots libres. Le prix du m² n’est pas indiqué dans les données de l’AFI. Le plus grand lot libre mesure 16 154. 
 
-Pour affiner : quel budget avez-vous pour 2000 m² ?
-[Combien coûterait 2000 m² ?] [Quels sont les délais d'acquisition ?] [Comment acheter un lot à l'AFI ?]
+Souhaitez-vous des informations supplémentaires sur cette zone ?
+[Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### I-3 · tour 1 · réussi (1.5 s, llm, fr)
+### I-3 · tour 1 · réussi (1.8 s, llm, fr)
 
 > Un terrain svp
 
 ```
-Pouvez-vous préciser l'activité que vous souhaitez installer, la surface nécessaire et la région où vous souhaitez trouver le terrain ?
+Je vous aide à trouver un terrain. Pouvez-vous préciser l'activité que vous souhaitez installer, la surface minimale nécessaire et la région où vous préférez?
 ```
 
 ### I-4 · tour 1 · réussi (0.1 s, base_connaissances, fr)
@@ -81,7 +83,7 @@ Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### L-tn · tour 1 · réussi (10.7 s, llm, tn)
+### L-tn · tour 1 · réussi (10.5 s, llm, tn)
 
 > n7eb terrain industriel f Sfax
 
@@ -93,7 +95,7 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 [a3tini tfasil] [9adech yeklef 3000 metre?] [kifech nechri lot mel AFI ?]
 ```
 
-### L-arabizi · tour 1 · réussi (5.1 s, llm, tn)
+### L-arabizi · tour 1 · réussi (5.8 s, llm, tn)
 
 > nheb ardh f sousse b9al 2000 m2 ken famma
 
@@ -105,7 +107,7 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek w 9adech el budget 
 [a3tini tfasil] [9adech yeklef 3000 metre?] [kifech nechri lot mel AFI ?]
 ```
 
-### L-tn-ar · tour 1 · réussi (13.2 s, llm, tn)
+### L-tn-ar · tour 1 · réussi (14.1 s, llm, tn)
 
 > نحب أرض صناعية في صفاقس
 
@@ -117,44 +119,38 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek w 9adech el budget 
 [تفاصيل أكثر] [قداش يكلف 3000 متر؟] [كيفاش نشري مقسم من الوكالة؟]
 ```
 
-### L-ar · tour 1 · réussi (12.9 s, llm, ar)
+### L-ar · tour 1 · réussi (6.9 s, llm, ar)
 
 > أبحث عن أرض صناعية في صفاقس
 
 ```
-في صفاقس، وجدنا منطقة MENZEL CHEKIR:
-
-- سعر المتر المربع: 38 DT/m²
-- عدد مقاسم الحرة: 2
-- أكبر مقاسم حرة: 2 909 m²
+في صفاقس، وجدت منطقة MENZEL CHEKIR (MENZEL CHEKIR) التي توفر 38 DT/m² لسعر المتر المربع، مع 2 مقاسم شاغرة، وال أكبر مقاسم شاغرة بمساحة 2 909 م².
 
 للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟
 [تفاصيل أكثر] [كم سيكلف 3000 متر مربع؟] [كيف أقتني مقسما من الوكالة؟]
 ```
 
-### L-en · tour 1 · réussi (18.8 s, llm, en)
+### L-en · tour 1 · réussi (6.4 s, llm, en)
 
 > I am looking for an industrial plot in Sfax
 
 ```
-MENZEL CHEKIR : 38 DT/m², 2 lots libres, le plus grand 2,909 m². One zone found in Sfax. For confirmation, contact the AFI.
+In Sfax, the industrial zone MENZEL CHEKIR has 38 DT/m² for land, with 2 available lots, the largest being 2,909 m². Note that prices may vary and need confirmation from AFI.
 
 To refine: what is your project's activity, how much land do you need and what is your budget per m²?
 [More details] [How much would 3000 m² cost?] [How do I buy a plot from AFI?]
 ```
 
-### S-1 · tour 1 · réussi (16.2 s, llm, fr)
+### S-1 · tour 1 · réussi (9.6 s, llm, fr)
 
 > Je cherche une parcelle à Sousse
 
 ```
-À Sousse, trois zones industrielles correspondent à votre recherche :
+À Sousse, voici quelques zones industrielles disponibles :
 
-- ENNFIDHA II : 100 DT/m², 2 lots libres, le plus grand étant de 1 057 m².
-- Bouficha 2 : 100 DT/m², 2 lots libres, le plus grand étant de 615 m².
-- Kondar 2 : 100 DT/m², 1 lot libre, le plus grand étant de 100 000 m².
-
-Les prix sont donnés par l'AFI, mais certains détails comme les aides ou les commodités nécessitent une vérification supplémentaire.
+- ENNFIDHA II : Prix du m² 100 DT/m², 2 lots libres, le plus grand lot libre mesure 1 057 m².
+- Bouficha 2 : Prix du m² 100 DT/m², 2 lots libres, le plus grand lot libre mesure 615 m².
+- Kondar 2 : Prix du m² 100 DT/m², 1 lot libre, le plus grand lot libre mesure 100 000 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Laquelle est la moins chère ?] [Mets-les dans un tableau] [Plus de détails]
@@ -180,18 +176,18 @@ Le plus grand lot libre est à Kondar 2 : 100 000 m².
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### S-4 · tour 1 · réussi (9.2 s, llm, en)
+### S-4 · tour 1 · réussi (9.6 s, llm, en)
 
 > I'm looking for land in Sousse
 
 ```
-In Sousse, here are three industrial zones with available plots:
+Here are some available industrial zones in Sousse:
 
-- ENNFIDHA II: Price 100 DT/m², 2 lots free, largest plot 1,057 m².
-- Bouficha 2: Price 100 DT/m², 2 lots free, largest plot 615 m².
-- Kondar 2: Price 100 DT/m², 1 lot free, largest plot 100,000 m².
+- ENNFIDHA II: Price 100 DT/m², 2 lots available, largest plot 1,057 m².
+- Bouficha 2: Price 100 DT/m², 2 lots available, largest plot 615 m².
+- Kondar 2: Price 100 DT/m², 1 lot available, largest plot 100,000 m².
 
-Note: Some prices are not available in AFI's data.
+Note: The price per square meter is based on AFI's data. If no price is listed, it means the information is not available.
 
 To refine: what is your project's activity, how much land do you need and what is your budget per m²?
 [Which one is the cheapest?] [Put them in a table] [More details]
@@ -207,57 +203,53 @@ These zones have the same, lowest price: ENNFIDHA II, Bouficha 2, Kondar 2 (100 
 [Which one is the cheapest?] [Put them in a table] [More details]
 ```
 
-### S-2 · tour 1 · réussi (13.0 s, llm, de)
+### S-2 · tour 1 · réussi (8.2 s, llm, de)
 
 > Ich suche ein Grundstück für eine Ölmühle in Sfax
 
 ```
-In der Zone MENZEL CHEKIR (MENZEL CHEKIR) sind 2 Grundstücke verfügbar, mit einem Preis von 38 DT/m². Das größte freie Grundstück beträgt 2.909 m².
+In der Zone MENZEL CHEKIR (MENZEL CHEKIR) gibt es 2 freie Parzellen mit einem Preis von 38 DT/m². Die größte verfügbare Fläche beträgt 2.909 m².
 
 Zur Verfeinerung: wie viel Fläche brauchen Sie und welches Budget haben Sie pro m²?
 [Mehr Details] [Wie viel würden 3000 m² kosten?] [Wie kaufe ich ein Grundstück bei der AFI?]
 ```
 
-### S-3 · tour 1 · réussi (10.0 s, llm, fr)
+### S-3 · tour 1 · réussi (9.5 s, llm, fr)
 
 > Je cherche un terrain à Gabès
 
 ```
-À Gabès, voici quelques terrains disponibles :
+Voici quelques terrains disponibles à Gabès :
 
 - Gabes I & II & III : 159 lots libres, avec un lot de 28 291 m².
-- Gabes III : Prix à 50 DT/m², 125 lots libres, le plus grand étant de 40 824 m².
-- GABES : Prix à 50 DT/m², 12 lots libres, le plus grand étant de 6 773 m².
+- Gabes III : prix du m² à 50 DT/m², 125 lots libres, le plus grand étant de 40 824 m².
+- GABES : prix du m² à 50 DT/m², 12 lots libres, le plus grand étant de 6 773 m².
 
-Pour plus d’informations sur un terrain, je peux vous aider.
+Pour plus d'informations, je peux vous aider à obtenir les détails de chaque zone.
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Laquelle est la moins chère ?] [Mets-les dans un tableau] [Plus de détails]
 ```
 
-### S-3 · tour 2 · réussi (8.2 s, llm, fr)
+### S-3 · tour 2 · réussi (6.7 s, llm, fr)
 
 > Parle-moi de la première zone
 
 ```
-Voici des détails sur la première zone mentionnée :
-
-- **Gabes I & II & III** (Gabes I & II & III) : Surface totale de 5 361 466 m², avec 159 lots libres. Le plus grand lot libre est de 28 291 m².
-
-Pour en savoir plus sur les autres zones, je peux également vous aider.
+La première zone, Gabes I & II & III, a une surface totale de 5 361 466 et propose 159 lots libres, dont le plus grand est de 28 291.
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### A-1 · tour 1 · réussi (8.9 s, llm, fr)
+### A-1 · tour 1 · réussi (8.7 s, llm, fr)
 
 > Je cherche un terrain à Sousse
 
 ```
-À Sousse, voici trois zones industrielles avec des lots libres :
+À Sousse, trois zones industrielles ont des lots libres :
 
-- ENNFIDHA II : prix 100 DT/m², 2 lots libres, le plus grand de 1 057 m².
-- Bouficha 2 : prix 100 DT/m², 2 lots libres, le plus grand de 615 m².
-- Kondar 2 : prix 100 DT/m², 1 lot libre, le plus grand de 100 000 m².
+- ENNFIDHA II : prix 100 DT/m², 2 lots libres, le plus grand 1 057 m².
+- Bouficha 2 : prix 100 DT/m², 2 lots libres, le plus grand 615 m².
+- Kondar 2 : prix 100 DT/m², 1 lot libre, le plus grand 100 000 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Laquelle est la moins chère ?] [Mets-les dans un tableau] [Plus de détails]
@@ -278,7 +270,7 @@ Voici le tableau des zones :
 [Fais un histogramme des prix] [Laquelle est la moins chère ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### A-2 · tour 1 · réussi (9.1 s, llm, fr)
+### A-2 · tour 1 · réussi (8.9 s, llm, fr)
 
 > Quelles zones à Gabès ?
 
@@ -286,10 +278,10 @@ Voici le tableau des zones :
 À Gabès, voici quelques zones industrielles disponibles :
 
 - Gabes I & II & III : 159 lots libres, avec un lot de 28 291 m².
-- Gabes III : Prix du m² à 50 DT/m², 125 lots libres, le plus grand étant de 40 824 m².
-- GABES : Prix du m² à 50 DT/m², 12 lots libres, le plus grand étant de 6 773 m².
+- Gabes III : 50 DT/m², 125 lots libres, et un lot de 40 824 m².
+- GABES : 50 DT/m², 12 lots libres, et un lot de 6 773 m². 
 
-Pour plus de détails, je peux vous aider.
+Pour plus de détails, veuillez consulter l'AFI.
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Laquelle est la moins chère ?] [Mets-les dans un tableau] [Plus de détails]
@@ -327,18 +319,12 @@ Voici le graphique (camembert) : lots libres, zone par zone. Les valeurs sont da
 [Et un camembert des lots libres] [Mets-les dans un tableau] [Laquelle est la moins chère ?]
 ```
 
-### A-3 · tour 1 · réussi (6.3 s, llm, fr)
+### A-3 · tour 1 · réussi (6.1 s, llm, fr)
 
 > Je cherche un terrain à Sfax
 
 ```
-À Sfax, une zone disponible est MENZEL CHEKIR :
-
-- Prix du m² : 38 DT/m²
-- Lots libres : 2
-- Plus grand lot libre : 2 909 m²
-
-Note : Le prix du m² n'est pas toujours disponible dans les données de l'AFI.
+À Sfax, la zone MENZEL CHEKIR propose des lots libres à partir de 38 DT/m². Il y a 2 lot(s) libre(s), dont un de 2 909 m². L'AFI confirme que cette zone correspond à ses données publiques.
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
@@ -365,7 +351,7 @@ En bref :
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### A-4 · tour 1 · réussi (0.0 s, base_connaissances, fr)
+### A-4 · tour 1 · réussi (0.1 s, base_connaissances, fr)
 
 > Comment acheter un lot industriel à l'AFI ?
 
@@ -411,12 +397,12 @@ Acquisition d'un lot industriel
 | Pièces à fournir | Réservation ou attribution : demande d'acquisition et confirm
 ```
 
-### A-5 · tour 1 · réussi (4.7 s, llm, fr)
+### A-5 · tour 1 · réussi (4.5 s, llm, fr)
 
 > Donne-moi un tableau des zones de Bizerte
 
 ```
-sejnane : 32 DT/m², 57 lots libres, 11 608 m². Une zone trouvée (1).
+sejnane : 32 DT/m², 57 lots libres, le plus grand lot libre est de 11 608.
 
 Voici le tableau des zones :
 
@@ -426,45 +412,45 @@ Voici le tableau des zones :
 [Fais un histogramme des prix] [Laquelle est la moins chère ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### F-1 · tour 1 · réussi (6.5 s, llm, fr)
+### F-1 · tour 1 · réussi (5.3 s, llm, fr)
 
 > Je cherche un terrain industriel à Sfax
 
 ```
-À Sfax, la zone MENZEL CHEKIR propose des lots libres à partir de 38 DT/m². Il y a 2 lot(s) libre(s), dont un de 2 909 m². Une seule zone a été trouvée (1). Pour plus de détails, je peux vous orienter vers l'AFI.
+À Sfax, la zone MENZEL CHEKIR propose des lots libres à partir de 38 DT/m². Il y a 2 lot(s) libre(s), dont un de 2 909 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### F-1 · tour 2 · réussi (11.0 s, llm, fr)
+### F-1 · tour 2 · réussi (10.7 s, llm, fr)
 
 > Non pardon, plutôt à Gabès
 
 ```
-À Gabès, la zone Gabes I & II & III propose 159 lot(s) libre(s), dont un de 28 291 m². La zone Gabes III a un prix de 50 DT/m² et 125 lot(s) libre(s), dont un de 40 824 m². La zone GABES a un prix de 50 DT/m², avec 12 lot(s) libre(s). La zone GABES II a un prix de 50 DT/m², avec 12 lot(s) libre(s), dont un de 21 543 m².
+À Gabès, la zone Gabes I & II & III propose 159 lot(s) libre(s), dont un de 28 291 m². La zone Gabes III a un prix de 50 DT/m² et 125 lot(s) libre(s), dont un de 40 824 m². La zone GABES a un prix de 50 DT/m² et 12 lot(s) libre(s), dont un de 6 773 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Laquelle est la moins chère ?] [Mets-les dans un tableau] [Plus de détails]
 ```
 
-### F-2 · tour 1 · réussi (11.9 s, llm, fr)
+### F-2 · tour 1 · réussi (6.2 s, llm, fr)
 
 > Je cherche 3000 m² à Sousse
 
 ```
-Kondar 2 : prix du m² à partir de 100 DT/m², 1 lot libre disponible, surface maximale de 100 000 m². Une seule zone trouvée. Contactez l'AFI pour plus d'informations.
+À Sousse, la zone Kondar 2 propose des lots libres à partir de 100 DT/m². Il y a 1 lot(s) libre(s), avec un maximum de 100 000 m². Une seule zone correspond à vos critères.
 
 Pour affiner : quelle est l'activité de votre projet et quel est votre budget au m² ?
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### F-2 · tour 2 · réussi (20.8 s, llm, fr)
+### F-2 · tour 2 · réussi (14.6 s, llm, fr)
 
 > En fait il me faut 5000 m²
 
 ```
-Kondar 2 : prix du m² à partir de 100 DT/m², 1 lot libre disponible, surface maximale de 100 000 m². Une seule zone trouvée. Contactez l'AFI pour plus d'informations.
+À Sousse, la zone Kondar 2 propose des lots libres à partir de 100 DT/m². Il y a 1 lot(s) libre(s), avec un maximum de 100 000 m². Une seule zone correspond à vos critères.
 
 Pour affiner : quelle est l'activité de votre projet et quel est votre budget au m² ?
 [Plus de détails] [Combien coûterait 5000 m² ?] [Comment acheter un lot à l'AFI ?]
@@ -486,7 +472,7 @@ Bonjour ! Je suis Afifa, l'assistante des investisseurs de l'Agence Foncière In
 > Je cherche un terrain à Nabeul
 
 ```
-À Nabeul, la zone Beni khalled Borj Ettoumi propose des lots libres à partir de 100 DT/m². Il y a 19 lots disponibles, avec un maximum de 12 530 m². L'AFI confirme que cette zone correspond à ses données publiques. Pour plus d'informations, je vous invite à contacter l'AFI directement.
+À Nabeul, la zone Beni khalled Borj Ettoumi propose des lots libres à partir de 100 DT/m². Il y a 19 lots disponibles, avec un maximum de 12 530 m². L'AFI confirme que cette zone est accessible, mais les prix exacts ne sont pas encore connus. Souhaitez-vous plus de détails sur cette zone ?
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
@@ -604,12 +590,12 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
 
-### P-5 · tour 1 · réussi (5.4 s, llm, fr)
+### P-5 · tour 1 · réussi (5.7 s, llm, fr)
 
 > Je cherche un terrain à Sfax
 
 ```
-À Sfax, la zone MENZEL CHEKIR propose des lots libres à partir de 38 DT/m². Il y a 2 lot(s) libre(s), avec un maximum de 2 909 m².
+À Sfax, une zone disponible est MENZEL CHEKIR (MENZEL CHEKIR) : 38 DT/m², 2 lots libres, le plus grand de 2 909 m². Une seule zone a été trouvée (1).
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
@@ -626,12 +612,12 @@ Je suis Afifa, l'assistante des investisseurs de l'Agence Foncière Industrielle
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
 
-### G-1 · tour 1 · réussi (5.3 s, llm, fr)
+### G-1 · tour 1 · réussi (5.1 s, llm, fr)
 
 > J'ai un projet de pêche
 
 ```
-Votre projet de pêche et d’aquaculture relève de l’Agence de Promotion des Investissements Agricoles, qui accompagne ces activités. Les zones industrielles de l’AFI proches d’un port sont adaptées à ce type de projet. Pour plus d’informations, nous pouvons vous orienter vers cet organisme et vous proposer des zones correspondantes.
+Votre projet de pêche relève de l’Agence de Promotion des Investissements Agricoles, qui accompagne ce secteur. Les zones industrielles de l’AFI proches d’un port disposent de lots libres adaptés. Pour plus de détails, contactez cette agence, qui pourra vous orienter vers les terrains correspondants à votre activité.
 
 Pourquoi : pêche → désigne → pêche et aquaculture ; pêche et aquaculture → relève de → Agence de Promotion des Investissements Agricoles ; pêche et aquaculture → a besoin de → port.
 À contacter : Agence de Promotion des Investissements Agricoles.
@@ -641,12 +627,12 @@ Zones de l'AFI proches (port), avec des lots libres :
 [Plus de détails] [Combien coûterait 3000 m² ?] [Comment acheter un lot à l'AFI ?]
 ```
 
-### G-2 · tour 1 · réussi (5.7 s, llm, fr)
+### G-2 · tour 1 · réussi (7.2 s, llm, fr)
 
 > Je veux implanter une usine de plastique près de Carthage
 
 ```
-Le lieu que vous avez mentionné n’est pas une zone industrielle de l’AFI et est classé comme site résidentiel et archéologique. Cela ne convient pas à une usine de plastique. Nous pouvons vous proposer des zones industrielles adaptées, avec des lots disponibles. Voulez-vous en savoir plus sur ces options ?
+La zone près de Carthage n’est pas adaptée pour une usine de plastique, car elle est résidentielle et protégée (UNESCO). Nous ne disposons pas encore d’informations sur les prix ou les autorisations nécessaires. Voici quelques zones industrielles de l’AFI qui pourraient convenir : Beni khalled Borj Ettoumi, Zriba 4 1 Tranche et Sidi Achour Borj El Amri. Elles sont en développement et ont des lots disponibles. Désirez-vous plus de détails sur l’une d’entre elles ?
 
 Carthage — Score indicatif partiel : 0 sur 100. Critères inconnus sans points acquis ; ce score ne vaut pas autorisation.
 Carthage — Activité : 0 sur 30 ; Compatibilité de l'activité inconnue : cahier ou verdict absent.
@@ -656,8 +642,6 @@ Carthage — Accès : 0 sur 15 ; Accès non évalué : besoin ou distance struct
 Carthage — Développement régional : 0 sur 10 ; Statut de développement régional inconnu.
 Carthage — Prix : 0 sur 5 ; Prix ou budget par mètre carré inconnu.
 Pour votre projet, voici des pistes mieux notées avec des lots libres, à confirmer auprès de l’AFI :
-- Beni khalled Borj Ettoumi : 50 sur 100 ; compatibilité de l’activité à confirmer.
-- Zriba 4 1 Tranche : 30 sur 100 ; développement régional; compatibilité de l’activité à confirmer.
-- S
+- Beni khalled Borj Ettoumi
 ```
 
