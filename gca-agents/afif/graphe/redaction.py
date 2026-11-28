@@ -80,6 +80,10 @@ def bloc_sources(citations: list[Citation], enveloppes: list[EnveloppeOutil], la
                 continue
             vues.add(s.source_id)
             date = s.data_as_of or s.last_success
+            if s.state == "fictif":                       # B39 : données de démonstration, jamais celles de l'AFI
+                lignes.append("المصدر: معطيات وهمية للعرض، ليست من قاعدة الوكالة." if ar else
+                              "Source : DONNÉES FICTIVES de démonstration (gca-agents), pas la base de l'AFI.")
+                continue
             quand = f" ({'بتاريخ' if ar else 'données du'} {formater(date, langue)})" if date else ""
             lignes.append(f"{'المصدر: منصة بيانات الوكالة' if ar else 'Source : plateforme de données de l’AFI'}, "
                           f"« {s.source_id} »{quand}.")

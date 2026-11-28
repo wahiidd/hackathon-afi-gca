@@ -16,6 +16,7 @@ from fastapi import APIRouter, FastAPI
 from afif.commissions import routes as commissions
 from afif.communication import chat
 from afif.delais import routes as delais_routes
+from afif.execution import routes as execution_routes
 from afif.suivi import routes as suivi_routes
 from afif.graphe.pipeline import Afif
 from afif.plan import routes as plan_routes
@@ -31,6 +32,7 @@ ROUTEURS: list[APIRouter] = [
     commissions.routeur,          # B35 : /afif/commissions (référentiel, dossiers, événements)
     veille.routeur,               # B37 : /afif/veille (relevé du jour, validations du juriste)
     suivi_routes.routeur,         # B32 : GET /afif/suivi/ao/{row_no}, /afif/suivi/alertes
+    execution_routes.routeur,     # B39 : GET /afif/execution, /afif/execution/{ref} (données fictives)
 ]
 # ----------------------------------------------------------------
 

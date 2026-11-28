@@ -181,3 +181,14 @@
 - {nom: tender_deadlines_36, chemin: /tools/tender_deadlines, params: {row_no: "36"}}
 - {nom: tender_deadlines_999, chemin: /tools/tender_deadlines, params: {row_no: "999"}}
 - {nom: deadline_art72_20_11, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-20"}}
+
+# Exécution sur données FICTIVES (B39) : échéances des art. 101, 103 et 104 depuis les dates fictives de
+# donnees/afif/demo/execution_fictive.yaml (seules les échéances viennent de la plateforme)
+- {nom: deadline_art101_travaux_20_10, chemin: /tools/deadline, params: {rule_id: deadline-art101-works, trigger_date: "2026-10-20"}}
+- {nom: deadline_art101_travaux_18_11, chemin: /tools/deadline, params: {rule_id: deadline-art101-works, trigger_date: "2026-11-18"}}
+- {nom: deadline_art103_mandat_27_10, chemin: /tools/deadline, params: {rule_id: deadline-art103-order, trigger_date: "2026-10-27"}}
+- {nom: deadline_art103_paiement_05_11, chemin: /tools/deadline, params: {rule_id: deadline-art103-pay, trigger_date: "2026-11-05"}}
+- {nom: deadline_art101_fournitures_02_11, chemin: /tools/deadline, params: {rule_id: deadline-art101-supply, trigger_date: "2026-11-02"}}
+- {nom: deadline_art103_mandat_10_11, chemin: /tools/deadline, params: {rule_id: deadline-art103-order, trigger_date: "2026-11-10"}}
+- {nom: deadline_art104_file_01_07, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-07-01"}}
+- {nom: deadline_art104_exam_10_11, chemin: /tools/deadline, params: {rule_id: deadline-art104-exam, trigger_date: "2026-11-10"}}
