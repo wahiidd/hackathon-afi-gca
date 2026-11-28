@@ -27,17 +27,20 @@ MARQUEURS = {
     "tn": {"n7eb", "nheb", "famma", "barcha", "chnowa", "9adech", "3andi", "fama", "mel", "9rib", "behi", "chkoun"},
     "de": {"ich", "und", "ein", "eine", "grundstück", "suche", "nicht", "wie", "viel", "kostet", "der", "die", "das",
            "ist", "es", "gibt", "mit", "für", "von", "im", "sind", "preis", "zone", "zonen", "kann", "welche",
-           "zeig", "sie", "mir", "einer", "tabelle", "nein", "lieber", "diagramm", "preise", "verlangt"},
+           "zeig", "sie", "mir", "einer", "tabelle", "nein", "lieber", "diagramm", "preise", "verlangt",
+           "hallo", "geht", "geht's", "gehts", "guten", "tag", "morgen", "danke", "wer", "bist", "kannst"},
     # Campagne du 28/11 : « En ucuzu hangisi? » (sans lettre turque) était lu comme du français
     "tr": {"hangisi", "ucuzu", "istiyorum", "arıyorum", "nedir", "nasıl", "yakın", "var", "mı", "mi", "için", "bir",
            "ve", "kaç", "fiyatı", "fiyat", "arsa", "sanayi", "bölgesi", "bölge", "alınır", "kurmak", "boş", "büyük",
            "alan", "ile", "da", "de", "en",
            # campagne multilingue du 28/11 : relances courtes
-           "hayır", "olsun", "bunları", "göster", "tablo", "halinde", "grafiğini", "fiyatların", "belge", "istiyor"},
+           "hayır", "olsun", "bunları", "göster", "tablo", "halinde", "grafiğini", "fiyatların", "belge", "istiyor",
+           "merhaba", "sen", "kimsin", "nasılsın", "nasilsin", "teşekkürler", "neler", "yapabilirsin"},
     # Algérien et libyen en lettres latines (campagne du 28/11 : lus comme du français). Mots propres à chaque
     # dialecte, absents du tunisien courant ; à compléter avec les relectures #17 (dz) et #18 (ly)
     "dz": {"wesh", "wech", "kayen", "kayn", "chhal", "bezzaf", "dorka", "wach", "kifach", "ndir", "rahi"},
-    "ly": {"shni", "nabi", "nabbi", "hala", "shen", "gaddesh", "gadesh", "yebi", "tebi", "masraf", "arkhas"},
+    "ly": {"shni", "nabi", "nabbi", "hala", "shen", "gaddesh", "gadesh", "yebi", "tebi", "masraf", "arkhas", "halek",
+           "shukran"},
     "en": {"the", "i", "need", "want", "land", "plot", "near", "looking", "for", "how", "much", "is", "what", "hi",
            "hello", "thanks", "thank", "you", "please", "price", "available", "plots", "largest", "are", "here",
            "welcome", "which", "there", "any", "can", "help", "my", "mortgage", "certificate", "registration",
@@ -103,7 +106,9 @@ def _detecter(message: str, choisie: str = "auto") -> LangueDetectee:
             return LangueDetectee(code=code, ecriture="arabizi", rtl=False, confiance=0.6)
     if arabizi(message) or mots & (MARQUEURS["tn"] | marqueurs_arabizi()):
         return LangueDetectee(code="tn", ecriture="arabizi", rtl=False, confiance=0.7)
-    turc = (re.search(r"[çğışİ]", message) and not re.search(r"[éèàù]", message.lower())) or len(
+    # « Salut, ça va ? » était lu comme du turc (campagne du 28/11) : le « ç » seul ne suffit plus
+    turc = (re.search(r"[ğışİ]", message) or (re.search(r"ç", message) and not re.search(r"\bça\b|[éèàùâêîôû]",
+                                                                                          message.lower()))) or len(
         mots & (MARQUEURS["tr"] - {"de", "en", "da", "mi"})) >= 2
     if turc:                                                             # avant l'allemand : « bölgesi » a un ö
         return LangueDetectee(code="tr", ecriture="latine", rtl=False, confiance=0.6)

@@ -260,6 +260,15 @@ porte deux champs en plus. Les chiffres sont relus par le back sur la plateforme
   <li>Les deux champs valent <code>null</code> le reste du temps. Une fiche de service en tableau (« résume les étapes en tableau ») a les colonnes <code>Rubrique</code> et <code>Détail</code>.</li>
 </ul>
 
+<h2><span class="num">5 ter</span>Suggestions et nouvelles intentions</h2>
+<ul>
+  <li><code>suggestions</code> : trois questions suivantes proposées selon le contexte (« Laquelle est la moins chère ? », « Mets-les dans un tableau »…),
+  dans la langue du visiteur. Elles sont <b>aussi</b> à la fin de <code>message</code> en boutons <code>[[CHOIX:…]]</code> : un front qui gère déjà ces boutons n'a rien à faire.
+  Un clic envoie le texte comme message suivant.</li>
+  <li><code>intention</code> peut valoir <code>conversation</code> (salutation, merci), <code>hors_domaine</code>, <code>presentation</code> (tableau, graphique, comparaison)
+  ou <code>recommandation</code> (budget, coût indicatif : chaque coût est un fait de <code>faits</code>, libellé « coût indicatif »).</li>
+</ul>
+
 <h2><span class="num">6</span>Le back-office de l'agent de l'AFI</h2>
 <p>Toutes les routes <code>/afifa/admin/*</code> demandent l'en-tête <code>Authorization: Bearer &lt;AFIFA_ADMIN_PASSWORD&gt;</code>. Le mot de passe est
 saisi par l'agent de l'AFI dans un écran de connexion, gardé en mémoire de session (pas dans le code du front).</p>

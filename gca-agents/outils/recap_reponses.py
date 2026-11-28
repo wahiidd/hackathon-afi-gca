@@ -21,6 +21,8 @@ MODELE = charger_config(env={}).moteurs.llm.principal.modele
 L = json.loads((DOCS / "campagne_langues.json").read_text(encoding="utf-8"))
 P1 = json.loads((DOCS / "campagne_langues_passe1.json").read_text(encoding="utf-8"))
 G = json.loads((DOCS / "campagne_grille.json").read_text(encoding="utf-8"))
+C = json.loads((DOCS / "campagne_conversation.json").read_text(encoding="utf-8")) \
+    if (DOCS / "campagne_conversation.json").exists() else []
 NOMS = {"fr": "Français", "en": "Anglais", "ar": "Arabe standard", "tn": "Tunisien (arabizi)", "tn-ar": "Tunisien (lettres arabes)",
         "dz": "Algérien", "ly": "Libyen", "de": "Allemand", "tr": "Turc"}
 CAS = {"recherche": "Recherche + précisions", "reference": "« La moins chère ? »", "tableau": "Tableau", "graphique": "Graphique",
@@ -40,6 +42,7 @@ def rendre(texte):
             return "<span class='zone'>document</span>"
         nom = corps.split(":", 1)[1] if ":" in corps else corps
         return f"<span class='zone'>{e(nom)}</span>"
+    texte = re.sub(r"\[\[[^\]]*$", "…", texte)                        # une balise coupée par l'extrait
     morceaux, fin = [], 0
     for m in BALISE.finditer(texte):
         morceaux += [e(texte[fin:m.start()]), un(m)]
@@ -105,7 +108,7 @@ for c, nom in noms_g.items():
 g_ok = sum(t["reussi"] for t in G)
 
 # échecs
-echecs = [t for t in L + G if not t["reussi"]]
+echecs = [t for t in L + G + C if not t["reussi"]]
 lignes_e = "".join(f"<tr><td>{e(t['session'])} · essai {t.get('essai', 1)} · tour {t['tour']}</td><td>{e(t['message'])}</td>"
                    f"<td>{e('; '.join(t['ecarts']))}</td></tr>" for t in echecs) or "<tr><td colspan='3'>Aucun</td></tr>"
 
@@ -120,6 +123,36 @@ for k, nom in NOMS.items():
                       f"<td class='n'>{t['duree_s']} s<br><span class='muted'>{t['source']}</span></td></tr>")
 
 p1_ok = sum(t["reussi"] for t in P1)
+
+# conversation, hors domaine et recommandations (budget, coût)
+CAS_C = {"conversation": "Salutation, « qui es-tu », merci", "perimetre": "Calcul et culture générale refusés",
+         "recommandation": "Recherche, estimation du coût, budget"}
+lignes_conv = []
+for k, nom in NOMS.items():
+    ts = [t for t in C if t["langue_session"] == k]
+    if ts:
+        cellules = []
+        for c in CAS_C:
+            x = [t for t in ts if t["critere"] == c]
+            r = sum(t["reussi"] for t in x)
+            cellules.append(f"<td class='n {classe(r, len(x)) if x else ''}'>{r}/{len(x)}</td>")
+        lignes_conv.append(f"<tr><td>{nom}</td>{''.join(cellules)}</tr>")
+c_ok = sum(t["reussi"] for t in C)
+ex_c = []
+for sess, tour_ in (("fr-accueil", 1), ("fr-hors", 1), ("fr-conseil", 2), ("fr-conseil", 3), ("ar-conseil", 3), ("de-accueil", 1)):
+    t = next((t for t in C if t["session"] == sess and t["tour"] == tour_ and t.get("essai") == 1), None)
+    if t:
+        rep = t["reponse"].split("Agence Foncière Industrielle :")[0].strip()
+        ex_c.append(f"<tr><td dir='auto'>{e(t['message'])}</td><td dir='auto' class='rep'>{rendre(rep[:700])}</td>"
+                    f"<td class='n'>{t['duree_s']} s</td></tr>")
+section_conv = "" if not C else f"""
+<h2><span class="num">3 bis</span>Conversation, périmètre et recommandations</h2>
+<p>Salutations et « qui es-tu » dans les 8 langues, calculs et questions de culture générale refusés, puis un parcours complet :
+recherche, estimation du coût d'une surface, budget, merci. Deux essais par langue : <b>{c_ok}/{len(C)}</b> tours réussis.
+Les réponses de conversation, d'estimation et de budget sont écrites par le code (moins de 0,2 s) ; le coût est un fait dérivé
+des outils (prix du m² × surface), présenté comme une estimation.</p>
+<div class="tw"><table><tr><th>Langue</th>{''.join(f"<th class='n'>{v}</th>" for v in CAS_C.values())}</tr>{''.join(lignes_conv)}</table></div>
+<div class="tw"><table><tr><th>Question</th><th>Réponse d'Afifa</th><th class="n">Temps</th></tr>{''.join(ex_c)}</table></div>"""
 
 # graphique en barres (SVG) du taux de réussite par langue
 h = 26
@@ -165,6 +198,8 @@ Sources sur l'ensemble : {sources.get('llm', 0)} rédigées par le modèle, {sou
 <h2><span class="num">3</span>La grille du jury</h2>
 <div class="tw"><table><tr><th>Critère</th><th class="n">Sessions</th><th class="n">Tours réussis</th><th class="n">Temps moyen</th></tr>{''.join(lignes_g)}
 <tr><td><b>Total</b></td><td class="n">{len({t['session'] for t in G})}</td><td class="n"><b>{g_ok}/{len(G)}</b></td><td></td></tr></table></div>
+
+{section_conv}
 
 <h2><span class="num">4</span>Ce que la première passe a révélé, et les corrections</h2>
 <p>Avant les corrections, une vérification hors ligne de tous les messages, puis une première passe réelle ({p1_ok}/{len(P1)} tours réussis), ont montré :</p>

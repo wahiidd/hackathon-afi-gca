@@ -17,7 +17,7 @@ def test_l_historique_reel_s_accumule_et_les_criteres_sont_controles(fabriquer):
     afifa, faux = fabriquer({PRINCIPAL: [texte("Bonjour ! Que cherchez-vous ?"),
                                          outils([("search_zones", {"governorate": "Sfax", "limit": 5})]),
                                          texte("Voici des zones à Sfax.")]})
-    cv = [{"id": "X", "langue": "fr", "tours": [{"message": "Bonjour"},
+    cv = [{"id": "X", "langue": "fr", "tours": [{"message": "J'ai une question"},
                                                 {"message": "Un terrain à Sfax", "garde": {"governorate": "Sfax"}}]}]
     tours = jouer(afifa, cv)
     assert [t.historique for t in tours] == [0, 2] and tours[1].garde_ok

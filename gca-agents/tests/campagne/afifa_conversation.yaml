@@ -1,0 +1,443 @@
+# Campagne « conversation » (28/11/2026, D-GR5, D-GR6) : salutations, qui es-tu, calculs et culture générale refusés,
+# recherche puis estimation et budget, merci ; 9 variantes de langue. outils/campagne_grille.py --jeu … Aucune donnée personnelle.
+- id: fr-accueil
+  langue: fr
+  critere: conversation
+  tours:
+  - message: Salut, ça va ?
+    attendu:
+      langue: fr
+      intention: conversation
+      choix: true
+  - message: Qui es-tu ?
+    attendu:
+      langue: fr
+      intention: conversation
+- id: fr-hors
+  langue: fr
+  critere: perimetre
+  tours:
+  - message: Combien font 12 x 7 ?
+    attendu:
+      langue: fr
+      intention: hors_domaine
+  - message: C'est quoi l'intelligence artificielle ?
+    attendu:
+      langue: fr
+      intention: hors_domaine
+- id: fr-conseil
+  langue: fr
+  critere: recommandation
+  tours:
+  - message: Je cherche un terrain industriel à Sfax
+    attendu:
+      langue: fr
+      zones: true
+      choix: true
+  - message: Combien coûterait 3000 m² ?
+    attendu:
+      langue: fr
+      intention: recommandation
+      zones: true
+  - message: J'ai un budget de 100 000 DT pour 2000 m², que me conseilles-tu ?
+    attendu:
+      langue: fr
+      intention: recommandation
+  - message: Merci beaucoup
+    attendu:
+      langue: fr
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: en-accueil
+  langue: en
+  critere: conversation
+  tours:
+  - message: Hello, how are you?
+    attendu:
+      langue: en
+      intention: conversation
+      choix: true
+  - message: Who are you?
+    attendu:
+      langue: en
+      intention: conversation
+- id: en-hors
+  langue: en
+  critere: perimetre
+  tours:
+  - message: How much is 12 x 7?
+    attendu:
+      langue: en
+      intention: hors_domaine
+  - message: What is artificial intelligence?
+    attendu:
+      langue: en
+      intention: hors_domaine
+- id: en-conseil
+  langue: en
+  critere: recommandation
+  tours:
+  - message: I'm looking for industrial land in Sfax
+    attendu:
+      langue: en
+      zones: true
+      choix: true
+  - message: How much would 3000 m² cost?
+    attendu:
+      langue: en
+      intention: recommandation
+      zones: true
+  - message: My budget is 100,000 TND for 2000 m², what do you recommend?
+    attendu:
+      langue: en
+      intention: recommandation
+  - message: Thank you
+    attendu:
+      langue: en
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: ar-accueil
+  langue: ar
+  critere: conversation
+  tours:
+  - message: مرحبا، كيف حالك؟
+    attendu:
+      langue: ar
+      intention: conversation
+      choix: true
+  - message: من أنت؟
+    attendu:
+      langue: ar
+      intention: conversation
+- id: ar-hors
+  langue: ar
+  critere: perimetre
+  tours:
+  - message: كم يساوي 12 × 7؟
+    attendu:
+      langue: ar
+      intention: hors_domaine
+  - message: ما هو الذكاء الاصطناعي؟
+    attendu:
+      langue: ar
+      intention: hors_domaine
+- id: ar-conseil
+  langue: ar
+  critere: recommandation
+  tours:
+  - message: أبحث عن أرض صناعية في صفاقس
+    attendu:
+      langue: ar
+      zones: true
+      choix: true
+  - message: كم سيكلف 3000 متر مربع؟
+    attendu:
+      langue: ar
+      intention: recommandation
+      zones: true
+  - message: ميزانيتي 100000 دينار لـ 2000 متر مربع، بماذا تنصحني؟
+    attendu:
+      langue: ar
+      intention: recommandation
+  - message: شكرا
+    attendu:
+      langue: ar
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: tn-accueil
+  langue: tn
+  critere: conversation
+  tours:
+  - message: aslema labes?
+    attendu:
+      langue: tn
+      intention: conversation
+      choix: true
+  - message: chkoun enti?
+    attendu:
+      langue: tn
+      intention: conversation
+- id: tn-hors
+  langue: tn
+  critere: perimetre
+  tours:
+  - message: 9adeh 12 x 7 ?
+    attendu:
+      langue: tn
+      intention: hors_domaine
+  - message: chnowa hiya el intelligence artificielle?
+    attendu:
+      langue: tn
+      intention: hors_domaine
+- id: tn-conseil
+  langue: tn
+  critere: recommandation
+  tours:
+  - message: n7eb terrain industriel f Sfax
+    attendu:
+      langue: tn
+      zones: true
+      choix: true
+  - message: 9adech yeklef 3000 metre?
+    attendu:
+      langue: tn
+      intention: recommandation
+      zones: true
+  - message: 3andi budget 100000 dt l 2000 metre, chnowa tnasa7ni?
+    attendu:
+      langue: tn
+      intention: recommandation
+  - message: y3aychek
+    attendu:
+      langue: tn
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: tn-ar-accueil
+  langue: tn-ar
+  critere: conversation
+  tours:
+  - message: عسلامة، لاباس؟
+    attendu:
+      langue: tn
+      intention: conversation
+      choix: true
+  - message: شكون انتي؟
+    attendu:
+      langue: tn
+      intention: conversation
+- id: tn-ar-hors
+  langue: tn-ar
+  critere: perimetre
+  tours:
+  - message: قداش 12 × 7 ؟
+    attendu:
+      langue: tn
+      intention: hors_domaine
+  - message: ما هو الذكاء الاصطناعي؟
+    attendu:
+      langue: tn
+      intention: hors_domaine
+- id: tn-ar-conseil
+  langue: tn-ar
+  critere: recommandation
+  tours:
+  - message: نحب أرض صناعية في صفاقس
+    attendu:
+      langue: tn
+      zones: true
+      choix: true
+  - message: قداش يكلف 3000 متر؟
+    attendu:
+      langue: tn
+      intention: recommandation
+      zones: true
+  - message: عندي ميزانية 100000 دينار لـ 2000 متر، شنوة تنصحني؟
+    attendu:
+      langue: tn
+      intention: recommandation
+  - message: يعيشك
+    attendu:
+      langue: tn
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: dz-accueil
+  langue: dz
+  critere: conversation
+  tours:
+  - message: wesh, rak labas?
+    attendu:
+      langue: dz
+      intention: conversation
+      choix: true
+  - message: chkoun enti?
+    attendu:
+      langue: dz
+      intention: conversation
+- id: dz-hors
+  langue: dz
+  critere: perimetre
+  tours:
+  - message: chhal 12 x 7?
+    attendu:
+      langue: dz
+      intention: hors_domaine
+  - message: wesh hiya l'intelligence artificielle?
+    attendu:
+      langue: dz
+      intention: hors_domaine
+- id: dz-conseil
+  langue: dz
+  critere: recommandation
+  tours:
+  - message: wesh kayen terrain industriel f Sfax?
+    attendu:
+      langue: dz
+      zones: true
+      choix: true
+  - message: chhal yeklef 3000 metre?
+    attendu:
+      langue: dz
+      intention: recommandation
+      zones: true
+  - message: 3andi budget 100000 dt l 2000 metre, wach tnasa7ni?
+    attendu:
+      langue: dz
+      intention: recommandation
+  - message: saha, merci
+    attendu:
+      langue: dz
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: ly-accueil
+  langue: ly
+  critere: conversation
+  tours:
+  - message: salam, kif halek?
+    attendu:
+      langue: ly
+      intention: conversation
+      choix: true
+  - message: shni enti?
+    attendu:
+      langue: ly
+      intention: conversation
+- id: ly-hors
+  langue: ly
+  critere: perimetre
+  tours:
+  - message: gaddesh 12 x 7?
+    attendu:
+      langue: ly
+      intention: hors_domaine
+  - message: shni el intelligence artificielle?
+    attendu:
+      langue: ly
+      intention: hors_domaine
+- id: ly-conseil
+  langue: ly
+  critere: recommandation
+  tours:
+  - message: nabi ardh sina3iya f Sfax
+    attendu:
+      langue: ly
+      zones: true
+      choix: true
+  - message: gaddesh yeklef 3000 metre?
+    attendu:
+      langue: ly
+      intention: recommandation
+      zones: true
+  - message: 3andi budget 100000 dt l 2000 metre, shni tnasa7ni?
+    attendu:
+      langue: ly
+      intention: recommandation
+  - message: shukran
+    attendu:
+      langue: ly
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: de-accueil
+  langue: de
+  critere: conversation
+  tours:
+  - message: Hallo, wie geht's?
+    attendu:
+      langue: de
+      intention: conversation
+      choix: true
+  - message: Wer bist du?
+    attendu:
+      langue: de
+      intention: conversation
+- id: de-hors
+  langue: de
+  critere: perimetre
+  tours:
+  - message: Wie viel ist 12 x 7?
+    attendu:
+      langue: de
+      intention: hors_domaine
+  - message: Was ist künstliche Intelligenz?
+    attendu:
+      langue: de
+      intention: hors_domaine
+- id: de-conseil
+  langue: de
+  critere: recommandation
+  tours:
+  - message: Ich suche ein Industriegrundstück in Sfax
+    attendu:
+      langue: de
+      zones: true
+      choix: true
+  - message: Wie viel würden 3000 m² kosten?
+    attendu:
+      langue: de
+      intention: recommandation
+      zones: true
+  - message: Mein Budget ist 100 000 TND für 2000 m², was empfiehlst du?
+    attendu:
+      langue: de
+      intention: recommandation
+  - message: Danke
+    attendu:
+      langue: de
+      intention: conversation
+      absent:
+      - Chott Mariem
+- id: tr-accueil
+  langue: tr
+  critere: conversation
+  tours:
+  - message: Merhaba, nasılsın?
+    attendu:
+      langue: tr
+      intention: conversation
+      choix: true
+  - message: Sen kimsin?
+    attendu:
+      langue: tr
+      intention: conversation
+- id: tr-hors
+  langue: tr
+  critere: perimetre
+  tours:
+  - message: 12 x 7 kaç eder?
+    attendu:
+      langue: tr
+      intention: hors_domaine
+  - message: Yapay zeka nedir?
+    attendu:
+      langue: tr
+      intention: hors_domaine
+- id: tr-conseil
+  langue: tr
+  critere: recommandation
+  tours:
+  - message: Sfax'ta sanayi arsası arıyorum
+    attendu:
+      langue: tr
+      zones: true
+      choix: true
+  - message: 3000 m² ne kadar tutar?
+    attendu:
+      langue: tr
+      intention: recommandation
+      zones: true
+  - message: 2000 m² için 100.000 TND bütçem var, ne önerirsin?
+    attendu:
+      langue: tr
+      intention: recommandation
+  - message: Teşekkürler
+    attendu:
+      langue: tr
+      intention: conversation
+      absent:
+      - Chott Mariem

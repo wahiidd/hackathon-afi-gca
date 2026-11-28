@@ -20,7 +20,17 @@ def _mots(*mots: str) -> list[str]:
 
 
 # Un calcul : « 2x + 5 = 15 », « combien font 12 * 7 », « 3 + 4 ? »
-CALCUL = re.compile(r"\d+\s*[a-z]?\s*[+\-*/×÷^]\s*\d+\s*[a-z]?\s*(=|\?|$)|=\s*\d+\s*[?؟]?\s*$|\b[xy]\s*[+\-*/=]\s*\d")
+CALCUL = re.compile(r"\d+\s*[a-z]?\s*[+\-*/×÷^]\s*\d+\s*[a-z]?\s*(=|\?|$)|=\s*\d+\s*[?؟]?\s*$|\b[xy]\s*[+\-*/=]\s*\d|"
+                    r"\d+\s*(?:x|×|fois|times|mal|kere|مضروب في)\s*\d+|racine carree|square root|wurzel|كم يساوي")
+# Grille (28/11) : « C'est quoi l'intelligence artificielle ? » recevait une vraie réponse. Une question de culture
+# générale, sans aucun mot du domaine, est hors sujet.
+QUESTION_GENERALE = re.compile(
+    r"\b(c'?est quoi|c est quoi|qu'?est-?ce que?|qu'?est ce que?|explique|definition|definis|qui est|qui etait|qui a "
+    r"(?:invente|gagne|ecrit|fonde)|raconte|ecris(?:-moi)? (?:un|une)|combien font|combien fait|calcule|what is|what's|who is|"
+    r"who was|explain|define|tell me (?:a|about)|write (?:a|me)|was ist|wer ist|wer war|erklare|erzahl|nedir|kimdir|"
+    r"anlat|acikla|ne demek|chnowa (?:hiya|houwa)|chkoun (?:houwa|hiya)|wesh hiya|wach hiya|wesh houwa|"
+    r"shni (?:el|hiya|houwa)|shnu (?:el|hiya|houwa))\b|"
+    r"(ما هو|ما هي|من هو|من هي|اشرح|ما معنى|عرف لي|احك لي|اكتب لي)")
 HORS = _mots(
     "resoudre", "résous", "equation", "équation", "integrale", "derivee", "solve", "equation", "lose", "rechne",
     "gleichung", "denklem", "حل المعادلة", "معادلة",
@@ -41,7 +51,21 @@ DOMAINE = _mots(
     "land", "plot", "plots", "factory", "project", "invest", "investment", "industrial", "company", "price",
     "grundstuck", "fabrik", "industriegebiet", "projekt", "arsa", "fabrika", "proje", "yatirim", "sanayi",
     "ardh", "ma9sam", "masna3", "mashrou3", "machrou3", "projet", "أرض", "ارض", "مقسم", "مقاسم", "مصنع", "مشروع",
-    "منطقة", "المنطقة", "استثمار", "الوكالة", "صناعية", "صناعي", "سعر", "المتر")
+    "منطقة", "المنطقة", "استثمار", "الوكالة", "صناعية", "صناعي", "سعر", "المتر",
+    # Grille (28/11) : ce qu'un investisseur demande aussi à l'AFI ; une de ces questions n'est jamais refusée
+    "contact", "contacter", "adresse", "horaires", "telephone", "rendez-vous", "dossier", "demande", "conseiller",
+    "document", "papier", "banque", "pret", "credit", "service", "services", "delai", "delais", "cahier",
+    "permis", "construire", "batir", "construction", "electricite", "eau", "gaz", "route", "autoroute", "gare",
+    "aeroport", "emploi", "emplois", "export", "exportation", "enchere", "encheres", "location", "budget", "cout",
+    "coute", "cher", "surface", "superficie", "hectares", "region", "gouvernorat", "ville", "agence fonciere",
+    "acquisition", "attribution", "zone industrielle", "developpement regional", "apii", "anpe", "fipa",
+    "contact", "office", "hours", "address", "phone", "appointment", "application", "loan", "bank", "permit",
+    "area", "region", "cost", "auction", "lease", "rent", "kosten", "kaufen", "bank", "kredit", "maliyet",
+    "kredi", "banka", "عنوان", "هاتف", "موعد", "ملف", "مطلب", "قرض", "بنك", "خدمة", "خدمات", "آجال", "رخصة",
+    "بناء", "كهرباء", "ماء", "طريق", "ميناء", "مطار", "ميزانية", "مساحة", "ولاية", "بتة", "كراء", "شراء",
+    # le change (outil exchange_rate) : « Combien font 100000 dinars en euros ? »
+    "dinar", "dinars", "dt", "tnd", "euro", "euros", "eur", "dollar", "dollars", "usd", "devise", "devises", "change",
+    "taux", "currency", "exchange", "wechselkurs", "doviz", "kur", "دينار", "يورو", "دولار", "صرف", "عملة")
 
 
 def hors_domaine(message: str, a_des_criteres: bool) -> bool:
@@ -51,7 +75,7 @@ def hors_domaine(message: str, a_des_criteres: bool) -> bool:
     texte = re.sub(r"\s+", " ", normaliser(message.replace("’", "'")))
     if any(_dans(m, texte) for m in DOMAINE):
         return False
-    return bool(CALCUL.search(texte)) or any(_dans(m, texte) for m in HORS)
+    return bool(CALCUL.search(texte)) or any(_dans(m, texte) for m in HORS) or bool(QUESTION_GENERALE.search(texte))
 
 
 REFUS = {
