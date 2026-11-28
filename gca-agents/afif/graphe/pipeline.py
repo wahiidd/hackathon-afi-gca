@@ -8,7 +8,8 @@ Les nœuds, dans l'ordre :
 2. garde A-BF18 (afif/garde.py) : une action réservée est refusée tout de suite, sans LLM ni outil ;
 3. règles : si la catégorie ET le montant sont lus (graphe/regles.py), `procedure_for_amount` est appelé
    directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
-   si un délai est reconnu (delais/lecture.py), `deadline` (ou `deadline_rules`) est appelé de même (A-ANX2, B30) ;
+   une question sur une règle ou un article passe par l'aiguillage (graphe/aiguillage.py, Q62) : calcul d'échéance
+   par `deadline` (A-ANX2, B30), réponse juridique citée (A-BF02, B34), les deux, ou une question de précision ;
 4. sinon, agent à outils : le LLM choisit parmi les SEULS outils d'Afif, `outils_tours_max` tours au plus (Q26) ;
    il écrit un gabarit avec les étiquettes {Fn} ;
 5. contrôle : controler_gabarit puis verifier (D-BNF1, A-BF02) ; un rejet donne UN nouvel essai avec ses
@@ -28,11 +29,11 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from afif.delais import redaction as redaction_delais
-from afif.delais.lecture import DemandeDelai, lire_delai
+from afif.delais.lecture import DemandeDelai
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
 from afif.garde import action_reservee, refus
-from afif.graphe import redaction
+from afif.graphe import aiguillage, redaction
 from afif.graphe.regles import lire_seuil
 from afif.plan import chemin as plan_2026
 from afif.plan.lecture import PlanLu, lire_plan_sql
@@ -135,9 +136,10 @@ class Afif:
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
-            delai = lire_delai(requete.message, self.aujourd_hui())
-            if delai.reconnue:                                            # 3 bis. délai (A-ANX2), sans LLM
-                return self._chemin_delai(tour, debut, delai, self.aujourd_hui())
+            # 3 bis. délai (B30) ou réponse juridique (B34) ? règles fixes, puis LLM aiguilleur, sinon question (Q62)
+            choix = aiguillage.choisir(self, tour)
+            if (reponse := aiguillage.repondre(self, tour, debut, choix)) is not None:
+                return reponse
             return self._chemin_llm(tour, debut)                          # 4. LLM
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
