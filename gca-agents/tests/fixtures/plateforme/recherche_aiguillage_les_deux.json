@@ -1,0 +1,148 @@
+{
+ "chemin": "/search",
+ "params": {
+  "q": "Article 72 : ce qu'il prévoit, et l'échéance pour un dossier complet reçu le 3 ?",
+  "agent": "afif",
+  "limit": "6"
+ },
+ "statut": 200,
+ "reponse": [
+  {
+   "id": 4,
+   "doc_kind": "legal_article",
+   "doc_ref": "4",
+   "category": "legal",
+   "lang": "fr",
+   "text": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 72 : Avis de la commission de contrôle\nAvis de la commission de contrôle sur le rapport d'évaluation dans un délai maximum de 20 jours à compter de la réception d'un dossier complet.",
+   "title": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+   "citation": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416) — 72",
+   "url": "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-27T18:15:11.529755+00:00",
+   "verified": false,
+   "code_zone": null,
+   "page": null,
+   "tool": null,
+   "groups_matched": 3,
+   "rank": 0.0010515297,
+   "concepts": [
+    "topic:deadline",
+    "topic:documents"
+   ],
+   "legal_version": null,
+   "in_force_from": null,
+   "stored_revision": 1,
+   "stored_from": "2026-11-27",
+   "stored_to": null
+  },
+  {
+   "id": 5181,
+   "doc_kind": "official_page",
+   "doc_ref": "400",
+   "category": "knowledge",
+   "lang": "fr",
+   "text": "ONMP — fr › appels-doffres-avec-procedure-simplifiee\nPour les marchés passés selon la procédure simplifiée, les documents de la mise en concurrence déterminent les modalités et les procédures de passation en respectant les dispositions de l’article 41 du présent décret. Les documents d’appel à la concurrence peuvent se limiter aux caractéristiques principales de publicité et des procédures de passation des marchés et du choix de l’offre. L’appel à la concurrence est obligatoirement publié par voie de presse et sur le site web réservé aux marchés publics et, le cas échéant, par tout autre moyen matériel ou immatériel dans un délai raisonnable pour la réception des offres fixé par l’acheteur public de manière à renforcer la participation à la satisfaction des besoins et compte tenu de l’importance du marché et de la nature des procédures simplifiées. La procédure simplifiée n'exonère pas l'acheteur public d'observer les principes régissant la commande publique prévus à l'article six (6) du présent décret et de suivre une procédure écrite matérielle ou immatérielle fixée dans un manuel de procédures spécifique à ces achats.",
+   "title": "ONMP — fr › appels-doffres-avec-procedure-simplifiee",
+   "citation": "ONMP — ONMP — fr › appels-doffres-avec-procedure-simplifiee",
+   "url": "https://www.marchespublics.gov.tn/fr/appels-doffres-avec-procedure-simplifiee",
+   "as_of": "2026-11-27T18:28:24.641967+00:00",
+   "verified": null,
+   "code_zone": null,
+   "page": null,
+   "tool": null,
+   "groups_matched": 3,
+   "rank": 0.0009388311,
+   "concepts": [
+    "topic:deadline",
+    "topic:documents"
+   ]
+  },
+  {
+   "id": 2795,
+   "doc_kind": "spec_doc",
+   "doc_ref": "06_marches_cahier_des_charges_assistant_ia.md#33",
+   "category": "knowledge",
+   "lang": "fr",
+   "text": "bloquée / pièce manquante | | Exécution et délais contractuels | Marché, CCAG, OS, avenants | Ordre de service ou événement contractuel prévu | Selon clauses contractuelles et modifications approuvées | Retard d’exécution / pénalités à vérifier | | Réceptions et décomptes | Décret, CCAG, marché, PV | Livraison, constatation, réception ou dépôt du décompte | Selon article et clause applicables | Retard de constatation / validation | | Paiement et mandatement | Décret, pièces comptables et contractuelles | Constatation des droits / dossier régularisé | Selon dispositions applicables | Retard de paiement / motifs à notifier | | Règlement définitif | Article 104 et textes applicables | Réception définitive et réception du dossier complet par la commission | Suivre séparément le délai de soumission et le délai d’examen, selon les déclencheurs prévus par le texte applicable | Alerte avant échéance, échéance et dépassement | | Restitution des garanties et clôture | Décret, CCAG, marché, notes DG | Événement contractuel/réglementaire ouvrant droit à restitution | Selon les conditions et pièces exigées | Garantie à restituer / dossier de clôture incomplet |",
+   "title": "2.4. Matrice minimale des délais à couvrir",
+   "citation": "06_marches_cahier_des_charges_assistant_ia.md — 2.4. Matrice minimale des délais à couvrir",
+   "url": "resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-27T18:11:09.651663+00:00",
+   "verified": null,
+   "code_zone": null,
+   "page": null,
+   "tool": null,
+   "groups_matched": 3,
+   "rank": 0.0023533227,
+   "concepts": [
+    "topic:deadline",
+    "topic:documents"
+   ]
+  },
+  {
+   "id": 2796,
+   "doc_kind": "spec_doc",
+   "doc_ref": "06_marches_cahier_des_charges_assistant_ia.md#34",
+   "category": "knowledge",
+   "lang": "fr",
+   "text": "### 2.5. Règles de calcul et alertes - Le moteur de délais doit être déterministe : le calcul ne doit pas dépendre uniquement d’une réponse générative de l’IA. - Pour chaque échéance, afficher le détail du calcul, la source, le déclencheur et les pièces utilisées ; permettre à l’utilisateur de vérifier le résultat. - Ne pas considérer automatiquement un dossier comme complet : la complétude doit être constatée et validée par un agent habilité, avec date et liste des pièces. - Les suspensions, prorogations, interruptions et reprises ne sont prises en compte que sur la base d’une pièce justificative datée et validée. - Prévoir des alertes paramétrables : rappel préalable, échéance imminente, échéance atteinte, dépassement, escalade au responsable et information de la Direction générale selon habilitation. - Permettre le calcul rétroactif et la reconstitution de la situation d’un marché à une date donnée, avec conservation des anciennes échéances.",
+   "title": "2.5. Règles de calcul et alertes",
+   "citation": "06_marches_cahier_des_charges_assistant_ia.md — 2.5. Règles de calcul et alertes",
+   "url": "resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-27T18:11:09.651663+00:00",
+   "verified": null,
+   "code_zone": null,
+   "page": null,
+   "tool": null,
+   "groups_matched": 3,
+   "rank": 0.0021541358,
+   "concepts": [
+    "topic:deadline",
+    "topic:documents"
+   ]
+  },
+  {
+   "id": 2759,
+   "doc_kind": "spec_doc",
+   "doc_ref": "06_marches_cahier_des_charges_assistant_ia.md#9",
+   "category": "knowledge",
+   "lang": "fr",
+   "text": "| | Date limite d'invitation des membres de la commission d'ouverture des offres | Art 58 | Le représentant de l’acheteur public préside les travaux de la commission d’ouverture des offres. À ce titre, il est chargé de convoquer les membres au moins trois (3) jours avant la date fixée pour l’ouverture des offres. | | Délai pour fournir les documents manquants, y compris les pièces administratives | Art 60 | La commission d'ouverture peut inviter par écrit les soumissionnaires à fournir les documents manquants, y compris les pièces administratives, dans un délai prescript Le délai est déterminé par la Commission d'ouverture ou Commission d’achats spécifique aux marchés à procédure simplifiée suivant la nature du marché. | | Avis de la commission de contrôle sur rapport d’évaluation | Art. 72 | Délai maximum de 20 jours à compter de la réception d’un dossier complet avec les documents et éclaircissements requis. | | Délai de réalisation des prestations | Art. 83 et marché/CCAG | Délai contractuel propre à chaque marché ; modification selon la procédure réglementaire, notamment par avenant lorsqu’exigé. | | Constatation et acceptation des décomptes provisoires de travaux | Art.",
+   "title": "VI. Gestion des délais et alertes",
+   "citation": "06_marches_cahier_des_charges_assistant_ia.md — VI. Gestion des délais et alertes",
+   "url": "resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-27T18:11:09.651663+00:00",
+   "verified": null,
+   "code_zone": null,
+   "page": null,
+   "tool": null,
+   "groups_matched": 3,
+   "rank": 0.001982421,
+   "concepts": [
+    "topic:deadline",
+    "topic:documents"
+   ]
+  },
+  {
+   "id": 2794,
+   "doc_kind": "spec_doc",
+   "doc_ref": "06_marches_cahier_des_charges_assistant_ia.md#33",
+   "category": "knowledge",
+   "lang": "fr",
+   "text": "pas de règle uniforme inventée | Date limite de réponse / délai suffisant pour les candidats | | Ouverture des offres | Décret, manuel applicable, note DG | Date et heure limites de réception | Selon procédure applicable | Convocation, quorum, tenue de séance | | Évaluation des offres | Décret, note DG, décision/manuel interne | Réception ou transfert du dossier par le service de secrétariat compétent | Délai interne de 15 jours ouvrables uniquement après validation de la note DG correspondante | Rappel, échéance, dépassement et escalade | | Transmission au contrôle des marchés | Décret, textes applicables, notes DG | Réception du dossier complet par la commission compétente | Selon délai réglementaire applicable et complétude constatée | Dossier incomplet / échéance d’avis | | Levée des réserves et compléments | Avis de la commission, note DG, correspondances | Notification/réception des réserves | Délai interne ou délai expressément imparti | Réserve non levée / dossier en attente | | Attribution, approbation, signature et notification | Décret, décision, cahier des charges | Décision ou réception de la pièce déclencheuse correspondante | Selon texte et circuit AFI validé | Étape",
+   "title": "2.4. Matrice minimale des délais à couvrir",
+   "citation": "06_marches_cahier_des_charges_assistant_ia.md — 2.4. Matrice minimale des délais à couvrir",
+   "url": "resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+   "as_of": "2026-11-27T18:11:09.651663+00:00",
+   "verified": null,
+   "code_zone": null,
+   "page": null,
+   "tool": null,
+   "groups_matched": 3,
+   "rank": 0.0017049018,
+   "concepts": [
+    "topic:deadline",
+    "topic:documents"
+   ]
+  }
+ ]
+}

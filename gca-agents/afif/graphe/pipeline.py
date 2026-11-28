@@ -8,8 +8,9 @@ Les nœuds, dans l'ordre :
 2. garde A-BF18 (afif/garde.py) : une action réservée est refusée tout de suite, sans LLM ni outil ;
 3. règles : si la catégorie ET le montant sont lus (graphe/regles.py), `procedure_for_amount` est appelé
    directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
-   si un délai est reconnu (delais/lecture.py), `deadline` (ou `deadline_rules`) est appelé de même (A-ANX2, B30) ;
-   si un suivi d'appel d'offres est demandé (suivi/lecture.py), `tender_deadlines` aussi (A-BF08, B32) ;
+   une question sur une règle ou un article passe par l'aiguillage (graphe/aiguillage.py, Q70) : calcul d'échéance
+   par `deadline` (A-ANX2, B30), réponse juridique citée (A-BF02, B34), les deux, ou une question de précision ;
+   si un suivi d'appel d'offres est demandé (suivi/lecture.py), `tender_deadlines` (A-BF08, B32) ;
 4. sinon, agent à outils : le LLM choisit parmi les SEULS outils d'Afif, `outils_tours_max` tours au plus (Q26) ;
    il écrit un gabarit avec les étiquettes {Fn} ;
 5. contrôle : controler_gabarit puis verifier (D-BNF1, A-BF02) ; un rejet donne UN nouvel essai avec ses
@@ -29,19 +30,22 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from afif.delais import redaction as redaction_delais
-from afif.delais.lecture import DemandeDelai, lire_delai
+from afif.delais.lecture import DemandeDelai
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
+from afif.commissions import chemin as commissions
 from afif.suivi import moteur as suivi_moteur
 from afif.suivi import redaction as redaction_suivi
 from afif.suivi.lecture import DemandeSuivi, lire_suivi
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
 from afif.garde import action_reservee, refus
-from afif.graphe import redaction
+from afif.graphe import aiguillage, redaction
 from afif.graphe.regles import lire_seuil
 from afif.plan import chemin as plan_2026
 from afif.plan.lecture import PlanLu, lire_plan_sql
 from afif.penalites.chemin import chemin_penalite
 from afif.penalites.regles import DemandePenalite, lire_penalite
+from afif.veille import releve as veille_releve
+from afif.veille import routes as veille_routes
 from commun.config import Config, charger_config
 from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
@@ -86,6 +90,7 @@ class Tour:
     outils_appeles: list[str] = field(default_factory=list)
     rejets: list[list[str]] = field(default_factory=list)
     panne_plateforme: bool = False
+    saisies: str = ""                     # données saisies par une personne (B35) : permises comme son message
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes(self) -> list[str]:
@@ -139,12 +144,21 @@ class Afif:
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
+            # 3 bis. délai (B30) ou réponse juridique (B34) ? règles fixes, puis LLM aiguilleur, sinon question (Q70)
+            if (evident := aiguillage.cas_evident(self, tour)) is not None:
+                return aiguillage.repondre(self, tour, debut, evident)
             suivi = lire_suivi(requete.message, self.aujourd_hui())
-            if suivi.reconnue:                                            # 3 ter. suivi des AO (A-BF08), sans LLM
+            if suivi.reconnue:                                            # B32 : AO précis (n°/année), avant B35
                 return self._chemin_suivi(tour, debut, suivi, self.aujourd_hui())
-            delai = lire_delai(requete.message, self.aujourd_hui())
-            if delai.reconnue:                                            # 3 bis. délai (A-ANX2), sans LLM
-                return self._chemin_delai(tour, debut, delai, self.aujourd_hui())
+            if veille_routes.est_demande_de_veille(requete.message):                   # B37 : A-ANX1
+                return veille_releve.releve(self, tour, debut)
+            if commissions.est_question_suivi(requete.message):                        # B35 : A-BF10, A-BF09
+                return commissions.repondre_suivi(self, tour, debut)
+            if commissions.est_question_referentiel(requete.message):                  # B35 : A-BF05
+                return commissions.repondre_referentiel(self, tour, debut)
+            choix = aiguillage.choisir(self, tour)
+            if (reponse := aiguillage.repondre(self, tour, debut, choix)) is not None:
+                return reponse
             return self._chemin_llm(tour, debut)                          # 4. LLM
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
@@ -212,7 +226,9 @@ class Afif:
         demande = DemandeDelai(regles=[regle], declencheur=declencheur, unite=unite)
         return self._chemin_delai(tour, debut, demande, a_la_date or self.aujourd_hui())
 
-    def _chemin_delai(self, tour: Tour, debut: float, demande: DemandeDelai, a_la_date: date) -> ReponseAfif:
+    def _chemin_delai(self, tour: Tour, debut: float, demande: DemandeDelai, a_la_date: date,
+                      avant: str = "") -> ReponseAfif:
+        """`avant` : une phrase écrite par le code (l'année supposée, Q70), placée en tête et vérifiée avec le reste."""
         referentiel = charger_referentiel()
         details: dict = {"regles": demande.regles, "declencheur": demande.declencheur,
                          "unite_demandee": demande.unite}
@@ -263,7 +279,7 @@ class Afif:
                                                          demander_date=demande.declencheur is None)
             else:
                 gabarit = redaction_delais.gabarit_choix(enveloppe, faits, indices, fiches)
-        texte = remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
+        texte = (avant + "\n" if avant else "") + remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
             tour.citations, tour.enveloppes, tour.langue)
         return self._reponse(tour, debut, texte, "sans_ia", "delai", projet=True, details=details)
 
@@ -487,8 +503,8 @@ class Afif:
     def _verifier(self, texte: str, tour: Tour, gabarit: str | None):
         reponse = ReponseAgent(texte=texte, faits=self._faits_cites(tour, gabarit, texte), citations=tour.citations,
                                notes=tour.notes(), source="llm")
-        return verifier(reponse, enveloppes=tour.enveloppes, message_visiteur=tour.requete.message,
-                        langue=tour.langue)
+        return verifier(reponse, enveloppes=tour.enveloppes,
+                        message_visiteur=f"{tour.requete.message} {tour.saisies}".strip(), langue=tour.langue)
 
     def _reponse(self, tour: Tour, debut: float, texte: str, source: str, type_demande: str, *, projet: bool,
                  action: str | None = None, gabarit: str | None = None, details: dict | None = None) -> ReponseAfif:

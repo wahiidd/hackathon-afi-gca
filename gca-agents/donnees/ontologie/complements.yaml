@@ -81,6 +81,25 @@ activites:
   logistics:       {de: "Logistik und Lagerung", tr: "lojistik ve depolama"}
   factory_generic: {de: "Fabrik", tr: "fabrika"}
 
+
+# B17 (28/11) : formes courantes écrites par les investisseurs, en plus du libellé ci-dessus (skos:altLabel).
+# Campagne du 28/11 : « Kunststofffabrik », « plastik fabrikası », « zeytinyağı » n'étaient pas compris. À relire.
+synonymes_activites:
+  plastics:   {de: ["Kunststoff", "Kunststofffabrik", "Plastikfabrik"], tr: ["plastik", "plastik fabrikası"]}
+  oil_mill:   {de: ["Olivenölmühle", "Ölpresse"], tr: ["zeytinyağı", "yağhane"]}
+  tannery:    {tr: ["deri tabakhanesi"]}
+  textile:    {de: ["Textilfabrik"], tr: ["tekstil fabrikası", "konfeksiyon"]}
+  food_processing: {de: ["Lebensmittelfabrik"], tr: ["gıda fabrikası"]}
+
+# B17 (28/11) : noms allemands et turcs des lieux, quand ils diffèrent du français (Karthago, Kartaca…). À relire.
+lieux:
+  Carthage: {de: ["Karthago"], tr: ["Kartaca"]}
+  Kairouan: {de: ["Kairuan"], tr: ["Kayrevan"]}
+  Bizerte:  {de: ["Biserta"]}
+  Tunis:    {tr: ["Tunus"]}
+  Sousse:   {tr: ["Suse"]}
+  Nabeul:   {tr: ["Nabul"]}
+
 # territory.labels kind = ban_category : libellés allemands et turcs
 categories:
   commerce:       {de: "Geschäftsräume", tr: "ticari işyerleri"}

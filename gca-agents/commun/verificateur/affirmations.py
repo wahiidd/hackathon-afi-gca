@@ -5,7 +5,8 @@ chiffre. Or Menzel Chekir n'a pas de cahier de zone, donc l'interdiction est inc
 activité est interdite ou autorisée n'est permise que si un outil a donné un verdict :
 - zone_rules : `activity_check` = « banned » ou « not banned… » ;
 - search_zones avec une activité : une zone avec `ban_rule` (interdite), ou une zone avec cahier de zone sans
-  `ban_rule` (pas interdite par le cahier).
+  `ban_rule` (pas interdite par le cahier) ;
+- score_inputs : `banned` d'une zone candidate qui a un cahier de zone (B13).
 """
 from __future__ import annotations
 
@@ -41,6 +42,9 @@ def zones_avec_verdict(enveloppes: list[EnveloppeOutil]) -> set[str]:
         if env.tool == "search_zones" and data.get("activity"):
             codes |= {str(z.get("code_zone")) for z in data.get("zones") or []
                       if z.get("ban_rule") or z.get("has_zone_spec")}
+        if env.tool == "score_inputs" and data.get("activity"):                  # B13 : verdict du cahier par zone
+            codes |= {str(z.get("code_zone")) for z in data.get("candidates") or []
+                      if z.get("banned") is True or (z.get("has_zone_spec") and z.get("banned") is False)}
     return codes
 
 

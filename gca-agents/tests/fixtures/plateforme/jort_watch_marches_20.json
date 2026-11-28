@@ -1,0 +1,24 @@
+{
+ "chemin": "/tools/jort_watch",
+ "params": {
+  "topic": "procurement",
+  "limit": "20"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "jort_watch",
+  "data": [],
+  "sources": [
+   {
+    "source_id": "jort",
+    "last_success": null,
+    "data_as_of": null,
+    "state": "failing"
+   }
+  ],
+  "notes": [
+   "Title keyword watch covers only the latest five issues, not all relevant law.",
+   "PDF extraction is unverified; consult the official original, and do not infer effective dates."
+  ]
+ }
+}

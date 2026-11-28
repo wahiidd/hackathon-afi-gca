@@ -44,6 +44,9 @@ def activite(message: str, vocabulaire: Vocabulaire | None) -> str | None:
     texte = normaliser(message)
     trouves = [l for a in vocabulaire.activites for l in a.libelles if normaliser(l).strip()
                and _dans(normaliser(l).strip(), texte)]
+    # B17 : un synonyme de l'ontologie (« Ölmühle ») donne le libellé que la plateforme connaît (« huilerie »)
+    trouves += [a.canonique for a in vocabulaire.activites if a.canonique for l in a.synonymes
+                if normaliser(l).strip() and _dans(normaliser(l).strip(), texte)]
     return max(trouves, key=len) if trouves else None
 
 
