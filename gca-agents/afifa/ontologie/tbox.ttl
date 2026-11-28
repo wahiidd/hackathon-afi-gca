@@ -104,6 +104,19 @@ afi:offre a owl:ObjectProperty ;
 afi:beneficieDe a owl:ObjectProperty ;
   rdfs:domain afi:ZoneIndustrielle ; rdfs:range afi:Incitation ;
   rdfs:label "bénéficie de"@fr, "benefits from"@en, "تنتفع بـ"@ar, "profitiert von"@de, "yararlanır"@tr .
+# B20 (D-BF20) : relations pour raisonner et conseiller (« un projet de pêche oriente vers l'APIA et des zones
+# proches d'un port »). Chaque lien d'un secteur porte sa source (dcterms:source sur le secteur).
+afi:procheDe a owl:ObjectProperty ;
+  rdfs:subPropertyOf afi:offre ;
+  rdfs:domain afi:ZoneIndustrielle ; rdfs:range afi:Commodite ;
+  rdfs:label "proche de"@fr, "near"@en, "قريبة من"@ar, "nahe bei"@de, "yakınında"@tr ;
+  rdfs:comment "Distance sous le seuil de donnees/ontologie/complements.yaml (proximite_km), lue dans territory.amenities à la génération ; la distance elle-même reste dans la base."@fr .
+afi:relevantDeLOrganisme a owl:ObjectProperty ;
+  rdfs:domain afi:SecteurActivite ; rdfs:range afi:Organisme ;
+  rdfs:label "relève de"@fr, "is promoted by"@en, "يرجع بالنظر إلى"@ar, "wird gefördert von"@de, "destekleyen kurum"@tr .
+afi:aBesoinDe a owl:ObjectProperty ;
+  rdfs:domain afi:SecteurActivite ; rdfs:range afi:Commodite ;
+  rdfs:label "a besoin de"@fr, "needs"@en, "يحتاج إلى"@ar, "braucht"@de, "ihtiyaç duyar"@tr .
 afi:accordePar a owl:ObjectProperty ;
   rdfs:domain afi:Incitation ; rdfs:range afi:Organisme ;
   rdfs:label "accordé par"@fr, "granted by"@en, "تمنحه"@ar, "gewährt von"@de, "veren kuruluş"@tr .

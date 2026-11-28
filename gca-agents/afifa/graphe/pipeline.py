@@ -38,6 +38,7 @@ from afifa.graphe.langue import NOMS_LANGUES, detecter, ecriture_parasite, langu
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from afifa import demarches, services
+from afifa.traitement import conseil
 from afifa.traitement.qualification import (arguments_score, assembler, contexte_score, intro_tunisienne,
                                             preparer)
 from commun.config import Config, charger_config
@@ -119,6 +120,7 @@ class Tour:
     elargi_par_code: bool = False
     memoire: list[EnveloppeOutil] = field(default_factory=list)   # B11a : zones de la réponse précédente
     qualification: dict | None = None
+    conseil: dict | None = None          # B20 : raisonnement sur le graphe (afifa/traitement/conseil.py)
     cherche_par_code: bool = False       # B11a : critère nouveau, recherche faite par le code
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
@@ -142,6 +144,7 @@ class Afifa:
         self.noms_propres = None
         self.index_apprentissage = None
         self.vocabulaire_de_base: Vocabulaire | None = None             # avant les ajouts appris (BF21 : annuler)
+        self.raisonneur = None                                            # B20 : graphe chargé par depuis_config
         self.outils = [schema_outil(n) for n in OUTILS_PLATEFORME] + list(OUTILS_INTERNES.values())
 
     @classmethod
@@ -157,6 +160,8 @@ class Afifa:
         base = enrichir_si_possible(vocabulaire)
         afifa = cls(config, Passerelle(config.moteurs), ClientPlateforme("afifa"), base)
         afifa.vocabulaire_de_base = base
+        from afifa.ontologie.raisonner import raisonneur_par_defaut
+        afifa.raisonneur = raisonneur_par_defaut()                         # B20 : None si l'ontologie n'est pas générée
         afifa.journal_apprentissage = apprentissage.QUESTIONS
         afifa.appliquer_apprentissage()                                  # B19 : ajouts publiés
         return afifa
@@ -216,6 +221,9 @@ class Afifa:
                 {"function": {"name": "score_inputs", "arguments": arguments}}]})
             contenu = self._executer("score_inputs", arguments, tour)
             conversation.append({"role": "tool", "tool_name": "score_inputs", "content": contenu})
+        elif (avis := conseil.declencher(tour.requete.message, tour.langue.code, self.raisonneur,
+                                             self.vocabulaire)) is not None:
+            self._preparer_conseil(tour, avis, conversation)                  # B20 : raisonner sur le graphe
         gabarit, source = self._agent_a_outils(tour, conversation)
 
         if source == "sans_ia":                                            # LLM coupé : plan par règles (D-BNF4)
@@ -327,6 +335,16 @@ class Afifa:
             "\nRédige maintenant ta réponse avec ces résultats.")})
         return True
 
+    def _preparer_conseil(self, tour: Tour, avis, conversation: list[dict]) -> None:
+        """B20 (D-BF20) : le conseil du graphe, puis les zones disponibles (outil de la plateforme, chiffres vérifiés)."""
+        arguments = conseil.arguments_recherche(tour.requete.message)
+        conversation.append({"role": "assistant", "content": "", "tool_calls": [
+            {"function": {"name": "search_zones", "arguments": arguments}}]})
+        self._executer("search_zones", arguments, tour)
+        enveloppe = next((e for e in reversed(tour.enveloppes) if e.tool == "search_zones"), None)
+        tour.conseil = conseil.preparer(tour, avis, enveloppe)
+        conversation.append({"role": "tool", "tool_name": "search_zones", "content": conseil.contexte(tour)})
+
     def _gabarit_tunisien(self, tour: Tour, gabarit: str | None) -> str | None:
         """B10-tn : Qwen ne sait pas écrire le tunisien (études du 27-28/11). Avec des données, les lignes sont
         écrites par le code avec le lexique tunisien (commun/langue/tunisien.yaml), dans l'écriture du visiteur ;
@@ -335,6 +353,8 @@ class Afifa:
         t = tunisien.textes(tour.langue.ecriture)
         if tour.qualification:                                             # B13 : le score suit, écrit par le code
             return intro_tunisienne(tour, t)
+        if tour.conseil:                                                   # B20 : le conseil suit, écrit par le code
+            return ""
         actuelles = tour.enveloppes if tour.enveloppes else tour.memoire
         code = gabarit_sans_ia(actuelles, tour.table, "tn", tour.elargi or tour.elargi_par_code or len(
             [e for e in actuelles if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max,
@@ -378,7 +398,7 @@ class Afifa:
 
     def _agent_a_outils(self, tour: Tour, conversation: list[dict]) -> tuple[str | None, str]:
         """Les tours d'outils. Rend (gabarit du LLM ou None, source)."""
-        if tour.qualification:
+        if tour.qualification or tour.conseil:
             sortie = self.passerelle.generer("redaction", conversation, langue=tour.langue.code,
                                              valider=lambda g: self._controler(g, tour), essais=1,
                                              echeance=tour.echeance)
@@ -539,7 +559,8 @@ class Afifa:
     # -------------------------------------------------- nœud 7 : contrôle
 
     def _controler(self, gabarit: str, tour: Tour) -> list[str]:
-        gabarit = assembler(gabarit, tour) if tour.qualification else gabarit
+        gabarit = assembler(gabarit, tour) if tour.qualification else (
+            conseil.assembler(gabarit, tour) if tour.conseil else gabarit)
         message = tour.requete.message
         ecriture = ecriture_parasite(gabarit)
         motifs = ([ecriture] if ecriture else []) + (
@@ -562,7 +583,8 @@ class Afifa:
                         langue=tour.langue.code, ecriture=ecriture)
 
     def _finaliser(self, gabarit: str, tour: Tour) -> tuple[str, VerificationReponse]:
-        gabarit = assembler(gabarit, tour) if tour.qualification else gabarit
+        gabarit = assembler(gabarit, tour) if tour.qualification else (
+            conseil.assembler(gabarit, tour) if tour.conseil else gabarit)
         texte = remplir(gabarit, tour.table, tour.langue.code).strip()
         v = self._verifier(texte, tour)
         if tour.choix:
@@ -590,7 +612,7 @@ class Afifa:
     def _sortie_sans_ia(self, tour: Tour, debut: float) -> ReponseChat:
         intro = (intro_tunisienne(tour, tunisien.textes(tour.langue.ecriture))
                  if tour.qualification and tour.langue.code in MAGHREB else "")
-        if tour.qualification and not self._controler(intro, tour):         # B13 : synthèse du code, sans IA
+        if (tour.qualification or tour.conseil) and not self._controler(intro, tour):   # B13, B20 : sans IA
             texte, verification = self._finaliser(intro, tour)
             return self._reponse(tour, debut, texte, "sans_ia", verification)
         actuelles = tour.enveloppes if zones_des_enveloppes(tour.enveloppes) else tour.enveloppes + tour.memoire
@@ -627,6 +649,8 @@ class Afifa:
         utilises = set(ETIQUETTE.findall(gabarit or "")) | faits_etapes
         if tour.qualification:
             utilises |= tour.qualification["faits"]
+        if tour.conseil:
+            utilises |= tour.conseil["faits"]
         zones = sorted({b.split(":")[1] for b in _balises_zone(texte)})
         intention = next((INTENTIONS[n] for n in tour.outils_appeles if n in INTENTIONS), None)
         return ReponseChat(
@@ -636,6 +660,7 @@ class Afifa:
             langue=tour.langue, intention=intention, criteres=tour.criteres, etapes=etapes,
             score=tour.qualification["score"] if tour.qualification else None,
             alternatives=tour.qualification["alternatives"] if tour.qualification else [],
+            raisonnement=tour.conseil["conseil"].model_dump() if tour.conseil else None,
             faits=[f for f in tour.table.faits if f.id in utilises], sources=sources,
             notes=tour.notes_visiteur(), verification=verification,
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),

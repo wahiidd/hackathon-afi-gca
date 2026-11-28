@@ -139,3 +139,6 @@
 | 28/11/2026 | B36 | Tableau de bord : relier le plan 2026 au tableau de suivi (pas de clé commune, seul `code_zone`) pour un vrai taux de réalisation du plan ; demander à Aziz une colonne `plan_id` dans `procurement.tenders` ou l'outil `procurement_plan` | A-BF16, A-CBF2 |
 | 28/11/2026 | B36 | Tableau de bord : ajouter les nouveautés de veille à valider (B37, registre `var/afif/veille.jsonl`) et les profils (page réservée au profil Direction Générale, B38) ; Chart.js vient de cdnjs : le copier en local pour une démo sans réseau | A-BF16, A-ANX1, A-SEC |
 | 28/11/2026 | B36 | Les notes des outils (en anglais) sont montrées telles quelles sous les indicateurs, aussi en arabe : à traduire | A-UI |
+| 28/11/2026 | B20 | Demander à Aziz le type de chaque commodité (`com_id` : aéroport, port, gare, autoroute) et la distance en km dans `zone_details.amenities` : Afifa pourrait alors donner la distance au port, vérifiée comme un fait | D-BF20, D-PRD3 |
+| 28/11/2026 | B20 | Faire relire les liens et les libellés des secteurs-conseils (`secteurs_conseil`, `secteurs_organismes`, `proximite_km` de `complements.yaml`) et les textes allemands et turcs du conseil ; en ajouter d'autres, chacun avec sa source | D-BF20, D-BF3 |
+| 28/11/2026 | B20 | Le front (Walid) : afficher `raisonnement.chemin` (graphe) et les routes `/afifa/graphe/*` | D-BF20, D-PRD1 |
