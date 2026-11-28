@@ -63,6 +63,10 @@ def main(argv: list[str] | None = None) -> int:
         sortie = exporter(graphe, Path(a.sortie))
         version = sortie.with_name(f"afi_{inst.lu_le:%Y%m%dT%H%M}.ttl")
         version.write_bytes(sortie.read_bytes())                     # version datée : retour possible (D-BNF15)
+        from afifa.ontologie.comprendre import lexique, resume
+        lex = lexique(graphe)
+        lex.enregistrer(sortie.with_name("lexique.json"))                # B17 : lu par Afifa au démarrage
+        print(f"lexique : {resume(lex)}")
         print(f"✓ {len(graphe)} triplets, cohérent (owlrl + contrôles), {time.perf_counter() - t:.1f} s → {sortie}")
         return 0
 

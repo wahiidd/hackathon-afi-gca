@@ -1,4 +1,4 @@
-"""Aiguillage entre le calcul d'une échéance (B30, A-ANX2) et la réponse juridique (B34, A-BF02) : décision Q62.
+"""Aiguillage entre le calcul d'une échéance (B30, A-ANX2) et la réponse juridique (B34, A-BF02) : décision Q63.
 
 « Que dit l'article 72 ? » demande le CONTENU d'une règle ; « dossier complet le 3 décembre, quand tombe l'avis ? »
 demande une DATE. Les deux parlent de la même règle : les mots seuls ne suffisent pas à choisir. Dans l'ordre :
