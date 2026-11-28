@@ -192,6 +192,10 @@
 - {nom: deadline_art103_mandat_10_11, chemin: /tools/deadline, params: {rule_id: deadline-art103-order, trigger_date: "2026-11-10"}}
 - {nom: deadline_art104_file_01_07, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-07-01"}}
 - {nom: deadline_art104_exam_10_11, chemin: /tools/deadline, params: {rule_id: deadline-art104-exam, trigger_date: "2026-11-10"}}
+
+# B36 : projets de pénalité du tableau de bord DG, sur les marchés FICTIFS de B39 (entrées fictives, montant de l'outil)
+- {nom: late_penalty_fictif_trv01, chemin: /tools/late_penalty, params: {amount_ht: "1250000", final_amount_ht: "1250000", daily_rate: 1/1000, days_late: "40"}}
+- {nom: late_penalty_fictif_frn02, chemin: /tools/late_penalty, params: {amount_ht: "86000", final_amount_ht: "86000", daily_rate: 1/1000, days_late: "70"}}
 # B20 (D-BF20) : zones disponibles, croisées avec les zones proches d'un port du graphe (« projet de pêche »)
 - {nom: search_zones_disponibles, chemin: /tools/search_zones, params: {only_available: "true", limit: "50"}}
 - {nom: search_zones_disponibles_sfax, chemin: /tools/search_zones, params: {only_available: "true", limit: "50", governorate: Sfax}}

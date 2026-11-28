@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afif · Tableau de bord DG</title>
+<!-- B36 (A-BF16, A-UI). Chart.js en version figée ; sans lui, les chiffres et les fiches restent affichés. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --bord:#dfe3ea;
+          --fait:#2f6fdb; --alerte:#d9822b; --reco:#7a4fd1; --fictif:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; background:var(--fond);
+         color:var(--texte); }
+  header { padding:16px; background:#14335c; color:#fff; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { margin:0; font-size:1.25rem; flex:1 1 240px; }
+  header .outils { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  header button, header input { font:inherit; padding:6px 10px; border-radius:6px; border:1px solid #fff4; }
+  header button { background:#fff; color:#14335c; cursor:pointer; }
+  main { padding:16px; max-width:1200px; margin:0 auto; }
+  .avertissement { background:#fff; border:1px solid var(--bord); border-radius:8px; padding:10px 12px; color:var(--doux); }
+  h2 { margin:24px 0 8px; font-size:1.1rem; display:flex; align-items:center; gap:8px; }
+  h2::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-inline-start:4px solid var(--c);
+           border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .carte h3 { margin:0; font-size:.95rem; }
+  .valeur { font-size:1.9rem; font-weight:700; cursor:help; }
+  .valeur small { font-size:.9rem; font-weight:400; color:var(--doux); }
+  .indispo { color:var(--doux); font-size:1rem; }
+  .badge { display:inline-block; font-size:.75rem; padding:2px 6px; border-radius:4px; color:#fff; background:var(--fictif); }
+  .badge.projet { background:var(--reco); }
+  details { font-size:.85rem; color:var(--doux); }
+  details summary { cursor:pointer; color:var(--texte); }
+  details dl { margin:6px 0 0; }
+  details dt { font-weight:600; color:var(--texte); margin-top:6px; }
+  details dd { margin:0; }
+  canvas { max-height:220px; }
+  table { width:100%; border-collapse:collapse; font-size:.8rem; }
+  td, th { border-bottom:1px solid var(--bord); padding:3px 4px; text-align:start; vertical-align:top; }
+  .notes { margin:0; padding-inline-start:18px; font-size:.8rem; color:var(--doux); }
+  footer { padding:16px; text-align:center; color:var(--doux); font-size:.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="outils">
+    <label for="date" id="l-date"></label>
+    <input type="date" id="date">
+    <button id="langue" type="button"></button>
+  </div>
+</header>
+<main>
+  <p class="avertissement" id="avertissement"></p>
+  <section id="sections"></section>
+  <h2 style="--c:#888" id="t-sources"></h2>
+  <table id="sources"></table>
+</main>
+<footer id="pied"></footer>
+<script>
+"use strict";
+const TEXTES = {
+  fr: { titre: "Afif · Tableau de bord de la Direction Générale", date: "Date de consultation",
+        autre: "العربية", fait: "Faits", alerte: "Alertes", recommandation: "Recommandations (projets à valider)",
+        fiche: "Fiche de l'indicateur", definition: "Définition", calcul: "Calcul", source: "Source",
+        dateCalcul: "Date", frequence: "Fréquence", detail: "Détail", notes: "Notes", fictif: "DONNÉES FICTIVES",
+        projet: "PROJET À VALIDER", indispo: "indisponible", sources: "Sources et dates",
+        pied: "Afif ne décide rien : il prépare des projets à valider par la personne habilitée (A-BF18).",
+        unites: { pourcentage: "%", jours: "jours", milliers_dt: "milliers DT", dinars: "DT", nombre: "" },
+        sur: "sur", erreur: "Données indisponibles." },
+  ar: { titre: "عفيف · لوحة قيادة الإدارة العامة", date: "تاريخ الاطلاع", autre: "Français",
+        fait: "وقائع", alerte: "تنبيهات", recommandation: "توصيات (مشاريع تخضع للمصادقة)",
+        fiche: "بطاقة المؤشّر", definition: "التعريف", calcul: "طريقة الحساب", source: "المصدر",
+        dateCalcul: "التاريخ", frequence: "الدورية", detail: "التفصيل", notes: "ملاحظات", fictif: "معطيات وهمية",
+        projet: "مشروع يخضع للمصادقة", indispo: "غير متاح", sources: "المصادر والتواريخ",
+        pied: "عفيف لا يقرّر شيئًا: يُعدّ مشاريع يصادق عليها الشخص المؤهّل.",
+        unites: { pourcentage: "%", jours: "يوم", milliers_dt: "ألف دينار", dinars: "دينار", nombre: "" },
+        sur: "من", erreur: "المعطيات غير متاحة." },
+};
+const COULEURS = { fait: "#2f6fdb", alerte: "#d9822b", recommandation: "#7a4fd1" };
+const PALETTE = ["#2f6fdb", "#d9822b", "#2a9d8f", "#7a4fd1", "#e63946", "#6c757d", "#f4a261"];
+const params = new URLSearchParams(location.search);
+let langue = params.get("lang") === "ar" ? "ar" : "fr";
+let donnees = null;
+const graphes = [];
+
+function nombre(v) {
+  if (v === null || v === undefined) return "";
+  return new Intl.NumberFormat(langue === "ar" ? "ar-TN" : "fr-FR", { maximumFractionDigits: 3 }).format(v);
+}
+function jour(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso) : d.toLocaleDateString(langue === "ar" ? "ar-TN" : "fr-FR",
+                                                     { timeZone: "UTC" });
+}
+function el(nom, attrs = {}, ...enfants) {
+  const e = document.createElement(nom);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "style") e.style.cssText = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const c of enfants) if (c) e.append(c);
+  return e;
+}
+
+function fiche(ind, T) {
+  const dl = el("dl");
+  const ajouter = (titre, texte) => { dl.append(el("dt", { text: titre }), el("dd", { text: texte })); };
+  ajouter(T.definition, ind.definition[langue]);
+  ajouter(T.calcul, ind.calcul[langue]);
+  ajouter(T.source, ind.sources.map(s => `${s.source_id} (${s.outil}) · ${jour(s.date)}`).join(" ; ") || "—");
+  ajouter(T.dateCalcul, jour(ind.date));
+  ajouter(T.frequence, ind.frequence[langue]);
+  const det = el("details", { "data-fiche": ind.id }, el("summary", { text: T.fiche }), dl);
+  if (ind.elements.length) {
+    const tab = el("table");
+    const cles = Object.keys(ind.elements[0]).filter(k => !["projet_a_valider", "fictif", "entrees", "corrections"].includes(k));
+    tab.append(el("tr", {}, ...cles.map(k => el("th", { text: k }))));
+    for (const e of ind.elements.slice(0, 40)) {
+      tab.append(el("tr", {}, ...cles.map(k => {
+        const v = e[k];
+        const texte = v && typeof v === "object" ? (v[langue] || JSON.stringify(v)) : (v ?? "");
+        return el("td", { text: /^\d{4}-\d{2}-\d{2}/.test(texte) ? jour(texte) : String(texte) });
+      })));
+    }
+    dl.append(el("dt", { text: T.detail }), el("dd", {}, tab));
+  }
+  return det;
+}
+
+function carte(ind, T) {
+  const c = el("article", { class: "carte", style: `--c:${COULEURS[ind.nature]}`, id: `ind-${ind.id}` });
+  const titre = el("h3", { text: ind.libelle[langue] });
+  if (ind.fictif) titre.append(" ", el("span", { class: "badge", text: T.fictif }));
+  if (ind.projet_a_valider) titre.append(" ", el("span", { class: "badge projet", text: T.projet }));
+  c.append(titre);
+  const unite = T.unites[ind.unite] ?? "";
+  const v = el("div", { class: "valeur", title: `${ind.definition[langue]}\n${T.source} : ${
+    ind.sources.map(s => `${s.source_id} · ${jour(s.date)}`).join(" ; ")}\n${T.dateCalcul} : ${jour(ind.date)}` });
+  if (!ind.disponible) v.append(el("span", { class: "indispo", text: T.indispo }));
+  else {
+    v.append(`${nombre(ind.valeur)} `, el("small", { text: unite }));
+    if (ind.numerateur !== null && ind.denominateur !== null && ind.unite === "pourcentage")
+      v.append(el("small", { text: ` (${nombre(ind.numerateur)} ${T.sur} ${nombre(ind.denominateur)})` }));
+  }
+  c.append(v);
+  if (ind.ventilation.length > 1 && window.Chart) {
+    const canvas = el("canvas", { "aria-label": ind.libelle[langue] });
+    c.append(canvas);
+    const anneau = ["plan_montant_categorie", "ao_suivis", "plan_lignes"].includes(ind.id);
+    graphes.push(new Chart(canvas, {
+      type: anneau ? "doughnut" : "bar",
+      data: { labels: ind.ventilation.map(x => x.libelle[langue]),
+              datasets: [{ data: ind.ventilation.map(x => x.valeur), backgroundColor: PALETTE }] },
+      options: { plugins: { legend: { display: anneau, rtl: langue === "ar", position: "bottom" } },
+                 indexAxis: "y", locale: langue === "ar" ? "ar-TN" : "fr-FR" },
+    }));
+  } else if (ind.ventilation.length) {
+    c.append(el("ul", { class: "notes" }, ...ind.ventilation.map(x =>
+      el("li", { text: `${x.libelle[langue]} : ${nombre(x.valeur)}` }))));
+  }
+  if (ind.notes.length)
+    c.append(el("ul", { class: "notes" }, ...ind.notes.map(n => el("li", { text: n[langue] || n.fr }))));
+  c.append(fiche(ind, T));
+  return c;
+}
+
+function afficher() {
+  const T = TEXTES[langue];
+  document.documentElement.lang = langue;
+  document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
+  document.title = T.titre;
+  document.getElementById("titre").textContent = T.titre;
+  document.getElementById("l-date").textContent = T.date;
+  document.getElementById("langue").textContent = T.autre;
+  document.getElementById("t-sources").textContent = T.sources;
+  document.getElementById("pied").textContent = T.pied;
+  graphes.splice(0).forEach(g => g.destroy());
+  const sections = document.getElementById("sections");
+  sections.replaceChildren();
+  if (!donnees) { sections.append(el("p", { text: T.erreur })); return; }
+  document.getElementById("avertissement").textContent = donnees.avertissement[langue];
+  for (const nature of ["fait", "alerte", "recommandation"]) {
+    const liste = donnees.indicateurs.filter(i => i.nature === nature);
+    if (!liste.length) continue;
+    sections.append(el("h2", { style: `--c:${COULEURS[nature]}`, text: T[nature] }),
+                    el("div", { class: "grille" }, ...liste.map(i => carte(i, T))));
+  }
+  const tab = document.getElementById("sources");
+  tab.replaceChildren(...donnees.sources.map(s => el("tr", {}, el("td", { text: s.source_id }),
+    el("td", { text: s.outil }), el("td", { text: jour(s.date) }), el("td", { text: s.etat || "" }))));
+}
+
+async function charger() {
+  const q = new URLSearchParams();
+  const d = document.getElementById("date").value;
+  if (d) q.set("a_la_date", d);
+  try {
+    const r = await fetch(`/afif/tableau-de-bord/donnees?${q}`);
+    donnees = r.ok ? await r.json() : null;
+    if (donnees && !d) document.getElementById("date").value = donnees.a_la_date;
+  } catch (e) { donnees = null; }
+  afficher();
+}
+
+document.getElementById("langue").addEventListener("click", () => {
+  langue = langue === "fr" ? "ar" : "fr"; afficher();
+});
+document.getElementById("date").addEventListener("change", charger);
+if (params.get("a_la_date")) document.getElementById("date").value = params.get("a_la_date");
+charger();
+</script>
+</body>
+</html>
