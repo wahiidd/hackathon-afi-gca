@@ -49,7 +49,7 @@ def test_la_banque_mene_apres_une_question_a_l_hypotheque(fabriquer, cle):
     seconde = afifa.repondre(RequeteChat(message=boutons[0], history=historique))
     assert seconde.verification.ok, seconde.verification.rejets
     assert seconde.intention == "service_afi"
-    assert not _choix(seconde.message)                            # plus de question : la fiche
+    assert set(_choix(seconde.message)) <= set(seconde.suggestions)  # plus de question : la fiche (suggestions D-GR5)
     assert any(f.chemin == "chiffres.frais.valeur" and f.valeur == 50 for f in seconde.faits)
     assert "50" in seconde.message
     assert any("19" in (s.citation or "") for s in seconde.sources)   # fiche kb_qa n° 19 : l'hypothèque
@@ -68,7 +68,7 @@ def test_le_nom_du_service_mene_directement_a_la_fiche(fabriquer):
     afifa, _ = fabriquer({})
     reponse = afifa.repondre(RequeteChat(message="Comment obtenir une attestation d'insertion d'hypothèque ?"))
     assert reponse.verification.ok
-    assert not _choix(reponse.message)
+    assert set(_choix(reponse.message)) <= set(reponse.suggestions)
     assert "Attestation d'insertion d'hypothèque" in reponse.message
 
 

@@ -152,3 +152,5 @@
 | 28/11/2026 | Grille | Les mêmes comportements pour Afif (tableau, hors domaine, références « ce même marché ») | Grille, Afif |
 | 28/11/2026 | Langues | Phrases ambiguës entre deux langues (« البنك يحب ورقة » arabe ou tunisien ; « t9der » libyen ou algérien) : la bulle peut fixer `lang` | D-BF1 |
 | 28/11/2026 | Front | Le widget de la PR #59 appelle `POST /chat` (`mapActions`, `choices`) : prévoir un adaptateur vers `POST /afifa/chat` avant de le brancher | D-BF5 |
+| 28/11/2026 | Conversation | Faire relire les réponses d'accueil, les suggestions et les textes du budget en de, tr et en darija (`afifa/traitement/accueil.py`, `budget.py`) | D-GR5, D-GR6 |
+| 28/11/2026 | Front | Walid : afficher `suggestions` (ou les boutons `[[CHOIX]]`, déjà gérés) sous chaque réponse | D-GR5 |

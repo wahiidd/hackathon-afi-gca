@@ -39,7 +39,7 @@ from afifa.graphe.langue import NOMS_LANGUES, detecter, ecriture_parasite, langu
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from afifa import demarches, services
-from afifa.traitement import conseil, perimetre, presentation
+from afifa.traitement import accueil, budget, conseil, perimetre, presentation
 from afifa.traitement.qualification import (arguments_score, assembler, contexte_score, intro_tunisienne,
                                             preparer)
 from commun.config import Config, charger_config
@@ -127,6 +127,9 @@ class Tour:
     tableau: dict | None = None          # D-GR2 : le tableau rendu (colonnes, lignes remplies)
     graphique: dict | None = None        # D-GR2 : le graphique (valeurs lues dans la table des faits)
     faits_presentes: set = field(default_factory=set)
+    suggestions: list[str] = field(default_factory=list)   # D-GR5 : questions suivantes proposées (boutons)
+    contexte_suggestions: str | None = None
+    sans_contact: bool = False           # D-GR5 : « merci », « bonjour » : pas de contact de l'AFI ajouté
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes_visiteur(self) -> list[str]:
@@ -215,7 +218,11 @@ class Afifa:
             journal.exception("journal d'apprentissage indisponible")
 
     def _repondre(self, tour: Tour, debut: float) -> ReponseChat:
+        if (reponse := self._accueil(tour, debut)) is not None:          # D-GR5 : salut, ça va, qui es-tu, merci
+            return reponse
         if (reponse := self._hors_domaine(tour, debut)) is not None:     # D-GR3 : refus poli hors du domaine
+            return reponse
+        if (reponse := self._budget(tour, debut)) is not None:           # D-GR6 : budget, estimation du coût
             return reponse
         if (demande := presentation.lire(tour.requete.message)) is not None:
             if self._a_des_criteres(tour):
@@ -268,6 +275,193 @@ class Afifa:
 
     # -------------------------------------------------- grille du jury (D-GR1 à D-GR4, décisions Q83 à Q86)
 
+    def _accueil(self, tour: Tour, debut: float) -> ReponseChat | None:
+        """D-GR5 : une formule de conversation reçoit une réponse naturelle qui rappelle le rôle d'Afifa."""
+        if (formules := accueil.lire(tour.requete.message)) is None:
+            return None
+        texte = accueil.repondre(formules, tour.langue.code, tour.langue.ecriture)
+        tour.contexte_suggestions = None if formules <= {"au_revoir"} else "debut"
+        tour.sans_contact = True
+        reponse = self._reponse(tour, debut, texte, "base_connaissances", VerificationReponse(ok=True))
+        return reponse.model_copy(update={"intention": "conversation"})
+
+    def _zones_nommees(self, message: str) -> list[str]:
+        """Les zones de l'AFI nommées dans le message (« à Menzel Chekir »), sauf un nom qui est aussi un gouvernorat."""
+        if self.vocabulaire is None or not self.vocabulaire.zones:
+            return []
+        from commun.llm.garde_arguments import _dans, normaliser
+        texte = normaliser(message)
+        gouvernorat = regles.gouvernorat(message)
+        codes = []
+        for z in self.vocabulaire.zones:
+            for n in z.noms:
+                forme = normaliser(n).strip()
+                if len(forme) >= 4 and _dans(forme, texte) and not (gouvernorat and normaliser(gouvernorat) == forme):
+                    codes.append(z.code)
+                    break
+        return codes[:presentation.ZONES_MAX]
+
+    def _budget(self, tour: Tour, debut: float) -> ReponseChat | None:
+        """D-GR6 : budget ou estimation du coût, écrits par le code avec les chiffres des outils (Q89)."""
+        message = tour.requete.message
+        precedents = [h.content for h in tour.requete.history if h.role == "user"]
+        lecture = budget.lire(message, precedents, tour.langue.code)
+        if lecture is None:
+            return None
+        t = budget.TEXTES[budget.cle(tour.langue.code, tour.langue.ecriture)]
+        plafond = budget.prix_max(lecture)
+        if lecture.budget_total is not None and not lecture.surface:     # un budget total sans surface : on la demande
+            tour.contexte_suggestions = "debut"
+            return self._reponse(tour, debut, t["surface"], "base_connaissances", VerificationReponse(ok=True))
+        criteres: dict = {}
+        for m in [*precedents, message]:
+            criteres.update(regles.criteres(m, tour.langue.code, self.vocabulaire))
+        criteres.pop("min_area_m2", None)
+        lieu_du_message = {k for k in regles.criteres(message, tour.langue.code, self.vocabulaire)
+                           if k in ("governorate", "near", "activity")}
+        # Campagne « conversation » (28/11) : « Combien coûterait 3000 m² ? » après des zones : on estime sur ces zones
+        codes = self._zones_nommees(message) or ([] if lieu_du_message else self._zones_du_contexte(tour))
+        t0 = self._horloge()
+        if codes:
+            for code in codes:
+                try:
+                    env = self.plateforme.outil("zone_details", code_zone=code)
+                except Exception:                                          # noqa: BLE001 - zone non relue
+                    continue
+                tour.enveloppes.append(env)
+                tour.appels.append(("zone_details", {"code_zone": code}))
+                tour.outils_appeles.append("zone_details")
+                tour.table.depuis_enveloppe(env)
+        else:
+            arguments = {**criteres, "only_available": True, "limit": 20}
+            if lecture.surface:
+                arguments["min_area_m2"] = lecture.surface
+            self._executer("search_zones", arguments, tour)
+            codes = zones_des_enveloppes(tour.enveloppes)
+            if not codes and lecture.surface:                              # aucun lot de cette taille : sans la surface
+                self._executer("search_zones", {**criteres, "only_available": True, "limit": 20}, tour)
+                codes = zones_des_enveloppes(tour.enveloppes)
+        tour.durees["outils"] += (self._horloge() - t0) * 1000
+        lignes, retenues = self._lignes_budget(tour, codes, lecture, plafond, t)
+        if plafond is not None and not retenues:
+            moins_chere = self._moins_chere(tour, codes)
+            texte = [t["aucune"].format(Z=moins_chere[0], P=moins_chere[1])] if moins_chere else []
+            if "governorate" in criteres or codes:                         # recommandation : chercher ailleurs
+                arguments = {k: v for k, v in criteres.items() if k not in ("governorate", "near")}
+                arguments.update({"only_available": True, "limit": 50})
+                if lecture.surface:
+                    arguments["min_area_m2"] = lecture.surface
+                avant = set(zones_des_enveloppes(tour.enveloppes))
+                self._executer("search_zones", arguments, tour)
+                autres = [c for c in zones_des_enveloppes(tour.enveloppes) if c not in avant]
+                lignes_ailleurs, retenues = self._lignes_budget(tour, autres, lecture, plafond, t)
+                if retenues:
+                    texte += ["", t["ailleurs"], *lignes_ailleurs]
+            if not texte:
+                return None
+            gabarit = "\n".join(texte)
+        else:
+            if not retenues:
+                return None
+            entete = (t["budget_total"].format(B=budget.nombre(lecture.budget_total), S=budget.nombre(lecture.surface))
+                      if lecture.budget_total is not None else
+                      t["budget_m2"].format(B=budget.nombre(lecture.budget_m2)) if lecture.budget_m2 is not None else
+                      t["estimation"].format(S=budget.nombre(lecture.surface)) if lecture.surface else t["liste"])
+            gabarit = "\n".join([entete, *lignes])
+            if plafond is not None and len(retenues) < 3:                  # recommandation : d'autres zones ailleurs
+                arguments = {k: v for k, v in criteres.items() if k not in ("governorate", "near")}
+                arguments.update({"only_available": True, "limit": 50})
+                if lecture.surface:
+                    arguments["min_area_m2"] = lecture.surface
+                avant = set(zones_des_enveloppes(tour.enveloppes))
+                try:
+                    self._executer("search_zones", arguments, tour)
+                except Exception:                                          # noqa: BLE001 - la recommandation est un plus
+                    journal.warning("budget : recherche ailleurs impossible")
+                autres = [c for c in zones_des_enveloppes(tour.enveloppes) if c not in avant]
+                lignes_ailleurs, en_plus = self._lignes_budget(tour, autres, lecture, plafond, t, 3)
+                if en_plus:
+                    gabarit += "\n\n" + t["ailleurs"] + "\n" + "\n".join(lignes_ailleurs)
+        if lecture.surface:
+            gabarit += "\n\n" + t["avertissement"]
+        if (motifs := self._controler(gabarit, tour)):
+            journal.warning("budget refusé par le contrôle : %s", motifs)
+            return None
+        texte, verification = self._finaliser(gabarit, tour)
+        tour.contexte_suggestions = "zones"
+        reponse = self._reponse(tour, debut, texte, "base_connaissances", verification, gabarit=gabarit)
+        return reponse.model_copy(update={"intention": "recommandation"})
+
+    def _moins_chere(self, tour: Tour, codes: list[str]) -> tuple[str, str] | None:
+        prix = []
+        for c in codes:
+            try:
+                f = tour.table.trouver(f"zone:{c}", "price_m2")
+            except Exception:                                              # noqa: BLE001
+                continue
+            if isinstance(f.valeur, (int, float)) and f.valeur > 0:
+                prix.append((f.valeur, c, f.id))
+        if not prix:
+            return None
+        _, c, fid = min(prix)
+        return "{" + tour.table.balise_de(f"zone:{c}") + "}", "{" + fid + "}"
+
+    def _lignes_budget(self, tour: Tour, codes: list[str], lecture, plafond, t: dict,
+                       nombre_max: int = 5) -> tuple[list[str], list[str]]:
+        """Les zones qui entrent dans le budget, de la moins chère à la plus chère, avec le coût indicatif (fait dérivé)."""
+        from decimal import Decimal as D
+        rangs = []
+        for c in dict.fromkeys(codes):
+            try:
+                f = tour.table.trouver(f"zone:{c}", "price_m2")
+            except Exception:                                              # noqa: BLE001 - prix inconnu
+                continue
+            if not isinstance(f.valeur, (int, float)) or f.valeur <= 0:
+                continue
+            if plafond is not None and D(str(f.valeur)) > plafond:
+                continue
+            rangs.append((f.valeur, c, f))
+        rangs.sort(key=lambda x: (x[0], x[1]))
+        lignes, retenues = [], []
+        for _, c, f in rangs[:nombre_max]:
+            entite = f"zone:{c}"
+            ligne = t["ligne"].format(Z="{" + tour.table.balise_de(entite) + "}", P="{" + f.id + "}")
+            if lecture.surface:
+                env = next(e for e in tour.enveloppes if e.appel_id == f.appel_id)
+                cout = tour.table.deriver(env, round(float(f.valeur) * lecture.surface), "coût indicatif (prix du m² × surface)",
+                                          f"estimation.{c}", "DT")
+                cout.entite = entite
+                ligne += t["cout"].format(E="{" + cout.id + "}", S=budget.nombre(lecture.surface))
+                tour.faits_presentes.add(cout.id)
+                try:
+                    lot = tour.table.trouver(entite, "largest_available_m2")
+                    ligne += t["lot"].format(L="{" + lot.id + "}")
+                    tour.faits_presentes.add(lot.id)
+                    if isinstance(lot.valeur, (int, float)) and lot.valeur < lecture.surface:
+                        ligne += t["petit"].format(S=budget.nombre(lecture.surface))
+                except Exception:                                          # noqa: BLE001
+                    pass
+            tour.faits_presentes.add(f.id)
+            lignes.append(ligne)
+            retenues.append(c)
+        return lignes, retenues
+
+    def _suggestions(self, tour: Tour, texte: str) -> list[str]:
+        """D-GR5 : trois questions suivantes selon le contexte du tour (jamais quand Afifa propose déjà des choix)."""
+        if tour.choix or "[[CHOIX:" in texte:
+            return []
+        contexte = tour.contexte_suggestions
+        if contexte is None:
+            if tour.tableau is not None and tour.graphique is None:
+                contexte = "tableau"
+            elif tour.graphique is not None:
+                contexte = "graphique"
+            elif any(e.tool == "service_afi" for e in tour.enveloppes):
+                contexte = "fiche"
+            elif "[[ZONE:" in texte:
+                contexte = "zones" if len(set(re.findall(r"\[\[ZONE:(\w+):", texte))) > 1 else "une_zone"
+        return accueil.suggestions(contexte, tour.langue.code, tour.langue.ecriture) if contexte else []
+
     def _a_des_criteres(self, tour: Tour) -> bool:
         message = tour.requete.message
         return bool(regles.criteres(message, tour.langue.code, self.vocabulaire) or
@@ -278,7 +472,11 @@ class Afifa:
         criteres = regles.criteres(tour.requete.message, tour.langue.code, self.vocabulaire)
         # un lieu seul ne rend pas la question pertinente (« Quel temps fera-t-il demain à Tunis ? »)
         utiles = {k for k in criteres if k not in ("governorate", "near")}
-        if not perimetre.hors_domaine(tour.requete.message, bool(utiles)):
+        message = tour.requete.message
+        # une comparaison, un tableau ou un budget est toujours du domaine (« shni el arkhas? » : la moins chère)
+        if presentation.lire(message) is not None or budget.lire(message, []) is not None:
+            return None
+        if not perimetre.hors_domaine(message, bool(utiles)):
             return None
         texte, boutons = perimetre.refus(tour.langue.code, tour.langue.ecriture)
         tour.choix, tour.orienter = boutons, True                      # D-BF6 : le contact de l'AFI aussi
@@ -373,8 +571,7 @@ class Afifa:
     def _precisions(self, tour: Tour, texte: str) -> str:
         """D-GR1 : des zones proposées sans activité ni surface connues : on demande ce qui manque."""
         if (tour.presentation or tour.qualification or tour.conseil or tour.choix
-                or "search_zones" not in tour.outils_appeles or not zones_des_enveloppes(tour.enveloppes)
-                or texte.rstrip().endswith(("?", "؟"))):
+                or "search_zones" not in tour.outils_appeles or not zones_des_enveloppes(tour.enveloppes)):
             return texte
         messages = [*(h.content for h in tour.requete.history if h.role == "user"), tour.requete.message]
         dits: dict = {}
@@ -384,7 +581,14 @@ class Afifa:
             dits.update({k: v for k, v in arguments.items() if v})
         question = perimetre.precisions(not perimetre.activite_precise(dits.get("activity")), "min_area_m2" not in dits,
                                         perimetre.budget_dit(messages), tour.langue.code, tour.langue.ecriture)
-        return f"{texte}\n\n{question}" if question else texte
+        if not question:
+            return texte
+        # Campagne du 28/11 (I-1) : le modèle finissait par une question générale (« Souhaitez-vous plus
+        # d'informations ? ») : elle est remplacée par la question précise sur ce qui manque
+        lignes = texte.rstrip().split("\n")
+        if lignes and re.search(r"[?؟]\s*$", lignes[-1]) and "[[" not in lignes[-1]:
+            lignes = lignes[:-1]
+        return "\n".join(lignes).rstrip() + f"\n\n{question}"
 
     # -------------------------------------------------- nœud 3 : les services de l'AFI (B14, décision Q58)
 
@@ -789,11 +993,14 @@ class Afifa:
         # D-BF6 : aucune donnée trouvée et pas de question au visiteur → on oriente vers l'AFI, même si le LLM
         # a oublié d'appeler orienter_vers_afi.
         sans_donnee = not (tour.enveloppes or tour.memoire) and not tour.choix and \
-            not texte.rstrip().endswith(("?", "؟"))
+            not re.search(r"[?؟]", texte) and not tour.sans_contact          # une question posée : pas de contact
         sources = self._sources(tour)
         if (tour.orienter or tour.panne_plateforme or sans_resultat or sans_donnee) and contact is not None:
             texte = f"{texte}\n\n{contact.texte}"
             sources.append(SourceReponse(citation=contact.source, url=contact.url))
+        tour.suggestions = self._suggestions(tour, texte)
+        if tour.suggestions:                                               # D-GR5 : boutons des questions suivantes
+            texte = f"{texte}\n" + " ".join(f"[[CHOIX:{s}]]" for s in tour.suggestions)
         etapes, faits_etapes = construire_etapes(tour, texte)
         utilises = set(ETIQUETTE.findall(gabarit or "")) | faits_etapes
         if tour.qualification:
@@ -811,7 +1018,7 @@ class Afifa:
             score=tour.qualification["score"] if tour.qualification else None,
             alternatives=tour.qualification["alternatives"] if tour.qualification else [],
             raisonnement=tour.conseil["conseil"].model_dump() if tour.conseil else None,
-            tableau=tour.tableau, graphique=tour.graphique,
+            tableau=tour.tableau, graphique=tour.graphique, suggestions=tour.suggestions,
             faits=[f for f in tour.table.faits if f.id in utilises], sources=sources,
             notes=tour.notes_visiteur(), verification=verification,
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
