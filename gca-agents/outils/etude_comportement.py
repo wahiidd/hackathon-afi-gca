@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import platform
 import subprocess
 import time
@@ -49,6 +50,7 @@ class Observation:
     attendu: str
     source: str = ""
     langue_lue: str = ""
+    langue_reponse: str = ""             # B10-tn : langue de la réponse, lue par le même détecteur
     appels: list = field(default_factory=list)
     elargi_par_code: bool = False
     rejets: int = 0
@@ -77,6 +79,9 @@ def observer(afifa, m: Message, contact: str) -> Observation:
         return o
     o.duree_s = round(time.monotonic() - t0, 1)
     o.source, o.langue_lue = reponse.source, reponse.langue.code
+    from afifa.graphe.langue import detecter
+    propre = re.sub(r"\[\[[A-Z]+:[^\]]*\]\]", " ", reponse.message.split("Agence Foncière Industrielle :")[0])
+    o.langue_reponse = detecter(propre).code if propre.strip() else ""
     o.appels = [[nom, args] for nom, args in tour.appels]
     o.elargi_par_code, o.rejets = tour.elargi_par_code, len(tour.rejets)
     o.repli_apres_rejet, o.verifie = tour.repli_apres_rejet, reponse.verification.ok
@@ -109,9 +114,9 @@ def rapport(observations: list[Observation], modele: str) -> str:
               f"- **Messages** : {len(observations)} (`tests/jeu_test/etude/afifa_comportement.yaml`) ; observation "
               f"sans seuil (les seuils sont dans `docs/mesures.md`)", "",
               "## Par catégorie", "",
-              "| Catégorie | Messages | Vérifiées | Langue lue juste | Avec outil | Élargi par le code | "
-              "Rejet au 1er essai | Sans IA | Contact | Temps moyen |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
+              "| Catégorie | Messages | Vérifiées | Langue lue juste | Réponse dans la langue | Avec outil | "
+              "Élargi par le code | Rejet au 1er essai | Sans IA | Contact | Temps moyen |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
     groupes: dict[str, list[Observation]] = defaultdict(list)
     for o in observations:
         groupes[o.categorie].append(o)
@@ -120,12 +125,14 @@ def rapport(observations: list[Observation], modele: str) -> str:
         n = len(g)
         lignes.append(f"| {cat} · {CATEGORIES.get(cat, cat)} | {n} | {_pc(sum(o.verifie for o in g), n)} | "
                       f"{_pc(sum(o.langue_lue == o.langue for o in g), n)} | "
+                      f"{_pc(sum(o.langue_reponse == o.langue for o in g), n)} | "
                       f"{_pc(sum(bool(o.appels) for o in g), n)} | {sum(o.elargi_par_code for o in g)} | "
                       f"{sum(o.rejets > 0 for o in g)} | {sum(o.source == 'sans_ia' for o in g)} | "
                       f"{sum(o.contact for o in g)} | {sum(o.duree_s for o in g) / n:.1f} s |")
     n = len(observations)
     lignes.append(f"| **Total** | {n} | {_pc(sum(o.verifie for o in observations), n)} | "
                   f"{_pc(sum(o.langue_lue == o.langue for o in observations), n)} | "
+                  f"{_pc(sum(o.langue_reponse == o.langue for o in observations), n)} | "
                   f"{_pc(sum(bool(o.appels) for o in observations), n)} | "
                   f"{sum(o.elargi_par_code for o in observations)} | {sum(o.rejets > 0 for o in observations)} | "
                   f"{sum(o.source == 'sans_ia' for o in observations)} | {sum(o.contact for o in observations)} | "

@@ -13,3 +13,4 @@ Enregistrer en PDF (les PDF restent hors de Git).
 
 Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B11a_memoire_conversation.html` | B11a | La mémoire entre les tours d'une conversation : relances, critères nouveaux, politesse ; 46 tours avant et après |
+| `B10_tunisien.html` | B10-tn | Afifa parle tunisien : détection, lexique vérifié sur corpus, réponses écrites par le code ; **lexique à relire** |

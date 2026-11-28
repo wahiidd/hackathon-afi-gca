@@ -40,3 +40,8 @@ branches_ajoutees:
     exig: D-BF10, D-BNF4, D-BNF1
     liv: "Mémoire de conversation : relances avec les chiffres du tour précédent ; critère nouveau cherché par le code"
     fini: "46 tours de conversation : réponses vagues 11 → 1 ; seuils Q32 tenus sur les 30 questions"
+  B10-tn:
+    branche: feat/D-BF1-D-BF2-D-BF3-tunisien
+    exig: D-BF1, D-BF2, D-BF3
+    liv: "Tunisien reconnu (lettres arabes, arabizi) et réponses tunisiennes écrites par le code avec un lexique attesté dans le corpus"
+    fini: "Conversations : 20/20 tours tunisiens en tunisien ; étude : 9/9"

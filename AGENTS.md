@@ -20,7 +20,8 @@ Deux agents IA indépendants, tout en **local** (aucune API d'IA externe) :
 
 | Qui | Sur quoi | Fichiers « à soi » |
 |---|---|---|
-| **Wahid + Claude Code** | Cerveau d'Afifa : **le tunisien** (B10), la langue des réponses | `afifa/graphe/langue.py`, `afifa/graphe/sans_ia.py`, `afifa/consignes/`, `commun/verificateur/ecriture.py`, `commun/langue/` |
+| **Wahid + Claude Code** | Cerveau d'Afifa : **le tunisien** (B10-tn, fait), la langue des réponses, la plateforme locale | `afifa/graphe/langue.py`, `afifa/graphe/sans_ia.py`, `afifa/consignes/`, `commun/verificateur/ecriture.py`, `commun/langue/` |
+| **Claude Code, 2e session** | Afifa : **B14** (services de l'AFI : D-BF22 à D-BF24), puis B61 (licences), puis B16 (ontologie) | `afifa/services/` (à créer), ses tests |
 | **Codex** | Afifa : **B08** (`etapes[]` pour la carte), puis **B13** (score), puis **B15** (aides et délais). Feuille de route : `gca-agents/docs/taches/codex_B08_B13_B15.md` | `afifa/graphe/etapes.py`, `afifa/traitement/` (à créer), leurs tests |
 | **Aziz** (et son agent) | Afif (B30 à B39) et la plateforme | `afif/`, `afi-data-platform/` |
 | Autres membres | Le front (carte, mode guide, 3D, voix) | ailleurs que `gca-agents/` |

@@ -82,9 +82,9 @@ def jouer(afifa, conversations: list[dict], afficher: bool = False) -> list[Tour
 
 
 def langue_juste(t: Tour) -> bool:
-    """La réponse est dans la langue du visiteur (le tunisien en lettres arabes est lu « ar » par le détecteur)."""
-    return t.langue_reponse == t.langue or (t.langue == "tn" and t.ecriture_reponse == "arabe"
-                                            and any("؀" <= c <= "ۿ" for c in t.message))
+    """La réponse est dans la langue du visiteur (depuis B10-tn, le détecteur reconnaît aussi le tunisien en lettres
+    arabes : la comparaison est stricte)."""
+    return t.langue_reponse == t.langue
 
 
 def rapport(tours: list[Tour], modele: str) -> str:

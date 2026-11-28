@@ -70,3 +70,7 @@
 
 - B06/B12 : jouer le contrat `architecture.md §7.2` (les prototypes `dev/` ont un ancien format), ancrer les objets sans position sur la cible et rendre les sources et notes accessibles pendant la visite. Validation Playwright encore à faire.
 - B10/B11 : traduire les notes de carte tn/dz/ly/de/tr ; B08 utilise temporairement le français.
+| 28/11/2026 | B10-tn | **Relecture du lexique tunisien** (`commun/langue/tunisien.yaml`, 32 phrases et mots) par un locuteur, en arabizi et en lettres arabes | D-BF3 |
+| 28/11/2026 | B10-tn | Tunisien : une question de démarche (« chnowa lezem na3mel bech nechri? ») reçoit les lignes des zones en mémoire ; « ahla, chnowa t3amlou enti? » reçoit la question sur le projet au lieu d'une présentation ; à affiner avec B14 (services) | D-BF3, D-BF22 |
+| 28/11/2026 | B10-tn | Algérien et libyen : encore lus comme tunisien ou français (0/6) ; même méthode possible avec un corpus dz/ly | D-BF1 |
+| 28/11/2026 | B10-tn | Les notes des étapes de carte (B08) sont en français pour le tunisien : leur ajouter les phrases du lexique tunisien | D-PRD1, D-BF3 |
