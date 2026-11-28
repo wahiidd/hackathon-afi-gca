@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { MAPTILER_STYLE as MAP_STYLE, OSM_STYLE } from '../../core/map/base-style';
 import { Component, ElementRef, OnDestroy, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import * as maplibregl from 'maplibre-gl';
 import { ZoneRecord } from '../../core/models/inventory.model';
@@ -22,7 +23,6 @@ const OVERVIEW_BOUNDS: maplibregl.LngLatBoundsLike = [[7.5, 30.2], [11.8, 37.5]]
 const MAP_CENTER: [number, number] = [9.7, 34.5];
 const OVERVIEW_MAX_ZOOM = 6.2;
 const MIN_ZOOM = 4.5;
-const MAP_STYLE = 'https://api.maptiler.com/maps/streets-v2/style.json';
 const RTL_TEXT_PLUGIN = 'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js';
 const MARKER_SOURCE = 'industrial-zones';
 const CLUSTER_LAYER = 'zone-clusters';
@@ -33,26 +33,6 @@ const LOTS_LINE_LAYER = 'ariana-lots-line';
 const LOTS_LABEL_LAYER = 'ariana-lots-label';
 const LOTS_SELECTED_LAYER = 'ariana-lots-selected';
 
-const OSM_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    'osm-tiles': {
-      type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '© OpenStreetMap contributors',
-    },
-  },
-  layers: [
-    {
-      id: 'osm-tiles-layer',
-      type: 'raster',
-      source: 'osm-tiles',
-      minzoom: 0,
-      maxzoom: 19,
-    },
-  ],
-};
 
 type ZoneFeatureCollection = {
   type: 'FeatureCollection';

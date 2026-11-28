@@ -38,12 +38,16 @@ export class SiteHeader {
     this.ui.tab.set('auctions');
   }
 
+  protected showAcquisition(): void {
+    this.ui.tab.set('acquisition');
+  }
+
   protected showFavorites(): void {
     this.ui.tab.set('favorites');
   }
 
   protected goBack(): void {
-    if (this.ui.tab() === 'favorites' || this.ui.tab() === 'auctions' || this.ui.tab() === 'dalila') {
+    if (this.ui.tab() === 'favorites' || this.ui.tab() === 'auctions' || this.ui.tab() === 'dalila' || this.ui.tab() === 'acquisition') {
       this.ui.tab.set('zones');
     } else if (this.filters.selected()) {
       this.filters.clearSelection();

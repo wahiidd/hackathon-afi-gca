@@ -3,6 +3,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { DataPlatformService, LotDetails } from '../../core/services/data-platform.service';
 import { AccountService } from '../../core/services/account.service';
+import { AcquisitionService } from '../acquisition/services/acquisition.service';
 
 /**
  * Fiche d'un lot, ouverte au clic sur un lot (plan 2D ou vue 3D).
@@ -104,9 +105,9 @@ const ACTIVITIES: Record<string, string> = {
 
         <div class="ls-actions">
           <button class="pill primary" type="button" (click)="show3d.emit()">{{ i18n.tr('🏗 Voir en 3D avec un bâtiment') }}</button>
-          @if (d()!.lot.available) {
-            <button class="pill" type="button" [disabled]="account.hasRequested(code(), lotNum())" (click)="requestLot()">
-              {{ i18n.tr(account.hasRequested(code(), lotNum()) ? 'Demande déposée (démonstration)' : '📝 Déposer une demande d’acquisition') }}
+          @if (d()!.lot.available || d()!.auction) {
+            <button class="pill primary" type="button" [disabled]="account.hasRequested(code(), lotNum())" (click)="requestLot()">
+              {{ i18n.tr(account.hasRequested(code(), lotNum()) ? 'Demande déposée (démonstration)' : '📝 Demander l’acquisition de ce lot') }}
             </button>
           }
           <button class="pill" type="button" (click)="walk.emit()">{{ i18n.tr('🎮 Visite à pied ici') }}</button>
@@ -129,6 +130,7 @@ export class LotSheet {
 
   private readonly api = inject(DataPlatformService);
   protected readonly account = inject(AccountService);
+  private readonly acquisition = inject(AcquisitionService);
   protected readonly photos = signal<string[]>([]);
   protected readonly photoDate = signal<string | null>(null);
   protected readonly photoIdx = signal(0);
@@ -147,10 +149,9 @@ export class LotSheet {
   protected readonly deadlines = computed(() => (this.d()?.rules ?? []).filter((r) => r.kind === 'zone_obligation').slice(0, 2));
   protected readonly bans = computed(() => (this.d()?.rules ?? []).filter((r) => r.kind === 'zone_ban'));
 
-  /** Demande d'acquisition : connexion d'abord (interface seule), puis enregistrement local. */
+  /** Demande d'acquisition : ouvre le formulaire avec ce lot déjà renseigné. */
   protected requestLot(): void {
-    if (!this.account.user()) { this.account.show('login'); return; }
-    this.account.request(this.code(), this.lotNum(), this.d()?.lot.zone_name_fr ?? '');
+    void this.acquisition.startFromLot(this.code(), this.lotNum());
   }
 
   /** Les règles sont stockées en français dans la base : on traduit les formules connues et les codes d'activité. */

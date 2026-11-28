@@ -5,6 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { UiStateService } from '../../core/services/ui-state.service';
 import { ZoneFilterService } from '../../core/services/zone-filter.service';
 import { InventoryService } from '../../core/services/inventory.service';
+import { AcquisitionAssistantService, AssistantReply } from '../acquisition/services/acquisition-assistant.service';
+import { AcquisitionService } from '../acquisition/services/acquisition.service';
+
+const ACQUIRE_CHIP = 'Je souhaite acquérir un terrain industriel';
+const OPEN_FORM_CHIP = 'Ouvrir le formulaire';
+/** Dernière demande « aide de Dalila » venue du formulaire déjà traitée. */
+let handledAssistantRequest = 0;
 
 export interface ChatMessage {
   id: string;
@@ -27,6 +34,8 @@ export class DalilaChat {
   protected readonly ui = inject(UiStateService);
   protected readonly filters = inject(ZoneFilterService);
   protected readonly inventory = inject(InventoryService);
+  protected readonly assistant = inject(AcquisitionAssistantService);
+  private readonly acquisition = inject(AcquisitionService);
 
   protected readonly messages = signal<ChatMessage[]>([]);
   protected readonly userInput = signal('');
@@ -34,7 +43,48 @@ export class DalilaChat {
 
   private readonly chatEnd = viewChild<ElementRef<HTMLElement>>('chatEnd');
 
+  constructor() {
+    // Ouvert depuis le formulaire (« Me faire aider par Dalila ») : on reprend le dossier en cours.
+    const req = this.ui.assistantRequest();
+    if (req > handledAssistantRequest) {
+      handledAssistantRequest = req;
+      void this.startAcquisition(false);
+    } else if (this.assistant.active()) {
+      void this.startAcquisition(false);
+    }
+  }
+
+  /** Parcours guidé de demande d'acquisition (même dossier que le formulaire). */
+  protected async startAcquisition(echo = true): Promise<void> {
+    if (echo) this.pushUser(ACQUIRE_CHIP);
+    this.isTyping.set(true);
+    const r = await this.assistant.start();
+    this.pushAssistant(r);
+  }
+
+  private async toAssistant(text: string): Promise<void> {
+    this.pushUser(text);
+    this.isTyping.set(true);
+    const r = await this.assistant.reply(text);
+    this.pushAssistant(r);
+  }
+
+  private pushUser(text: string): void {
+    this.messages.update((list) => [...list, { id: `user-${Date.now()}-${list.length}`, sender: 'user', text, timestamp: new Date() }]);
+  }
+
+  private pushAssistant(r: AssistantReply): void {
+    this.isTyping.set(false);
+    this.messages.update((list) => [...list, { id: `dalila-${Date.now()}-${list.length}`, sender: 'dalila', texts: r.texts, chips: r.chips, timestamp: new Date() }]);
+    this.scrollToBottom();
+  }
+
+  private openForm(): void {
+    this.acquisition.open(this.acquisition.firstIncompleteStep());
+  }
+
   protected startNewConversation(): void {
+    this.assistant.stop();
     this.messages.set([]);
     this.userInput.set('');
   }
@@ -43,7 +93,8 @@ export class DalilaChat {
     this.ui.tab.set('zones');
   }
 
-  protected sendQuickPrompt(promptKey: 'zones' | 'lots' | 'procedure' | 'prix'): void {
+  protected sendQuickPrompt(promptKey: 'zones' | 'lots' | 'procedure' | 'prix' | 'acquisition'): void {
+    if (promptKey === 'acquisition') { void this.startAcquisition(); return; }
     switch (promptKey) {
       case 'zones':
         this.askQuestion('Zones disponibles ?', [
@@ -66,7 +117,8 @@ export class DalilaChat {
           "2. Examen : Le comité régional examine votre projet technique et financier puis émet un avis.",
           "3. Décision d'attribution : Si le dossier est favorable et le lot disponible, l'attribution est validée par le conseil d'administration de l'AFI.",
           "4. Signature du contrat : Établissement du contrat de vente avec engagement de mise en valeur dans les délais impartis.",
-        ]);
+          'Je peux vous aider à préparer votre demande dès maintenant.',
+        ], [ACQUIRE_CHIP]);
         break;
 
       case 'prix':
@@ -80,6 +132,9 @@ export class DalilaChat {
   }
 
   protected selectChip(chip: string): void {
+    if (chip === OPEN_FORM_CHIP) { this.openForm(); return; }
+    if (chip === ACQUIRE_CHIP) { void this.startAcquisition(); return; }
+    if (this.assistant.active()) { void this.toAssistant(chip); return; }
     this.askFollowUp(chip);
   }
 
@@ -87,6 +142,8 @@ export class DalilaChat {
     const text = this.userInput().trim();
     if (!text) return;
     this.userInput.set('');
+    if (this.assistant.active()) { void this.toAssistant(text); return; }
+    if (this.assistant.wantsToAcquire(text)) { this.pushUser(text); this.isTyping.set(true); void this.assistant.start().then((r) => this.pushAssistant(r)); return; }
     this.processUserMessage(text);
   }
 

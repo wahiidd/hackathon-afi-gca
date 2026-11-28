@@ -77,9 +77,9 @@ export class AccountService {
   setAlerts(v: boolean): void { this.auctionAlerts.set(v); this.save(); }
 
   /** Demande d'acquisition d'un lot (enregistrée localement, jamais transmise). */
-  request(code: string, lot: string, zoneName: string): void {
+  request(code: string, lot: string, zoneName: string, reference?: string): void {
     if (this.requests().some((r) => r.code === code && r.lot === lot)) return;
-    this.requests.update((l) => [{ id: `DEM-${Date.now().toString().slice(-6)}`, code, lot, zoneName, date: new Date().toISOString(), status: 'Déposée' }, ...l]);
+    this.requests.update((l) => [{ id: reference ?? `DEM-${Date.now().toString().slice(-6)}`, code, lot, zoneName, date: new Date().toISOString(), status: reference ? 'En attente de traitement' : 'Déposée' }, ...l]);
     this.save();
   }
 
