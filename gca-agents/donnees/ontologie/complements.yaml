@@ -1,0 +1,120 @@
+# Ce que la base de l'AFI ne contient pas et que l'ontologie demande (D-BF16) : libellés allemands et turcs, sens des
+# codes de commodités, organismes, démarches. Écrit par l'équipe le 28/11/2026, à faire relire (docs/a_faire.md).
+# Tout le reste (zones, gouvernorats, lots, activités, libellés fr/ar/en/arabizi, synonymes) vient de la base.
+
+# Étiquettes de langue de la plateforme → BCP 47 (décision Q11) : l'arabizi des libellés est tunisien
+langues:
+  fr: fr
+  ar: ar
+  en: en
+  arabizi: aeb-Latn
+
+organismes:
+  AFI:  {fr: "Agence Foncière Industrielle", ar: "الوكالة العقارية الصناعية", en: "Industrial Land Agency", de: "Agentur für Industrieflächen", tr: "Sanayi Arazi Ajansı"}
+  APII: {fr: "Agence de Promotion de l'Industrie et de l'Innovation", ar: "وكالة النهوض بالصناعة والتجديد", en: "Industry and Innovation Promotion Agency", de: "Agentur zur Förderung von Industrie und Innovation", tr: "Sanayi ve İnovasyon Teşvik Ajansı"}
+  APIA: {fr: "Agence de Promotion des Investissements Agricoles", ar: "وكالة النهوض بالاستثمارات الفلاحية", en: "Agricultural Investment Promotion Agency", de: "Agentur zur Förderung landwirtschaftlicher Investitionen", tr: "Tarımsal Yatırımları Teşvik Ajansı"}
+  ANPE: {fr: "Agence Nationale de Protection de l'Environnement", ar: "الوكالة الوطنية لحماية المحيط", en: "National Environmental Protection Agency", de: "Nationale Umweltschutzagentur", tr: "Ulusal Çevre Koruma Ajansı"}
+  FIPA: {fr: "Agence de Promotion de l'Investissement Extérieur", ar: "وكالة النهوض بالاستثمار الخارجي", en: "Foreign Investment Promotion Agency", de: "Agentur zur Förderung ausländischer Investitionen", tr: "Dış Yatırımları Teşvik Ajansı"}
+  INS:  {fr: "Institut National de la Statistique", ar: "المعهد الوطني للإحصاء", en: "National Institute of Statistics", de: "Nationales Statistikinstitut", tr: "Ulusal İstatistik Enstitüsü"}
+  TIA:  {fr: "Tunisia Investment Authority", ar: "الهيئة التونسية للاستثمار", en: "Tunisia Investment Authority", de: "Tunesische Investitionsbehörde", tr: "Tunus Yatırım Otoritesi"}
+  GMG:  {fr: "Groupement de Maintenance et de Gestion de la zone", ar: "تجمع الصيانة والتصرف بالمنطقة", en: "Zone Maintenance and Management Group", de: "Wartungs- und Verwaltungsgemeinschaft des Gebiets", tr: "Bölge Bakım ve Yönetim Birliği"}
+
+# territory.amenities.com_id : sens INFÉRÉ des valeurs par la plateforme (resources/en/10), à confirmer par l'AFI
+commodites:
+  1:  {code: aeroport,   classe: Transport, fr: "aéroport", ar: "مطار", en: "airport", de: "Flughafen", tr: "havalimanı"}
+  2:  {code: port,       classe: Transport, fr: "port", ar: "ميناء", en: "port", de: "Hafen", tr: "liman"}
+  3:  {code: gare,       classe: Transport, fr: "gare ferroviaire", ar: "محطة قطار", en: "railway station", de: "Bahnhof", tr: "tren istasyonu"}
+  4:  {code: autoroute,  classe: Transport, fr: "autoroute", ar: "طريق سيارة", en: "motorway", de: "Autobahn", tr: "otoyol"}
+  5:  {code: route,      classe: Transport, fr: "route nationale ou régionale", ar: "طريق وطنية أو جهوية", en: "main road", de: "Hauptstraße", tr: "ana yol"}
+  6:  {code: electricite, classe: Reseau,   fr: "électricité", ar: "كهرباء", en: "electricity", de: "Strom", tr: "elektrik"}
+  7:  {code: eau,        classe: Reseau,    fr: "eau potable", ar: "ماء صالح للشرب", en: "drinking water", de: "Trinkwasser", tr: "içme suyu"}
+  8:  {code: gaz,        classe: Reseau,    fr: "gaz naturel", ar: "غاز طبيعي", en: "natural gas", de: "Erdgas", tr: "doğal gaz"}
+  10: {code: gmg,        classe: GestionDeZone, fr: "groupement de maintenance et de gestion", ar: "تجمع الصيانة والتصرف", en: "maintenance and management group", de: "Wartungs- und Verwaltungsgemeinschaft", tr: "bakım ve yönetim birliği"}
+  11: {code: telephone,  classe: Reseau,    fr: "téléphone", ar: "هاتف", en: "telephone", de: "Telefon", tr: "telefon"}
+  12: {code: otc,        classe: GestionDeZone, fr: "OTC (sens à confirmer)", ar: "OTC", en: "OTC (meaning to confirm)", de: "OTC (Bedeutung unklar)", tr: "OTC (anlamı doğrulanacak)"}
+
+# territory.services.category (OpenStreetMap)
+services_proches:
+  parking:    {fr: "parking", ar: "موقف سيارات", en: "car park", de: "Parkplatz", tr: "otopark"}
+  hotel:      {fr: "hôtel", ar: "نزل", en: "hotel", de: "Hotel", tr: "otel"}
+  restaurant: {fr: "restaurant", ar: "مطعم", en: "restaurant", de: "Restaurant", tr: "restoran"}
+  hospital:   {fr: "hôpital", ar: "مستشفى", en: "hospital", de: "Krankenhaus", tr: "hastane"}
+  clinique:   {fr: "clinique", ar: "مصحة", en: "clinic", de: "Klinik", tr: "klinik"}
+  bank:       {fr: "banque", ar: "بنك", en: "bank", de: "Bank", tr: "banka"}
+  poste:      {fr: "bureau de poste", ar: "مكتب بريد", en: "post office", de: "Postamt", tr: "postane"}
+  ecole:      {fr: "école", ar: "مدرسة", en: "school", de: "Schule", tr: "okul"}
+  college:    {fr: "collège", ar: "إعدادية", en: "middle school", de: "Mittelschule", tr: "ortaokul"}
+  lycee:      {fr: "lycée", ar: "معهد ثانوي", en: "high school", de: "Gymnasium", tr: "lise"}
+  faculte:    {fr: "faculté", ar: "كلية", en: "university faculty", de: "Fakultät", tr: "fakülte"}
+
+# territory.activities.sector (codes en anglais de la plateforme)
+secteurs:
+  agri-food:              {fr: "agroalimentaire", ar: "الصناعات الغذائية", de: "Lebensmittelindustrie", tr: "gıda sanayi"}
+  leather:                {fr: "cuir", ar: "الجلود", de: "Leder", tr: "deri"}
+  construction materials: {fr: "matériaux de construction", ar: "مواد البناء", de: "Baustoffe", tr: "yapı malzemeleri"}
+  extraction:             {fr: "extraction", ar: "المقاطع", de: "Rohstoffgewinnung", tr: "madencilik"}
+  recycling:              {fr: "recyclage", ar: "الرسكلة", de: "Recycling", tr: "geri dönüşüm"}
+  services:               {fr: "services", ar: "الخدمات", de: "Dienstleistungen", tr: "hizmetler"}
+  residential:            {fr: "habitat", ar: "السكن", de: "Wohnen", tr: "konut"}
+  commerce:               {fr: "commerce", ar: "التجارة", de: "Handel", tr: "ticaret"}
+  chemicals & plastics:   {fr: "chimie et plastique", ar: "الكيمياء والبلاستيك", de: "Chemie und Kunststoffe", tr: "kimya ve plastik"}
+  textile:                {fr: "textile", ar: "النسيج", de: "Textil", tr: "tekstil"}
+  wood:                   {fr: "bois", ar: "الخشب", de: "Holz", tr: "ahşap"}
+  IME:                    {fr: "industries mécaniques et électriques", ar: "الصناعات الميكانيكية والكهربائية", de: "Maschinenbau und Elektroindustrie", tr: "makine ve elektrik sanayi"}
+  industry:               {fr: "industrie", ar: "الصناعة", de: "Industrie", tr: "sanayi"}
+
+# territory.activities : libellés allemands et turcs (fr, ar, en et arabizi viennent de la base)
+activites:
+  oil_mill:        {de: "Ölmühle", tr: "zeytinyağı fabrikası"}
+  tannery:         {de: "Gerberei", tr: "tabakhane"}
+  concrete_plant:  {de: "Betonwerk", tr: "beton santrali"}
+  quarry:          {de: "Steinbruch", tr: "taş ocağı"}
+  scrap_waste:     {de: "Schrott- und Abfalllager", tr: "hurda ve atık deposu"}
+  vehicle_repair:  {de: "Kfz-Werkstatt", tr: "oto tamirhanesi"}
+  housing:         {de: "Wohnen", tr: "konut"}
+  commerce:        {de: "Geschäft", tr: "dükkân"}
+  food_processing: {de: "Lebensmittelverarbeitung", tr: "gıda işleme"}
+  plastics:        {de: "Kunststoffverarbeitung", tr: "plastik üretimi"}
+  textile:         {de: "Textilherstellung", tr: "tekstil üretimi"}
+  furniture_wood:  {de: "Möbel- und Holzverarbeitung", tr: "mobilya ve ahşap"}
+  mechanical:      {de: "Maschinenbau", tr: "makine imalatı"}
+  logistics:       {de: "Logistik und Lagerung", tr: "lojistik ve depolama"}
+  factory_generic: {de: "Fabrik", tr: "fabrika"}
+
+# territory.labels kind = ban_category : libellés allemands et turcs
+categories:
+  commerce:       {de: "Geschäftsräume", tr: "ticari işyerleri"}
+  concrete_plant: {de: "Betonwerke", tr: "beton santralleri"}
+  housing:        {de: "Wohnungen", tr: "konutlar"}
+  oil_mill:       {de: "Ölmühlen", tr: "zeytinyağı fabrikaları"}
+  quarry:         {de: "Steinbrüche", tr: "taş ocakları"}
+  scrap_waste:    {de: "Schrott- und Abfalllager", tr: "hurda ve atık depoları"}
+  storage:        {de: "Lager", tr: "depolar"}
+  tannery:        {de: "Gerbereien", tr: "tabakhaneler"}
+  vehicle_repair: {de: "Kfz-Werkstätten", tr: "oto tamirhaneleri"}
+
+# territory.labels kind = aid : qui accorde l'incitation, libellés de et tr
+incitations:
+  regional_dev:   {organisme: APII, de: "Gebiet der regionalen Entwicklung", tr: "bölgesel kalkınma bölgesi"}
+  apii_deduction: {organisme: APII, de: "vom Grundstückspreis abgezogene APII-Förderung", tr: "arsa fiyatından düşülen APII desteği"}
+
+# Démarches : les deux démarches d'achat (fiches kb_qa 12 à 17, 24 et 25) ; les étapes viennent de territory.labels
+demarches:
+  acquisition: {organisme: AFI, fr: "acquisition d'un lot industriel", ar: "اقتناء مقسم صناعي", en: "buying an industrial plot", de: "Erwerb eines Industriegrundstücks", tr: "sanayi arsası edinimi"}
+  enchere:     {organisme: AFI, fr: "vente aux enchères publiques", ar: "البتة العمومية", en: "public auction", de: "öffentliche Versteigerung", tr: "açık artırma"}
+  declaration_apii: {organisme: APII, fr: "déclaration du projet auprès de l'APII", ar: "التصريح بالمشروع لدى وكالة النهوض بالصناعة والتجديد", en: "project declaration with APII", de: "Projektanmeldung bei der APII", tr: "projenin APII'ye bildirilmesi"}
+  avis_anpe:   {organisme: ANPE, fr: "étude d'impact approuvée par l'ANPE", ar: "مصادقة الوكالة الوطنية لحماية المحيط على دراسة المؤثرات", en: "impact study approved by ANPE", de: "von der ANPE genehmigte Umweltverträglichkeitsprüfung", tr: "ANPE onaylı etki değerlendirmesi"}
+# territory.labels kind = procedure_step : chaque étape relève de la démarche d'acquisition
+etapes:
+  documents: {demarche: acquisition, de: "Zusammenstellung der Unterlagen", tr: "dosyanın hazırlanması"}
+  allocation_letter: {demarche: acquisition, de: "Zuteilungsschreiben", tr: "tahsis yazısı"}
+  payment:   {demarche: acquisition, de: "Zahlung", tr: "ödeme"}
+  staking_out: {demarche: acquisition, de: "Absteckung", tr: "kazık çakma"}
+  contract:  {demarche: acquisition, de: "Kaufvertrag", tr: "satış sözleşmesi"}
+  fence:     {demarche: acquisition, de: "Einzäunung", tr: "çit"}
+  build:     {demarche: acquisition, de: "Bau", tr: "inşaat"}
+
+# Les 8 services (donnees/afifa/services_afi.yaml, B14) : la démarche à laquelle chacun correspond
+services_demarches:
+  plot_acquisition: acquisition
+  auction: enchere

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontologie d'Afifa</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B16 · Afifa</div>
+  <h1>L'ontologie d'Afifa</h1>
+  <p class="lead">Une carte des concepts que les investisseurs emploient (lieux, lots, activités, services…), reliée
+    aux données de l'AFI, dans les 8 langues, au format standard OWL/RDF, et vérifiée par deux raisonneurs.</p>
+  <div class="tiles">
+    <div class="tile"><b>9 / 9</b><span>familles du cahier (IV.5), chacune reliée aux données de l'AFI</span></div>
+    <div class="tile"><b>40 780</b><span>triplets générés depuis la base en moins de 8 s</span></div>
+    <div class="tile"><b>8 langues</b><span>libellés BCP 47 : fr, en, ar, de, tr, aeb, arq, ayl</span></div>
+    <div class="tile"><b>0</b><span>incohérence pour owlrl et pour HermiT</span></div>
+  </div>
+  <div class="meta">Branche <code>feat/D-BF16-D-BNF19-ontologie-owl</code> · exigences D-BF16, D-BNF19 (et une part de
+    D-BNF15) · décision Q60 · code : <code>gca-agents/afifa/ontologie/</code> · 28/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>À quoi sert une ontologie</h2>
+  <p>Un investisseur écrit « huilerie », un autre « معصرة », un troisième « zit » ou « Ölmühle » : c'est la même
+    activité. Une <b>ontologie</b> range ces mots sous un même <b>concept</b>, et relie les concepts entre eux : une
+    zone <i>est située dans</i> un gouvernorat, un lot <i>appartient à</i> une zone, un service <i>est délivré par</i>
+    l'AFI. Le cahier des charges demande (D-BF16) que les <b>9 familles</b> de la section IV.5 soient présentes et
+    reliées aux données de l'AFI, et (D-BNF19) un format standard : OWL 2, RDF, SPARQL, export Turtle, sans incohérence.</p>
+  <div class="note">Règle tenue : <b>aucun prix, surface, statut ni disponibilité</b> dans le graphe (cahier IV.5). Le
+    graphe garde le lien vers la zone ou le lot ; les chiffres restent lus dans la base par les outils (règle 1).</div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Les 9 familles et leurs relations</h2>
+  <figure>
+    <svg viewBox="0 0 680 330" role="img" aria-label="Les 9 familles de l'ontologie et leurs relations">
+      <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker></defs>
+      <rect class="bx d" x="250" y="125" width="180" height="70"/>
+      <text class="t1" x="262" y="150">Lieu</text>
+      <text class="t2" x="262" y="168">24 gouvernorats, 185 zones,</text>
+      <text class="t2" x="262" y="184">5 villes</text>
+      <rect class="bx d" x="250" y="250" width="180" height="56"/>
+      <text class="t1" x="262" y="274">Lot</text>
+      <text class="t2" x="262" y="292">6 555 lots (le lien seulement)</text>
+      <rect class="bx g" x="480" y="250" width="190" height="56"/>
+      <text class="t1" x="492" y="274">Projet</text>
+      <text class="t2" x="492" y="292">540, secteur seulement</text>
+      <rect class="bx c" x="10" y="125" width="190" height="70"/>
+      <text class="t1" x="22" y="150">Commodité</text>
+      <text class="t2" x="22" y="168">port, gare, électricité…</text>
+      <text class="t2" x="22" y="184">+ 11 services proches</text>
+      <rect class="bx c" x="480" y="125" width="190" height="70"/>
+      <text class="t1" x="492" y="150">Incitation</text>
+      <text class="t2" x="492" y="168">développement régional,</text>
+      <text class="t2" x="492" y="184">aide APII</text>
+      <rect class="bx c" x="480" y="20" width="190" height="56"/>
+      <text class="t1" x="492" y="44">Organisme</text>
+      <text class="t2" x="492" y="62">AFI, APII, ANPE, GMG… (8)</text>
+      <rect class="bx w" x="250" y="20" width="180" height="56"/>
+      <text class="t1" x="262" y="44">Service de l'AFI</text>
+      <text class="t2" x="262" y="62">les 8 services (B14)</text>
+      <rect class="bx w" x="10" y="20" width="190" height="56"/>
+      <text class="t1" x="22" y="44">Démarche</text>
+      <text class="t2" x="22" y="62">4 démarches, 7 étapes</text>
+      <rect class="bx l" x="10" y="250" width="190" height="56"/>
+      <text class="t1" x="22" y="274">Secteur d'activité</text>
+      <text class="t2" x="22" y="292">15 activités, 13 secteurs</text>
+      <path class="ar" d="M200,160 H246" marker-end="url(#fl)"/>
+      <text class="lab" x="204" y="152">offre</text>
+      <path class="ar" d="M340,250 V199" marker-end="url(#fl)"/>
+      <text class="lab" x="346" y="230">appartient à</text>
+      <path class="ar" d="M480,278 H434" marker-end="url(#fl)"/>
+      <text class="lab" x="436" y="270">installé sur</text>
+      <path class="ar" d="M430,160 H476" marker-end="url(#fl)"/>
+      <text class="lab" x="434" y="152">bénéficie</text>
+      <path class="ar" d="M575,125 V80" marker-end="url(#fl)"/>
+      <text class="lab" x="580" y="106">accordé par</text>
+      <path class="ar" d="M430,48 H476" marker-end="url(#fl)"/>
+      <text class="lab" x="434" y="40">délivré par</text>
+      <path class="ar" d="M250,48 H204" marker-end="url(#fl)"/>
+      <text class="lab" x="206" y="40">correspond à</text>
+    </svg>
+    <figcaption>Les 9 familles sont disjointes deux à deux : un individu n'appartient qu'à une famille. Les relations
+      viennent des données de la base (zone → gouvernorat, lot → zone, zone → commodité) ou des fiches relues.</figcaption>
+  </figure>
+  <div class="legend"><span><i class="d"></i>depuis les lieux et lots de la base</span><span><i class="c"></i>base + complément relu</span>
+    <span><i class="w"></i>démarches et fiches des services</span><span><i class="l"></i>activités de la plateforme</span></div>
+
+  <h3>D'où vient chaque morceau</h3>
+  <table>
+    <tr><th>Morceau</th><th>Source</th></tr>
+    <tr><td>Concepts, sous-classes, relations (TBox)</td><td><code>afifa/ontologie/tbox.ttl</code>, écrit à la main</td></tr>
+    <tr><td>Zones, gouvernorats, villes, lots, secteur des projets</td><td>base de l'AFI, rôle en lecture seule <code>afifa_ro</code></td></tr>
+    <tr><td>Activités, libellés fr/ar/en/arabizi, synonymes</td><td><code>territory.activities</code>, <code>territory.labels</code>, <code>knowledge.synonyms</code></td></tr>
+    <tr><td>Commodités, services proches</td><td><code>territory.amenities</code>, <code>territory.services</code> (sens des codes à confirmer)</td></tr>
+    <tr><td>Les 8 services de l'AFI</td><td>fiches relues de B14 (<code>donnees/afifa/services_afi.yaml</code>)</td></tr>
+    <tr><td>Libellés de et tr, organismes, démarches</td><td><code>donnees/ontologie/complements.yaml</code>, à faire relire</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2><span class="num">3</span>Un mot, un concept, dans toutes les langues</h2>
+  <p>La commande <code>python -m afifa.ontologie chercher &lt;mot&gt;</code> donne le concept d'un mot, quelle que soit
+    sa langue. Sortie réelle :</p>
+  <div class="steps">
+    <div class="step data"><div class="dot">✓</div><div class="body"><pre>huilerie   → SecteurActivite / Activite : huilerie  (activite_oil_mill, trouvé en fr)
+معصرة      → SecteurActivite / Activite : huilerie  (activite_oil_mill, trouvé en ar)
+zit        → SecteurActivite / Activite : huilerie  (activite_oil_mill, trouvé en aeb-Latn)
+Gerberei   → SecteurActivite / Activite : tannerie  (activite_tannery, trouvé en de)
+ipotek     → ServiceAFI : Attestation d'insertion d'hypothèque (prêt bancaire)  (trouvé en tr)
+ma9sam     → Lot  (trouvé en aeb-Latn)
+Grundstück → Lot  (trouvé en de)
+Sfax       → Lieu / Gouvernorat : Sfax
+port       → Commodite / Transport : port</pre></div></div>
+  </div>
+  <p>C'est la base de B17 (recherche par le sens) : Afifa pourra reconnaître « zit » ou « Ölmühle » dans une question
+    et chercher l'activité « huilerie » sans que le modèle ait à traduire.</p>
+
+  <h3>Une requête SPARQL par famille (sortie réelle sur la base)</h3>
+  <table>
+    <tr><th>Famille</th><th>Question posée au graphe</th><th class="n">Réponses</th></tr>
+    <tr><td>Lieu</td><td>chaque zone et son gouvernorat</td><td class="n">185</td></tr>
+    <tr><td>Lot</td><td>chaque lot et le code de sa zone</td><td class="n">6 555</td></tr>
+    <tr><td>Secteur d'activité</td><td>chaque activité (libellé allemand) et son secteur</td><td class="n">15</td></tr>
+    <tr><td>Commodité</td><td>les zones proches d'un port</td><td class="n">122</td></tr>
+    <tr><td>Démarche</td><td>les étapes de l'acquisition</td><td class="n">7</td></tr>
+    <tr><td>Incitation</td><td>les zones de développement régional, et qui accorde l'aide</td><td class="n">66</td></tr>
+    <tr><td>Organisme</td><td>les services délivrés par l'AFI</td><td class="n">8</td></tr>
+    <tr><td>Projet</td><td>le secteur des projets installés, et leur zone</td><td class="n">540</td></tr>
+    <tr><td>Service de l'AFI</td><td>le service dont un synonyme est « hypothèque »</td><td class="n">1</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2><span class="num">4</span>Deux raisonneurs, et ce que le second a trouvé</h2>
+  <p>Un <b>raisonneur</b> déduit ce que le graphe implique et signale une contradiction (par exemple un lot qui serait
+    aussi un projet). Décision Q12 : <b>owlrl</b> partout, car il tourne en Python sous Windows ; <b>HermiT</b>, plus
+    complet, sur le Mac où Java est installé.</p>
+  <div class="cols">
+    <div class="card no"><h3>Premier essai</h3><p class="small">owlrl : cohérent. HermiT : <b class="ko">incohérent</b>.
+      La relation « secteur déclaré » attendait un <code>xsd:string</code>, alors que ses valeurs portent leur langue
+      (« تكييف التمور »@ar) : en OWL 2, ce n'est pas le même type. owlrl ne vérifie pas ce point.</p></div>
+    <div class="card yes"><h3>Après correction</h3><p class="small">Portée retirée ; owlrl et HermiT : <b class="ok">cohérent</b>.
+      Et le contrôle codé vérifie maintenant chaque valeur contre la portée de sa relation : la CI détecte ce cas sans
+      Java (test <code>test_une_valeur_hors_de_sa_portee_est_detectee</code>).</p></div>
+  </div>
+
+  <h2><span class="num">5</span>Ce que disent les tests</h2>
+  <table>
+    <tr><th>Contrôle</th><th class="n">Résultat</th></tr>
+    <tr><td>9 familles avec individus et libellés dans les 8 langues</td><td class="n ok">9 / 9</td></tr>
+    <tr><td>Une requête SPARQL répond par famille</td><td class="n ok">9 / 9</td></tr>
+    <tr><td>Un même concept pour « huilerie » dans 6 langues et écritures</td><td class="n ok">6 / 6</td></tr>
+    <tr><td>Chaque famille trouvée par un mot (« ma9sam », « ipotek », « APII »…)</td><td class="n ok">11 / 11</td></tr>
+    <tr><td>Export Turtle rechargé à l'identique (graphe isomorphe)</td><td class="n ok">oui</td></tr>
+    <tr><td>owlrl + contrôles codés : incohérences</td><td class="n ok">0</td></tr>
+    <tr><td>Une incohérence ajoutée exprès est détectée</td><td class="n ok">oui</td></tr>
+    <tr><td>HermiT (Mac)</td><td class="n ok">cohérent</td></tr>
+    <tr><td>Aucun prix, surface ni statut dans le graphe</td><td class="n ok">oui</td></tr>
+    <tr><td>Suite complète (vrai LLM, vraie base)</td><td class="n ok">897 réussis</td></tr>
+  </table>
+
+  <h2><span class="num">6</span>Comment s'en servir</h2>
+  <pre class="mono small">cd gca-agents
+python -m afifa.ontologie generer        # base → var/ontologie/afi.ttl (+ copie datée), après contrôle
+python -m afifa.ontologie controler      # owlrl + contrôles + HermiT (si owlready2 et Java)
+python -m afifa.ontologie interroger     # les 9 requêtes SPARQL
+python -m afifa.ontologie chercher zit   # le concept d'un mot</pre>
+
+  <h2><span class="num">7</span>Ce qui reste</h2>
+  <ul>
+    <li>Faire relire les libellés allemands, turcs et dialectaux, et confirmer avec l'AFI le sens des codes de commodités.</li>
+    <li>B17 : brancher la recherche de concepts sur la compréhension d'Afifa et sur bge-m3.</li>
+    <li>B19 : journal des ajouts et retour à la version précédente (les copies datées existent déjà).</li>
+    <li>Des libellés algériens et libyens au-delà des 9 familles (corpus dz et ly).</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

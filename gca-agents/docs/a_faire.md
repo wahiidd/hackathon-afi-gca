@@ -84,3 +84,8 @@
 | 28/11/2026 | B61 | Avant une mise en production : remplacer les voix `tr_TR-dfki-medium` (CC BY-NC-SA 4.0, non commerciale), `en_US-lessac-medium` et `ar_JO-kareem-medium` (licence de recherche Lessac) par des voix à licence libre, ou obtenir l'accord des ayants droit ; mettre `config/moteurs.yaml` et `docs/modeles_licences.md` à jour (le test le vérifie) | D-BNF12, D-BF8 |
 | 28/11/2026 | B61 | Plateforme : PyMuPDF est sous AGPL-3.0 ; si la plateforme est un jour offerte à des tiers, passer à `pypdf` (BSD-3) ou acheter la licence Artifex (à dire à Aziz) | D-BNF12 |
 | 28/11/2026 | B61 | Noter le dépôt exact de `whisper-tn-ct2` et sa licence au téléchargement (B18) : la licence Apache-2.0 vient du cahier [01] | D-BNF12, D-BF7 |
+| 28/11/2026 | B16 | Faire relire les libellés allemands, turcs et dialectaux de l'ontologie (`afifa/ontologie/tbox.ttl`, `donnees/ontologie/complements.yaml`) | D-BF16, D-BF3 |
+| 28/11/2026 | B16 | Faire confirmer par l'AFI le sens des codes de commodités `territory.amenities.com_id` (6 électricité, 7 eau, 8 gaz, 10 GMG, 11 téléphone, 12 OTC : inférés des valeurs) | D-BF16, D-PRD3 |
+| 28/11/2026 | B16 | B17 : brancher `IndexConcepts` (mot → concept dans les 8 langues) sur la compréhension d'Afifa et la recherche par le sens (bge-m3) | D-BF17, D-BF10 |
+| 28/11/2026 | B16 | B19 : journal des ajouts et retour à la version précédente de l'ontologie (les copies datées existent déjà dans `var/ontologie/`) | D-BNF15 |
+| 28/11/2026 | B16 | Les libellés tunisiens (`arabizi` de la plateforme) sont balisés `aeb-Latn` ; l'algérien et le libyen n'ont de libellés que pour les 9 familles : en ajouter avec un corpus dz/ly | D-BF16, D-BF1 |
