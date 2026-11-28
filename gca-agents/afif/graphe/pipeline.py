@@ -219,7 +219,9 @@ class Afif:
         demande = DemandeDelai(regles=[regle], declencheur=declencheur, unite=unite)
         return self._chemin_delai(tour, debut, demande, a_la_date or self.aujourd_hui())
 
-    def _chemin_delai(self, tour: Tour, debut: float, demande: DemandeDelai, a_la_date: date) -> ReponseAfif:
+    def _chemin_delai(self, tour: Tour, debut: float, demande: DemandeDelai, a_la_date: date,
+                      avant: str = "") -> ReponseAfif:
+        """`avant` : une phrase écrite par le code (l'année supposée, Q62), placée en tête et vérifiée avec le reste."""
         referentiel = charger_referentiel()
         details: dict = {"regles": demande.regles, "declencheur": demande.declencheur,
                          "unite_demandee": demande.unite}
@@ -270,7 +272,7 @@ class Afif:
                                                          demander_date=demande.declencheur is None)
             else:
                 gabarit = redaction_delais.gabarit_choix(enveloppe, faits, indices, fiches)
-        texte = remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
+        texte = (avant + "\n" if avant else "") + remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
             tour.citations, tour.enveloppes, tour.langue)
         return self._reponse(tour, debut, texte, "sans_ia", "delai", projet=True, details=details)
 

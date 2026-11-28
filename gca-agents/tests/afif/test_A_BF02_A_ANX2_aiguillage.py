@@ -47,7 +47,12 @@ def test_date_et_quand_calcul_sans_llm(poser):
     rep, faux = poser("dossier complet le 3 décembre, quand tombe l'avis ?")
     assert rep.type_demande == "delai" and rep.details["aiguillage"]["par"] == "regle"
     assert rep.details["calcul"]["regle"] == "deadline-art72-opinion" and rep.details["declencheur"] == date(2026, 12, 3)
-    assert "03/12/2026" in rep.message and rep.verification.ok and faux.requetes == []
+    assert rep.details["calcul"]["echeance"] == "2026-12-23"                     # outil deadline, art. 72
+    m = rep.message
+    assert "Calcul : 03/12/2026 + 20 jours calendaires" in m and "échéance le 23/12/2026" in m
+    assert "Hypothèse : votre message ne donne pas l'année ; je retiens la prochaine date à venir, le 03/12/2026." in m
+    assert "[Réglementaire] Article 72" in m and "Source :" in m and "PROJET À VALIDER" in m
+    assert rep.verification.ok and faux.requetes == []
 
 
 def test_routeur_vers_le_calcul(poser):
@@ -56,6 +61,8 @@ def test_routeur_vers_le_calcul(poser):
     assert rep.details["aiguillage"] == {"chemin": "delai", "par": "llm", "motif": "aiguilleur : date"}
     assert rep.type_demande == "delai" and rep.details["calcul"]["regle"] == "deadline-art72-opinion"
     assert rep.details["declencheur"] == date(2026, 12, 3) and rep.verification.ok
+    assert rep.details["calcul"]["echeance"] == "2026-12-23" and "échéance le 23/12/2026" in rep.message
+    assert "je retiens la prochaine date à venir, le 03/12/2026" in rep.message and "PROJET À VALIDER" in rep.message
     assert len(faux.requetes) == 1 and faux.requetes[0]["format"]["title"] == "Aiguillage"   # JSON contraint
 
 
@@ -119,7 +126,17 @@ def test_cas_evidents_par_regles(message, chemin):
 
 def test_date_sans_annee():
     assert aiguillage.lire("le 3 décembre", AUJOURD_HUI).declencheur == date(2026, 12, 3)
-    assert aiguillage.lire("le 2 janvier", AUJOURD_HUI).declencheur == date(2027, 1, 2)   # passée de six mois et plus
+    assert aiguillage.lire("le 2 janvier", AUJOURD_HUI).declencheur == date(2027, 1, 2)
+    assert aiguillage.lire("le 28 novembre", AUJOURD_HUI).declencheur == date(2026, 11, 28)  # aujourd'hui inclus
+    assert aiguillage.lire("le 27 novembre", AUJOURD_HUI).declencheur == date(2027, 11, 27)  # prochaine, jamais passée
+    assert aiguillage.prochaine_date(3, None, AUJOURD_HUI) == date(2026, 12, 3)              # « le 3 »
+    assert aiguillage.prochaine_date(29, 2, AUJOURD_HUI) == date(2028, 2, 29)
+    assert aiguillage.annee_supposee("le 3 décembre") and not aiguillage.annee_supposee("le 3 décembre 2026")
+
+
+def test_date_complete_aucune_hypothese(poser):
+    rep, _ = poser("Avis de la commission de contrôle : dossier complet reçu le 10/11/2026")
+    assert rep.type_demande == "delai" and "Hypothèse" not in rep.message
 
 
 def test_le_secours_peut_aussi_aiguiller(fabriquer):
