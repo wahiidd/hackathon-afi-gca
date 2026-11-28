@@ -40,6 +40,8 @@ from afif.plan import chemin as plan_2026
 from afif.plan.lecture import PlanLu, lire_plan_sql
 from afif.penalites.chemin import chemin_penalite
 from afif.penalites.regles import DemandePenalite, lire_penalite
+from afif.veille import releve as veille_releve
+from afif.veille import routes as veille_routes
 from commun.config import Config, charger_config
 from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
@@ -141,6 +143,8 @@ class Afif:
             # 3 bis. délai (B30) ou réponse juridique (B34) ? règles fixes, puis LLM aiguilleur, sinon question (Q70)
             if (evident := aiguillage.cas_evident(self, tour)) is not None:
                 return aiguillage.repondre(self, tour, debut, evident)
+            if veille_routes.est_demande_de_veille(requete.message):                   # B37 : A-ANX1
+                return veille_releve.releve(self, tour, debut)
             if commissions.est_question_suivi(requete.message):                        # B35 : A-BF10, A-BF09
                 return commissions.repondre_suivi(self, tour, debut)
             if commissions.est_question_referentiel(requete.message):                  # B35 : A-BF05
