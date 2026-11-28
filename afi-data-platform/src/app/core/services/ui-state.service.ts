@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export type SidebarTab = 'zones' | 'favorites' | 'auctions' | 'dalila' | 'acquisition';
+export type SidebarTab = 'zones' | 'favorites' | 'auctions' | 'dalila' | 'acquisition' | 'admin';
 
 @Injectable({ providedIn: 'root' })
 export class UiStateService {

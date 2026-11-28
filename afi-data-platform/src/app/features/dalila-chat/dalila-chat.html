@@ -114,6 +114,12 @@
   <!-- Right Main Chat Pane (Screenshots 3, 4, 5, 6, 7) -->
   <main class="dalila-main">
     <div class="dalila-content-wrapper">
+      <div class="afifa-status" [class.on]="afifa.online()" [class.off]="afifa.online() === false">
+        <i></i>
+        @if (afifa.online()) { {{ i18n.tr('Afifa connectée : réponses sourcées depuis les données de l’AFI') }} }
+        @else if (afifa.online() === false) { {{ i18n.tr('Afifa hors ligne : réponses par défaut') }} <button type="button" class="link-btn" (click)="afifa.check(true)">{{ i18n.tr('Réessayer') }}</button> }
+        @else { {{ i18n.tr('Connexion à Afifa…') }} }
+      </div>
       <!-- Empty State Screen (Screenshot 3) -->
       @if (messages().length === 0) {
         <div class="dalila-welcome-pane">
@@ -197,6 +203,9 @@
                 </div>
 
                 <div class="dalila-bubbles-group">
+                  @if (msg.afifa) {
+                    <app-afifa-answer [reply]="msg.afifa" (choose)="sendToAfifa($event)" (zone)="openZone($event)" (tour)="playTour(msg.afifa)" />
+                  }
                   @for (t of msg.texts; track $index) {
                     <div class="dalila-bubble">
                       <p class="bubble-text">{{ i18n.tr(t) }}</p>

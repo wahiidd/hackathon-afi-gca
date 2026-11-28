@@ -47,7 +47,7 @@ export class SiteHeader {
   }
 
   protected goBack(): void {
-    if (this.ui.tab() === 'favorites' || this.ui.tab() === 'auctions' || this.ui.tab() === 'dalila' || this.ui.tab() === 'acquisition') {
+    if (this.ui.tab() === 'favorites' || this.ui.tab() === 'auctions' || this.ui.tab() === 'dalila' || this.ui.tab() === 'acquisition' || this.ui.tab() === 'admin') {
       this.ui.tab.set('zones');
     } else if (this.filters.selected()) {
       this.filters.clearSelection();

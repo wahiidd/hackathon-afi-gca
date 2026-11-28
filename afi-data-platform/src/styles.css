@@ -3711,3 +3711,119 @@ app-site-header, app-site-footer, app-sidebar, app-map-view, app-favorites-panel
   .acq-print { position: absolute; inset: 0; border: 0; }
   .no-print { display: none !important; }
 }
+
+/* =========================================================================
+   AFIFA (back gca-agents) : réponses riches, graphe, visite guidée, back-office
+   ========================================================================= */
+.afifa-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-text); padding: 6px 12px; margin: 0 auto 8px; width: fit-content; border-radius: 99px; background: #f1f5f9; }
+.afifa-status i { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+.afifa-status.on { background: #ecfdf5; color: #047857; } .afifa-status.on i { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
+.afifa-status.off { background: #fff7ed; color: #c2410c; } .afifa-status.off i { background: #f97316; }
+.afa { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
+.afa-line { margin: 0; }
+.afa-line:empty { height: 6px; }
+.afa-li { padding-inline-start: 8px; }
+.afa-zone { color: var(--teal-primary); font-weight: 700; text-decoration: none; border-bottom: 1px dashed currentColor; }
+.afa-zone:hover { color: var(--teal-dark); }
+.afa .choice-chip-btn { margin: 4px 4px 0 0; }
+.afa-card { background: #fff; border: 1px solid var(--light-border); border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+.afa-card-title { display: block; margin-bottom: 6px; color: var(--dark-navy); }
+.afa-table-wrap { overflow-x: auto; padding: 0; }
+.afa-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.afa-table th { text-align: start; background: var(--teal-light); color: var(--teal-dark); padding: 7px 10px; font-weight: 700; }
+.afa-table td { padding: 6px 10px; border-top: 1px solid #eef2f5; }
+.afa-bars { display: flex; flex-direction: column; gap: 5px; }
+.afa-bar { display: grid; grid-template-columns: minmax(80px, 160px) 1fr 60px; gap: 8px; align-items: center; font-size: 12px; }
+.afa-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afa-bar-track { height: 12px; background: #f1f5f9; border-radius: 6px; overflow: hidden; }
+.afa-bar-track i { display: block; height: 100%; border-radius: 6px; }
+.afa-bar b { text-align: end; }
+.afa-pie-row { display: flex; gap: 14px; align-items: center; }
+.afa-pie { width: 110px; height: 110px; border-radius: 50%; flex: none; }
+.afa-legend { list-style: none; margin: 0; padding: 0; font-size: 12px; }
+.afa-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; }
+.afa-score b { color: var(--dark-navy); }
+.afa-gauge { height: 8px; border-radius: 99px; background: #f1f5f9; overflow: hidden; margin-bottom: 6px; }
+.afa-gauge i { display: block; height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); }
+.afa-score.low .afa-gauge i { background: linear-gradient(90deg, #ea580c, #f59e0b); }
+.afa-score ul { margin: 6px 0 0; padding-inline-start: 18px; }
+.afa-alt { display: block; width: 100%; text-align: start; border: 1px solid var(--light-border); background: #fafcfd; border-radius: 10px; padding: 6px 10px; margin-top: 4px; cursor: pointer; font: inherit; font-size: 12.5px; }
+.afa-alt:hover { border-color: var(--teal-primary); }
+.afa-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.afa-tour-btn { border: 0; background: var(--teal-primary); color: #fff; border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.afa-tour-btn:hover { background: var(--teal-dark); }
+.afa-tag { font-size: 11px; padding: 3px 9px; border-radius: 99px; background: #fff7ed; color: #c2410c; font-weight: 600; }
+.afa-tag.ok { background: #ecfdf5; color: #047857; }
+.afa-sources { margin: 0; font-size: 11px; color: var(--muted-text); }
+.afa-sources a { color: var(--teal-primary); }
+
+.rg { background: #fff; border: 1px solid var(--light-border); border-radius: 14px; padding: 10px 12px; }
+.rg-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--dark-navy); }
+.rg-head small { color: var(--muted-text); }
+.rg-svg { width: 100%; height: auto; max-height: 360px; margin-top: 6px; }
+.rg-edge { fill: none; stroke: #94a3b8; stroke-width: 1.5; }
+.rg-rel { font-size: 10px; fill: #64748b; }
+.rg-node { cursor: pointer; }
+.rg-node rect { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; transition: stroke-width .15s; }
+.rg-node:hover rect, .rg-node:focus rect { stroke-width: 3; outline: none; }
+.rg-node text { font-size: 11.5px; font-weight: 600; fill: #0f172a; pointer-events: none; }
+.rg-node.fam-Mot rect { fill: #fff; stroke-dasharray: 4 3; }
+.rg-node.fam-SecteurActivite rect { fill: #e8f1fc; stroke: #257de0; }
+.rg-node.fam-Organisme rect { fill: #e3f4f0; stroke: #00806a; }
+.rg-node.fam-Commodite rect { fill: #fdf1df; stroke: #a86200; }
+.rg-node.fam-Zones rect { fill: var(--teal-primary); stroke: var(--teal-dark); } .rg-node.fam-Zones text { fill: #fff; }
+.rg-node.busy rect { stroke-dasharray: 3 3; }
+.rg-zones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: 12px; }
+.rg-zone { border: 1px solid var(--teal-primary); color: var(--teal-dark); background: var(--teal-light); border-radius: 99px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+.rg-sparql { margin-top: 6px; font-size: 11.5px; }
+.rg-sparql pre { white-space: pre-wrap; background: #f8fafc; border-radius: 8px; padding: 8px; font-size: 10.5px; max-height: 180px; overflow: auto; }
+.rg-sparql a { display: block; color: var(--teal-primary); overflow-wrap: anywhere; }
+
+.afifa-tour-bar { position: fixed; z-index: 60; inset-inline-start: 50%; transform: translateX(-50%); bottom: 54px; display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 16px; max-width: min(720px, 94vw); background: rgba(255,255,255,.95); box-shadow: 0 10px 30px rgba(13,47,71,.25); }
+[dir=rtl] .afifa-tour-bar { transform: translateX(50%); }
+.afifa-tour-bar > div { flex: 1; min-width: 0; }
+.afifa-tour-bar small { color: var(--teal-primary); font-weight: 700; }
+.afifa-tour-bar p { margin: 2px 0 0; font-size: 13px; color: var(--slate-text); }
+
+.adm { max-width: 1180px; margin: 0 auto; padding: 4px 0 40px; display: flex; flex-direction: column; gap: 12px; }
+.adm-head { display: flex; justify-content: space-between; align-items: flex-end; }
+.adm-head h2 { margin: 2px 0 0; color: var(--dark-navy); }
+.adm-login { background: #fff; border: 1px solid var(--light-border); border-radius: 16px; padding: 22px; max-width: 440px; display: flex; flex-direction: column; gap: 10px; }
+.adm-login input { font: inherit; padding: 10px 12px; border: 1px solid var(--light-border); border-radius: 10px; }
+.adm-login .pill.primary, .adm .pill.primary { background: var(--teal-primary); border-color: var(--teal-primary); }
+.adm-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--light-border); }
+.adm-tabs button { border: 0; background: none; padding: 9px 14px; font: inherit; font-weight: 700; color: var(--muted-text); cursor: pointer; border-bottom: 3px solid transparent; }
+.adm-tabs button.on { color: var(--teal-dark); border-color: var(--teal-primary); }
+.adm-tabs .adm-refresh { margin-inline-start: auto; font-weight: 600; }
+.adm-summary, .adm-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; }
+.adm-summary small, .adm-filters small { color: var(--muted-text); }
+.adm-filters select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--light-border); }
+.adm-pill { padding: 3px 10px; border-radius: 99px; background: #f1f5f9; font-size: 12px; }
+.st-a_jour { background: #dcfce7; color: #166534; } .st-perimee, .st-jamais_lue { background: #ffedd5; color: #9a3412; }
+.st-echec_derniere_lecture { background: #fee2e2; color: #991b1b; } .st-desactivee { background: #e2e8f0; color: #475569; }
+.adm-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
+.adm-dot.st-a_jour { background: #16a34a; } .adm-dot.st-perimee, .adm-dot.st-jamais_lue { background: #f97316; }
+.adm-dot.st-echec_derniere_lecture { background: #dc2626; } .adm-dot.st-desactivee { background: #94a3b8; }
+.adm-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--light-border); border-radius: 14px; }
+.adm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.adm-table th { text-align: start; padding: 8px 10px; color: var(--muted-text); font-size: 11.5px; border-bottom: 1px solid var(--light-border); }
+.adm-table td { padding: 8px 10px; border-bottom: 1px solid #eef2f5; vertical-align: top; }
+.adm-table td small { display: block; color: var(--muted-text); }
+.adm-table .pill { padding: 4px 12px; font-size: 12px; }
+.adm-errline { color: #b91c1c !important; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-running { display: inline-flex; gap: 6px; align-items: center; color: var(--teal-dark); }
+.ko { color: #b91c1c; }
+.adm-card { background: #fff; border: 1px solid var(--light-border); border-radius: 14px; padding: 12px 14px; font-size: 13px; }
+.adm-card header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.adm-card p { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.adm-card small { color: var(--muted-text); }
+.adm-count { margin-inline-start: auto; font-weight: 800; color: var(--teal-dark); }
+.adm-checks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px; font-size: 12px; color: #166534; }
+.adm-checks li.ko { color: #b91c1c; }
+.adm-list { font-size: 12.5px; }
+.adm-learned { font-size: 12px; color: #6a4ce2; }
+@media (max-width: 640px) { .afa-bar { grid-template-columns: 90px 1fr 44px; } .afifa-tour-bar { flex-wrap: wrap; } }
+.afifa-tour-bar img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; }
+.afifa-tour-bar > div { min-width: 220px; }
+.afifa-tour-bar .pill { flex: none; white-space: nowrap; }

@@ -57,6 +57,8 @@ export class MapActionsService {
   /** Lot dont la fiche est ouverte (clic sur un lot, en 2D ou en 3D). */
   readonly selectedLot = signal<{ code: string; lot: string } | null>(null);
   readonly touring = signal(false);
+  /** Incrémenté à chaque nouvelle carte attachée (la carte est recréée quand on revient sur l'onglet). */
+  readonly attachCount = signal(0);
 
   private keys = new Set<string>();
   private droneFrame = 0;
@@ -67,6 +69,7 @@ export class MapActionsService {
   /** Appelé par MapView au chargement de la carte. */
   attach(map: maplibregl.Map, mapTilerKey: string): void {
     this.map = map;
+    this.attachCount.update((n) => n + 1);
     this.lotsZone = undefined;
     this.lotsShown.set(false);
     this.project.set(null);
@@ -139,6 +142,26 @@ export class MapActionsService {
       await Promise.all([arrived, this.loadLots(code)]);
       if (this.servicesShown()) await this.loadServices(code);
     });
+  }
+
+  /** Étape de la visite guidée d'Afifa : cadrage, contour de la zone, lots et note. */
+  async playAfifaStep(code: string | null, camera: { position?: [number, number]; zoom?: number; inclinaison?: number; duree_ms?: number } | null, note: string | null): Promise<void> {
+    const map = this.map;
+    if (!map) return;
+    this.clearNotes();
+    let center: [number, number] | null = camera?.position ? [camera.position[1], camera.position[0]] : null; // Afifa envoie [lat, lon]
+    if (code) {
+      try {
+        const z = (await this.zone(code)).zone;
+        if (!center && z.lat != null && z.lon != null && z.location_ok) center = [z.lon, z.lat];
+        await this.highlightZone(code);
+      } catch { /* zone inconnue de la plateforme : on cadre seulement */ }
+    }
+    if (!center) return;
+    const arrived = new Promise<void>((resolve) => map.once('moveend', () => resolve()));
+    map.flyTo({ center, zoom: Math.max(camera?.zoom ?? 13, 13.5), pitch: camera?.inclinaison ?? 45, duration: camera?.duree_ms ?? 1800, essential: true });
+    await Promise.all([arrived, code ? this.loadLots(code).catch(() => undefined) : Promise.resolve()]);
+    if (note) this.addNote(center, note);
   }
 
   /** Contour (emprise) de la zone. */

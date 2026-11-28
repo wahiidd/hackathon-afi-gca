@@ -6,5 +6,15 @@
     "pathRewrite": {
       "^/api": ""
     }
+  },
+  "/afifa-api": {
+    "target": "http://127.0.0.1:8810",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/afifa-api": ""
+    },
+    "timeout": 120000,
+    "proxyTimeout": 120000
   }
 }
