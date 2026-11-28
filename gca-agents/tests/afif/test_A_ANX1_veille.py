@@ -23,13 +23,14 @@ from afif.graphe.pipeline import Afif
 from afif.veille.releve import jour_ouvrable_precedent
 from afif.veille.routes import est_demande_de_veille
 from afif.veille.validations import RegistreValidations
-from commun.config import charger_config
+from commun.config import Secrets, charger_config
 from commun.llm.factice import OllamaFactice
 from commun.llm.passerelle import Passerelle
 from commun.plateforme import ClientPlateforme
 
 VEILLE = Path(__file__).resolve().parents[1] / "fixtures" / "veille"
-CONFIG = charger_config(env={})
+CONFIG = charger_config(env={}).model_copy(update={"secrets": Secrets(afif_agent_password="mdp-agent-de-test")})
+AGENT = {"Authorization": "Bearer mdp-agent-de-test"}
 CIRCULAIRE = "https://www.marchespublics.gov.tn/fr/documentation/circulaire-fictive-delais"
 
 
@@ -107,16 +108,18 @@ def test_validation_du_juriste_enregistree_jamais_activee(afif_veille):
     _, app, _ = afif_veille("fraicheur_reelle_20261128", "onmp_watch_nouveautes_fictives")
     with TestClient(app) as c:
         r = c.post("/afif/veille/validations", json={"url": CIRCULAIRE, "statut": "validé",
-                                                    "juriste": "administrateur juridique", "motif": "texte vérifié"})
+                                                    "juriste": "administrateur juridique", "motif": "texte vérifié"},
+                   headers=AGENT)
         assert r.status_code == 200 and r.json()["regle_activee"] is False
         m = c.get("/afif/veille", params={"depuis": "2026-11-20"}).json()["message"]
         assert "Statut : validé par le juriste. Afif n'active rien lui-même" in m
         c.post("/afif/veille/validations", json={"url": CIRCULAIRE, "statut": "rejeté",
-                                                "juriste": "administrateur juridique", "motif": "hors sujet"})
+                                                "juriste": "administrateur juridique", "motif": "hors sujet"},
+               headers=AGENT)
         assert "rejeté par le juriste" in c.get("/afif/veille", params={"depuis": "2026-11-20"}).json()["message"]
         for faux in ({"url": CIRCULAIRE, "statut": "activé", "juriste": "x y", "motif": "abc"},
                      {"url": "pas un lien", "statut": "validé", "juriste": "x y", "motif": "abc"}):
-            assert c.post("/afif/veille/validations", json=faux).status_code == 422
+            assert c.post("/afif/veille/validations", json=faux, headers=AGENT).status_code == 422
     lignes = app.state.registre_veille.chemin.read_text(encoding="utf-8").splitlines()
     assert len(lignes) == 2                                                        # ajout seul
 

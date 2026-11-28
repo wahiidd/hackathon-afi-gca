@@ -5,14 +5,16 @@
 - `GET /afif/commissions/dossiers` : le suivi de chaque dossier (démo fictive + registre) ;
 - `POST /afif/commissions/evenements` : une PERSONNE enregistre un événement daté (transmis, complément demandé,
   dossier complet constaté, réserve, réserve levée, avis). Afif l'ajoute au registre (ajout seul) et rend le
-  suivi du dossier ; il ne transmet, ne notifie et ne décide rien (A-BF18).
+  suivi du dossier ; il ne transmet, ne notifie et ne décide rien (A-BF18). Mot de passe d'un profil exigé
+  (afif/acces.py, A-SEC).
 Le registre est `app.state.registre_commissions` s'il existe (tests), sinon `var/afif/commissions.jsonl`.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from afif.acces import exiger_profil
 from afif.commissions import suivi
 
 routeur = APIRouter(tags=["commissions"])
@@ -46,7 +48,7 @@ def dossiers(request: Request) -> list[suivi.SuiviDossier]:
     return [suivi.suivre(d, afif.plateforme, afif.aujourd_hui) for d in tous]
 
 
-@routeur.post("/afif/commissions/evenements", response_model=suivi.SuiviDossier,
+@routeur.post("/afif/commissions/evenements", response_model=suivi.SuiviDossier, dependencies=[Depends(exiger_profil())],
               summary="Enregistrer un événement saisi par une personne (A-BF10)")
 def enregistrer(saisie: SaisieEvenement, request: Request) -> suivi.SuiviDossier:
     if saisie.commission not in suivi.identifiants():
