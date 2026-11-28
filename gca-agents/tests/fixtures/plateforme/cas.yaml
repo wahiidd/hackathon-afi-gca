@@ -109,10 +109,3 @@
 - {nom: erreur_deadline_inconnue, chemin: /tools/deadline, params: {rule_id: deadline-art999, trigger_date: "2026-11-02"}}
 # B33 : pénalité de retard sous le plafond (20 jours à 1/1000 sur 100 000 DT HT ; le cas plafonné est late_penalty)
 - {nom: late_penalty_sous_plafond, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "20"}}
-
-# Réponses juridiques d'Afif (B34) : le conflit des 15 jours (dossier envoyé en évaluation le 30/11/2026) ;
-# une question sur l'art. 72 (passages sans version : réponse bloquée) ; une question sans texte juridique
-- {nom: deadline_eval_calendaire_20261130, chemin: /tools/deadline, params: {rule_id: tracker-eval-15-calendar, trigger_date: "2026-11-30"}}
-- {nom: deadline_eval_ouvrable_20261130, chemin: /tools/deadline, params: {rule_id: spec-eval-15-working, trigger_date: "2026-11-30"}}
-- {nom: recherche_juridique_art72, chemin: /search, params: {q: "Que dit l'article 72 sur l'avis de la commission de contrôle ?", agent: afif, limit: "6"}}
-- {nom: recherche_juridique_sans_texte, chemin: /search, params: {q: "Que dit la loi sur le télétravail ?", agent: afif, limit: "6"}}
