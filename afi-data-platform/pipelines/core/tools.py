@@ -583,11 +583,12 @@ def _rule_status(rule, conflicts):
 
 
 def deadline_rules(scope=None):
-    """The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, status.
+    """The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, document and
+    document_kind (decree | internal_note | zone_spec | contract_rule...), status.
     scope: procurement | zone:<code_zone> | land (default: all)."""
     with connect() as conn, conn.cursor() as cur:
         cur.execute("""SELECT r.id AS rule_id, r.kind, r.scope, r.params, r.summary, r.verified, a.number AS article,
-                              t.title AS document
+                              t.id AS text_id, t.title AS document, t.kind AS document_kind, r.source_id
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id
                        WHERE """ + DEADLINE_SQL + """ AND (%s::text IS NULL OR r.scope = %s)
@@ -600,8 +601,15 @@ def deadline_rules(scope=None):
             r.update(unit=_rule_unit(p), n=_rule_n(p), event=p.get("event") or p.get("from"),
                      direction=p.get("direction", "after"),
                      status="to_confirm" if r["rule_id"] in in_conflict or r["article"] is None else "active")
-        return _out(cur, "deadline_rules", rows, ["legal_seed", "zone_specs"],
-                    ["status to_confirm: the rule is in an open conflict or has no article; show it as such"])
+            if r["text_id"] is None:                     # e.g. the DG note: named in the spec, not provided
+                r["basis"] = p.get("basis")
+        # cite only the sources the listed rules come from (procurement rules are not in the zone specs)
+        source_ids = sorted({r.pop("source_id") for r in rows if r.get("source_id")}) or ["legal_seed"]
+        return _out(cur, "deadline_rules", rows, source_ids,
+                    ["status to_confirm: the rule is in an open conflict or has no article; show it as such",
+                     "document_kind null: no source text in our data for "
+                     + ", ".join(r["rule_id"] for r in rows if r["text_id"] is None) + " (see basis)"
+                     if any(r["text_id"] is None for r in rows) else None])
 
 
 def deadline(rule_id, trigger_date, unit_override=None):
