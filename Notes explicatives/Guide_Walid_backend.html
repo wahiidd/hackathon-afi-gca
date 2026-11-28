@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide du back d'Afifa pour le front</title>
+<style>
+  :root {
+    --ink: #191919; --ink-2: #555b63; --ink-3: #80868e; --line: #d6d9de; --line-2: #e9ebee;
+    --surface: #ffffff; --panel: #f5f7fa;
+    --code: #257de0; --code-soft: #e8f1fc; --llm: #6a4ce2; --llm-soft: #efebfc;
+    --data: #00806a; --data-soft: #e3f4f0; --warn: #a86200; --warn-soft: #fdf1df;
+    --bad: #c62828; --bad-soft: #fbe9e9; --good: #00751a;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px 30px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 26px 0 10px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); } .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  pre { background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px;
+        font: 8.8pt/1.45 "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; margin: 6px 0 12px; }
+  h2, h3 { break-after: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  .svgwrap { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 560px; }
+  .tw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  .ok { color: var(--good); font-weight: 600; } .ko { color: var(--bad); font-weight: 600; } .wa { color: var(--warn); font-weight: 600; }
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note.good { border-left-color: var(--good); background: #e7f4ea; }
+  .verb { display: inline-block; font: 600 8pt "SF Mono", Menlo, monospace; padding: 1px 5px; border-radius: 3px; color: #fff; }
+  .verb.get { background: var(--data); } .verb.post { background: var(--code); }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  .bx { stroke-width: 1.5; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); } .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); } .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .t { font: 600 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .s { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .m { font: 10px "SF Mono", Menlo, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-3); stroke-width: 1.5; fill: none; marker-end: url(#fl); }
+  .ar.c { stroke: var(--code); } .ar.d { stroke: var(--data); } .ar.l { stroke: var(--llm); }
+  @media (max-width: 640px) { h1 { font-size: 20pt; } .cover { padding-top: 8mm; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="cover">
+  <div class="kicker">Afifa · guide pour le front · 28/11/2026</div>
+  <h1>Brancher le front sur le back d'Afifa</h1>
+  <p class="lead">Ce qu'il faut lancer, les 13 routes disponibles, ce que chacune renvoie et comment l'afficher :
+  la conversation, la carte, le raisonnement sur le graphe et le back-office de l'agent de l'AFI.</p>
+  <p class="meta">Pour Walid. Back figé sur <code>main</code> (commit <code>826ef6e</code> et suivants), 1257 tests verts.
+  Le contrat exact de chaque route est aussi publié en direct sur <code>http://127.0.0.1:8810/docs</code> (OpenAPI).</p>
+</header>
+
+<div class="note good"><b>En bref.</b> Fais <code>git pull</code> sur <code>main</code>, lance la plateforme (8800), Ollama et Afifa (8810).
+Ton front appelle <b>uniquement</b> <code>http://127.0.0.1:8810</code>. Le CORS accepte déjà <code>localhost:5173</code> (Vite) et
+<code>localhost:8000</code> (Laravel). Les routes de conversation et du graphe sont ouvertes. Les routes <code>/afifa/admin/*</code>
+demandent un mot de passe local.</div>
+
+<h2><span class="num">1</span>Vue d'ensemble</h2>
+<p>Le front ne parle jamais à la base de données, ni à la plateforme, ni au modèle. Il parle à Afifa, qui fait tout le reste. Les chiffres
+(prix, lots libres, surfaces) viennent toujours des outils de la plateforme, avec leur source et leur date. Le modèle ne fait que rédiger.</p>
+
+<figure class="svgwrap">
+<svg viewBox="0 0 760 330" role="img" aria-label="Schéma : front, API Afifa, pipeline, plateforme, ontologie, Ollama">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#80868e"/></marker></defs>
+  <!-- front -->
+  <rect class="bx g" x="10" y="20" width="170" height="290" rx="10"/>
+  <text class="t" x="24" y="44">Front de Walid</text>
+  <text class="s" x="24" y="62">Vite :5173 · Laravel :8000</text>
+  <rect class="bx c" x="24" y="80" width="142" height="44" rx="6"/><text class="t" x="34" y="100">Bulle de chat</text><text class="s" x="34" y="115">message, balises</text>
+  <rect class="bx c" x="24" y="134" width="142" height="44" rx="6"/><text class="t" x="34" y="154">Carte</text><text class="s" x="34" y="169">etapes, action</text>
+  <rect class="bx c" x="24" y="188" width="142" height="44" rx="6"/><text class="t" x="34" y="208">Graphe</text><text class="s" x="34" y="223">raisonnement, voisins</text>
+  <rect class="bx w" x="24" y="242" width="142" height="54" rx="6"/><text class="t" x="34" y="262">Back-office AFI</text><text class="s" x="34" y="277">sources, questions,</text><text class="s" x="34" y="290">apprentissage</text>
+  <!-- api -->
+  <rect class="bx c" x="250" y="20" width="230" height="290" rx="10"/>
+  <text class="t" x="264" y="44">API d'Afifa · 127.0.0.1:8810</text>
+  <text class="m" x="264" y="72">POST /afifa/chat</text>
+  <text class="m" x="264" y="88">POST /carte/chatbot  (même contrat)</text>
+  <text class="m" x="264" y="120">GET  /afifa/graphe/concept</text>
+  <text class="m" x="264" y="136">GET  /afifa/graphe/conseil</text>
+  <text class="m" x="264" y="152">GET  /afifa/graphe/voisins</text>
+  <text class="m" x="264" y="184">*    /afifa/admin/…  (Bearer)</text>
+  <text class="m" x="264" y="216">GET  /sante   GET /docs</text>
+  <text class="s" x="264" y="250">CORS : origines_front</text>
+  <text class="s" x="264" y="266">(config/services.yaml)</text>
+  <!-- right side -->
+  <rect class="bx d" x="560" y="20" width="190" height="80" rx="10"/><text class="t" x="574" y="44">Plateforme · :8800</text><text class="s" x="574" y="62">GET /tools/&lt;nom&gt; : chiffres</text><text class="s" x="574" y="78">sourcés et datés ; /jobs, /run</text>
+  <rect class="bx d" x="560" y="120" width="190" height="80" rx="10"/><text class="t" x="574" y="144">Ontologie (graphe)</text><text class="s" x="574" y="162">var/ontologie/afi.ttl</text><text class="s" x="574" y="178">relations, sans chiffre</text>
+  <rect class="bx l" x="560" y="220" width="190" height="80" rx="10"/><text class="t" x="574" y="244">Ollama · :11434</text><text class="s" x="574" y="262">modèle local : rédige</text><text class="s" x="574" y="278">avec les étiquettes {F1}</text>
+  <!-- arrows -->
+  <path class="ar c" d="M166 102 H250"/><path class="ar c" d="M166 156 H250"/><path class="ar c" d="M166 210 H250"/><path class="ar c" d="M166 269 H250"/>
+  <path class="ar d" d="M480 60 H560"/><path class="ar d" d="M480 160 H560"/><path class="ar l" d="M480 260 H560"/>
+</svg>
+<figcaption>Le front n'appelle que le port 8810. Afifa lit les chiffres sur la plateforme, les relations dans l'ontologie, et confie la rédaction au modèle local.</figcaption>
+</figure>
+
+<h2><span class="num">2</span>Lancer le back sur ta machine</h2>
+<ol class="steps">
+  <li><code>git pull</code> sur <code>main</code>, puis suivre <code>gca-agents/INSTALL.md</code> (environnement Python <code>.venv</code>, une seule fois).</li>
+  <li>La plateforme <code>afi-data-platform</code> tourne sur <code>127.0.0.1:8800</code> (vérifier : <code>curl 127.0.0.1:8800/tools</code>).</li>
+  <li>Ollama tourne avec les modèles de <code>config/</code> (vérifier : <code>python outils/verifier_machine.py</code>).</li>
+  <li>Dans <code>gca-agents/.env</code>, définir <code>AFIFA_ADMIN_PASSWORD=&lt;un mot de passe local&gt;</code>. Sans lui, le back-office répond <b>503</b> (c'est le cas aujourd'hui sur la machine de Wahid : la variable est vide).</li>
+  <li><code>cd gca-agents &amp;&amp; .venv/bin/python -m afifa.api</code> lance Afifa sur <code>127.0.0.1:8810</code>. Vérifier : <code>curl 127.0.0.1:8810/sante</code> doit renvoyer <code>{"agent":"afifa","pret":true,"vocabulaire":true}</code>.</li>
+  <li>Ouvrir <code>http://127.0.0.1:8810/docs</code> : chaque route y est décrite et peut être essayée.</li>
+</ol>
+<div class="note warn">Si ton front tourne sur un autre port, ajoute son origine à <code>afifa.origines_front</code> dans
+<code>gca-agents/config/services.yaml</code> (une ligne), puis relance Afifa. Le navigateur refusera sinon la réponse (erreur CORS).</div>
+
+<h2><span class="num">3</span>Les routes</h2>
+<div class="tw"><table>
+<tr><th>Route</th><th>Pour quel écran</th><th>Accès</th><th>Exigence</th></tr>
+<tr><td><span class="verb post">POST</span> <code>/afifa/chat</code></td><td>Bulle de chat, carte, graphe</td><td>ouverte</td><td>D-FLX, D-BNF11</td></tr>
+<tr><td><span class="verb post">POST</span> <code>/carte/chatbot</code></td><td>Même contrat (compatible avec le front de Dalila)</td><td>ouverte</td><td>D-BNF11</td></tr>
+<tr><td><span class="verb get">GET</span> <code>/afifa/graphe/concept?mot=&amp;lang=</code></td><td>Recherche : un mot (8 langues) → concepts de l'ontologie</td><td>ouverte</td><td>D-BF17</td></tr>
+<tr><td><span class="verb get">GET</span> <code>/afifa/graphe/conseil?mot=&amp;lang=&amp;gouvernorat=</code></td><td>Raisonnement complet sans passer par le chat</td><td>ouverte</td><td>D-BF20</td></tr>
+<tr><td><span class="verb get">GET</span> <code>/afifa/graphe/voisins?concept=&amp;lang=&amp;limite=</code></td><td>Dessiner un nœud et ses voisins (clic dans le graphe)</td><td>ouverte</td><td>D-BF20</td></tr>
+<tr><td><span class="verb get">GET</span> <code>/afifa/admin/sources?tous=</code></td><td>État des sources de données</td><td>Bearer</td><td>D-BF15</td></tr>
+<tr><td><span class="verb post">POST</span> <code>/afifa/admin/sources/{id}/relancer</code></td><td>Bouton « relancer » d'une source</td><td>Bearer</td><td>D-BF15</td></tr>
+<tr><td><span class="verb get">GET</span> <code>/afifa/admin/questions</code> · <code>.csv</code></td><td>Questions mal comprises (dialectes en tête), export tableur</td><td>Bearer</td><td>D-BF12</td></tr>
+<tr><td><span class="verb get">GET</span> <code>/afifa/admin/apprentissage</code></td><td>Ce qu'Afifa a appris, contrôles, journal</td><td>Bearer</td><td>D-BF21</td></tr>
+<tr><td><span class="verb post">POST</span> <code>/afifa/admin/apprentissage/{id}/annuler</code></td><td>Bouton « annuler » d'un ajout</td><td>Bearer</td><td>D-BF21</td></tr>
+<tr><td><span class="verb post">POST</span> <code>/afifa/admin/apprentissage/cycle</code></td><td>Bouton « lancer l'apprentissage »</td><td>Bearer</td><td>D-BF19</td></tr>
+<tr><td><span class="verb get">GET</span> <code>/sante</code></td><td>Indicateur « Afifa prête »</td><td>ouverte</td><td>—</td></tr>
+</table></div>
+<p class="small muted">Erreurs à gérer : <b>422</b> requête mal formée (message de plus de 500 caractères, plus de 20 messages d'historique, rôle <code>system</code>) ;
+<b>404</b> concept inconnu (<code>voisins</code>) ; <b>503</b> graphe non chargé ou back-office fermé ; <b>401</b> mot de passe faux.</p>
+
+<h2><span class="num">4</span>La conversation : <code>POST /afifa/chat</code></h2>
+<h3>Requête</h3>
+<pre>{
+  "message": "Je cherche un terrain pour installer une usine dans la région de Sousse",   // 1 à 500 caractères
+  "history": [ {"role": "user", "content": "…"}, {"role": "assistant", "content": "…"} ],  // 20 au plus
+  "lang": "auto",            // ou tn, fr, en, ar, dz, ly, de, tr
+  "session_id": "abc123",    // le même pour toute la conversation (mémoire, apprentissage)
+  "contexte": {}             // libre : zone ouverte sur la carte, etc.
+}</pre>
+<p>Le front garde l'historique et le renvoie à chaque tour : Afifa ne stocke pas la conversation côté serveur.</p>
+
+<h3>Réponse (réelle, 28/11, 9,8 s)</h3>
+<pre>{
+  "message": "Voici quelques zones … - [[ZONE:930607:ENNFIDHA II]] : Prix du m² 100 DT/m², 2 lots libres …",
+  "log_id": "2026-11-28T14:26:10Z-216a46",     // à renvoyer avec un 👍 / 👎
+  "source": "llm",                             // llm | llm_secours | sans_ia | base_connaissances
+  "action": {"ouvrir_zone": "88888"},          // format de Dalila, gardé
+  "langue": {"code": "fr", "ecriture": "latine", "rtl": false, "confiance": 0.5},
+  "intention": "recherche_terrain",
+  "criteres": {"gouvernorat": "Sousse"},
+  "etapes": [ { "n": 1, "cible": {"type": "zone", "code_zone": "930607"},
+               "camera": {"mode": "cadrer", "zoom": 13, "inclinaison": 0, "duree_ms": 1800, "position": [36.108, 10.382]},
+               "mise_en_evidence": [{"type": "zone", "id": "930607", "style": "halo"}],
+               "objets": [{"type": "etiquette", "texte": "100 DT/m²", "position": [36.108, 10.382]}],
+               "note": "ENNFIDHA II : prix 100 DT/m²; 2 lots libres; …", "choix": [], "avancer": "auto" } ],
+  "score": null, "alternatives": [],           // remplis quand le visiteur décrit son projet (B13)
+  "raisonnement": null,                        // rempli pour un secteur comme la pêche (section 5)
+  "faits": [ {"id": "F1", "valeur": 100, "unite": "DT/m²", "libelle": "prix du m²", "source_id": "afi_dump",
+              "date": "2026-11-13T07:10:00Z", "entite": "zone:930607", …} ],
+  "sources": [ {"source_id": "afi_dump", "citation": "Plateforme de données de l'AFI…", "date": "2026-11-13T07:10:00Z"} ],
+  "notes": [ "…" ], "voix": null,              // voix : réservé à Ahmed
+  "verification": {"ok": true, "chiffres_controles": 1, "rejets": []},
+  "durees_ms": {"total": 9800, "llm": 9500, "outils": 40}
+}</pre>
+
+<h3>Ce que le front en fait</h3>
+<div class="tw"><table>
+<tr><th>Champ</th><th>Affichage</th></tr>
+<tr><td><code>message</code></td><td>Texte de la bulle. Remplacer les balises : <code>[[ZONE:id:nom]]</code> → lien qui centre la carte sur la zone ; <code>[[LOT:id:…]]</code> → lien vers le lot ;
+<code>[[CHOIX:texte]]</code> → bouton qui envoie <code>texte</code> comme message suivant ; <code>[[PDF:…]]</code> → lien de document. Les valeurs sont déjà remplies par le serveur.</td></tr>
+<tr><td><code>langue.rtl</code></td><td><code>dir="rtl"</code> sur la bulle si vrai (arabe).</td></tr>
+<tr><td><code>etapes</code></td><td>Visite guidée de la carte : une étape par zone. <code>cible.type</code> vaut <code>zone</code>, <code>zones</code>, <code>lot</code>, <code>point</code> ou <code>null</code> ; <code>avancer</code> vaut <code>auto</code>, <code>clic</code> ou <code>choix</code>. Peut être vide.</td></tr>
+<tr><td><code>score</code>, <code>alternatives</code></td><td>Jauge de compatibilité, critère par critère, et 3 zones mieux notées (architecture §7.2).</td></tr>
+<tr><td><code>sources</code>, <code>faits</code></td><td>Pied de bulle « Source : … du 13/11/2026 ». Chaque chiffre affiché a son fait et sa source.</td></tr>
+<tr><td><code>source</code></td><td>Si <code>sans_ia</code> : petite mention « réponse simplifiée ». Rien à faire sinon.</td></tr>
+<tr><td><code>log_id</code></td><td>Clé des boutons 👍 / 👎.</td></tr>
+</table></div>
+
+<h2><span class="num">5</span>Le raisonnement sur le graphe</h2>
+<p>Quand le visiteur nomme un secteur que la plateforme ne connaît pas comme activité (pêche, agriculture), Afifa suit les relations de l'ontologie
+et l'explique. La même structure arrive dans le champ <code>raisonnement</code> du chat et dans <code>GET /afifa/graphe/conseil</code>.</p>
+
+<figure class="svgwrap">
+<svg viewBox="0 0 760 210" role="img" aria-label="Chemin : pêche désigne pêche et aquaculture, relève de APIA, a besoin de port, proche de zones">
+  <defs><marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#80868e"/></marker></defs>
+  <rect class="bx g" x="10" y="80" width="110" height="44" rx="22"/><text class="t" x="44" y="100">« pêche »</text><text class="m" x="44" y="115">de_id: mot</text>
+  <rect class="bx c" x="200" y="80" width="170" height="44" rx="8"/><text class="t" x="214" y="100">pêche et aquaculture</text><text class="m" x="214" y="115">secteur_peche</text>
+  <rect class="bx d" x="470" y="14" width="280" height="44" rx="8"/><text class="t" x="484" y="34">Agence de Promotion des Inv. Agricoles</text><text class="m" x="484" y="49">organisme_APIA</text>
+  <rect class="bx d" x="470" y="100" width="110" height="44" rx="8"/><text class="t" x="484" y="120">port</text><text class="m" x="484" y="135">commodite_port</text>
+  <rect class="bx w" x="620" y="150" width="130" height="50" rx="8"/><text class="t" x="634" y="170">Gabès I-II-III</text><text class="m" x="634" y="186">vers_id: zones</text>
+  <path d="M120 102 H200" stroke="#80868e" stroke-width="1.5" fill="none" marker-end="url(#fl2)"/><text class="s" x="132" y="95">désigne</text>
+  <path d="M370 95 L470 40" stroke="#80868e" stroke-width="1.5" fill="none" marker-end="url(#fl2)"/><text class="s" x="390" y="56">relève de</text>
+  <path d="M370 108 L470 120" stroke="#80868e" stroke-width="1.5" fill="none" marker-end="url(#fl2)"/><text class="s" x="390" y="128">a besoin de</text>
+  <path d="M525 144 L620 172" stroke="#80868e" stroke-width="1.5" fill="none" marker-end="url(#fl2)"/><text class="s" x="520" y="178">proche de (zones)</text>
+</svg>
+<figcaption>Chaque flèche est un élément de <code>raisonnement.chemin</code> : <code>{de, relation, vers, de_id, vers_id}</code>. Les libellés sont dans la langue du visiteur.</figcaption>
+</figure>
+
+<pre>"raisonnement": {
+  "mot": "pêche", "langue": "fr",
+  "concept":    {"id": "secteur_peche", "nom": "pêche et aquaculture", "famille": "SecteurActivite", "classe": "Secteur"},
+  "secteurs":   [ … ], "organismes": [ {"id": "organisme_APIA", "nom": "Agence de Promotion des Investissements Agricoles", …} ],
+  "commodites": [ {"id": "commodite_port", "nom": "port", "famille": "Commodite", "classe": "Transport"} ],
+  "zones":      [ {"code_zone": "88888", "nom": "Gabes I &amp; II &amp; III", "regional_dev": true, "proche_de": ["port"]} ],   // 3 au plus dans le chat
+  "chemin":     [ {"de": "pêche", "relation": "désigne", "vers": "pêche et aquaculture", "de_id": "mot", "vers_id": "secteur_peche"},
+                  {"de": "pêche et aquaculture", "relation": "relève de", "vers": "Agence de Promotion…", "de_id": "secteur_peche", "vers_id": "organisme_APIA"},
+                  {"de": "pêche et aquaculture", "relation": "a besoin de", "vers": "port", …, "vers_id": "commodite_port"},
+                  {"de": "port", "relation": "proche de (zones)", "vers": "Gabes I &amp; II &amp; III", …, "vers_id": "zones"} ],
+  "sources":    [ "http://www.apia.com.tn/presentation.html", … ],
+  "requete":    "SELECT ?organisme ?commodite ?zone WHERE { … }",   // à montrer dans un « voir la requête »
+  "ontologie":  "version du graphe"
+}</pre>
+<h3>Comment le dessiner</h3>
+<ul>
+  <li><b>Nœuds</b> : les <code>de_id</code> et <code>vers_id</code> distincts du <code>chemin</code>. Deux identifiants sont spéciaux : <code>mot</code> (le mot du visiteur) et <code>zones</code> (le groupe des zones proches ; cliquer dessus → ouvrir les zones de <code>raisonnement.zones</code> sur la carte).</li>
+  <li><b>Couleur</b> selon <code>famille</code>, à lire dans <code>concept</code>, <code>organismes</code> et <code>commodites</code> : SecteurActivite, Organisme, Commodite.</li>
+  <li><b>Clic sur un nœud</b> → <code>GET /afifa/graphe/voisins?concept=&lt;id&gt;&amp;lang=&lt;code&gt;</code> renvoie <code>{noeuds, liens}</code> au même format, pour étendre le dessin.</li>
+  <li><b>Aucun chiffre</b> dans <code>raisonnement</code> : les prix et lots libres des zones sont dans <code>faits</code> et déjà écrits dans <code>message</code>.</li>
+  <li>Bibliothèque conseillée : n'importe laquelle qui prend une liste de nœuds et d'arêtes (Cytoscape.js, vis-network, d3-force).</li>
+</ul>
+
+<h2><span class="num">6</span>Le back-office de l'agent de l'AFI</h2>
+<p>Toutes les routes <code>/afifa/admin/*</code> demandent l'en-tête <code>Authorization: Bearer &lt;AFIFA_ADMIN_PASSWORD&gt;</code>. Le mot de passe est
+saisi par l'agent de l'AFI dans un écran de connexion, gardé en mémoire de session (pas dans le code du front).</p>
+
+<h3>État des sources (D-BF15)</h3>
+<pre>GET /afifa/admin/sources        → {"genere_le", "resume": {"a_jour": 17, "echec_derniere_lecture": 2, "perimee": 0, "jamais_lue": 1, "desactivee": 0},
+                                   "sources": [ { "id": "afi_map", "categorie": "territory", "etat": "echec_derniere_lecture",
+                                                  "etat_libelle": "dernière lecture en échec (la version précédente reste utilisée)",
+                                                  "derniere_lecture", "donnees_du", "dernier_echec", "erreur": "ConnectionError: …",
+                                                  "prochaine_lecture", "declencheur": "cron: 0 */6 * * *", "agents": ["afifa"],
+                                                  "relancable": true, "relance": null }, … ],
+                                   "controles_en_echec": [ … ] }
+POST /afifa/admin/sources/afi_map/relancer   → 202 {"source": "afi_map", "relance": {"demandee_le", "statut": "en_cours"}, "message": "…"}</pre>
+<p>Les sources en panne arrivent en premier. La relance répond tout de suite (202) et continue en arrière-plan : une source dont le site ne répond pas
+peut prendre plus de deux minutes. Pour suivre, relire <code>GET /sources</code> toutes les 5 s tant que <code>relance.statut</code> vaut <code>en_cours</code>
+(puis <code>terminee</code> ou <code>echec</code>). Pastilles : vert <code>a_jour</code>, orange <code>perimee</code> ou <code>jamais_lue</code>, rouge <code>echec_derniere_lecture</code>, gris <code>desactivee</code>.</p>
+
+<h3>Questions mal comprises (D-BF12)</h3>
+<pre>GET /afifa/admin/questions?langue=tn&amp;dialectes_seulement=true&amp;depuis=2026-11-01T00:00:00Z&amp;limite=200
+  → {"total": 11, "groupes_total": 6, "par_langue": {"fr": 11},
+     "groupes": [ {"question": "terrain 3000 m² à Sfax", "langue": "fr", "dialecte": false,
+                   "motifs": ["refus", "sans_ia"], "motifs_libelles": ["réponse refusée par le contrôle", "réponse de secours"],
+                   "nombre": 1, "conversations": 0, "premiere", "derniere", "exemples": [ … ], "apprentissage": [ … ] } ] }
+GET /afifa/admin/questions.csv   → même liste, séparateur « ; », s'ouvre dans Excel (bouton « exporter »)</pre>
+
+<h3>Apprentissage (D-BF19, D-BF21)</h3>
+<pre>GET  /afifa/admin/apprentissage          → {"version": 2, "resume": {"publie", "rejete", "annule"},
+                                           "ajouts": [ {"id": "aaab9845", "terme": "jkendouba", "cible": {"nom": "Jendouba", …},
+                                                        "controles": [ {"nom": "anonyme", "ok": true, "detail": "…"}, … 6 contrôles ],
+                                                        "statut": "publie|rejete|annule", "exemples": [ … ] } ],
+                                           "journal": [ … ] }
+POST /afifa/admin/apprentissage/{id}/annuler   → l'ajout, statut « annule » (effet immédiat, sans redémarrer)
+POST /afifa/admin/apprentissage/cycle          → les nouveaux ajouts (publiés ou rejetés, avec la raison)</pre>
+
+<h2><span class="num">7</span>Exemple d'appel depuis le navigateur</h2>
+<pre>const AFIFA = "http://127.0.0.1:8810";
+
+async function envoyer(message, historique, sessionId) {
+  const r = await fetch(`${AFIFA}/afifa/chat`, {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({message, history: historique.slice(-20), lang: "auto", session_id: sessionId}),
+  });
+  if (!r.ok) throw new Error(`Afifa ${r.status}`);
+  return r.json();          // { message, etapes, raisonnement, score, sources, … }
+}
+
+const BALISE = /\[\[(ZONE|LOT|CHOIX|PDF):([^\]]*)\]\]/g;
+function enHtml(texte) {    // échapper le texte d'abord, puis transformer les balises
+  return echapper(texte).replace(BALISE, (_, type, corps) => {
+    const [id, ...nom] = corps.split(":");
+    if (type === "ZONE") return `&lt;a href="#" data-zone="${id}"&gt;${nom.join(":") || id}&lt;/a&gt;`;
+    if (type === "CHOIX") return `&lt;button data-choix="${corps}"&gt;${corps}&lt;/button&gt;`;
+    return corps;
+  });
+}
+
+async function admin(chemin, motDePasse, options = {}) {
+  const r = await fetch(`${AFIFA}/afifa/admin/${chemin}`,
+                        {...options, headers: {Authorization: `Bearer ${motDePasse}`}});
+  if (r.status === 401) throw new Error("mot de passe faux");
+  if (r.status === 503) throw new Error("back-office fermé : AFIFA_ADMIN_PASSWORD absent du .env");
+  return chemin.endsWith(".csv") ? r.text() : r.json();
+}</pre>
+<p class="small muted">La PR #59 (widget de démonstration, <code>gca-agents/afifa/front/</code>, ouverte par un autre membre de l'équipe) contient déjà un <code>chat-service.mjs</code>
+et un <code>map-actions-service.mjs</code> qui suivent ce contrat : à réutiliser plutôt que de repartir de zéro.</p>
+
+<h2><span class="num">8</span>Ce qui n'est pas encore côté back</h2>
+<div class="tw"><table>
+<tr><th>Sujet</th><th>État</th><th>Impact pour le front</th></tr>
+<tr><td>Voix (Ahmed)</td><td class="wa">à venir</td><td>Le champ <code>voix</code> existe déjà dans la requête et la réponse. Prévoir l'emplacement du bouton micro, sans le brancher.</td></tr>
+<tr><td>Distance « port à X km »</td><td class="wa">demande à Aziz</td><td>La plateforme ne donne pas encore le type et la distance des commodités : le graphe dit « proche » (moins de 30 km), sans chiffre.</td></tr>
+<tr><td>Scène 3D</td><td class="wa">prévu (B21)</td><td>Champ <code>scene3d</code> réservé, toujours <code>null</code>.</td></tr>
+<tr><td>Écrans d'Afif</td><td class="muted">hors de ce guide</td><td>Afif (port 8820) n'a pas encore de CORS : à ajouter le jour où un front l'appelle depuis le navigateur.</td></tr>
+</table></div>
+
+<p class="small muted">Sources : <code>gca-agents/docs/architecture.md</code> §7.2 à §7.4, notes B53 et B20, OpenAPI de l'application. Réponses citées : appels réels du 28/11/2026 sur la machine de Wahid.</p>
+</main>
+</body>
+</html>
