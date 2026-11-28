@@ -116,3 +116,13 @@
 - {nom: deadline_eval_ouvrable_20261130, chemin: /tools/deadline, params: {rule_id: spec-eval-15-working, trigger_date: "2026-11-30"}}
 - {nom: recherche_juridique_art72, chemin: /search, params: {q: "Que dit l'article 72 sur l'avis de la commission de contrôle ?", agent: afif, limit: "6"}}
 - {nom: recherche_juridique_sans_texte, chemin: /search, params: {q: "Que dit la loi sur le télétravail ?", agent: afif, limit: "6"}}
+
+# Suivi des appels d'offres (B32) : tous les AO ; 12/2026 en évaluation (alerte J120 − 45, évaluation en retard) ;
+# 15/2026 (lot 1 attribué, lot 2 infructueux) ; 16/2026 publié ; art. 72 depuis un dossier complet du 20/11/2026
+- {nom: tender_deadlines_tous, chemin: /tools/tender_deadlines}
+- {nom: tender_deadlines_30, chemin: /tools/tender_deadlines, params: {row_no: "30"}}
+- {nom: tender_deadlines_34, chemin: /tools/tender_deadlines, params: {row_no: "34"}}
+- {nom: tender_deadlines_35, chemin: /tools/tender_deadlines, params: {row_no: "35"}}
+- {nom: tender_deadlines_36, chemin: /tools/tender_deadlines, params: {row_no: "36"}}
+- {nom: tender_deadlines_999, chemin: /tools/tender_deadlines, params: {row_no: "999"}}
+- {nom: deadline_art72_20_11, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-20"}}
