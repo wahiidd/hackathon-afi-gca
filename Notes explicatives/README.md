@@ -1,0 +1,14 @@
+# Notes explicatives
+
+Un petit rapport par branche (quelques pages, avec des schémas) pour expliquer ce qui a été fait, pourquoi, et ce
+que les mesures en disent. Les fichiers sont en HTML autonome : ouvrir dans un navigateur, puis Imprimer →
+Enregistrer en PDF (les PDF restent hors de Git).
+
+| Fichier | Branche | Sujet |
+|---|---|---|
+| `B09_secours_reessai_garde.html` | B09, PR #15 | Secours, second essai, élargissement par le code, noms de zone, contrôle des unités ; données de chaque agent |
+| `Etude_comportement_afifa.html` | étude, 27/11 | 90 messages variés : ce qu'Afifa fait bien, les 8 cas graves et leurs corrections |
+| `B09b_cas_graves_etude.html` | B09b | Les 8 cas graves corrigés : lieux, interdictions, change, garanties ; mesures avant et après |
+
+Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
+| `B11a_memoire_conversation.html` | B11a | La mémoire entre les tours d'une conversation : relances, critères nouveaux, politesse ; 46 tours avant et après |

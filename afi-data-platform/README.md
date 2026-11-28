@@ -102,7 +102,7 @@ docker compose up -d --build scheduler
   - A chunk scores one point per concept it matches, so "huilerie Kef" ranks the Kef ban first.
   - The index ignores accents and folds Arabic letter variants.
   - Once `cli embed` has run with a model, vector results are merged in automatically.
-- **Tools for numbers** (`pipelines/core/tools.py`, `GET /tools` lists them, `GET /tools/<name>?...` runs one). Typed arguments only, no free SQL from the model. Each returns `{tool, data, sources: [source_id, last_success, data_as_of, state], notes}`:
+- **Tools for numbers** (`pipelines/core/tools.py`, `GET /tools` lists them, `GET /tools/<name>?...` runs one). Typed arguments only, no free SQL from the model; on the API, a missing, unknown or badly typed parameter (`min_area_m2=abc`) gives HTTP 400 with the reason, never 500. Each returns `{tool, data, sources: [source_id, last_success, data_as_of, state], notes}`:
 
   | Agent | Tool | Answers |
   |---|---|---|
@@ -110,13 +110,19 @@ docker compose up -d --build scheduler
   | Afifa | `zone_details(code_zone)` | Figures, map extent, available plots (no owner), amenities, nearest services, rules in short, land procedure in regional-development zones. |
   | Afifa | `zone_rules(code_zone, activity)` | Bans, fence/build deadlines and urbanism values with article, page, PDF and `verified`; verdict `banned`, `not banned in the zone spec` or `unknown: no zone spec`. |
   | Afifa | `exchange_rate(currency, amount_tnd, kind)` | BCT average rate (interbank or manual change) of the latest published day; optional conversion. Informative only. |
+  | Afifa | `lot_shapes(code_zone, only_available)` | The zone's plots as a GeoJSON FeatureCollection (WGS84) with plot number, areas, available or not, sector only; never an owner, investor or contract field. |
+  | Afifa | `score_inputs(activity, place, code_zone, limit)` | Inputs of the compatibility score (same as `cli score`): activity and ban category, place (industrial or not) or AFI zone, nearest zones with ban, regional development, price, distance, available plots, zone spec on hand. No formula. |
   | Afif | `procedure_for_amount(category, amount_tnd, tax)` | Art. 50: `call_for_tenders`, `simplified` or `below_simplified_range` (no rule in our data: ask the team). Flags the HT/TTC question. |
   | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0, J60, J90, J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts. |
   | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Rate × amount × days, capped at 5 %; a draft for a person to validate. |
+  | Both | `deadline(rule_id, trigger_date, unit_override)` | Due date of a legal, internal or zone deadline (`legal.rules`) from its trigger date: calendar, working days (weekends and `legal.holidays` skipped, each listed) or months; article and source, status `active` / `to_confirm`, the other reading of an open conflict (15 calendar vs working days), holidays unknown after 2027. |
+  | Both | `deadline_rules(scope)` | The rule ids `deadline` knows, with duration, unit, trigger event, article and status. |
   | Afif | `tuneps_notices(kind, ref, limit)` | AFI's public TUNEPS notices, without staff names. |
+  | Afif | `onmp_watch(since, kind, limit)` | ONMP/HAICOP portal watch (A-ANX1): pages new or changed since a date (default 7 days) with link, kind, title, reference, buyer, publication date, `review_status: to_review`; or `result: no new publication detected`. The first run is the baseline, never news; winners' names are never read. |
   | Both | `jort_watch(topic, limit)` | Recent JORT issue titles and extraction status, filtered by topic. |
 
   The notes carry what the agent must say: unknown price, unverified OCR, open conflicts between sources.
+- **Search and AFI's services**: a question naming one of AFI's services (labels of kind `service` in `seed/vocabulary.yaml`: land status certificate, mortgage certificate, final deed, leasing sale authorisation, certified copy, release, auction, plot acquisition) or the topics documents, procedure, contact, company creation, investment declaration, puts AFI's own Q&A (`kb_qa`) first for Afifa.
 - **Freshness** (`meta.freshness` or `GET /freshness`): state per source, with `ok`, `stale` (older than its `stale_after`), `failing`, `never loaded` or `not connected yet`.
   - It shows `last_success` (when the pipeline last ran fine) and `data_as_of` (the date of the data itself, e.g. the dump was generated on 13 Nov 2026).
 - **Data checks** (`seed/checks.yaml`, run with `cli checks`, `GET /checks` or `SELECT * FROM meta.run_checks()`): 46 checks (counts, citations, privacy, freshness, JORT extracts and scheduler running), each with `error` or `warning` severity.

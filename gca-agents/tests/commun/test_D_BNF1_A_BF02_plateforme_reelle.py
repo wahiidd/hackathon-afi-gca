@@ -12,10 +12,12 @@ from commun.plateforme import ClientPlateforme
 pytestmark = pytest.mark.plateforme
 
 CAS_OUTILS = ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch",
-              "procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices"]
+              "procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices",
+              "deadline_rules_procurement", "deadline_art104_file"]
 AGENT = {"search_zones": "afifa", "zone_details": "afifa", "zone_rules": "afifa", "exchange_rate": "afifa",
          "jort_watch": "afifa", "procedure_for_amount": "afif", "tender_deadlines": "afif", "late_penalty": "afif",
-         "tuneps_notices": "afif"}
+         "tuneps_notices": "afif", "deadline_rules_procurement": "afif", "deadline_art104_file": "afif"}
+OUTIL = {"deadline_rules_procurement": "deadline_rules", "deadline_art104_file": "deadline"}
 
 
 @pytest.fixture(scope="module")
@@ -39,9 +41,10 @@ def _cles(valeur):
 def test_chaque_outil_repond_et_garde_ses_champs(url, plateforme_enregistree, nom):
     cas = plateforme_enregistree.fixtures[nom]
     client = ClientPlateforme(AGENT[nom], url=url)
-    enveloppe = client.outil(nom, **cas["params"])
+    outil = OUTIL.get(nom, nom)
+    enveloppe = client.outil(outil, **cas["params"])
 
-    assert enveloppe.tool == nom and enveloppe.sources
+    assert enveloppe.tool == outil and enveloppe.sources
     disparus = _cles(cas["reponse"]["data"]) - _cles(enveloppe.data)
     assert not disparus, f"champs disparus de {nom} : {disparus} (réenregistrer les fixtures et vérifier le code)"
 
