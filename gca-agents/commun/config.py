@@ -250,6 +250,8 @@ class Plateforme(_Strict):
 class Ecoute(_Strict):
     hote: str
     port: int = Field(ge=1, le=65535)
+    # Origines du front autorisées à appeler l'API depuis le navigateur (CORS) ; locales seulement (D-BNF9)
+    origines_front: list[str] = []
 
     @field_validator("hote")
     @classmethod

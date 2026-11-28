@@ -417,6 +417,25 @@ Autres routes d'Afifa : `POST /afifa/voix/transcrire` (WAV → texte), `POST /af
 
 ---
 
+### 7.3 API du back-office de l'agent de l'AFI (D-BF15, D-BF12, D-BF21)
+
+Même service que le chat (port 8810). Contrat publié par FastAPI : `http://127.0.0.1:8810/docs` et `/openapi.json`
+(modèles pydantic de `afifa/backoffice/`). Toutes les routes `/afifa/admin/*` exigent l'en-tête
+`Authorization: Bearer <AFIFA_ADMIN_PASSWORD>` (mot de passe local du `.env`) ; sans mot de passe configuré : 503,
+mot de passe faux : 401. Le front est autorisé par CORS depuis les origines de `config/services.yaml`
+(`afifa.origines_front`).
+
+Couches : `afifa/backoffice/` (logique, sans HTTP) → `afifa/communication/admin.py` (routes) → `afifa/api.py`
+(application) ; la plateforme n'est appelée que par `commun.plateforme.ClientPlateforme`.
+
+| Route | Rôle | Réponse |
+|---|---|---|
+| `GET /afifa/admin/sources?tous=false` | État de chaque source (celles d'Afifa, ou toutes) | `TableauSources` : `resume` (état → nombre), `sources[]` (`id`, `etat`, `etat_libelle`, `derniere_lecture`, `dernier_echec`, `erreur`, `prochaine_lecture`, `relance`), `controles_en_echec[]` |
+| `POST /afifa/admin/sources/{id}/relancer` | Relance la lecture (en arrière-plan) | 202, `ResultatRelance` ; suivre `sources[].relance.statut` (`en_cours`, `terminee`, `echec`) en relisant `GET /sources` |
+
+États d'une source, du plus urgent au moins urgent : `echec_derniere_lecture` (la version précédente reste
+utilisée), `perimee`, `jamais_lue`, `desactivee`, `a_jour`.
+
 ## 8. Ontologie et boucle d'apprentissage
 
 ### 8.1 Ontologie (D-BF16, D-BF17, D-BF20, D-BNF19)

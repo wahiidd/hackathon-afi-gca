@@ -9,9 +9,12 @@ import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
+from afifa.communication.admin import routes_admin
 from afifa.communication.contrat import ReponseChat, RequeteChat
 from afifa.graphe.pipeline import Afifa
+from commun.config import charger_config
 
 
 def creer_app(afifa: Afifa | None = None) -> FastAPI:
@@ -24,7 +27,14 @@ def creer_app(afifa: Afifa | None = None) -> FastAPI:
             threading.Thread(target=etat["afifa"].passerelle.prechauffer, daemon=True).start()
         yield
 
-    app = FastAPI(title="Afifa", description="Agente des investisseurs de l'AFI (cahier [01])", lifespan=cycle)
+    app = FastAPI(title="Afifa", description="Agente des investisseurs de l'AFI (cahier [01]). Chat : "
+                  "`POST /carte/chatbot`. Back-office de l'agent de l'AFI : `/afifa/admin/...` (mot de passe local).",
+                  lifespan=cycle)
+    origines = (afifa.config if afifa is not None else charger_config()).services.afifa.origines_front
+    if origines:                                     # front de la carte (Walid) : appels depuis le navigateur
+        app.add_middleware(CORSMiddleware, allow_origins=origines, allow_methods=["GET", "POST"],
+                           allow_headers=["Authorization", "Content-Type"])
+    app.include_router(routes_admin(lambda: etat["afifa"].config, lambda: etat["afifa"].plateforme))
 
     def discuter(requete: RequeteChat) -> ReponseChat:
         return etat["afifa"].repondre(requete)
