@@ -11,3 +11,4 @@ Enregistrer en PDF (les PDF restent hors de Git).
 | `B09b_cas_graves_etude.html` | B09b | Les 8 cas graves corrigés : lieux, interdictions, change, garanties ; mesures avant et après |
 
 Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
+| `B11a_memoire_conversation.html` | B11a | La mémoire entre les tours d'une conversation : relances, critères nouveaux, politesse ; 46 tours avant et après |

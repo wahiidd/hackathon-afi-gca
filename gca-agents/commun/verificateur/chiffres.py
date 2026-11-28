@@ -27,7 +27,9 @@ DATES = [
 UNITES = {"m", "m2", "m²", "km", "km2", "ha", "dt", "tnd", "mdt", "kdt", "md", "j", "h", "mn", "min", "s",
           "eur", "usd", "k"}
 SUITE_DE_LETTRES = re.compile(r"[^\W\d_]+[2²]?")
-MOT = re.compile(r"[^\W\d_]+")
+# Un mot : des lettres, avec les chiffres de l'arabizi collés (« arb3a », « 3achra », « tes3a ») ; 2=ء 3=ع 5=خ
+# 6=ط 7=ح 8=غ 9=ق. Un nombre (« 3000 », « 3000m2 ») n'est pas un mot : NOMBRE le lit à part.
+MOT = re.compile(r"[2356789]*[^\W\d_]+(?:[2356789]+[^\W\d_]+)*[2356789]*")
 
 # Nombres en lettres (un seul mot). « un », « one », « ein », « bir » sont exclus : ce sont aussi des articles.
 # « neuf » (aussi « nouveau ») est exclu. Lexiques à faire compléter par des locuteurs (docs/a_faire.md).
@@ -44,11 +46,21 @@ MOTS_NOMBRES: dict[str, dict[str, int]] = {
            "مائة": 100, "ألف": 1000, "آلاف": 1000, "مليون": 1_000_000, "ملايين": 1_000_000},
     "arabizi": {"zouz": 2, "zoz": 2, "thletha": 3, "tletha": 3, "tlatha": 3, "arb3a": 4, "khamsa": 5, "setta": 6,
                 "sab3a": 7, "thmanya": 8, "tes3a": 9, "3achra": 10, "3ashra": 10, "miya": 100, "mya": 100,
-                "alf": 1000, "alef": 1000, "malyoun": 1_000_000, "melyoun": 1_000_000},
+                "alf": 1000, "alef": 1000, "malyoun": 1_000_000, "melyoun": 1_000_000,
+                # dz (relecture D-BF3) ; « tnin », « tlata » exclus : ce sont aussi lundi et mardi.
+                "zouj": 2, "zoudj": 2, "thlatha": 3, "arba3a": 4, "khemsa": 5, "sitta": 6, "sebaa": 7,
+                "thmenya": 8, "3echra": 10, "mitin": 200, "miyetin": 200, "alfin": 2000, "alaf": 1000,
+                "malayin": 1_000_000, "milyoun": 1_000_000, "milyar": 1_000_000_000,
+                # tn (relecture D-BF3)
+                "khmsa": 5, "ellef": 1000, "malayen": 1_000_000, "mleyen": 1_000_000,
+                # ly (relecture D-BF3) ; « tlata » exclu : c'est aussi mardi
+                "tlat": 3},
     "de": {"zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10,
            "zwanzig": 20, "hundert": 100, "tausend": 1000, "million": 1_000_000, "millionen": 1_000_000},
-    "tr": {"iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10,
-           "yirmi": 20, "yüz": 100, "bin": 1000, "milyon": 1_000_000},
+    "tr": {"sıfır": 0, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "beşer": 5, "altı": 6, "yedi": 7, "sekiz": 8,
+           "dokuz": 9, "on": 10, "yirmi": 20, "otuz": 30, "kırk": 40, "elli": 50, "altmış": 60, "yetmiş": 70,
+           "seksen": 80, "doksan": 90, "yüz": 100, "bin": 1000, "milyon": 1_000_000, "milyar": 1_000_000_000,
+           "trilyon": 1_000_000_000_000},
 }
 LEXIQUES_PAR_LANGUE = {
     "fr": ["fr"], "en": ["en", "fr"], "ar": ["ar"], "de": ["de", "en"], "tr": ["tr", "en"],
