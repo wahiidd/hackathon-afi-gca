@@ -34,6 +34,8 @@ def _zones(tour: Tour) -> dict[str, dict]:
             continue
         donnees = env.data
         lignes = (donnees.get("zones") or []) if env.tool == "search_zones" else []
+        if env.tool == "score_inputs":
+            lignes = donnees.get("candidates") or []
         if env.tool == "zone_details" and isinstance(donnees.get("zone"), dict):
             zone = dict(donnees["zone"])
             if donnees.get("location_ok") is False:

@@ -44,6 +44,7 @@ Sorte = Literal["lieu", "activite", "nombre", "code", "identifiant", "drapeau"]
 CRITERES: dict[str, dict[str, Sorte]] = {
     "search_zones": {"governorate": "lieu", "near": "lieu", "activity": "activite", "min_area_m2": "nombre",
                      "regional_dev": "drapeau"},
+    "score_inputs": {"activity": "activite", "place": "lieu", "code_zone": "identifiant"},
     "zone_details": {"code_zone": "identifiant"},
     "zone_rules": {"code_zone": "identifiant", "activity": "activite"},
     "exchange_rate": {"currency": "code", "amount_tnd": "nombre"},

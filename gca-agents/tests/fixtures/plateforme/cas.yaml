@@ -109,3 +109,7 @@
 - {nom: erreur_deadline_inconnue, chemin: /tools/deadline, params: {rule_id: deadline-art999, trigger_date: "2026-11-02"}}
 # B33 : pénalité de retard sous le plafond (20 jours à 1/1000 sur 100 000 DT HT ; le cas plafonné est late_penalty)
 - {nom: late_penalty_sous_plafond, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "20"}}
+
+# B13 : entrées réelles du score, sans calcul dans le modèle
+- {nom: score_inputs_carthage, chemin: /tools/score_inputs, params: {activity: "usine plastique", place: Carthage, limit: "50"}}
+- {nom: score_inputs_carthage_court, chemin: /tools/score_inputs, params: {activity: "plastique", place: Carthage, limit: "50"}}
