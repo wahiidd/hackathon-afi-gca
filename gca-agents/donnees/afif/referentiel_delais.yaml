@@ -1,7 +1,7 @@
 # Référentiel des délais d'Afif (A-ANX2, annexe 2 du cahier [06]) : ce que la plateforme ne porte pas encore.
 #
-# Les durées, unités, déclencheurs, articles, statuts et dates viennent TOUJOURS de la plateforme
-# (outils deadline_rules et deadline, table legal.rules) : aucun chiffre ici. Ce fichier ajoute, pour chaque règle :
+# Pour une règle de la plateforme, durées, unités, articles, statuts et dates viennent TOUJOURS de la plateforme
+# (outils deadline_rules et deadline, table legal.rules) : aucun chiffre ici pour elles. Ce fichier ajoute, pour chaque règle :
 #   categorie   : reglementaire | interne | contractuel | indicatif (annexe 2, §2.1) ;
 #   phase       : la phase du cycle de vie (cahier [06], V) ;
 #   declencheur : l'événement déclencheur, en français ;
@@ -10,8 +10,26 @@
 #   mots        : les groupes de mots qui font reconnaître la règle dans une question (un groupe = tous ses mots
 #                 présents, sans accents ni majuscules). Les mots arabes sont à faire relire (docs/a_faire.md).
 #
-# Ajouter un délai SANS développement : ajouter la règle dans la plateforme (legal.rules), puis son bloc ici.
+# Ajouter un délai SANS développement (A-ANX2, décision du 28/11/2026 dans docs/decisions.md) :
+#   - règle déjà dans la plateforme (legal.rules) : ajouter son bloc ici ; la plateforme calcule (outil deadline) ;
+#   - règle que seule l'AFI définit (note interne, CCAP…) : ajouter son bloc ici AVEC un bloc `calcul` ; le moteur
+#     d'Afif (afif/delais/moteur.py) la calcule, la cite (source.document, article, date) et la date (mis_a_jour).
+#     Une règle connue de la plateforme n'est jamais recalculée depuis ce fichier.
+#   calcul : une liste de versions, chacune :
+#     resume, duree (nombre), unite (calendar | working), sens (after | before, défaut after),
+#     decompte (jour_declencheur_exclu | jour_declencheur_inclus, défaut exclu), statut (active | to_confirm),
+#     source: {document, article, date, verifie}, valide_du / valide_au (facultatifs : historique, reconstitution Q5).
+#   Une règle interne (ou à qualifier) sans note datée (source.date) doit rester « to_confirm » : refusé sinon.
+#   valide_du / valide_au au niveau de la règle : période d'application d'une règle de la plateforme, si on la connaît.
 # Une règle de la plateforme absente d'ici est quand même calculée ; sa catégorie est déduite du type de document.
+#
+# jours_feries : jours fériés pour les règles en jours ouvrables définies ici (la plateforme a les siens, legal.holidays).
+# jours_feries_complets_pour : années dont la liste est complète ; sinon Afif prévient « échéance à vérifier ».
+# Aucun jour férié n'est inscrit ici tant que l'AFI n'a pas fourni sa liste : Afif ne devine pas.
+
+mis_a_jour: 2026-11-28
+jours_feries: {}
+jours_feries_complets_pour: []
 
 regles:
   deadline-art51-invite:

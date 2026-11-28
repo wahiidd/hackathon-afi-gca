@@ -85,6 +85,10 @@ def bloc_sources(citations: list[Citation], enveloppes: list[EnveloppeOutil], la
                               "Source : DONNÉES FICTIVES de démonstration (gca-agents), pas la base de l'AFI.")
                 continue
             quand = f" ({'بتاريخ' if ar else 'données du'} {formater(date, langue)})" if date else ""
+            if s.state == "referentiel":                  # A-ANX2 : règle définie dans le seul référentiel YAML
+                lignes.append(("المصدر: مرجع الآجال لعفيف" if ar else "Source : référentiel des délais d'Afif "
+                               "(donnees/afif/referentiel_delais.yaml)") + quand + ".")
+                continue
             lignes.append(f"{'المصدر: منصة بيانات الوكالة' if ar else 'Source : plateforme de données de l’AFI'}, "
                           f"« {s.source_id} »{quand}.")
     lignes.append("مشروع للمصادقة (PROJET À VALIDER): هذا توجيه وليس قرارًا؛ يعود القرار إلى الشخص المؤهل."

@@ -15,6 +15,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel
 
 from afif.communication.contrat import ReponseAfif, SourceReponse
+from afif.delais import moteur
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
 from commun.plateforme import ErreurPlateforme, PlateformeIndisponible
 
@@ -69,7 +70,23 @@ def regles(request: Request, scope: str | None = Query(None, pattern=r"^(procure
             piece=fiche.piece, responsable=fiche.responsable))
     sources = [SourceReponse(source_id=s.source_id, citation=f"Plateforme de données de l'AFI, source « {s.source_id} »",
                              date=s.data_as_of or s.last_success) for s in enveloppe.sources]
-    return ReferentielDelais(regles=lignes, sources=sources, notes=list(enveloppe.notes))
+    notes = list(enveloppe.notes)
+    # A-ANX2 : les règles que seul le référentiel YAML définit (bloc `calcul`), dans la version valable aujourd'hui
+    locales = moteur.regles_du_referentiel(referentiel, afif.aujourd_hui(), exclure={x.rule_id for x in lignes})
+    if not scope or scope == "procurement":
+        for r in locales:
+            fiche = referentiel.regles[r["rule_id"]]
+            lignes.append(RegleDelai(
+                rule_id=r["rule_id"], resume=r["summary"], duree=r["n"], unite=r["unit"], sens=r["direction"],
+                evenement=r["event"], article=r["article"], document=r["document"], statut=r["status"],
+                verifie=r["verified"], categorie=fiche.categorie, libelle_categorie=LIBELLES_CATEGORIE[fiche.categorie],
+                phase=fiche.phase, declencheur=fiche.declencheur, piece=fiche.piece, responsable=fiche.responsable))
+        if locales:
+            src = moteur.source(referentiel)
+            sources.append(SourceReponse(source_id=src.source_id, citation=moteur.CITATION_SOURCE,
+                                         date=src.data_as_of))
+            notes.append(moteur.NOTE_SOURCE)
+    return ReferentielDelais(regles=lignes, sources=sources, notes=notes)
 
 
 @routeur.get("/afif/delais/calcul", response_model=ReponseAfif,

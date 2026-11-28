@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from afif.delais import moteur as moteur_delais
 from afif.delais import redaction as redaction_delais
 from afif.delais.lecture import DemandeDelai
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
@@ -267,6 +268,15 @@ class Afif:
             if demande.unite:
                 params["unit_override"] = demande.unite
             retour = self._executer("deadline", params, tour, par_le_code=True)
+            if not tour.enveloppes and "unknown deadline rule" in retour:      # A-ANX2 : règle du seul référentiel
+                local = moteur_delais.enveloppe_calcul(referentiel, demande.regles[0], demande.declencheur,
+                                                       demande.unite, a_la_date, self.aujourd_hui())
+                if isinstance(local, str):
+                    details["erreur"] = "version_inconnue"
+                    return self._reponse(tour, debut, local, "sans_ia", "delai", projet=False, details=details)
+                if local is not None:
+                    tour.enveloppes.append(local)
+                    tour.table.depuis_enveloppe(local)
             if not tour.enveloppes:
                 details["erreur"] = "regle_inconnue" if "unknown deadline rule" in retour else "plateforme"
                 return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "delai",
@@ -279,6 +289,8 @@ class Afif:
                 tour.citations.append(c)
             gabarit, etat = redaction_delais.gabarit_calcul(enveloppe, faits, fiche, a_la_date,
                                                             self.config.afif.alertes.rappel_jours_avant, tour.langue)
+            if a_la_date != self.aujourd_hui():                                # A-ANX2 : reconstitution (Q5)
+                gabarit += "\n" + moteur_delais.ligne_reconstitution(fiche, d, faits, a_la_date)
             details.update({"calcul": {
                 "regle": d["rule_id"], "categorie": fiche.categorie, "libelle_categorie":
                     LIBELLES_CATEGORIE[fiche.categorie], "phase": fiche.phase, "declencheur": fiche.declencheur,
@@ -295,6 +307,11 @@ class Afif:
                                      projet=False, details=details)
             enveloppe = tour.enveloppes[-1]
             indices = [i for i, r in enumerate(enveloppe.data) if r.get("rule_id") in demande.regles]
+            if not indices and (local := moteur_delais.enveloppe_regles(referentiel, demande.regles, a_la_date)):
+                tour.enveloppes.append(local)                                  # A-ANX2 : règles du seul référentiel
+                tour.table.depuis_enveloppe(local)
+                enveloppe = local
+                indices = [i for i, r in enumerate(enveloppe.data) if r.get("rule_id") in demande.regles]
             if not indices:
                 details["erreur"] = "regle_inconnue"
                 return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "delai",
@@ -645,9 +662,11 @@ class Afif:
         for e in tour.enveloppes:
             for s in e.sources:
                 if s.source_id not in vues:
-                    citation = (f"Plateforme de données de l'AFI, source « {s.source_id} »"
-                                if s.source_id != execution_moteur.SOURCE_FICTIVE else
-                                "DONNÉES FICTIVES de démonstration (gca-agents), pas la base de l'AFI")
+                    citation = {
+                        execution_moteur.SOURCE_FICTIVE: "DONNÉES FICTIVES de démonstration (gca-agents), pas la "
+                                                         "base de l'AFI",
+                        moteur_delais.SOURCE_REFERENTIEL: moteur_delais.CITATION_SOURCE,
+                    }.get(s.source_id, f"Plateforme de données de l'AFI, source « {s.source_id} »")
                     vues[s.source_id] = SourceReponse(source_id=s.source_id, citation=citation,
                                                       date=s.data_as_of or s.last_success)
         return list(vues.values())
