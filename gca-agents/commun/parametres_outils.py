@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 CodeZone = str
 MOTIF_CODE_ZONE = r"^\d{5,7}$"            # ex. « 931208 » ; « 88888 » a 5 chiffres, « 9310021 » en a 7
@@ -34,6 +34,20 @@ class SearchZones(_Parametres):
     only_available: bool | None = Field(None, description="Seulement les zones qui ont des lots libres")
     near: str | None = Field(None, description="Ville ou lieu nommé, pour trier par distance (ex. Carthage, Radès, Sfax) ; pas un type de lieu comme « port »")
     limit: int | None = Field(None, ge=1, le=50, description="Nombre de zones au plus")
+
+
+class ScoreInputs(_Parametres):
+    """Évalue un projet (activité + lieu) : entrées du score expliqué et zones alternatives ; utiliser pour une implantation ou une compatibilité."""
+    activity: str = Field(min_length=1, description="Activité exprimée par le visiteur")
+    place: str | None = Field(None, min_length=1, description="Lieu visé, ex. Carthage ; exclusif de code_zone")
+    code_zone: CodeZone | None = Field(None, pattern=MOTIF_CODE_ZONE, description="Zone visée, exclusive de place")
+    limit: int = Field(50, ge=1, le=50, description="Candidates à comparer, 50 pour inclure le développement régional")
+
+    @model_validator(mode="after")
+    def _une_cible(self):
+        if bool(self.place) == bool(self.code_zone):
+            raise ValueError("donner exactement un lieu ou un code_zone")
+        return self
 
 
 class ZoneDetails(_Parametres):
@@ -125,6 +139,7 @@ class DeadlineRules(_Parametres):
 
 PARAMETRES: dict[str, type[_Parametres]] = {
     "search_zones": SearchZones,
+    "score_inputs": ScoreInputs,
     "zone_details": ZoneDetails,
     "zone_rules": ZoneRules,
     "exchange_rate": ExchangeRate,

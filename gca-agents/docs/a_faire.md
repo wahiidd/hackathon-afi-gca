@@ -89,3 +89,7 @@
 | 28/11/2026 | B16 | B17 : brancher `IndexConcepts` (mot → concept dans les 8 langues) sur la compréhension d'Afifa et la recherche par le sens (bge-m3) | D-BF17, D-BF10 |
 | 28/11/2026 | B16 | B19 : journal des ajouts et retour à la version précédente de l'ontologie (les copies datées existent déjà dans `var/ontologie/`) | D-BNF15 |
 | 28/11/2026 | B16 | Les libellés tunisiens (`arabizi` de la plateforme) sont balisés `aeb-Latn` ; l'algérien et le libyen n'ont de libellés que pour les 9 familles : en ajouter avec un corpus dz/ly | D-BF16, D-BF1 |
+| 28/11/2026 | B13 | Critère « accès demandé » (15 points) toujours inconnu : `score_inputs` donne les commodités en texte (« 14 km », « 4 bar »). Proposer à Aziz une distance structurée au port, à l'autoroute, à l'aéroport et à la gare | D-PRD3, D-BF10 |
+| 28/11/2026 | B13 | Le détail du score est écrit en fr, en, ar ; de, tr, dz, ly et le tunisien reçoivent le français. Les noms allemands et turcs des villes (« Karthago », « Kartaca ») manquent au vocabulaire des lieux : le code ne déclenche pas le score | D-PRD3, D-BF3 |
+| 28/11/2026 | B13 | Faire relire par un locuteur les 4 phrases tunisiennes du score (`commun/langue/tunisien.yaml`, clés `score_…`) | D-BF3 |
+| 28/11/2026 | B13 | La surface et le budget au m² ne sont lus que dans le message courant (un ancien budget n'est pas attribué à un nouveau projet) : relier aux critères de la conversation (B11a) | D-PRD3, D-BF10 |

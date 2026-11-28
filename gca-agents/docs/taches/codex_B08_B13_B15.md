@@ -59,6 +59,8 @@ montre les étapes ; matrice, `docs/suivi.yaml` (B08 y existe déjà), suivi ré
 
 ## Étape 2 : B13, le score de compatibilité et la réorientation
 
+> **Fait le 28/11** : commencé par Codex, terminé par Claude Code à la demande de Wahid (décision Q61, note `Notes explicatives/B13_score_reorientation.html`). Codex reprend à l'étape 3.
+
 - **Branche** : `feat/D-PRD3-D-PRD4-score-reorientation`.
 - **Exigences** : D-PRD3 (score expliqué critère par critère), D-PRD4 (réorientation bienveillante, dont le
   développement régional). Décision Q27 (formule dans `config/score.yaml`, calcul en code, 100 points, activité

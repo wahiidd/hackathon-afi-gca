@@ -38,6 +38,8 @@ from afifa.graphe.langue import detecter, ecriture_parasite, langue_de_reponse_f
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from afifa import services
+from afifa.traitement.qualification import (arguments_score, assembler, contexte_score, intro_tunisienne,
+                                            preparer)
 from commun.config import Config, charger_config
 from commun.langue import tunisien
 from commun.contrats import EnveloppeOutil, ReponseAgent
@@ -54,7 +56,7 @@ from commun.vocabulaire import Vocabulaire, charger_vocabulaire
 journal = logging.getLogger("afifa")
 BALISE_ZONE = re.compile(r"\[\[ZONE:[^\]]+\]\]")
 CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
-OUTILS_PLATEFORME = ["search_zones", "zone_details", "zone_rules", "exchange_rate"]
+OUTILS_PLATEFORME = ["search_zones", "zone_details", "zone_rules", "exchange_rate", "score_inputs"]
 # B11a : zones citées dans une réponse d'Afifa ([[ZONE:code:nom]]) et faits rappelés au tour suivant
 ZONE_DE_L_HISTORIQUE = re.compile(r"\[\[ZONE:(\w+):")
 MEMOIRE_MAX = 3                       # zones rappelées au plus : au-delà, la consigne s'allonge et le modèle ralentit
@@ -72,7 +74,7 @@ FAITS_DE_MEMOIRE = {"zone.price_m2", "zone.lots_available", "zone.largest_availa
 GARANTIE = re.compile(r"\b(s[uû]r|garanti\w*|certain\w*|assur\w*|guarante\w*|sure|promis\w*)\b|(مضمون|متأكد|أكيد)",
                       re.IGNORECASE)
 OUI_NON = re.compile(r"^\W*(oui|non|yes|no|نعم|لا|ey|la)\b", re.IGNORECASE)
-INTENTIONS = {"search_zones": "recherche_terrain", "zone_details": "recherche_terrain",
+INTENTIONS = {"score_inputs": "qualification_projet", "search_zones": "recherche_terrain", "zone_details": "recherche_terrain",
               "zone_rules": "qualification_projet", "exchange_rate": "recherche_terrain",
               "orienter_vers_afi": "hors_domaine", "poser_question_a_choix": "recherche_terrain"}
 CRITERES = {"min_area_m2": "surface_m2", "governorate": "gouvernorat", "activity": "activite", "near": "pres_de"}
@@ -111,6 +113,7 @@ class Tour:
     a_elargir: dict | None = None        # recherche vide à élargir si le LLM ne le fait pas (Q41)
     elargi_par_code: bool = False
     memoire: list[EnveloppeOutil] = field(default_factory=list)   # B11a : zones de la réponse précédente
+    qualification: dict | None = None
     cherche_par_code: bool = False       # B11a : critère nouveau, recherche faite par le code
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
@@ -164,6 +167,11 @@ class Afifa:
             return reponse
         conversation = self._conversation(tour)
         self._charger_memoire(tour, conversation)
+        if (arguments := arguments_score(tour.requete.message, self.vocabulaire)):
+            conversation.append({"role": "assistant", "content": "", "tool_calls": [
+                {"function": {"name": "score_inputs", "arguments": arguments}}]})
+            contenu = self._executer("score_inputs", arguments, tour)
+            conversation.append({"role": "tool", "tool_name": "score_inputs", "content": contenu})
         gabarit, source = self._agent_a_outils(tour, conversation)
 
         if source == "sans_ia":                                            # LLM coupé : plan par règles (D-BNF4)
@@ -254,6 +262,13 @@ class Afifa:
         if tour.cherche_par_code or tour.outils_appeles or (texte or "").rstrip().endswith(("?", "؟")):
             return False
         message = tour.requete.message
+        if (arguments := arguments_score(message, self.vocabulaire)):
+            tour.cherche_par_code = True
+            conversation.append({"role": "assistant", "content": "", "tool_calls": [
+                {"function": {"name": "score_inputs", "arguments": arguments}}]})
+            contenu = self._executer("score_inputs", arguments, tour)
+            conversation.append({"role": "tool", "tool_name": "score_inputs", "content": contenu})
+            return True
         if not regles.criteres(message, tour.langue.code, self.vocabulaire):
             return False
         criteres: dict = {}
@@ -274,6 +289,8 @@ class Afifa:
         sans données, une salutation, un remerciement ou une question du modèle qui n'est pas en tunisien est
         remplacé par la phrase tunisienne correspondante."""
         t = tunisien.textes(tour.langue.ecriture)
+        if tour.qualification:                                             # B13 : le score suit, écrit par le code
+            return intro_tunisienne(tour, t)
         actuelles = tour.enveloppes if tour.enveloppes else tour.memoire
         code = gabarit_sans_ia(actuelles, tour.table, "tn", tour.elargi or tour.elargi_par_code or len(
             [e for e in actuelles if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max,
@@ -317,6 +334,13 @@ class Afifa:
 
     def _agent_a_outils(self, tour: Tour, conversation: list[dict]) -> tuple[str | None, str]:
         """Les tours d'outils. Rend (gabarit du LLM ou None, source)."""
+        if tour.qualification:
+            sortie = self.passerelle.generer("redaction", conversation, langue=tour.langue.code,
+                                             valider=lambda g: self._controler(g, tour), essais=1,
+                                             echeance=tour.echeance)
+            tour.durees["llm"] += sortie.duree_ms
+            tour.rejets += sortie.rejets
+            return sortie.texte, sortie.source
         source = "llm"
         for _ in range(self.config.afifa.conversation.outils_tours_max):
             decision = self.passerelle.choisir_outils("agent_outils", conversation, self.outils,
@@ -382,6 +406,8 @@ class Afifa:
                             "aucun lot et aucun prix ne sont garantis à l'avance, et que l'AFI décide.")
             tour.choix = choix
             return "Les boutons de choix seront ajoutés par le code : écris seulement la question."
+        if nom == "score_inputs":
+            arguments.setdefault("limit", 50)
         if nom == "search_zones":
             arguments.setdefault("limit", self.config.afifa.conversation.zones_max)
             deja_un_lieu = any(a.get("governorate") or a.get("near") for n, a in tour.appels[:-1]
@@ -406,6 +432,10 @@ class Afifa:
             tour.durees["outils"] += (self._horloge() - t0) * 1000
         tour.enveloppes.append(enveloppe)
         faits = tour.table.depuis_enveloppe(enveloppe)
+        if nom == "score_inputs":
+            tour.qualification = preparer(tour, enveloppe, self.config.score)
+            if tour.qualification:
+                return contexte_score(tour) + "\n" + "\n".join(enveloppe.notes)
         notes = "\n".join(f"Note de l'outil (à dire au visiteur) : {n}" for n in enveloppe.notes)
         if nom == "search_zones" and arguments.get("activity"):               # étude, L02 : interdiction inconnue
             sans_cahier = [z.get("name_fr") or z.get("code_zone") for z in (enveloppe.data or {}).get("zones") or []
@@ -463,6 +493,7 @@ class Afifa:
     # -------------------------------------------------- nœud 7 : contrôle
 
     def _controler(self, gabarit: str, tour: Tour) -> list[str]:
+        gabarit = assembler(gabarit, tour) if tour.qualification else gabarit
         message = tour.requete.message
         ecriture = ecriture_parasite(gabarit)
         motifs = ([ecriture] if ecriture else []) + (
@@ -483,7 +514,8 @@ class Afifa:
                         langue=tour.langue.code, ecriture=ecriture)
 
     def _finaliser(self, gabarit: str, tour: Tour) -> tuple[str, VerificationReponse]:
-        texte = remplir(gabarit, tour.table, tour.langue.code)
+        gabarit = assembler(gabarit, tour) if tour.qualification else gabarit
+        texte = remplir(gabarit, tour.table, tour.langue.code).strip()
         v = self._verifier(texte, tour)
         if tour.choix:
             texte += "\n" + " ".join(f"[[CHOIX:{c}]]" for c in tour.choix)
@@ -493,6 +525,9 @@ class Afifa:
     # -------------------------------------------------- sans IA (D-BNF4)
 
     def _plan_par_regles(self, tour: Tour) -> None:
+        if (arguments := arguments_score(tour.requete.message, self.vocabulaire)):
+            self._executer("score_inputs", arguments, tour)
+            return
         criteres = regles.criteres(tour.requete.message, tour.langue.code, self.vocabulaire)
         if not criteres:
             return
@@ -505,6 +540,11 @@ class Afifa:
                 self._executer("search_zones", {k: v for k, v in criteres.items() if k != retire}, tour)
 
     def _sortie_sans_ia(self, tour: Tour, debut: float) -> ReponseChat:
+        intro = (intro_tunisienne(tour, tunisien.textes(tour.langue.ecriture))
+                 if tour.qualification and tour.langue.code == "tn" else "")
+        if tour.qualification and not self._controler(intro, tour):         # B13 : synthèse du code, sans IA
+            texte, verification = self._finaliser(intro, tour)
+            return self._reponse(tour, debut, texte, "sans_ia", verification)
         actuelles = tour.enveloppes if zones_des_enveloppes(tour.enveloppes) else tour.enveloppes + tour.memoire
         gabarit = gabarit_sans_ia(actuelles, tour.table, tour.langue.code, tour.elargi or len(
             [e for e in tour.enveloppes if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max,
@@ -537,6 +577,8 @@ class Afifa:
             sources.append(SourceReponse(citation=contact.source, url=contact.url))
         etapes, faits_etapes = construire_etapes(tour, texte)
         utilises = set(ETIQUETTE.findall(gabarit or "")) | faits_etapes
+        if tour.qualification:
+            utilises |= tour.qualification["faits"]
         zones = sorted({b.split(":")[1] for b in _balises_zone(texte)})
         intention = next((INTENTIONS[n] for n in tour.outils_appeles if n in INTENTIONS), None)
         return ReponseChat(
@@ -544,6 +586,8 @@ class Afifa:
             log_id=f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}-{uuid.uuid4().hex[:6]}",
             source=source, action={"ouvrir_zone": zones[0]} if len(zones) == 1 else None,
             langue=tour.langue, intention=intention, criteres=tour.criteres, etapes=etapes,
+            score=tour.qualification["score"] if tour.qualification else None,
+            alternatives=tour.qualification["alternatives"] if tour.qualification else [],
             faits=[f for f in tour.table.faits if f.id in utilises], sources=sources,
             notes=tour.notes_visiteur(), verification=verification,
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
