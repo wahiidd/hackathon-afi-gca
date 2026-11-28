@@ -104,3 +104,6 @@
 | 28/11/2026 | B17 | « Près d'un port / aéroport » sans ville : le graphe sait quelles zones offrent un port (`afi:offre`), mais le sens des codes `com_id` et les distances (texte) sont à confirmer avec l'AFI avant de s'en servir ; le turc « Limana » (datif de liman) est pris pour un lieu | D-BF20, D-BF10 |
 | 28/11/2026 | B17 | Faire relire les synonymes ajoutés : `synonymes_activites` et `lieux` de `donnees/ontologie/complements.yaml`, altLabels de Lot dans `tbox.ttl` | D-BF16, D-BF17 |
 | 28/11/2026 | B17 | « Pourquoi la zone de Zriba ? » après un score : la réponse relit les chiffres au lieu d'expliquer (développement régional, lots libres) ; garder le score en mémoire du tour suivant | D-PRD4 |
+| 28/11/2026 | B11 | Faire relire les textes allemands et turcs du repli sans IA (`afifa/graphe/sans_ia.py`) et compléter les mots algériens et libyens du détecteur avec les relectures #17 et #18 | D-BF1, D-BF3 |
+| 28/11/2026 | B11 | Algérien et libyen reçoivent la darija tunisienne (Q63) : écrire de vrais lexiques dz et ly quand des locuteurs les auront relus | D-BF3 |
+| 28/11/2026 | B11 | Le détecteur lit parfois une réponse turque courte comme du français ou de l'allemand (campagne) : la mesure « langue juste » de `outils/campagne_afifa.py` sous-estime le turc | D-LIV3 |
