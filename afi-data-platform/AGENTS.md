@@ -168,7 +168,7 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
 | Both | `deadline(rule_id, trigger_date, unit_override)` | Due date from a trigger date, calculation detail (skipped weekends/holidays), article, status, open conflict with the other reading |
-| Both | `deadline_rules(scope)` | Rule ids for `deadline` (procurement, zone fence/build, 4-month land rule) |
+| Both | `deadline_rules(scope)` | Rule ids for `deadline` (procurement, zone fence/build, 4-month land rule), with `document` and `document_kind` (decree, internal_note, zone_spec…); `sources` lists only the sources of the rules returned |
 | Afif | `tuneps_notices(kind, ref, limit)` | AFI public tenders and consultations; no staff names |
 | Afif | `onmp_watch(since, kind, limit)` | New or changed ONMP/HAICOP publications (link, date, title, status), or an explicit "no new publication detected" |
 | Both | `jort_watch(topic, limit)` | JORT issue entries and extraction status; keyword-based watch, not an exhaustive legal search |
