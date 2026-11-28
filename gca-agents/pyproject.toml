@@ -16,6 +16,8 @@ dependencies = [
     "fastapi>=0.115,<1",           # API d'Afifa (D-BNF11, D-FLX)
     "uvicorn>=0.32,<1",
     "psycopg[binary]>=3.2,<4",     # lecture seule de la base (afifa_ro) : vocabulaire des activités (Q31)
+    "rdflib>=7,<8",                # ontologie OWL/RDF, Turtle, SPARQL (B16, D-BF16, D-BNF19)
+    "owlrl>=7,<8",                 # raisonneur OWL 2 RL, sans Java (décision Q12)
 ]
 
 [project.optional-dependencies]

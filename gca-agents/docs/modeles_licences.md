@@ -88,8 +88,11 @@ principales sont listées aussi.
 | `httpcore` | Dépendance de httpx | 1.0.9 | BSD-3-Clause | 0 € | utilisé | métadonnées du paquet |
 | `certifi` | Certificats racine (dépendance de httpx) | 2026.11.20 | MPL-2.0 | 0 € | utilisé | métadonnées du paquet |
 | `click` | Dépendance de uvicorn | 8.5.1 | BSD-3-Clause | 0 € | utilisé | métadonnées du paquet |
-| `rdflib` | Ontologie OWL/RDF, Turtle, SPARQL (B16) | 7.x | BSD-3-Clause | 0 € | prévu (B16) | github.com/RDFLib/rdflib |
-| `owlrl` | Raisonneur OWL 2 RL (B16, Q12) | 7.x | W3C | 0 € | prévu (B16) | github.com/RDFLib/OWL-RL |
+| `rdflib` | Ontologie OWL/RDF, Turtle, SPARQL (B16) | 7.6.0 | BSD-3-Clause | 0 € | utilisé | métadonnées du paquet |
+| `owlrl` | Raisonneur OWL 2 RL, sans Java (B16, Q12) | 7.6.2 | W3C-20150513 | 0 € | utilisé | métadonnées du paquet |
+| `pyparsing` | Dépendance de rdflib (SPARQL) | 3.x | MIT | 0 € | utilisé | métadonnées du paquet |
+| `owlready2` | Outil local, hors dépendances : lance HermiT pour la preuve de cohérence (Q12) | 0.51 | LGPL-3.0-or-later | 0 € | utilisé (Mac, à la main) | métadonnées du paquet |
+| `HermiT` | Raisonneur OWL 2 DL complet (Java), fourni avec owlready2 | 1.4 | LGPL-3.0 | 0 € | utilisé (Mac, à la main) | hermit-reasoner.com |
 
 ## 6. Bibliothèques Python de la plateforme (`afi-data-platform/requirements.txt`)
 

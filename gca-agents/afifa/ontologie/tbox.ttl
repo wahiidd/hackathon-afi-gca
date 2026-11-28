@@ -1,0 +1,135 @@
+# Ontologie d'Afifa : les concepts (TBox), écrits à la main. D-BF16, D-BNF19 (OWL 2, libellés avec balise de langue).
+# Les individus (zones, lots, activités, services…) sont produits par afifa/ontologie/generer.py depuis les données
+# de l'AFI. Balises de langue BCP 47 (décision Q11) : fr, en, ar, de, tr ; tunisien aeb-Latn (arabizi) et aeb-Arab ;
+# algérien arq-Latn ; libyen ayl-Latn.
+# Le graphe ne garde aucun prix, surface, statut ni disponibilité : ils restent dans la base (cahier [01], IV.5).
+
+@prefix afi:  <https://gca-afi.example/ontologie#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+skos:altLabel a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+dcterms:identifier a owl:AnnotationProperty .
+rdfs:seeAlso a owl:AnnotationProperty .
+
+# ------------------------------------------------------------------ les 9 familles du cahier [01], IV.5
+
+afi:Lieu a owl:Class ;
+  rdfs:label "Lieu"@fr, "Place"@en, "مكان"@ar, "Ort"@de, "Yer"@tr, "blasa"@aeb-Latn, "بلاصة"@aeb-Arab, "blasa"@arq-Latn, "mkan"@ayl-Latn ;
+  rdfs:comment "Gouvernorat, zone industrielle, ville."@fr .
+
+afi:Lot a owl:Class ;
+  rdfs:label "Lot"@fr, "Plot"@en, "مقسم"@ar, "Grundstück"@de, "Arsa"@tr, "ma9sam"@aeb-Latn, "مقسم"@aeb-Arab, "9at3a"@arq-Latn, "9it3a"@ayl-Latn ;
+  rdfs:comment "Le lien vers un lot de la base ; superficie, statut et prix restent dans la base."@fr .
+
+afi:SecteurActivite a owl:Class ;
+  rdfs:label "Secteur d'activité"@fr, "Business sector"@en, "قطاع النشاط"@ar, "Wirtschaftszweig"@de, "Faaliyet sektörü"@tr, "9ita3 en-nachat"@aeb-Latn, "قطاع النشاط"@aeb-Arab, "9ita3 en-nachat"@arq-Latn, "9ita3 en-nashat"@ayl-Latn .
+
+afi:Commodite a owl:Class ;
+  rdfs:label "Commodité et proximité"@fr, "Amenity"@en, "مرفق"@ar, "Infrastruktur"@de, "Altyapı olanağı"@tr, "mrafe9"@aeb-Latn, "مرافق"@aeb-Arab, "mrafe9"@arq-Latn, "mrafe9"@ayl-Latn .
+
+afi:Demarche a owl:Class ;
+  rdfs:label "Démarche"@fr, "Procedure"@en, "إجراء"@ar, "Verfahren"@de, "Prosedür"@tr, "ijra2at"@aeb-Latn, "إجراءات"@aeb-Arab, "ijra2at"@arq-Latn, "ijra2at"@ayl-Latn .
+
+afi:Incitation a owl:Class ;
+  rdfs:label "Incitation"@fr, "Incentive"@en, "حافز"@ar, "Förderung"@de, "Teşvik"@tr, "7awafez"@aeb-Latn, "حوافز"@aeb-Arab, "7awafez"@arq-Latn, "7awafez"@ayl-Latn .
+
+afi:Organisme a owl:Class ;
+  rdfs:label "Organisme"@fr, "Organisation"@en, "هيكل"@ar, "Einrichtung"@de, "Kuruluş"@tr, "mo2assasa"@aeb-Latn, "مؤسسة"@aeb-Arab, "idara"@arq-Latn, "idara"@ayl-Latn .
+
+afi:Projet a owl:Class ;
+  rdfs:label "Projet"@fr, "Project"@en, "مشروع"@ar, "Projekt"@de, "Proje"@tr, "machrou3"@aeb-Latn, "مشروع"@aeb-Arab, "machrou3"@arq-Latn, "mashrou3"@ayl-Latn ;
+  rdfs:comment "Un projet : installé sur un lot (secteur seulement, règle 4), ou décrit par un visiteur."@fr .
+
+afi:ServiceAFI a owl:Class ;
+  rdfs:label "Service de l'AFI"@fr, "AFI service"@en, "خدمة الوكالة العقارية الصناعية"@ar, "Dienstleistung der AFI"@de, "AFI hizmeti"@tr, "khedma mta3 l'AFI"@aeb-Latn, "خدمة متاع الوكالة"@aeb-Arab, "khedma ta3 l'AFI"@arq-Latn, "khidma mta3 el AFI"@ayl-Latn .
+
+# Deux familles n'ont jamais d'individu commun : le raisonneur signale toute erreur de typage
+[] a owl:AllDisjointClasses ;
+  owl:members ( afi:Lieu afi:Lot afi:SecteurActivite afi:Commodite afi:Demarche afi:Incitation afi:Organisme afi:Projet afi:ServiceAFI ) .
+
+# ------------------------------------------------------------------ sous-classes
+
+afi:Gouvernorat a owl:Class ; rdfs:subClassOf afi:Lieu ;
+  rdfs:label "Gouvernorat"@fr, "Governorate"@en, "ولاية"@ar, "Gouvernement"@de, "Vilayet"@tr, "wlaya"@aeb-Latn .
+afi:ZoneIndustrielle a owl:Class ; rdfs:subClassOf afi:Lieu ;
+  rdfs:label "Zone industrielle"@fr, "Industrial zone"@en, "منطقة صناعية"@ar, "Industriegebiet"@de, "Sanayi bölgesi"@tr, "mante9a sna3iya"@aeb-Latn .
+afi:Ville a owl:Class ; rdfs:subClassOf afi:Lieu ;
+  rdfs:label "Ville"@fr, "Town"@en, "مدينة"@ar, "Stadt"@de, "Şehir"@tr, "mdina"@aeb-Latn .
+[] a owl:AllDisjointClasses ; owl:members ( afi:Gouvernorat afi:ZoneIndustrielle afi:Ville ) .
+
+afi:Activite a owl:Class ; rdfs:subClassOf afi:SecteurActivite ;
+  rdfs:label "Activité"@fr, "Activity"@en, "نشاط"@ar, "Tätigkeit"@de, "Faaliyet"@tr, "nachat"@aeb-Latn .
+afi:Secteur a owl:Class ; rdfs:subClassOf afi:SecteurActivite ;
+  rdfs:label "Secteur"@fr, "Sector"@en, "قطاع"@ar, "Branche"@de, "Sektör"@tr, "9ita3"@aeb-Latn .
+afi:CategorieReglementee a owl:Class ; rdfs:subClassOf afi:SecteurActivite ;
+  rdfs:label "Catégorie réglementée par les cahiers de zone"@fr, "Category regulated by zone specifications"@en, "صنف تنظمه كراسات شروط المناطق"@ar, "Durch Zonenvorschriften geregelte Kategorie"@de, "Bölge şartnamelerince düzenlenen kategori"@tr .
+[] a owl:AllDisjointClasses ; owl:members ( afi:Activite afi:Secteur afi:CategorieReglementee ) .
+
+afi:Reseau a owl:Class ; rdfs:subClassOf afi:Commodite ;
+  rdfs:label "Réseau"@fr, "Utility network"@en, "شبكة"@ar, "Versorgungsnetz"@de, "Şebeke"@tr .
+afi:Transport a owl:Class ; rdfs:subClassOf afi:Commodite ;
+  rdfs:label "Transport"@fr, "Transport"@en, "نقل"@ar, "Verkehr"@de, "Ulaşım"@tr .
+afi:ServiceDeProximite a owl:Class ; rdfs:subClassOf afi:Commodite ;
+  rdfs:label "Service de proximité"@fr, "Nearby service"@en, "خدمة قريبة"@ar, "Dienst in der Nähe"@de, "Yakın hizmet"@tr .
+afi:GestionDeZone a owl:Class ; rdfs:subClassOf afi:Commodite ;
+  rdfs:label "Gestion de la zone"@fr, "Zone management"@en, "التصرف في المنطقة"@ar, "Gebietsverwaltung"@de, "Bölge yönetimi"@tr .
+[] a owl:AllDisjointClasses ; owl:members ( afi:Reseau afi:Transport afi:ServiceDeProximite afi:GestionDeZone ) .
+
+afi:EtapeDemarche a owl:Class ; rdfs:subClassOf afi:Demarche ;
+  rdfs:label "Étape d'une démarche"@fr, "Procedure step"@en, "مرحلة من الإجراء"@ar, "Verfahrensschritt"@de, "Prosedür adımı"@tr .
+
+# ------------------------------------------------------------------ relations
+
+afi:situeDans a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:domain afi:Lieu ; rdfs:range afi:Gouvernorat ;
+  rdfs:label "situé dans"@fr, "located in"@en, "تقع في"@ar, "liegt in"@de, "bulunduğu yer"@tr .
+afi:appartientALaZone a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:domain afi:Lot ; rdfs:range afi:ZoneIndustrielle ;
+  rdfs:label "appartient à la zone"@fr, "belongs to zone"@en, "ينتمي إلى المنطقة"@ar, "gehört zum Gebiet"@de, "bölgesine ait"@tr .
+afi:offre a owl:ObjectProperty ;
+  rdfs:domain afi:ZoneIndustrielle ; rdfs:range afi:Commodite ;
+  rdfs:label "offre ou a à proximité"@fr, "offers or is near"@en, "توفر أو قريبة من"@ar, "bietet oder liegt nahe"@de, "sunar veya yakınındadır"@tr ;
+  rdfs:comment "La distance et la capacité restent dans la base (territory.amenities, territory.services)."@fr .
+afi:beneficieDe a owl:ObjectProperty ;
+  rdfs:domain afi:ZoneIndustrielle ; rdfs:range afi:Incitation ;
+  rdfs:label "bénéficie de"@fr, "benefits from"@en, "تنتفع بـ"@ar, "profitiert von"@de, "yararlanır"@tr .
+afi:accordePar a owl:ObjectProperty ;
+  rdfs:domain afi:Incitation ; rdfs:range afi:Organisme ;
+  rdfs:label "accordé par"@fr, "granted by"@en, "تمنحه"@ar, "gewährt von"@de, "veren kuruluş"@tr .
+afi:relevantDuSecteur a owl:ObjectProperty ;
+  rdfs:domain afi:Activite ; rdfs:range afi:Secteur ;
+  rdfs:label "relève du secteur"@fr, "belongs to sector"@en, "يندرج في قطاع"@ar, "gehört zur Branche"@de, "sektörüne girer"@tr .
+afi:reglementeeComme a owl:ObjectProperty ;
+  rdfs:domain afi:Activite ; rdfs:range afi:CategorieReglementee ;
+  rdfs:label "réglementée comme"@fr, "regulated as"@en, "تخضع لتنظيم"@ar, "geregelt als"@de, "olarak düzenlenir"@tr ;
+  rdfs:comment "Les interdictions par zone restent lues par l'outil zone_rules (verdict sourcé)."@fr .
+afi:delivrePar a owl:ObjectProperty ;
+  rdfs:domain afi:ServiceAFI ; rdfs:range afi:Organisme ;
+  rdfs:label "délivré par"@fr, "provided by"@en, "تسلمه"@ar, "erbracht von"@de, "sağlayan"@tr .
+afi:correspondA a owl:ObjectProperty ;
+  rdfs:domain afi:ServiceAFI ; rdfs:range afi:Demarche ;
+  rdfs:label "correspond à la démarche"@fr, "corresponds to procedure"@en, "يتعلق بالإجراء"@ar, "entspricht dem Verfahren"@de, "prosedürüne karşılık gelir"@tr .
+afi:etapeDe a owl:ObjectProperty ;
+  rdfs:domain afi:EtapeDemarche ; rdfs:range afi:Demarche ;
+  rdfs:label "étape de"@fr, "step of"@en, "مرحلة من"@ar, "Schritt von"@de, "adımıdır"@tr .
+afi:installeSur a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:domain afi:Projet ; rdfs:range afi:Lot ;
+  rdfs:label "installé sur"@fr, "located on"@en, "مقام على"@ar, "angesiedelt auf"@de, "üzerinde kurulu"@tr .
+afi:tutelle a owl:ObjectProperty ;
+  rdfs:domain afi:Demarche ; rdfs:range afi:Organisme ;
+  rdfs:label "auprès de"@fr, "handled by"@en, "لدى"@ar, "zuständig"@de, "ilgili kuruluş"@tr .
+
+afi:code a owl:DatatypeProperty ; rdfs:range xsd:string ;
+  rdfs:label "code dans la base de l'AFI"@fr, "code in AFI's database"@en, "الرمز في قاعدة الوكالة"@ar, "Code in der AFI-Datenbank"@de, "AFI veritabanındaki kod"@tr .
+afi:numeroLot a owl:DatatypeProperty ; rdfs:domain afi:Lot ; rdfs:range xsd:string ;
+  rdfs:label "numéro du lot"@fr, "plot number"@en, "رقم المقسم"@ar, "Grundstücksnummer"@de, "arsa numarası"@tr .
+# Pas de rdfs:range : la valeur porte sa langue (rdf:langString), qui n'est pas un xsd:string (HermiT, 28/11)
+afi:secteurDeclare a owl:DatatypeProperty ; rdfs:domain afi:Projet ;
+  rdfs:label "secteur déclaré"@fr, "declared sector"@en, "القطاع المصرح به"@ar, "angegebene Branche"@de, "beyan edilen sektör"@tr .

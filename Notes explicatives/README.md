@@ -16,3 +16,4 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B10_tunisien.html` | B10-tn | Afifa parle tunisien : détection, lexique vérifié sur corpus, réponses écrites par le code ; **lexique à relire** |
 | `B14_services_afi.html` | B14 | Les 8 services de l'AFI : guide par une question, fiches relues aux frais de la source, hors liste vers le contact et le journal des besoins ; exemples réels |
 | `B61_modeles_licences.html` | B61 | Licences et coûts : 54 éléments, 0 € de licence, 4 points à régler avant la production ; liste tenue à jour par un test |
+| `B16_ontologie.html` | B16 | Ontologie OWL/RDF : 9 familles reliées aux données, 8 langues, Turtle, owlrl et HermiT ; un mot → un concept |
