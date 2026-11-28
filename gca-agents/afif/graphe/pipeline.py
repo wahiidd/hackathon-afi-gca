@@ -51,6 +51,7 @@ from afif.graphe.regles import lire_seuil
 from afif.plan import chemin as plan_2026
 from afif.plan.lecture import PlanLu, lire_plan_sql
 from afif.penalites.chemin import chemin_penalite
+from afif.pieces import chemin as pieces
 from afif.penalites.regles import DemandePenalite, lire_penalite
 from afif.veille import releve as veille_releve
 from afif.veille import routes as veille_routes
@@ -151,6 +152,9 @@ class Afif:
             if plan_2026.demande_plan(requete.message):                    # B31 : contrôle du plan, sans LLM
                 tour.route = "chemin_type:plan"
                 return plan_2026.chemin_plan(self, tour, debut)
+            if pieces.demande_pieces(requete.message):                    # A-BF06 : pièces d'un dossier, sans LLM
+                tour.route = "chemin_type:pieces"
+                return pieces.chemin_pieces(self, tour, debut)
             if (penalite := lire_penalite(requete.message)) is not None:   # B33 : pénalité, sans LLM
                 tour.route = "chemin_type:penalite"
                 return chemin_penalite(self, tour, debut, penalite)

@@ -1,7 +1,7 @@
 """Contrat de `POST /afif/chat` (B05) : ce que reçoit et rend Afif.
 
 - `type_demande` : le type journalisé pour les mesures (architecture.md §9.1) : seuil_art50, action_reservee,
-  question_juridique, delai, penalite, suivi_ao, veille… ;
+  question_juridique, delai, penalite, suivi_ao, controle_pieces, veille… ;
 - `projet_a_valider` : vrai pour toute orientation produite par Afif (A-BF18 : rien n'est une décision) ;
   faux pour un refus d'action réservée ou un message d'indisponibilité ;
 - `action_reservee` : l'action bloquée par la garde, s'il y en a une ;
