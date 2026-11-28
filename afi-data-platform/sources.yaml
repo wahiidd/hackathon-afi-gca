@@ -59,6 +59,15 @@ live:
   # trigger: cron = time-based; on_event = re-run when an announcement watcher fires (e.g. a minister's decree).
 
   # 1. Industrial land and availability -> changes daily
+  afi_carte:
+    category: territory
+    module: afi_carte
+    trigger: "cron: 45 5 * * *"
+    stale_after: 2 days          # older than this = 'stale' in meta.freshness
+    location: https://carte.afi.nat.tn
+    agents: [afifa]
+    description: AFI public map (zone markers, zone indicators; plot photos on demand), daily
+
   afi_auctions:
     category: territory
     module: afi_auctions

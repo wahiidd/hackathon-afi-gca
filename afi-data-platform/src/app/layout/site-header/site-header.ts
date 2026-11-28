@@ -1,3 +1,4 @@
+import { AccountService } from '../../core/services/account.service';
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { FavoritesService } from '../../core/services/favorites.service';
 import { I18nService } from '../../core/services/i18n.service';
@@ -10,6 +11,7 @@ import { ZoneFilterService } from '../../core/services/zone-filter.service';
 })
 export class SiteHeader {
   protected readonly i18n = inject(I18nService);
+  protected readonly account = inject(AccountService);
   protected readonly favorites = inject(FavoritesService);
   protected readonly ui = inject(UiStateService);
   protected readonly filters = inject(ZoneFilterService);

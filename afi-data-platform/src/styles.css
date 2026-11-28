@@ -3522,3 +3522,17 @@ app-site-header, app-site-footer, app-sidebar, app-map-view, app-favorites-panel
 .lot-sub { display: block; font-size: 10.5px; color: #64748b; font-weight: 500; }
 .lot-photo { object-fit: cover; }
 .map-area-container:has(.lot-sheet) .map-assistant-bubble { right: 350px; }
+
+/* ==== Photo de zone (bandeau), itinéraire, photos de lot, échelle ==== */
+.zone-banner-photo { width: 52px; height: 40px; border-radius: 9px; overflow: hidden; flex: none; box-shadow: 0 2px 6px rgba(13,47,71,0.2); }
+.zone-banner-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.map-route { position: absolute; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 13; padding: 9px 16px; border-radius: 999px;
+  font-size: 13px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.map-route small { color: #6b7c88; font-size: 10.5px; }
+.ls-photos { position: relative; margin: 0; border-radius: 12px; overflow: hidden; background: #e2e8f0; }
+.ls-photos img { width: 100%; height: 170px; object-fit: cover; display: block; }
+.ls-photos figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font-size: 11px; color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,0.65)); }
+.ls-nav { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0;
+  background: rgba(255,255,255,0.85); font-size: 18px; cursor: pointer; }
+.maplibregl-ctrl-scale { border-color: #334155; color: #334155; background: rgba(255,255,255,0.8); font-size: 10.5px; }

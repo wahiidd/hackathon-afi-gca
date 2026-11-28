@@ -99,6 +99,34 @@ export interface LotDetails {
   auction: AuctionRow | null;
 }
 
+export interface ZoneIndicators {
+  zone: {
+    etat_vente: Array<{ cle: string; count: number }>;
+    etat_terrain: Array<{ label: string; count: number }>;
+    total_lots: number;
+    lots_viabilises: { count: number; total: number; pct: number } | null;
+    occupation: Array<{ label: string; count: number; pct: number }>;
+    disponibilite: { disponibles: number; reserves: number; pct: number } | null;
+    repartition_superficie: Array<{ label: string; count: number; pct: number }>;
+    transactions_par_annee: Array<{ annee: number; montant: number }>;
+    indicateurs_cles: Record<string, number>;
+    derniere_maj: string | null;
+  } | null;
+  zone_as_of: string | null;
+  governorate: string | null;
+  governorate_indicators: Array<{ code: string; label: string; period: string; value: number; unit: string | null; derived: boolean }>;
+}
+
+export interface OfficialMarker {
+  id: number;
+  ZONE_LAT: string;
+  ZONE_LONG: string;
+  ZONE_TYPE: number | null;
+  lots_total: number;
+  lots_disponibles: number;
+  lots_encheres: number;
+}
+
 export type LotCollection = FeatureCollection<Polygon | MultiPolygon, LotProperties>;
 
 @Injectable({ providedIn: 'root' })
@@ -121,6 +149,18 @@ export class DataPlatformService {
 
   lotDetails(code: string, lotNum: string): Observable<DataPlatformResponse<LotDetails>> {
     return this.http.get<DataPlatformResponse<LotDetails>>('/api/tools/lot_details', { params: { code_zone: code, lot_num: lotNum } });
+  }
+
+  zoneIndicators(code: string): Observable<DataPlatformResponse<ZoneIndicators>> {
+    return this.http.get<DataPlatformResponse<ZoneIndicators>>('/api/tools/zone_indicators', { params: { code_zone: code } });
+  }
+
+  lotPhotos(code: string, lotNum: string): Observable<DataPlatformResponse<{ photos: string[]; constat_date: string | null }>> {
+    return this.http.get<DataPlatformResponse<{ photos: string[]; constat_date: string | null }>>('/api/tools/lot_photos', { params: { code_zone: code, lot_num: lotNum } });
+  }
+
+  mapMarkers(): Observable<DataPlatformResponse<OfficialMarker[] | null>> {
+    return this.http.get<DataPlatformResponse<OfficialMarker[] | null>>('/api/tools/map_markers');
   }
 
   zoneLots(code: string): Observable<DataPlatformResponse<LotCollection>> {

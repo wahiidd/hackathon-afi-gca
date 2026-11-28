@@ -77,9 +77,9 @@
         }
       </div>
 
-      <a class="nav-login-link" href="https://carte.afi.nat.tn/" target="_blank" rel="noopener noreferrer">
+      <a class="nav-login-link" href="#" (click)="$event.preventDefault(); account.show()">
         <svg class="user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg>
-        <span>{{ i18n.t('login') }}</span>
+        <span>{{ account.user() ? (account.user()!.firstName || i18n.tr('Mon espace')) : i18n.t('login') }}</span>
       </a>
     </div>
   </nav>

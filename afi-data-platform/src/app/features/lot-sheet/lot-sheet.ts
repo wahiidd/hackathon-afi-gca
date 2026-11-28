@@ -2,6 +2,7 @@ import { I18nService } from '../../core/services/i18n.service';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { DataPlatformService, LotDetails } from '../../core/services/data-platform.service';
+import { AccountService } from '../../core/services/account.service';
 
 /**
  * Fiche d'un lot, ouverte au clic sur un lot (plan 2D ou vue 3D).
@@ -42,6 +43,16 @@ const ACTIVITIES: Record<string, string> = {
           }
           @if (lot.regional_dev) { <span class="chip chip-aid">{{ i18n.tr('Développement régional') }}</span> }
         </div>
+
+        @if (photos().length) {
+          <figure class="ls-photos">
+            <img [src]="photos()[photoIdx()]" [alt]="i18n.tr('Photo du lot')" loading="lazy">
+            @if (photos().length > 1) {
+              <button type="button" class="ls-nav" (click)="photoIdx.set((photoIdx() + 1) % photos().length)">›</button>
+            }
+            <figcaption>{{ i18n.tr('Photo AFI du constat du {d}', { d: (photoDate() | date:'d MMM y') ?? '—' }) }}</figcaption>
+          </figure>
+        }
 
         <div class="ls-facts">
           <div class="stat"><b>{{ area() ? (area() | number:'1.0-0') : '—' }}</b><small>{{ i18n.tr('m²') }}</small></div>
@@ -93,6 +104,11 @@ const ACTIVITIES: Record<string, string> = {
 
         <div class="ls-actions">
           <button class="pill primary" type="button" (click)="show3d.emit()">{{ i18n.tr('🏗 Voir en 3D avec un bâtiment') }}</button>
+          @if (d()!.lot.available) {
+            <button class="pill" type="button" [disabled]="account.hasRequested(code(), lotNum())" (click)="requestLot()">
+              {{ i18n.tr(account.hasRequested(code(), lotNum()) ? 'Demande déposée (démonstration)' : '📝 Déposer une demande d’acquisition') }}
+            </button>
+          }
           <button class="pill" type="button" (click)="walk.emit()">{{ i18n.tr('🎮 Visite à pied ici') }}</button>
         </div>
 
@@ -112,6 +128,10 @@ export class LotSheet {
   readonly walk = output<void>();
 
   private readonly api = inject(DataPlatformService);
+  protected readonly account = inject(AccountService);
+  protected readonly photos = signal<string[]>([]);
+  protected readonly photoDate = signal<string | null>(null);
+  protected readonly photoIdx = signal(0);
   protected readonly d = signal<LotDetails | null>(null);
   protected readonly error = signal('');
   protected readonly asOf = signal<string | null>(null);
@@ -126,6 +146,12 @@ export class LotSheet {
   });
   protected readonly deadlines = computed(() => (this.d()?.rules ?? []).filter((r) => r.kind === 'zone_obligation').slice(0, 2));
   protected readonly bans = computed(() => (this.d()?.rules ?? []).filter((r) => r.kind === 'zone_ban'));
+
+  /** Demande d'acquisition : connexion d'abord (interface seule), puis enregistrement local. */
+  protected requestLot(): void {
+    if (!this.account.user()) { this.account.show('login'); return; }
+    this.account.request(this.code(), this.lotNum(), this.d()?.lot.zone_name_fr ?? '');
+  }
 
   /** Les règles sont stockées en français dans la base : on traduit les formules connues et les codes d'activité. */
   protected rule(summary: string): string {
@@ -156,7 +182,10 @@ export class LotSheet {
         },
         error: () => this.error.set(this.i18n.tr('Fiche indisponible pour ce lot (plateforme de données injoignable ?).')),
       });
-      onCleanup(() => sub.unsubscribe());
+      this.photos.set([]);
+      this.photoIdx.set(0);
+      const ph = this.api.lotPhotos(code, lot).subscribe({ next: (r) => { this.photos.set(r.data.photos); this.photoDate.set(r.data.constat_date); }, error: () => {} });
+      onCleanup(() => { sub.unsubscribe(); ph.unsubscribe(); });
     });
   }
 }

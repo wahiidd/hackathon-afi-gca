@@ -798,10 +798,82 @@ def lot_details(code_zone, lot_num):
                      "neighbours are shown by sector only (project_sector); owners are never available"])
 
 
+CARTE_NOTE = ("figures published by AFI on its public map (carte.afi.nat.tn), refreshed daily: "
+              "quote them with their date, they are AFI's, not ours")
+
+
+def map_markers():
+    """Markers of the zones shown on AFI's public map (position, aid zone 1/2, total, available and auction plots),
+    as AFI publishes them, refreshed daily. Fallback for the map when the static copy is stale."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT data, fetched_at FROM territory.afi_carte_cache WHERE kind = 'markers' AND key = 'all'")
+        row = cur.fetchone()
+        return _out(cur, "map_markers", row["data"] if row else None, ["afi_carte"],
+                    [CARTE_NOTE if row else "markers not loaded yet: run the afi_carte source"])
+
+
+def zone_indicators(code_zone):
+    """Indicators of one zone as AFI publishes them (sales state, land state, serviced plots, occupancy, size split,
+    transactions per year, key figures: area, plots, companies, investment, direct jobs), plus the governorate's
+    INS indicators from our data (population, active and employed population, unemployment rate derived by us)."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT data, fetched_at FROM territory.afi_carte_cache WHERE kind = 'indicators' AND key = %s",
+                    (str(code_zone),))
+        row = cur.fetchone()
+        cur.execute("""SELECT g.governorate_fr, g.gouv_id FROM territory.zone_governorates g WHERE g.code_zone = %s""",
+                    (str(code_zone),))
+        gov = cur.fetchone()
+        region = []
+        if gov:
+            cur.execute("""SELECT code, label, period, value, unit, derived FROM territory.region_indicators_latest
+                           WHERE gouv_id = %s ORDER BY code""", (gov["gouv_id"],))
+            region = cur.fetchall()
+        return _out(cur, "zone_indicators",
+                    {"zone": row["data"] if row else None, "zone_as_of": row["fetched_at"] if row else None,
+                     "governorate": gov["governorate_fr"] if gov else None, "governorate_indicators": region},
+                    ["afi_carte", "regional_indicators"],
+                    [CARTE_NOTE if row else "no AFI indicators for this zone (not on the public map, or source not run)",
+                     "governorate unemployment rate is derived by us from INS active/employed population (2016)"
+                     if region else "no INS indicators loaded for this governorate"])
+
+
+def lot_photos(code_zone, lot_num):
+    """Field photos of one plot published by AFI (with the survey date), cached for 7 days."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT lot_id FROM territory.public_lots WHERE code_zone = %s AND lot_num = %s LIMIT 1",
+                    (str(code_zone), str(lot_num)))
+        lot = cur.fetchone()
+        if not lot:
+            raise LookupError(f"unknown plot: {code_zone} / {lot_num}")
+        key = str(lot["lot_id"])
+        cur.execute("""SELECT data FROM territory.afi_carte_cache
+                       WHERE kind = 'lot_photos' AND key = %s AND fetched_at > now() - interval '7 days'""", (key,))
+        row = cur.fetchone()
+        data = row["data"] if row else None
+        if data is None:
+            from psycopg.types.json import Jsonb
+            from . import fetch as _fetch
+            try:
+                raw = _fetch.get_json(f"https://carte.afi.nat.tn/lot/{key}/photos")
+                data = {"photos": [u for u in (raw.get("photos") or []) if isinstance(u, str) and u.startswith("https://")],
+                        "constat_date": raw.get("constat_date")}
+                cur.execute("""INSERT INTO territory.afi_carte_cache (kind, key, data) VALUES ('lot_photos', %s, %s)
+                               ON CONFLICT (kind, key) DO UPDATE SET data = EXCLUDED.data, fetched_at = now()""",
+                            (key, Jsonb(data)))
+                conn.commit()
+            except Exception:
+                data = {"photos": [], "constat_date": None}
+        return _out(cur, "lot_photos", data, ["afi_carte"],
+                    ["photos published by AFI on its public map, with the field survey date" if data["photos"]
+                     else "no photo published by AFI for this plot"])
+
+
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
                                  procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
-                                 onmp_watch, deadline, deadline_rules, zone_lots_geojson, auctions, lot_details)}
+                                 onmp_watch, deadline, deadline_rules, zone_lots_geojson, auctions, lot_details,
+                                 map_markers, zone_indicators, lot_photos)}
 AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
-                         "jort_watch", "deadline", "deadline_rules", "zone_lots_geojson", "auctions", "lot_details"],
+                         "jort_watch", "deadline", "deadline_rules", "zone_lots_geojson", "auctions", "lot_details",
+                         "map_markers", "zone_indicators", "lot_photos"],
                "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
                         "onmp_watch", "deadline", "deadline_rules"]}

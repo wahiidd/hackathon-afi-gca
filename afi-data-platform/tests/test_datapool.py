@@ -439,3 +439,10 @@ def test_lot_details_hides_owners():
     d = _sourced(T.lot_details("932119", "36"))
     assert d["lot"]["lot_num"] == "36" and "owner" not in str(d["lot"]).lower()
     assert "promoteur" not in str(d).lower()
+
+
+def test_zone_indicators_tool_shape():
+    d = _sourced(T.zone_indicators("930211"))
+    assert set(d) == {"zone", "zone_as_of", "governorate", "governorate_indicators"}
+    if d["zone"]:  # loaded once the afi_carte source has run
+        assert {"etat_vente", "indicateurs_cles"} <= set(d["zone"])

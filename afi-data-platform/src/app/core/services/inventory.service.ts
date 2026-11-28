@@ -1,3 +1,5 @@
+import { DataPlatformService } from './data-platform.service';
+import { catchError, map } from 'rxjs';
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
@@ -9,13 +11,31 @@ export class InventoryService {
   private readonly http = inject(HttpClient);
 
   readonly records = signal<ZoneRecord[]>([]);
+  private readonly api = inject(DataPlatformService);
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly error = signal('');
 
   constructor() {
     forkJoin({
       inventory: this.http.get<RawInventory>('inventaire_afi_partiel.json'),
-      mapData: this.http.get<RawZoneMapData>('zone-markers.json'),
+      mapData: this.api.mapMarkers().pipe(
+        map((res) => {
+          if (!res.data?.length) throw new Error('no live markers');
+          return {
+            source: 'https://carte.afi.nat.tn/zones-marqueurs',
+            retrievedAt: res.sources[0]?.last_success ?? '',
+            zones: res.data.map((z) => ({
+              id: String(z.id),
+              coordinates: [Number(z.ZONE_LONG), Number(z.ZONE_LAT)] as [number, number],
+              financialZone: (z.ZONE_TYPE ?? 0) as never,
+              totalLots: z.lots_total ?? 0,
+              availableLots: z.lots_disponibles ?? 0,
+              auctionLots: z.lots_encheres ?? 0,
+            })),
+          } as RawZoneMapData;
+        }),
+        catchError(() => this.http.get<RawZoneMapData>('zone-markers.json')),
+      ),
     }).subscribe({
       next: ({ inventory, mapData }) => {
         try {

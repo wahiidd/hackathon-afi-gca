@@ -8,10 +8,11 @@ import { FavoritesPanel } from './features/favorites-panel/favorites-panel';
 import { AuctionsView } from './features/auctions-view/auctions-view';
 import { DalilaChat } from './features/dalila-chat/dalila-chat';
 import { UiStateService } from './core/services/ui-state.service';
+import { AccountDialog } from './features/account/account-dialog';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, SiteHeader, SiteFooter, Sidebar, MapView, FavoritesPanel, AuctionsView, DalilaChat],
+  imports: [CommonModule, SiteHeader, SiteFooter, Sidebar, MapView, FavoritesPanel, AuctionsView, DalilaChat, AccountDialog],
   template: `
     <app-site-header />
     <main class="workspace" [class.is-favorites]="ui.tab() === 'favorites'" [class.is-auctions]="ui.tab() === 'auctions'" [class.is-dalila]="ui.tab() === 'dalila'">
@@ -27,6 +28,7 @@ import { UiStateService } from './core/services/ui-state.service';
       }
     </main>
     <app-site-footer />
+    <app-account-dialog />
   `,
 })
 export class App {

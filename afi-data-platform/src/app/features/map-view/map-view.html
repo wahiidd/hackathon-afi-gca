@@ -7,11 +7,17 @@
     @if (filters.selected(); as zone) {
       <div class="map-zone-banner">
         <div class="zone-banner-left">
-          <div class="zone-banner-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M2 20h20M6 20V10l6-4v14M12 10l6-4v14M18 10l2-1.33V20"/>
-            </svg>
-          </div>
+          @if (zonePhoto(); as ph) {
+            <a class="zone-banner-photo" [href]="ph.page" target="_blank" rel="noopener" [title]="i18n.tr('Photo : {credit} — {title}', { credit: ph.credit, title: ph.title })">
+              <img [src]="ph.url" [alt]="ph.title" loading="lazy">
+            </a>
+          } @else {
+            <div class="zone-banner-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 20h20M6 20V10l6-4v14M12 10l6-4v14M18 10l2-1.33V20"/>
+              </svg>
+            </div>
+          }
           <div class="zone-banner-text">
             <h2 class="zone-banner-title">{{ i18n.tr('Zone industrielle') }} {{ zone.name }}</h2>
             <p class="zone-banner-gov">{{ i18n.tr('Gouvernorat') }} {{ zone.governorate }}</p>
@@ -123,10 +129,20 @@
       }
     </div>
 
-    <!-- Scale Bar (bottom left) -->
-    <div class="map-scale-bar">
-      <span>{{ filters.selected() ? '300 m' : '50 km' }}</span>
-    </div>
+    <!-- Indicateurs de la zone (onglet « Indicateurs ») -->
+    @if (activeMode() === 'indicateurs' && filters.selected(); as z) {
+      <app-zone-indicators [code]="z.code" [zoneName]="z.name" [governorate]="z.governorate" />
+    }
+
+    <!-- Itinéraire vers le transport choisi -->
+    @if (routeInfo(); as r) {
+      <div class="map-route glass">
+        @if (r === 'loading') { <span class="map-spinner dark"></span> {{ i18n.tr('Recherche de l’itinéraire…') }} }
+        @else if (r === 'none') { {{ i18n.tr('Aucun point trouvé à proximité.') }} }
+        @else { <b>{{ r.name || i18n.tr('Point le plus proche') }}</b> · {{ r.distanceKm | number:'1.0-1' }} km · {{ r.minutes | number:'1.0-0' }} min
+          <small>{{ i18n.tr('Itinéraire OSRM, données OpenStreetMap') }}</small> }
+      </div>
+    }
 
     <!-- ===== 3D (vue de haut + visite à pied) ===== -->
     @if (activeMode() === '3d' && actions.lotsShown()) {

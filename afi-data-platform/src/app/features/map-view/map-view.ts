@@ -11,6 +11,10 @@ import { DataPlatformService } from '../../core/services/data-platform.service';
 import { MapActionsService } from '../../core/services/map-actions.service';
 import { ZoneExplorer } from '../zone-explorer/zone-explorer';
 import { LotSheet } from '../lot-sheet/lot-sheet';
+import { ZoneIndicatorsPanel } from '../zone-indicators/zone-indicators';
+import { ZonePhoto, ZonePhotoService } from '../../core/services/zone-photo.service';
+import { PoiKind, RouteResult, nearestRoute } from '../../core/map/route-finder';
+import { DecimalPipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 
 const TUNISIA_CENTER_LIMITS = { west: 7.35, south: 30.15, east: 11.65, north: 37.6 };
@@ -66,7 +70,7 @@ let rtlPluginPromise: Promise<void> | undefined;
   selector: 'app-map-view',
   templateUrl: './map-view.html',
   styles: [':host { display: contents; }'],
-  imports: [ZoneExplorer, LotSheet],
+  imports: [ZoneExplorer, LotSheet, ZoneIndicatorsPanel, DecimalPipe],
 })
 export class MapView implements OnDestroy {
   protected readonly i18n = inject(I18nService);
@@ -95,6 +99,9 @@ export class MapView implements OnDestroy {
   }
   protected readonly activeMode = signal<'lotissement' | 'indicateurs' | '3d'>('lotissement');
   protected readonly selectedPoi = signal<string | null>(null);
+  private readonly photos = inject(ZonePhotoService);
+  protected readonly zonePhoto = signal<ZonePhoto | null>(null);
+  protected readonly routeInfo = signal<RouteResult | 'loading' | 'none' | null>(null);
 
 
   private readonly markerData = computed<ZoneFeatureCollection>(() => {
@@ -136,7 +143,14 @@ export class MapView implements OnDestroy {
     });
 
     effect(() => {
+      const gov = this.filters.selected()?.governorate;
+      this.zonePhoto.set(null);
+      if (gov) void this.photos.get(gov).then((p) => { if (this.filters.selected()?.governorate === gov) this.zonePhoto.set(p); });
+    });
+
+    effect(() => {
       const zone = this.filters.selected()?.code;
+      untracked(() => { if (this.selectedPoi()) { this.selectedPoi.set(null); void this.showRoute(); } });
       const sel = untracked(() => this.actions.selectedLot());
       if (sel && sel.code !== zone) untracked(() => this.actions.selectedLot.set(null));
     });
@@ -210,6 +224,37 @@ export class MapView implements OnDestroy {
     this.renderLots(mode === 'lotissement');
   }
 
+  /** Itinéraire routier de la zone vers le transport choisi (aéroport, port, gare, autoroute, GP). */
+  private async showRoute(): Promise<void> {
+    const map = this.map;
+    const kind = this.selectedPoi() as PoiKind | null;
+    const zone = this.filters.selected();
+    const clear = () => {
+      if (map?.getLayer('route-line')) map.removeLayer('route-line');
+      if (map?.getLayer('route-end')) map.removeLayer('route-end');
+      if (map?.getSource('route')) map.removeSource('route');
+    };
+    clear();
+    if (!map || !kind || !zone) { this.routeInfo.set(null); return; }
+    this.routeInfo.set('loading');
+    const [lon, lat] = zone.mapData.coordinates;
+    const r = await nearestRoute(kind, lat, lon);
+    if (this.selectedPoi() !== kind || this.filters.selected()?.code !== zone.code) return;
+    if (!r) { this.routeInfo.set('none'); return; }
+    this.routeInfo.set(r);
+    clear();
+    map.addSource('route', { type: 'geojson', data: { type: 'FeatureCollection', features: [
+      { type: 'Feature', geometry: r.geometry, properties: {} },
+      { type: 'Feature', geometry: { type: 'Point', coordinates: r.to }, properties: {} }] } });
+    map.addLayer({ id: 'route-line', type: 'line', source: 'route', filter: ['==', ['geometry-type'], 'LineString'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0a6fa9', 'line-width': 5, 'line-opacity': 0.85 } });
+    map.addLayer({ id: 'route-end', type: 'circle', source: 'route', filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-radius': 8, 'circle-color': '#e94e1b', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+    const b = new maplibregl.LngLatBounds([lon, lat], [lon, lat]);
+    r.geometry.coordinates.forEach((c) => b.extend(c as [number, number]));
+    map.fitBounds(b, { padding: 90, duration: 900, pitch: 0 });
+  }
+
   /** Survol satellite : passe en 3D puis active le mode immersif une fois arrivé sur la zone. */
   protected async satellite(): Promise<void> {
     const code = this.filters.selected()?.code;
@@ -255,6 +300,7 @@ export class MapView implements OnDestroy {
 
   protected togglePoi(poi: string): void {
     this.selectedPoi.update((cur) => cur === poi ? null : poi);
+    void this.showRoute();
   }
 
   private start(key: string): void {
@@ -295,6 +341,7 @@ export class MapView implements OnDestroy {
           this.addZoneLayers(map);
           this.attachZoneEvents(map);
           this.actions.attach(map, key.trim());
+          map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
           map.resize();
           this.mapReady.set(true);
 
