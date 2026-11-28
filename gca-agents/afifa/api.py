@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from afifa.communication.admin import Chemins, routes_admin
 from afifa.communication.contrat import ReponseChat, RequeteChat
+from afifa.communication.graphe import routes_graphe
 from afifa.graphe.pipeline import Afifa
 from commun.config import charger_config
 
@@ -35,6 +36,7 @@ def creer_app(afifa: Afifa | None = None, chemins_backoffice: Chemins | None = N
         app.add_middleware(CORSMiddleware, allow_origins=origines, allow_methods=["GET", "POST"],
                            allow_headers=["Authorization", "Content-Type"])
     app.include_router(routes_admin(lambda: etat["afifa"], chemins_backoffice))
+    app.include_router(routes_graphe(lambda: etat["afifa"]))
 
     def discuter(requete: RequeteChat) -> ReponseChat:
         return etat["afifa"].repondre(requete)

@@ -24,3 +24,4 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B15_aides_delais_conseiller.html` | B15 | Aides (APII, APIA, TIA), verdict du cahier zone par zone, 4 mois et délais de la zone côte à côte sans trancher, bouton « parler à un conseiller » ; scénario de Sami en réel |
 | `B19_apprentissage.html` | B19 | L'apprentissage contrôlé : questions mal comprises, 6 contrôles, publication, journal, annulation, versions ; « jkendouba » appris puis annulé en réel |
 | `B53_back_office.html` | B53a, B53b | Back-office de l'agent de l'AFI : état des sources et relance, questions mal comprises (CSV), ce qui est appris et annulation ; architecture en couches |
+| `B20_raisonnement_graphe.html` | B20 | Raisonner sur le graphe : projet de pêche → APIA, port, zones proches avec lots libres, chemin expliqué ; champ `raisonnement` et routes `/afifa/graphe/*` pour le front |

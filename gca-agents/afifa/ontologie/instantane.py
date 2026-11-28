@@ -29,10 +29,21 @@ REQUETES = {
                  "WHERE concept_kind IN ('activity', 'place') ORDER BY 1, 2, 3, 4",
     "commodites": "SELECT DISTINCT code_zone::text, com_id FROM territory.amenities WHERE com_id IS NOT NULL "
                   "AND coalesce(nullif(trim(label_fr), ''), nullif(trim(value_text), '')) IS NOT NULL ORDER BY 1, 2",
+    # B20 : distance à l'aéroport, au port, à la gare, à l'autoroute (« 35 km ») : sert à décider « proche » ;
+    # la distance n'entre pas dans le graphe
+    "distances": "SELECT code_zone::text, com_id, value_text FROM territory.amenities WHERE com_id IN (1, 2, 3, 4) "
+                 "AND value_text ~ '[0-9]' ORDER BY 1, 2",
     "services_proches": "SELECT DISTINCT code_zone::text, category FROM territory.services ORDER BY 1, 2",
     "lots": "SELECT lot_id, code_zone::text, lot_num, nullif(trim(project_sector), '') FROM territory.public_lots "
             "ORDER BY lot_id",
 }
+
+
+def kilometres(texte: str | None) -> float | None:
+    """« 35 km » → 35.0 ; « 1,5 km » → 1.5 ; autre chose (« 4 bar ») → None."""
+    import re
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*km", texte or "", re.IGNORECASE)
+    return float(m.group(1).replace(",", ".")) if m else None
 
 
 class ZoneI(BaseModel):
@@ -92,6 +103,7 @@ class Instantane(BaseModel):
     libelles: list[Libelle]
     synonymes: list[Libelle]
     commodites: list[tuple[str, int]]          # (zone, catégorie de commodité)
+    distances: list[tuple[str, int, float]] = []   # B20 : (zone, catégorie, km) ; seulement pour décider « proche »
     services_proches: list[tuple[str, str]]    # (zone, catégorie OSM)
     lots: list[LotI]
 
@@ -124,5 +136,6 @@ class Instantane(BaseModel):
             libelles=[Libelle(sorte=l[0], cle=l[1], langue=l[2], texte=l[3]) for l in r["libelles"]],
             synonymes=[Libelle(sorte=s[0], cle=s[1], langue=s[2], texte=s[3]) for s in r["synonymes"]],
             commodites=[(c_[0], c_[1]) for c_ in r["commodites"]],
+            distances=[(d[0], d[1], km) for d in r["distances"] if (km := kilometres(d[2])) is not None],
             services_proches=[(s[0], s[1]) for s in r["services_proches"]],
             lots=[LotI(id=l[0], zone=l[1], numero=l[2], secteur_projet=l[3]) for l in r["lots"]])
