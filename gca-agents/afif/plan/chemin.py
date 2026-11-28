@@ -13,10 +13,12 @@ from __future__ import annotations
 import logging
 import re
 import uuid
+from datetime import date
 from typing import TYPE_CHECKING
 
 from afif.garde import normaliser
 from afif.graphe import redaction
+from afif.plan import fractionnement
 from afif.plan.controle import (NOMS_CATEGORIES, NOMS_OUTIL, NOMS_PLAN, ControleLigne, controler_ligne,
                                 resumer)
 from afif.plan.lecture import SOURCE_ID, PlanLu
@@ -52,12 +54,12 @@ def demande_plan(message: str) -> bool:
     return DEMANDE_PLAN.search(normaliser(message)) is not None
 
 
-def enveloppe_plan(plan: PlanLu, controles: list[ControleLigne]) -> EnveloppeOutil:
+def enveloppe_plan(plan: PlanLu, controles: list[ControleLigne], as_of: date | None = None) -> EnveloppeOutil:
     """La lecture SQL du plan, sous la forme d'une enveloppe : sa source, sa date d'import, sa note."""
     return EnveloppeOutil(
         tool="plan_2026", notes=[NOTE_LECTURE], appel_id=uuid.uuid4().hex[:12],
         sources=[SourceOutil(source_id=SOURCE_ID, last_success=plan.lu_le, data_as_of=plan.lu_le, state="ok")],
-        data={"title": TITRE_DU_PLAN, "lignes": [{"ref": c.ref, "subject": c.sujet} for c in controles]})
+        data={"title": TITRE_DU_PLAN, **({"as_of": as_of.isoformat()} if as_of else {}), "lignes": [{"ref": c.ref, "subject": c.sujet} for c in controles]})
 
 
 def _citations_uniques(citations: list[Citation]) -> list[Citation]:
@@ -67,7 +69,30 @@ def _citations_uniques(citations: list[Citation]) -> list[Citation]:
     return list(vues.values())
 
 
-def controler(afif: Afif, tour: Tour) -> tuple[list[ControleLigne], EnveloppeOutil] | None:
+def _seuil(afif: Afif, tour: Tour, categorie: str, montant: float) -> EnveloppeOutil | None:
+    """procedure_for_amount, toujours TTC (Q47) : passé « HT », l'outil comparerait le HT aux seuils TTC."""
+    avant = len(tour.enveloppes)
+    afif._executer("procedure_for_amount", {"category": categorie, "amount_tnd": montant, "tax": "TTC"}, tour)
+    return tour.enveloppes[-1] if len(tour.enveloppes) > avant else None
+
+
+def chercher_fractionnement(afif: Afif, tour: Tour,
+                            controles: list[ControleLigne]) -> list[fractionnement.SignalFractionnement]:
+    """Les signaux de fractionnement ; ajoute la citation de l'article s'il y en a (A-BF03)."""
+    signaux = []
+    for famille, categorie, lignes in fractionnement.groupes_candidats(controles):
+        env = _seuil(afif, tour, categorie, fractionnement.total_tnd(lignes))
+        if (trouve := fractionnement.signal(famille, categorie, lignes, env)) is not None:
+            signaux.append(trouve)
+    citations = _citations_uniques(tour.citations)
+    if signaux and citations:           # même décret et même version que la règle de l'article 50
+        citations.append(citations[0].model_copy(update={"article": fractionnement.ARTICLE, "verifie": False}))
+    tour.citations = _citations_uniques(citations)
+    return signaux
+
+
+def controler(afif: Afif, tour: Tour,
+              as_of: date | None = None) -> tuple[list[ControleLigne], EnveloppeOutil] | None:
     """Contrôle les lignes ; rend None si le plan est illisible."""
     try:
         plan = afif.lire_plan()
@@ -77,26 +102,23 @@ def controler(afif: Afif, tour: Tour) -> tuple[list[ControleLigne], EnveloppeOut
     controles: list[ControleLigne] = []
     deja: dict[tuple[str, float], EnveloppeOutil | None] = {}     # un seul appel par catégorie et montant
     for ligne in plan.lignes:
-        controle = controler_ligne(ligne, None)
+        controle = controler_ligne(ligne, None, as_of)
         if controle.categorie_proposee is not None and ligne.montant_tnd is not None:
             cle = (controle.categorie_proposee, ligne.montant_tnd)
             if cle not in deja:
-                avant = len(tour.enveloppes)
-                # Toujours TTC (Q47) : passé « HT », l'outil comparerait le HT aux seuils TTC sans le convertir
-                afif._executer("procedure_for_amount", {"category": cle[0], "amount_tnd": cle[1], "tax": "TTC"},
-                               tour)
-                deja[cle] = tour.enveloppes[-1] if len(tour.enveloppes) > avant else None
+                deja[cle] = _seuil(afif, tour, *cle)
             if deja[cle] is not None:
-                controle = controler_ligne(ligne, deja[cle])
+                controle = controler_ligne(ligne, deja[cle], as_of)
         controles.append(controle)
-    env = enveloppe_plan(plan, controles)
+    env = enveloppe_plan(plan, controles, as_of)
     tour.enveloppes.insert(0, env)
     tour.table.depuis_enveloppe(env)
     tour.citations = _citations_uniques(tour.citations)
     return controles, env
 
 
-def gabarit(controles: list[ControleLigne], env: EnveloppeOutil, tour: Tour) -> str:
+def gabarit(controles: list[ControleLigne], env: EnveloppeOutil, tour: Tour,
+            signaux: list[fractionnement.SignalFractionnement] | None = None) -> str:
     """Le texte de la réponse, avec les étiquettes {Fn} (aucun chiffre en clair)."""
     table = tour.table
     resume = resumer(controles)
@@ -118,9 +140,26 @@ def gabarit(controles: list[ControleLigne], env: EnveloppeOutil, tour: Tour) -> 
         "lecture HT est donnée à côté ; je ne conclus jamais sur un montant HT. La catégorie est proposée "
         "d'après l'intitulé : une personne la confirme.",
     ]
+    reference = next((f for f in table.faits if f.appel_id == env.appel_id and f.chemin == "as_of"), None)
+    if reference:
+        lignes.append(f"Étapes prévues avant le mois du {{{reference.id}}} : "
+                      f"{compte(resume.lignes_etapes_passees, 'lignes aux étapes passées')} lignes ; les dates "
+                      "réelles ne sont pas rapprochées, je ne dis pas qu'elles sont en retard.")
+    for s in signaux or []:
+        lignes.append(_signal(s, tour))
     for c in controles:
         lignes.append(_ligne(c, tour))
     return "\n".join(lignes)
+
+
+def _signal(s: fractionnement.SignalFractionnement, tour: Tour) -> str:
+    total = next((f"{{{f.id}}}" for f in tour.table.faits
+                  if f.appel_id == s.appel_id and f.chemin == "amount_tnd"), None)
+    ensemble = f"ensemble {total} DT lu TTC" if total else "leur total lu TTC"
+    return (f"SIGNAL À EXAMINER (fractionnement possible, pas une conclusion) : {', '.join(s.refs)}, même acheteur "
+            f"(AFI), même objet proposé « {s.objet} » ({NOMS_CATEGORIES[s.categorie]}) ; {ensemble} → "
+            f"{NOMS_OUTIL[s.procedure_total]}, alors que chaque ligne seule reste en dessous. Des sites ou des "
+            f"besoins distincts peuvent justifier des lignes séparées : à une personne de juger. {s.correction}")
 
 
 def _ligne(c: ControleLigne, tour: Tour) -> str:
@@ -143,21 +182,25 @@ def _ligne(c: ControleLigne, tour: Tour) -> str:
         texte += f" {c.lecture_ht}"
     if c.anomalies_dates:
         texte += f" Dates prévues : {' ; '.join(c.anomalies_dates)}."
+    if c.etapes_passees:
+        texte += f" Étapes prévues passées, jusqu'à « {c.etapes_passees[-1]} » : réalisation à confirmer."
     for correction in c.corrections:
         texte += f" {correction}"
     return texte
 
 
-def chemin_plan(afif: Afif, tour: Tour, debut: float) -> ReponseAfif:
-    resultat = controler(afif, tour)
+def chemin_plan(afif: Afif, tour: Tour, debut: float, as_of: date | None = None) -> ReponseAfif:
+    resultat = controler(afif, tour, as_of or date.today())
     if resultat is None:
         return afif._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "controle_plan",
                              projet=False)
     controles, env = resultat
-    texte_gabarit = gabarit(controles, env, tour) + "\n" + redaction.bloc_sources(tour.citations, tour.enveloppes,
+    signaux = chercher_fractionnement(afif, tour, controles)
+    texte_gabarit = gabarit(controles, env, tour, signaux) + "\n" + redaction.bloc_sources(tour.citations, tour.enveloppes,
                                                                                    "fr")
     texte = remplir(texte_gabarit, tour.table, "fr")
-    details = {"resume": resumer(controles).model_dump(), "lignes": [c.model_dump() for c in controles],
+    details = {"resume": resumer(controles, len(signaux)).model_dump(), "lignes": [c.model_dump() for c in controles],
+               "fractionnements": [s.model_dump() for s in signaux],
                "lu_le": env.sources[0].data_as_of.isoformat() if env.sources[0].data_as_of else None}
     return afif._reponse(tour, debut, texte, "sans_ia", "controle_plan", projet=True, gabarit=texte_gabarit,
                          details=details)

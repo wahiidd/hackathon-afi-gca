@@ -197,13 +197,13 @@ class Afif:
 
     # -------------------------------------------------- route typée du plan 2026 (B31 : A-BF04, A-CBF1)
 
-    def controler_plan(self, langue: str = "fr") -> ReponseAfif:
+    def controler_plan(self, langue: str = "fr", as_of: date | None = None) -> ReponseAfif:
         """Les lignes du plan 2026 contrôlées une à une (GET /afif/plan-2026/controle), sans LLM."""
         debut = self._horloge()
         requete = RequeteAfif(message="contrôle du plan 2026", lang=langue)
         tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
         try:
-            return plan_2026.chemin_plan(self, tour, debut)
+            return plan_2026.chemin_plan(self, tour, debut, as_of)
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le contrôle du plan")
             return self._reponse(tour, debut, message_indisponible(langue), "sans_ia", "controle_plan",

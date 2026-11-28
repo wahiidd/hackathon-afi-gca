@@ -17,6 +17,7 @@ Afif ne corrige rien lui-même (A-BF18) : chaque correction est un « PROJET À 
 from __future__ import annotations
 
 import re
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel
@@ -24,6 +25,7 @@ from pydantic import BaseModel
 from afif.garde import normaliser
 from afif.plan.lecture import LignePlan
 from commun.contrats import EnveloppeOutil
+from commun.verificateur.sources import ETIQUETTES_RANG
 
 Verdict = Literal["conforme", "plus_stricte", "non_conforme", "categorie_a_confirmer", "indisponible"]
 
@@ -63,7 +65,10 @@ REGLES_CATEGORIE: list[tuple[str, str, str]] = [
 LECTURE_HT_STABLE = "Si le coût est HT, le TTC est plus élevé : la conclusion ne change pas."
 LECTURE_HT_A_CONFIRMER = ("Montant HT : TTC à confirmer. Si le coût est HT, le TTC est plus élevé et peut "
                           "changer la procédure exigée.")
-CORRECTION_DATES = "PROJET À VALIDER : revoir le calendrier prévu de cette ligne (ordre des étapes)."
+CORRECTION_DATES = ("PROJET À VALIDER : revoir le calendrier prévu de cette ligne (ordre des étapes du fichier du "
+                    f"plan {ETIQUETTES_RANG[3]} ; aucun article cité).")
+CORRECTION_PASSEES = ("PROJET À VALIDER : confirmer la réalisation de ces étapes ou les reprogrammer "
+                      f"{ETIQUETTES_RANG[5]}.")
 
 
 class ControleLigne(BaseModel):
@@ -82,6 +87,7 @@ class ControleLigne(BaseModel):
     depend_ht_ttc: bool = False
     lecture_ht: str | None = None
     anomalies_dates: list[str] = []
+    etapes_passees: list[str] = []             # prévues avant le mois de la date de référence
     mois_prevus: dict[str, str | None] = {}
     anomalies_import: list[str] = []           # relevées par la plateforme à l'import (hors HT/TTC, dit partout)
     corrections: list[str] = []                # chacune commence par « PROJET À VALIDER »
@@ -123,15 +129,29 @@ def anomalies_dates(ligne: LignePlan) -> list[str]:
     return anomalies
 
 
-def controler_ligne(ligne: LignePlan, enveloppe: EnveloppeOutil | None) -> ControleLigne:
+def etapes_passees(ligne: LignePlan, as_of: date | None) -> list[str]:
+    """Les étapes prévues dans un mois antérieur à celui de `as_of` (les dates réelles ne sont pas rapprochées)."""
+    if as_of is None:
+        return []
+    mois_courant = as_of.replace(day=1).isoformat()
+    etapes = ETAPES_CONSULTATION if ligne.sheet == "consultation" else ETAPES_AO
+    return [NOMS_ETAPES[e] for e in etapes
+            if (mois := (ligne.planned.get(e) or {}).get("month")) and mois < mois_courant]
+
+
+def controler_ligne(ligne: LignePlan, enveloppe: EnveloppeOutil | None,
+                    as_of: date | None = None) -> ControleLigne:
     categorie, motif = proposer_categorie(ligne.subject)
     plan = procedure_du_plan(ligne)
     commun = dict(id=ligne.id, ref=ref_ligne(ligne), sujet=ligne.subject, code_zone=ligne.code_zone,
                   montant_tnd=ligne.montant_tnd, categorie_proposee=categorie, motif_categorie=motif,
                   procedure_plan=plan, anomalies_dates=anomalies_dates(ligne),
+                  etapes_passees=etapes_passees(ligne, as_of),
                   mois_prevus={e: (v or {}).get("month") for e, v in ligne.planned.items()},
                   anomalies_import=[i for i in ligne.issues if not i.startswith("cost: excl./incl. tax")])
     corrections = [CORRECTION_DATES] if commun["anomalies_dates"] else []
+    if commun["etapes_passees"]:
+        corrections.append(CORRECTION_PASSEES)
     if categorie is None or ligne.montant_tnd is None:
         return ControleLigne(**commun, verdict="categorie_a_confirmer", corrections=corrections)
     if enveloppe is None:
@@ -150,7 +170,7 @@ def controler_ligne(ligne: LignePlan, enveloppe: EnveloppeOutil | None) -> Contr
     else:
         verdict = "non_conforme"
         corrections.insert(0, f"PROJET À VALIDER : prévoir « {NOMS_OUTIL[procedure]} » au lieu de "
-                              f"« {NOMS_PLAN[plan]} » (article {article}).")
+                              f"« {NOMS_PLAN[plan]} » (article {article} {ETIQUETTES_RANG[1]}).")
     # Lecture HT : le TTC est plus élevé ; seule une procédure déjà au plus haut rang ne peut pas changer
     depend = rang_outil is not None and rang_plan is not None and rang_outil < 2 and rang_plan < 2
     return ControleLigne(**commun, procedure_art50=procedure, fourchette=data.get("range_tnd"), verdict=verdict,
@@ -167,13 +187,17 @@ class ResumeControle(BaseModel):
     indisponibles: int
     dependent_ht_ttc: int
     dates_incoherentes: int
+    lignes_etapes_passees: int = 0
+    signaux_fractionnement: int = 0
 
 
-def resumer(controles: list[ControleLigne]) -> ResumeControle:
+def resumer(controles: list[ControleLigne], signaux: int = 0) -> ResumeControle:
     def compter(verdict: str) -> int:
         return sum(1 for c in controles if c.verdict == verdict)
     return ResumeControle(lignes=len(controles), conformes=compter("conforme"), plus_strictes=compter("plus_stricte"),
                           non_conformes=compter("non_conforme"), categories_a_confirmer=compter("categorie_a_confirmer"),
                           indisponibles=compter("indisponible"),
                           dependent_ht_ttc=sum(1 for c in controles if c.depend_ht_ttc),
-                          dates_incoherentes=sum(1 for c in controles if c.anomalies_dates))
+                          dates_incoherentes=sum(1 for c in controles if c.anomalies_dates),
+                          lignes_etapes_passees=sum(1 for c in controles if c.etapes_passees),
+                          signaux_fractionnement=signaux)
