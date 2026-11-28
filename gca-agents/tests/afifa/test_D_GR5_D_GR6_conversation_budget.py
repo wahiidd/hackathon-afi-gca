@@ -124,10 +124,14 @@ def test_pas_de_budget(message):
 def test_apres_des_zones_les_suggestions_menent_aux_presentations(fabriquer):
     afifa, _ = fabriquer({})
     r = afifa.repondre(_req("Combien coûterait 3000 m² ?", ("assistant", ZONES)))
-    assert r.suggestions == ["Laquelle est la moins chère ?", "Mets-les dans un tableau", "Plus de détails"]
+    # le graphique du coût est déjà joint (Q91) : on propose le tableau, la part des lots libres, puis l'achat
+    assert r.suggestions == ["Mets-les dans un tableau", "Et un camembert des lots libres", "Comment acheter un lot à l'AFI ?"]
+    attendu = {"Mets-les dans un tableau": "presentation", "Et un camembert des lots libres": "presentation",
+               "Comment acheter un lot à l'AFI ?": "service_afi"}
     for s in r.suggestions:                                             # chaque suggestion est comprise par le code
         suite = afifa.repondre(_req(s, ("assistant", r.message)))
-        assert suite.intention in ("presentation",) and suite.verification.ok, s
+        assert suite.intention == attendu[s] and suite.verification.ok, (s, suite.intention)
+        assert suite.tableau or suite.graphique or suite.intention == "service_afi", s
 
 
 def test_une_estimation_apres_une_recherche_porte_sur_les_zones_montrees(fabriquer):

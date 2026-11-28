@@ -160,6 +160,18 @@ TEXTES = {
 }
 
 
+# Graphique du budget (D-GR2, D-GR6) : coût indicatif de chaque zone (ou prix au m²) et le budget du visiteur en ligne
+# de référence. Les valeurs sont des faits des outils ; seul le budget vient du visiteur.
+GRAPHIQUE = {
+    "fr": {"cout": "Coût indicatif pour {S} m² (DT)", "prix": "Prix au m² (DT/m²)", "budget": "Votre budget"},
+    "en": {"cout": "Indicative cost for {S} m² (TND)", "prix": "Price per m² (TND/m²)", "budget": "Your budget"},
+    "ar": {"cout": "الكلفة التقريبية لـ {S} متر مربع (دينار)", "prix": "سعر المتر المربع (دينار)", "budget": "ميزانيتك"},
+    "de": {"cout": "Geschätzte Kosten für {S} m² (TND)", "prix": "Preis pro m² (TND/m²)", "budget": "Ihr Budget"},
+    "tr": {"cout": "{S} m² için tahmini maliyet (TND)", "prix": "m² fiyatı (TND/m²)", "budget": "Bütçeniz"},
+    "tn": {"cout": "El kolfa el ta9ribiya l {S} m² (DT)", "prix": "Soum el metre (DT/m²)", "budget": "El budget mte3ek"},
+    "tn_ar": {"cout": "الكلفة التقريبية لـ {S} متر (دينار)", "prix": "سوم المتر (دينار)", "budget": "الميزانية متاعك"},
+}
+
 def cle(code: str, ecriture: str) -> str:
     if code in ("tn", "dz", "ly"):
         return "tn_ar" if ecriture == "arabe" else "tn"

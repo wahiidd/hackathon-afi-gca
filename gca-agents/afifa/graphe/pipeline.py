@@ -39,6 +39,7 @@ from afifa.graphe.langue import NOMS_LANGUES, detecter, ecriture_parasite, langu
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from afifa import demarches, services
+from afifa.communication import lecture as lecture_voix
 from afifa.traitement import accueil, budget, conseil, perimetre, presentation
 from afifa.traitement.qualification import (arguments_score, assembler, contexte_score, intro_tunisienne,
                                             preparer)
@@ -130,6 +131,7 @@ class Tour:
     suggestions: list[str] = field(default_factory=list)   # D-GR5 : questions suivantes proposées (boutons)
     contexte_suggestions: str | None = None
     sans_contact: bool = False           # D-GR5 : « merci », « bonjour » : pas de contact de l'AFI ajouté
+    points_budget: list = field(default_factory=list)   # D-GR6 : (zone, fait du prix, fait du coût) pour le graphique
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes_visiteur(self) -> list[str]:
@@ -388,9 +390,32 @@ class Afifa:
             journal.warning("budget refusé par le contrôle : %s", motifs)
             return None
         texte, verification = self._finaliser(gabarit, tour)
-        tour.contexte_suggestions = "zones"
+        tour.graphique = self._graphique_budget(tour, lecture)
+        tour.contexte_suggestions = "budget" if tour.graphique else "zones"
         reponse = self._reponse(tour, debut, texte, "base_connaissances", verification, gabarit=gabarit)
         return reponse.model_copy(update={"intention": "recommandation"})
+
+    def _graphique_budget(self, tour: Tour, lecture) -> dict | None:
+        """D-GR2 et D-GR6 : le coût indicatif de chaque zone retenue (ou son prix au m²), avec le budget du visiteur en
+        ligne de référence. Valeurs lues dans la table des faits (faits des outils et faits dérivés), jamais dans le texte."""
+        points = list(dict.fromkeys(tour.points_budget))
+        if not points:
+            return None
+        t = budget.GRAPHIQUE[budget.cle(tour.langue.code, tour.langue.ecriture)]
+        avec_cout = all(cout is not None for _, _, cout in points)
+        faits = [cout if avec_cout else prix for _, prix, cout in points]
+        valeurs = [tour.table.par_id(f).valeur for f in faits]
+        noms = [tour.table.entites[f"zone:{c}"].nom for c, _, _ in points]
+        reference = lecture.budget_total if avec_cout else lecture.budget_m2
+        dates = sorted({str(tour.table.par_id(f).date)[:10] for f in faits if tour.table.par_id(f).date})
+        titre = t["cout"].format(S=budget.nombre(lecture.surface)) if avec_cout else t["prix"]
+        return {"type": "barres", "titre": titre, "mesure": "cout" if avec_cout else "prix",
+                "labels": noms, "valeurs": valeurs, "unite": "DT" if avec_cout else "DT/m²",
+                "codes_zone": [c for c, _, _ in points], "faits": faits,
+                "source": ", ".join(sorted({tour.table.par_id(f).source_id for f in faits if tour.table.par_id(f).source_id})),
+                "date_donnees": dates[-1] if dates else None, "note": None,
+                "reference": {"valeur": float(reference), "libelle": t["budget"]} if reference else None,
+                "chartjs": {"type": "bar", "data": {"labels": noms, "datasets": [{"label": titre, "data": valeurs}]}}}
 
     def _moins_chere(self, tour: Tour, codes: list[str]) -> tuple[str, str] | None:
         prix = []
@@ -442,6 +467,7 @@ class Afifa:
                 except Exception:                                          # noqa: BLE001
                     pass
             tour.faits_presentes.add(f.id)
+            tour.points_budget.append((c, f.id, cout.id if lecture.surface else None))
             lignes.append(ligne)
             retenues.append(c)
         return lignes, retenues
@@ -451,6 +477,9 @@ class Afifa:
         if tour.choix or "[[CHOIX:" in texte:
             return []
         contexte = tour.contexte_suggestions
+        fiche = any(e.tool == "service_afi" for e in tour.enveloppes)
+        if contexte is None and fiche and tour.tableau is not None:      # la fiche déjà en tableau : la suite du projet
+            return accueil.suggestions("fiche", tour.langue.code, tour.langue.ecriture)[1:]
         if contexte is None:
             if tour.tableau is not None and tour.graphique is None:
                 contexte = "tableau"
@@ -1016,6 +1045,8 @@ class Afifa:
         utilises |= tour.faits_presentes
         zones = sorted({b.split(":")[1] for b in _balises_zone(texte)})
         intention = next((INTENTIONS[n] for n in tour.outils_appeles if n in INTENTIONS), None)
+        voix = lecture_voix.texte_a_lire(texte, tour.langue.code, tour.langue.ecriture, self.config.moteurs.synthese,
+                                    contact.texte if contact is not None else None)        # D-BF8
         return ReponseChat(
             message=texte,
             log_id=f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}-{uuid.uuid4().hex[:6]}",
@@ -1026,7 +1057,7 @@ class Afifa:
             raisonnement=tour.conseil["conseil"].model_dump() if tour.conseil else None,
             tableau=tour.tableau, graphique=tour.graphique, suggestions=tour.suggestions,
             faits=[f for f in tour.table.faits if f.id in utilises], sources=sources,
-            notes=tour.notes_visiteur(), verification=verification,
+            notes=tour.notes_visiteur(), verification=verification, voix=voix,
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
                        "outils": round(tour.durees["outils"], 1)})
 
