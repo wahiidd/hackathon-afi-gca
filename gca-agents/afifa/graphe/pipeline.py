@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from decimal import Decimal
 import time
 import uuid
 from collections.abc import Callable
@@ -38,7 +39,7 @@ from afifa.graphe.langue import NOMS_LANGUES, detecter, ecriture_parasite, langu
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from afifa import demarches, services
-from afifa.traitement import conseil
+from afifa.traitement import conseil, perimetre, presentation
 from afifa.traitement.qualification import (arguments_score, assembler, contexte_score, intro_tunisienne,
                                             preparer)
 from commun.config import Config, charger_config
@@ -122,6 +123,10 @@ class Tour:
     qualification: dict | None = None
     conseil: dict | None = None          # B20 : raisonnement sur le graphe (afifa/traitement/conseil.py)
     cherche_par_code: bool = False       # B11a : critère nouveau, recherche faite par le code
+    presentation: Any = None             # D-GR2 : tableau ou graphique demandé avec des critères de recherche
+    tableau: dict | None = None          # D-GR2 : le tableau rendu (colonnes, lignes remplies)
+    graphique: dict | None = None        # D-GR2 : le graphique (valeurs lues dans la table des faits)
+    faits_presentes: set = field(default_factory=set)
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes_visiteur(self) -> list[str]:
@@ -210,6 +215,13 @@ class Afifa:
             journal.exception("journal d'apprentissage indisponible")
 
     def _repondre(self, tour: Tour, debut: float) -> ReponseChat:
+        if (reponse := self._hors_domaine(tour, debut)) is not None:     # D-GR3 : refus poli hors du domaine
+            return reponse
+        if (demande := presentation.lire(tour.requete.message)) is not None:
+            if self._a_des_criteres(tour):
+                tour.presentation = demande                               # D-GR2 : après la recherche du tour
+            elif (reponse := self._presenter(tour, debut, demande)) is not None:   # D-GR2 : réponse précédente
+                return reponse
         if (reponse := self._service_afi(tour, debut)) is not None:      # B14 : services de l'AFI, sans LLM
             return reponse
         if (reponse := demarches.repondre(self, tour, debut)) is not None:   # B15 : aides, délais, conseiller
@@ -253,6 +265,126 @@ class Afifa:
 
         texte, verification = self._finaliser(gabarit, tour)
         return self._reponse(tour, debut, texte, source, verification, gabarit=gabarit)
+
+    # -------------------------------------------------- grille du jury (D-GR1 à D-GR4, décisions Q83 à Q86)
+
+    def _a_des_criteres(self, tour: Tour) -> bool:
+        message = tour.requete.message
+        return bool(regles.criteres(message, tour.langue.code, self.vocabulaire) or
+                    arguments_score(message, self.vocabulaire))
+
+    def _hors_domaine(self, tour: Tour, debut: float) -> ReponseChat | None:
+        """D-GR3 : un sujet clairement étranger (calcul, météo…) reçoit un refus poli, écrit par le code."""
+        criteres = regles.criteres(tour.requete.message, tour.langue.code, self.vocabulaire)
+        # un lieu seul ne rend pas la question pertinente (« Quel temps fera-t-il demain à Tunis ? »)
+        utiles = {k for k in criteres if k not in ("governorate", "near")}
+        if not perimetre.hors_domaine(tour.requete.message, bool(utiles)):
+            return None
+        texte, boutons = perimetre.refus(tour.langue.code, tour.langue.ecriture)
+        tour.choix, tour.orienter = boutons, True                      # D-BF6 : le contact de l'AFI aussi
+        reponse = self._reponse(tour, debut, texte + "\n" + " ".join(f"[[CHOIX:{b}]]" for b in boutons),
+                                "base_connaissances", VerificationReponse(ok=True))
+        return reponse.model_copy(update={"intention": "hors_domaine"})
+
+    def _zones_du_contexte(self, tour: Tour) -> list[str]:
+        """Les zones de la dernière réponse d'Afifa qui en cite (« celles-ci, en tableau »)."""
+        for m in reversed(tour.requete.history[-6:]):
+            if m.role == "assistant" and ZONE_DE_L_HISTORIQUE.search(m.content):
+                return list(dict.fromkeys(ZONE_DE_L_HISTORIQUE.findall(m.content)))[:presentation.ZONES_MAX]
+        return []
+
+    def _presenter(self, tour: Tour, debut: float, demande) -> ReponseChat | None:
+        """D-GR2 : la réponse précédente en tableau, en graphique, en bref ou en détail. Les chiffres sont relus
+        (zone_details, ou la fiche du service) : rien n'est recopié de l'historique, que le front envoie."""
+        derniere = next((m.content for m in reversed(tour.requete.history) if m.role == "assistant"), "")
+        codes = self._zones_du_contexte(tour)
+        if codes:
+            t0 = self._horloge()
+            for code in codes:
+                try:
+                    enveloppe = self.plateforme.outil("zone_details", code_zone=code)
+                except Exception:                                          # noqa: BLE001 - zone non relue
+                    journal.warning("présentation : zone %s non relue", code)
+                    continue
+                tour.enveloppes.append(enveloppe)
+                tour.appels.append(("zone_details", {"code_zone": code}))
+                tour.outils_appeles.append("zone_details")
+                tour.table.depuis_enveloppe(enveloppe)
+            tour.durees["outils"] += (self._horloge() - t0) * 1000
+            if (reponse := self._rendre(tour, debut, demande, codes)) is not None:
+                return reponse
+        code_service = services.service_de_la_reponse(derniere)
+        if code_service and demande.format in ("tableau", "court"):
+            t = presentation.TEXTES[presentation.langue_textes(tour.langue.code, tour.langue.ecriture)]
+            r = services.tableau_du_service(code_service, tour.requete.message, tour.langue.code,
+                                            tour.langue.ecriture, (t["rubrique"], t["element"]))
+            if r is not None:
+                tour.table, tour.enveloppes = r.table, r.enveloppes
+                lignes = [l for l in r.texte.splitlines() if l.startswith("| ") and not l.startswith("| " + t["rubrique"])]
+                tour.tableau = {"colonnes": [t["rubrique"], t["element"]],
+                                "lignes": [[c.strip() for c in l.strip("| ").split(" | ")] for l in lignes]}
+                reponse = self._reponse(tour, debut, r.texte, "base_connaissances", VerificationReponse(
+                    ok=r.verification.ok, chiffres_controles=r.verification.chiffres_controles), gabarit=r.gabarit)
+                fiches = [SourceReponse(source_id=e.sources[0].source_id, citation=c, url=u, date=e.sources[0].data_as_of)
+                          for e, (c, u) in zip(r.enveloppes, r.citations)]
+                return reponse.model_copy(update={"intention": "service_afi", "sources": fiches})
+        if demande.format in ("tableau", "graphique"):
+            tour.choix = []
+            return self._reponse(tour, debut, presentation.rien_a_presenter(tour.langue.code, tour.langue.ecriture),
+                                 "base_connaissances", VerificationReponse(ok=True))
+        return None
+
+    def _rendre(self, tour: Tour, debut: float, demande, codes: list[str]) -> ReponseChat | None:
+        rendu = presentation.rendu_zones(demande, codes, tour.table, tour.enveloppes, tour.langue.code,
+                                         tour.langue.ecriture)
+        if rendu is None:
+            return None
+        if (motifs := self._controler(rendu.gabarit, tour)):
+            journal.warning("présentation refusée par le contrôle : %s", motifs)
+            return None
+        self._remplir_presentation(tour, rendu)
+        texte, verification = self._finaliser(rendu.gabarit, tour)
+        reponse = self._reponse(tour, debut, texte, "base_connaissances", verification, gabarit=rendu.gabarit)
+        return reponse.model_copy(update={"intention": "presentation"})
+
+    def _remplir_presentation(self, tour: Tour, rendu) -> None:
+        langue = tour.langue.code
+        tour.faits_presentes |= rendu.faits or set()
+        if rendu.lignes:
+            tour.tableau = {"colonnes": rendu.colonnes,
+                            "lignes": [[remplir(c, tour.table, langue) for c in l] for l in rendu.lignes]}
+        if rendu.graphique is not None:
+            tour.graphique = presentation.completer_graphique(rendu.graphique, tour.table, langue,
+                                                              tour.langue.ecriture)
+            tour.faits_presentes |= set(rendu.graphique["faits"])
+
+    def _presentation_apres_recherche(self, tour: Tour, texte: str) -> str:
+        """D-GR2 : « un tableau des zones de Sousse » : la recherche du tour, puis le tableau ou le graphique."""
+        if tour.presentation is None or tour.presentation.format not in ("tableau", "graphique"):
+            return texte
+        codes = zones_des_enveloppes(tour.enveloppes)
+        rendu = presentation.rendu_zones(tour.presentation, codes, tour.table, tour.enveloppes, tour.langue.code,
+                                         tour.langue.ecriture)
+        if rendu is None:
+            return texte
+        self._remplir_presentation(tour, rendu)
+        return texte + "\n\n" + remplir(rendu.gabarit, tour.table, tour.langue.code)
+
+    def _precisions(self, tour: Tour, texte: str) -> str:
+        """D-GR1 : des zones proposées sans activité ni surface connues : on demande ce qui manque."""
+        if (tour.presentation or tour.qualification or tour.conseil or tour.choix
+                or "search_zones" not in tour.outils_appeles or not zones_des_enveloppes(tour.enveloppes)
+                or texte.rstrip().endswith(("?", "؟"))):
+            return texte
+        messages = [*(h.content for h in tour.requete.history if h.role == "user"), tour.requete.message]
+        dits: dict = {}
+        for m in messages:
+            dits.update(regles.criteres(m, tour.langue.code, self.vocabulaire))
+        for _, arguments in tour.appels:
+            dits.update({k: v for k, v in arguments.items() if v})
+        question = perimetre.precisions(not perimetre.activite_precise(dits.get("activity")), "min_area_m2" not in dits,
+                                        perimetre.budget_dit(messages), tour.langue.code, tour.langue.ecriture)
+        return f"{texte}\n\n{question}" if question else texte
 
     # -------------------------------------------------- nœud 3 : les services de l'AFI (B14, décision Q58)
 
@@ -568,6 +700,7 @@ class Afifa:
              f"{NOMS_LANGUES[tour.langue.code]}"] if langue_de_reponse_fausse(tour.langue.code, gabarit) else [])
         if NOM_D_OUTIL.search(gabarit):
             motifs.append("un nom d'outil interne est écrit pour le visiteur : retire-le")
+        motifs += prix_au_m2_faux(gabarit, tour.table)
         motifs += affirmations_sans_verdict(gabarit, tour.enveloppes + tour.memoire, tour.table) + controler_gabarit(
             gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
         if motifs:
@@ -587,6 +720,8 @@ class Afifa:
             conseil.assembler(gabarit, tour) if tour.conseil else gabarit)
         texte = remplir(gabarit, tour.table, tour.langue.code).strip()
         v = self._verifier(texte, tour)
+        if tour.langue.code == "ar":
+            texte = arabiser(texte)
         if tour.choix:
             texte += "\n" + " ".join(f"[[CHOIX:{c}]]" for c in tour.choix)
         return texte, VerificationReponse(ok=v.ok, chiffres_controles=v.chiffres_controles,
@@ -610,6 +745,16 @@ class Afifa:
                 self._executer("search_zones", {k: v for k, v in criteres.items() if k != retire}, tour)
 
     def _sortie_sans_ia(self, tour: Tour, debut: float) -> ReponseChat:
+        if not (tour.qualification or tour.conseil or tour.panne_plateforme) and \
+                not zones_des_enveloppes(tour.enveloppes + tour.memoire) and not tour.memoire and \
+                all(e.tool == "search_zones" for e in tour.enveloppes):
+            # Campagne de la grille (F-2) : « En fait il me faut 5000 m² », deux rédactions refusées et aucune zone
+            # cherchée : le secours cherche avec les critères de toute la conversation (le plus récent l'emporte)
+            criteres: dict = {}
+            for m in [*(h.content for h in tour.requete.history if h.role == "user"), tour.requete.message]:
+                criteres.update(regles.criteres(m, tour.langue.code, self.vocabulaire))
+            if criteres:
+                self._executer("search_zones", dict(criteres), tour)
         intro = (intro_tunisienne(tour, tunisien.textes(tour.langue.ecriture))
                  if tour.qualification and tour.langue.code in MAGHREB else "")
         if (tour.qualification or tour.conseil) and not self._controler(intro, tour):   # B13, B20 : sans IA
@@ -635,6 +780,7 @@ class Afifa:
     def _reponse(self, tour: Tour, debut: float, texte: str, source: str, verification: VerificationReponse,
                  gabarit: str | None = None) -> ReponseChat:
         contact = self.config.afifa.contact_afi
+        texte = self._precisions(tour, self._presentation_apres_recherche(tour, texte))
         sans_resultat = bool(tour.enveloppes) and not zones_des_enveloppes(tour.enveloppes) and \
             "search_zones" in tour.outils_appeles
         # D-BF6 : aucune donnée trouvée et pas de question au visiteur → on oriente vers l'AFI, même si le LLM
@@ -651,6 +797,7 @@ class Afifa:
             utilises |= tour.qualification["faits"]
         if tour.conseil:
             utilises |= tour.conseil["faits"]
+        utilises |= tour.faits_presentes
         zones = sorted({b.split(":")[1] for b in _balises_zone(texte)})
         intention = next((INTENTIONS[n] for n in tour.outils_appeles if n in INTENTIONS), None)
         return ReponseChat(
@@ -661,6 +808,7 @@ class Afifa:
             score=tour.qualification["score"] if tour.qualification else None,
             alternatives=tour.qualification["alternatives"] if tour.qualification else [],
             raisonnement=tour.conseil["conseil"].model_dump() if tour.conseil else None,
+            tableau=tour.tableau, graphique=tour.graphique,
             faits=[f for f in tour.table.faits if f.id in utilises], sources=sources,
             notes=tour.notes_visiteur(), verification=verification,
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
@@ -676,6 +824,45 @@ class Afifa:
                         source_id=s.source_id, citation=f"Plateforme de données de l'AFI, source « {s.source_id} »",
                         date=s.data_as_of or s.last_success)
         return list(vues.values())
+
+
+# Campagne de la grille (F-1, 28/11) : « 159 lots libres à partir de 159 DT/m² » (prix inconnu) : le nombre écrit en
+# clair passait, car il existe dans les outils (159 lots). Un nombre devant « DT/m² » doit être un prix au m².
+PRIX_EN_CLAIR = re.compile(r"(?<![\w{.,])(\d[\d\s\u202f\u00a0.,]*\d|\d)\s*(?:DT|TND|dinars?|دينار)\s*(?:/|par|per|pro|للمتر)\s*(?:m²|m2|م²|المربع)?",
+                           re.IGNORECASE)
+
+
+def prix_au_m2_faux(gabarit: str, table: TableFaits) -> list[str]:
+    prix = {Decimal(str(f.valeur)) for f in table.faits
+            if isinstance(f.valeur, (int, float)) and (f.unite == "DT/m²" or f.chemin.endswith("price_m2"))}
+    motifs = []
+    for m in PRIX_EN_CLAIR.finditer(gabarit):
+        brut = re.sub(r"[\s\u202f\u00a0]", "", m.group(1)).replace(",", ".")
+        try:
+            valeur = Decimal(brut)
+        except Exception:                                                  # noqa: BLE001 - « 1.000.000 »
+            continue
+        if valeur not in prix:
+            motifs.append(f"« {m.group(0).strip()} » : ce nombre n'est le prix au m² d'aucune zone des outils ; "
+                          f"écris l'étiquette du prix ({{F…}} DT/m²), ou dis que le prix n'est pas connu")
+    return motifs
+
+
+# Grille du 28/11 : « مع 2 lots libres » ; les balises [[…]] ne sont pas touchées
+FRANCAIS_EN_ARABE = [(re.compile(r"(?<![\u0621-\u064A])لوت(?:ات)? (?:خاليين|خالية|فارغة|شاغرة|متاحة)(?![\u0621-\u064A])"),
+                      "مقاسم شاغرة"),
+                     (re.compile(r"(?<![\u0621-\u064A])([وفب]?)اللوت(?![\u0621-\u064A])"), r"\1المقسم"),
+                     (re.compile(r"(?<![\u0621-\u064A])لوت(?:ات)?(?![\u0621-\u064A])"), "مقاسم"),
+                     (re.compile(r"\blots? (?:libres?|disponibles?)\b", re.IGNORECASE), "مقاسم شاغرة"),
+                     (re.compile(r"\blots\b", re.IGNORECASE), "مقاسم"), (re.compile(r"\blot\b", re.IGNORECASE), "مقسم")]
+
+
+def arabiser(texte: str) -> str:
+    morceaux = re.split(r"(\[\[[^\]]*\]\])", texte)
+    for i in range(0, len(morceaux), 2):
+        for motif, mot in FRANCAIS_EN_ARABE:
+            morceaux[i] = motif.sub(mot, morceaux[i])
+    return "".join(morceaux)
 
 
 def _balises_zone(texte: str) -> list[str]:

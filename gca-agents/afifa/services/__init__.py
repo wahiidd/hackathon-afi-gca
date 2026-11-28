@@ -68,3 +68,31 @@ def traiter(message: str, historique: list, code: str, ecriture: str, criteres_z
     return ResultatService(texte=texte, gabarit=gabarit, verification=v, table=table, enveloppes=enveloppes,
                            choix=choix, orienter=orientation.sorte == "hors_liste", citations=citations,
                            intention="service_hors_liste" if orientation.sorte == "hors_liste" else "service_afi")
+
+
+def service_de_la_reponse(texte: str, catalogue: Catalogue | None = None) -> str | None:
+    """D-GR2 : le service dont la fiche est dans une réponse précédente d'Afifa (par son titre), ou None."""
+    catalogue = catalogue or charger_catalogue()
+    for s in catalogue.services:
+        if any(nom and nom in texte for nom in s.nom.values()):
+            return s.code
+    return None
+
+
+def tableau_du_service(code_service: str, message: str, code: str, ecriture: str,
+                       colonnes: tuple[str, str], catalogue: Catalogue | None = None) -> ResultatService | None:
+    """D-GR2 : la fiche d'un service en tableau, chiffres étiquetés puis vérifiés (comme `traiter`)."""
+    from afifa.services.reponse import gabarit_tableau_fiche
+    catalogue = catalogue or charger_catalogue()
+    service = catalogue.service(code_service)
+    table, env = TableFaits(), enveloppe(service, catalogue)
+    gabarit, _ = gabarit_tableau_fiche(service, catalogue, env, table, code, ecriture, colonnes)
+    langue = langue_contenu(code, ecriture)
+    texte = remplir(gabarit, table, langue)
+    v = verifier(ReponseAgent(texte=texte, faits=table.faits, source="base_connaissances"), enveloppes=[env],
+                 message_visiteur=message, langue=langue, ecriture="arabe" if ecriture == "arabe" else None)
+    if not v.ok:
+        journal.warning("tableau de service refusé par le vérificateur : %s", v.motifs + v.balises_rejetees)
+        return None
+    return ResultatService(texte=texte, gabarit=gabarit, verification=v, table=table, enveloppes=[env],
+                           intention="service_afi", citations=[(citation(service, catalogue), catalogue.source.url)])

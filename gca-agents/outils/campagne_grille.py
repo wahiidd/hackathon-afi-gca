@@ -1,0 +1,119 @@
+"""Campagne de la grille du jury (D-GR1 à D-GR4, D-LIV3) : plusieurs sessions par critère, contre l'API réelle.
+
+Rejoue tests/campagne/afifa_grille.yaml sur `POST /afifa/chat` (Afifa lancée : python -m afifa.api), avec
+l'historique réel de chaque session, et vérifie chaque tour (intention, langue, champ rempli, question, textes).
+Occupe Ollama (partagé) quelques minutes : à lancer avec l'accord de Wahid.
+
+    python -m outils.campagne_grille                       # écrit docs/campagne_grille.md et .json
+    python -m outils.campagne_grille --seulement A-        # les sessions dont l'id commence ainsi
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+RACINE = Path(__file__).resolve().parents[1]
+JEU = RACINE / "tests" / "campagne" / "afifa_grille.yaml"
+SORTIE = RACINE / "docs" / "campagne_grille.md"
+CRITERES = {"intention": "Compréhension de l'intention", "multilingue": "Compréhension multilingue",
+            "semantique": "Compréhension sémantique", "adaptation": "Adaptation de la réponse",
+            "fluidite": "Fluidité conversationnelle", "qualite": "Qualité des réponses",
+            "perimetre": "Respect du périmètre", "ia": "Exploitation des technologies IA"}
+
+
+def controler(r: dict, attendu: dict) -> list[str]:
+    """Les écarts du tour par rapport à l'attendu (liste vide : réussi)."""
+    ecarts, message = [], r.get("message", "")
+    bas = message.lower()
+    if "intention" in attendu and r.get("intention") != attendu["intention"]:
+        ecarts.append(f"intention {r.get('intention')} au lieu de {attendu['intention']}")
+    if "langue" in attendu and r["langue"]["code"] != attendu["langue"]:
+        ecarts.append(f"langue {r['langue']['code']} au lieu de {attendu['langue']}")
+    if (champ := attendu.get("champ")) and not r.get(champ):
+        ecarts.append(f"champ « {champ} » vide")
+    if attendu.get("question") and not message.rstrip().endswith(("?", "؟")) and "[[CHOIX" not in message:
+        ecarts.append("aucune question au visiteur")
+    if attendu.get("zones") and "[[ZONE:" not in message:
+        ecarts.append("aucune zone")
+    if attendu.get("choix") and "[[CHOIX:" not in message:
+        ecarts.append("aucun bouton de choix")
+    ecarts += [f"« {t} » absent" for t in attendu.get("contient", []) if t.lower() not in bas]
+    ecarts += [f"« {t} » présent" for t in attendu.get("absent", []) if t.lower() in bas]
+    if not r.get("verification", {}).get("ok", False):
+        ecarts.append("vérification refusée")
+    return ecarts
+
+
+def jouer(sessions: list[dict], url: str) -> list[dict]:
+    tours = []
+    for s in sessions:
+        historique: list[dict] = []
+        for i, t in enumerate(s["tours"], 1):
+            corps = {"message": t["message"], "history": historique[-20:], "session_id": f"grille-{s['id']}"}
+            debut = time.monotonic()
+            try:
+                requete = urllib.request.Request(url, json.dumps(corps).encode("utf-8"),
+                                                 {"Content-Type": "application/json"})
+                r = json.load(urllib.request.urlopen(requete, timeout=240))
+                ecarts = controler(r, t.get("attendu") or {})
+            except Exception as e:                                         # noqa: BLE001 - noté dans le rapport
+                r, ecarts = {"message": "", "source": "erreur", "langue": {"code": "?"}}, [f"erreur : {e}"]
+            duree = time.monotonic() - debut
+            tours.append({"session": s["id"], "critere": s["critere"], "tour": i, "message": t["message"],
+                          "reponse": r.get("message", ""), "source": r.get("source"), "intention": r.get("intention"),
+                          "langue": r["langue"]["code"], "duree_s": round(duree, 1), "ecarts": ecarts,
+                          "tableau": bool(r.get("tableau")), "graphique": (r.get("graphique") or {}).get("type"),
+                          "reussi": not ecarts})
+            print(f"{s['id']} t{i} {'OK ' if not ecarts else 'KO '} {duree:5.1f}s {r.get('source')} "
+                  f"{'; '.join(ecarts)}", flush=True)
+            historique += [{"role": "user", "content": t["message"]},
+                           {"role": "assistant", "content": r.get("message", "")}]
+    return tours
+
+
+def rapport(tours: list[dict]) -> str:
+    l = [f"# Campagne de la grille du jury — Afifa ({datetime.now():%d/%m/%Y %H:%M})", "",
+         "Sessions de `tests/campagne/afifa_grille.yaml` rejouées sur l'API réelle (plateforme et Ollama locaux).", "",
+         "| Critère de la grille | Sessions | Tours réussis | Temps moyen | Temps max |", "|---|---|---|---|---|"]
+    for c, nom in CRITERES.items():
+        ts = [t for t in tours if t["critere"] == c]
+        if not ts:
+            continue
+        ok = sum(t["reussi"] for t in ts)
+        l.append(f"| {nom} | {len({t['session'] for t in ts})} | {ok}/{len(ts)} | "
+                 f"{sum(t['duree_s'] for t in ts) / len(ts):.1f} s | {max(t['duree_s'] for t in ts):.1f} s |")
+    ok = sum(t["reussi"] for t in tours)
+    l += [f"| **Total** | {len({t['session'] for t in tours})} | **{ok}/{len(tours)}** | | |", "", "## Détail", ""]
+    for t in tours:
+        l += [f"### {t['session']} · tour {t['tour']} · {'réussi' if t['reussi'] else 'à revoir'} "
+              f"({t['duree_s']} s, {t['source']}, {t['langue']})", "", f"> {t['message']}", "",
+              "```", re.sub(r"\n{3,}", "\n\n", t["reponse"])[:1200], "```", ""]
+        if t["ecarts"]:
+            l += ["Écarts : " + " ; ".join(t["ecarts"]), ""]
+    return "\n".join(l) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--url", default="http://127.0.0.1:8810/afifa/chat")
+    p.add_argument("--seulement", default="")
+    p.add_argument("--sortie", type=Path, default=SORTIE)
+    args = p.parse_args(argv)
+    sessions = [s for s in yaml.safe_load(JEU.read_text(encoding="utf-8")) if s["id"].startswith(args.seulement)]
+    tours = jouer(sessions, args.url)
+    args.sortie.write_text(rapport(tours), encoding="utf-8")
+    args.sortie.with_suffix(".json").write_text(json.dumps(tours, ensure_ascii=False, indent=1) + "\n",
+                                                encoding="utf-8")
+    print(f"écrit : {args.sortie} — {sum(t['reussi'] for t in tours)}/{len(tours)} tours réussis")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

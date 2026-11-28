@@ -597,13 +597,20 @@ besoins:
     services: [plot_acquisition, auction]
     # seulement avec un mot de démarche et sans critère de recherche (lieu, surface, activité) : sinon c'est la
     # recherche de zones habituelle qui répond
+    # Grille du jury (28/11, D-GR1) : « Quelles sont les étapes pour obtenir un terrain ? », « Comment créer une
+    # entreprise industrielle ? » mènent aussi à la démarche d'achat (avec un mot de démarche)
     mots:
-      fr: [acheter, achat, acquérir, acquisition]
-      en: [buy, purchase, acquire]
-      ar: [اقتناء, شراء, نشري, تشري, نقتني]
-      de: [kaufen, erwerben, Kauf]
-      tr: [satın, satın almak, almak]
-      arabizi: [nechri, nachri, techri, chra]
+      fr: [acheter, achat, acquérir, acquisition, obtenir un terrain, obtenir un lot, avoir un terrain, avoir un lot,
+           créer une entreprise, créer une usine, créer une société, créer un projet, monter une usine, monter un projet,
+           lancer un projet, s'installer, m'installer, s'implanter, m'implanter]
+      en: [buy, purchase, acquire, get land, get a plot, obtain land, obtain a plot, set up a company, set up a factory,
+           start a business, start a company]
+      ar: [اقتناء, شراء, نشري, تشري, نقتني, الحصول على أرض, الحصول على مقسم, إنشاء شركة, إنشاء مصنع, بعث مشروع,
+           تأسيس شركة]
+      de: [kaufen, erwerben, Kauf, Grundstück bekommen, Firma gründen, Unternehmen gründen, Fabrik bauen]
+      tr: [satın, satın almak, almak, arsa almak, şirket kurmak, fabrika kurmak]
+      arabizi: [nechri, nachri, techri, chra, nekhou terrain, na5ou terrain, nekhou ardh, n7el chirka, n7ell chirka,
+                n7el masna3, n7ell masna3]
     question:
       fr: "Comment voulez-vous acheter le lot ?"
       en: "How would you like to buy the plot?"

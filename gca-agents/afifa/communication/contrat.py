@@ -69,6 +69,8 @@ class ReponseChat(BaseModel):
     score: dict[str, Any] | None = None          # B13
     alternatives: list[dict[str, Any]] = []      # B13
     raisonnement: dict[str, Any] | None = None   # B20 (D-BF20) : concept, chemin, organismes, zones (afifa/ontologie/raisonner.py)
+    tableau: dict[str, Any] | None = None        # D-GR2 : {colonnes, lignes} remplies (afifa/traitement/presentation.py)
+    graphique: dict[str, Any] | None = None      # D-GR2 : barres, camembert ou courbe ; valeurs des faits ; `chartjs` prêt
     scene3d: dict[str, Any] | None = None        # B21
     faits: list[Fait] = []
     sources: list[SourceReponse] = []

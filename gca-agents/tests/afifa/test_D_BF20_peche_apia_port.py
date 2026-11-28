@@ -83,7 +83,7 @@ def test_le_conseil_ne_se_declenche_que_pour_un_secteur_inconnu_de_la_plateforme
 def test_aucun_message_des_etudes_n_est_detourne_vers_le_conseil(raisonneur, racine, vocabulaire):
     from afifa.apprentissage import messages_de_reference
     pris = [m for m in messages_de_reference(racine) if conseil.declencher(m, "fr", raisonneur, vocabulaire)]
-    assert pris == []
+    assert set(pris) <= {"J'ai un projet de pêche"}       # sauf l'exemple voulu de la campagne de la grille (G-1)
 
 
 def _afifa(plateforme_enregistree, vocabulaire, raisonneur, scenario):

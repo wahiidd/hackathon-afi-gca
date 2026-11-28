@@ -81,3 +81,27 @@ def question(services: list[str], besoin: str | None, catalogue: Catalogue, code
 def hors_liste(catalogue: Catalogue, code: str, ecriture: str) -> str:
     textes = catalogue.textes["hors_liste"]
     return textes.get(cle_dialogue(code, ecriture)) or textes[code if code in textes else "fr"]
+
+
+def gabarit_tableau_fiche(service: Service, catalogue: Catalogue, enveloppe: EnveloppeOutil, table: TableFaits,
+                          code: str, ecriture: str, colonnes: tuple[str, str]) -> tuple[str, list[list[str]]]:
+    """D-GR2 : la même fiche en tableau (« Résume-moi les étapes sous forme de tableau ») ; mêmes étiquettes."""
+    langue = langue_contenu(code, ecriture)
+    etiquettes = {nom: table.ajouter(enveloppe, f"chiffres.{nom}.valeur", c.libelle, c.unite).id
+                  for nom, c in service.chiffres.items()}
+    numeros = [table.ajouter(enveloppe, f"fiches[{i}]", "numéro de fiche de la base de connaissances (kb_qa)").id
+               for i in range(len(service.fiches))]
+
+    def etiqueter(texte: str) -> str:
+        return PLACE.sub(lambda m: "{" + etiquettes[m.group(1)] + "}", texte).replace("|", "/")
+
+    titres = catalogue.textes["titres"][langue]
+    lignes = [[titres["conditions"], etiqueter(t)] for t in service.conditions[langue]]
+    lignes += [[titres["pieces"], etiqueter(t)] for t in service.pieces[langue]]
+    lignes += [[titres["frais"], etiqueter(service.frais[langue])], [titres["depot"], etiqueter(service.depot[langue])]]
+    fiche = catalogue.textes["fiche"][langue][len(numeros) > 1] + " " + ", ".join("{" + n + "}" for n in numeros)
+    source = catalogue.textes["source"][langue].format(
+        fiches=fiche, date=f"{catalogue.source.mise_a_jour:%d/%m/%Y}", url=catalogue.source.url)
+    entete = f"| {colonnes[0]} | {colonnes[1]} |\n|---|---|"
+    corps = "\n".join(f"| {a} | {b} |" for a, b in lignes)
+    return f"{service.nom[langue]}\n\n{entete}\n{corps}\n\n{titres['source']} : {source}", lignes

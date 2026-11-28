@@ -114,7 +114,9 @@ def test_le_rapport_dit_date_modeles_commit_temps_et_seuils(fabriquer, jeu):
 
 def test_sans_llm_la_mesure_compte_le_repli_sans_planter(fabriquer, jeu):
     afifa, _ = fabriquer({PRINCIPAL: [panne()], SECOURS: [panne()]})
-    resultats = mesurer(afifa, [q for q in jeu if q.id == "T-D-BF6-fr-hors-01"])
+    # depuis D-GR3 (grille du jury), la question hors domaine du jeu est refusée par le code, sans LLM : la panne
+    # se mesure sur une salutation, qui passe toujours par le LLM
+    resultats = mesurer(afifa, [q for q in jeu if q.id == "T-D-BF4-fr-salutation-01"])
     assert resultats[0].source == "sans_ia"
     assert "sans_ia" in rapport(resultats, CONFIG)
 

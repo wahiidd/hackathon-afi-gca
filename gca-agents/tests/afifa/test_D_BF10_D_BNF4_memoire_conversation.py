@@ -1,7 +1,7 @@
 """B11a : la mémoire entre les tours d'une conversation (D-BF10, D-BNF4, D-BNF1).
 
 Étude du 27/11 (docs/etude_conversations.md) : 13 tours sur 46 finissaient en réponse sans IA. Presque tous étaient
-des relances sans nouvel appel d'outil (« Laquelle est la moins chère ? », « قداش سوم المتر؟ ») : les chiffres du
+des relances sans nouvel appel d'outil (« Laquelle me conseillez-vous ? » ; depuis D-GR4, « la moins chère » est comparée par le code, « قداش سوم المتر؟ ») : les chiffres du
 tour précédent n'étaient plus dans les faits, et le vérificateur les refusait comme s'ils étaient inventés.
 
 Au début de chaque tour, le code relit les zones de la dernière réponse d'Afifa dans l'historique (balises
@@ -46,9 +46,9 @@ def test_une_relance_sans_outil_repond_avec_les_chiffres_du_tour_precedent(fabri
 
 def test_le_modele_recoit_le_rappel_des_zones_apres_le_message_du_visiteur(fabriquer):
     afifa, faux = fabriquer({PRINCIPAL: [texte("Laquelle voulez-vous ?")]})
-    afifa.repondre(_requete("Laquelle est la moins chère ?", _historique(DERNIERE)))
+    afifa.repondre(_requete("Laquelle me conseillez-vous ?", _historique(DERNIERE)))
     messages = faux.requetes[0]["messages"]
-    assert messages[-3]["role"] == "user" and messages[-3]["content"] == "Laquelle est la moins chère ?"
+    assert messages[-3]["role"] == "user" and messages[-3]["content"] == "Laquelle me conseillez-vous ?"
     assert messages[-2]["tool_calls"][0]["function"]["name"] == "zone_details"
     assert messages[-1]["role"] == "tool" and "Beni khalled" in messages[-1]["content"]
     assert "Rappel" in messages[-1]["content"] and "lots libres" in messages[-1]["content"]
@@ -57,7 +57,7 @@ def test_le_modele_recoit_le_rappel_des_zones_apres_le_message_du_visiteur(fabri
 def test_seules_les_zones_de_la_derniere_reponse_comptent(fabriquer, plateforme_enregistree):
     ancienne = "[[ZONE:930508:Sidi Achour Borj El Amri]] : 120 DT/m²."
     afifa, _ = fabriquer({PRINCIPAL: [texte("Bien noté.")]})
-    afifa.repondre(_requete("Laquelle est la moins chère ?", _historique(ancienne, DERNIERE, "Avec plaisir !")))
+    afifa.repondre(_requete("Laquelle me conseillez-vous ?", _historique(ancienne, DERNIERE, "Avec plaisir !")))
     assert _details(plateforme_enregistree) == [{"code_zone": "931208"}]
 
 
@@ -105,7 +105,7 @@ def test_un_message_nouveau_ou_une_politesse_ne_charge_pas_la_memoire(fabriquer,
     assert not tour.memoire and not _details(plateforme_enregistree)
 
 
-@pytest.mark.parametrize("message", ["Laquelle est la moins chère ?", "Et son prix ?", "w soum el metre?",
+@pytest.mark.parametrize("message", ["Laquelle me conseillez-vous ?", "Et son prix ?", "w soum el metre?",
                                      "قداش سوم المتر؟", "Donne-moi le détail de la première zone",
                                      "9adeh soum el metre?"])
 def test_une_vraie_relance_charge_la_memoire(fabriquer, message):
@@ -117,7 +117,7 @@ def test_une_vraie_relance_charge_la_memoire(fabriquer, message):
 def test_la_memoire_garde_trois_zones_au_plus(fabriquer, plateforme_enregistree):
     cinq = " ".join(f"[[ZONE:93120{i}:z{i}]]" for i in range(5))
     afifa, _ = fabriquer({PRINCIPAL: [texte("Bien noté.")]})
-    afifa.repondre(_requete("Laquelle est la moins chère ?", _historique(cinq)))
+    afifa.repondre(_requete("Laquelle me conseillez-vous ?", _historique(cinq)))
     assert len(_details(plateforme_enregistree)) == 3
 
 
@@ -147,5 +147,5 @@ def test_une_question_du_modele_n_est_pas_remplacee_par_une_recherche(fabriquer,
 
 def test_une_relance_pure_ne_declenche_pas_de_recherche(fabriquer, plateforme_enregistree):
     afifa, _ = fabriquer({PRINCIPAL: [texte("Bien noté.")]})
-    afifa.repondre(_requete("Laquelle est la moins chère ?", _historique(DERNIERE)))
+    afifa.repondre(_requete("Laquelle me conseillez-vous ?", _historique(DERNIERE)))
     assert not _recherches(plateforme_enregistree)
