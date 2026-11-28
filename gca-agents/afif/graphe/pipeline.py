@@ -8,7 +8,7 @@ Les nœuds, dans l'ordre :
 2. garde A-BF18 (afif/garde.py) : une action réservée est refusée tout de suite, sans LLM ni outil ;
 3. règles : si la catégorie ET le montant sont lus (graphe/regles.py), `procedure_for_amount` est appelé
    directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
-   une question sur une règle ou un article passe par l'aiguillage (graphe/aiguillage.py, Q63) : calcul d'échéance
+   une question sur une règle ou un article passe par l'aiguillage (graphe/aiguillage.py, Q70) : calcul d'échéance
    par `deadline` (A-ANX2, B30), réponse juridique citée (A-BF02, B34), les deux, ou une question de précision ;
 4. sinon, agent à outils : le LLM choisit parmi les SEULS outils d'Afif, `outils_tours_max` tours au plus (Q26) ;
    il écrit un gabarit avec les étiquettes {Fn} ;
@@ -138,7 +138,7 @@ class Afif:
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
-            # 3 bis. délai (B30) ou réponse juridique (B34) ? règles fixes, puis LLM aiguilleur, sinon question (Q63)
+            # 3 bis. délai (B30) ou réponse juridique (B34) ? règles fixes, puis LLM aiguilleur, sinon question (Q70)
             if (evident := aiguillage.cas_evident(self, tour)) is not None:
                 return aiguillage.repondre(self, tour, debut, evident)
             if commissions.est_question_suivi(requete.message):                        # B35 : A-BF10, A-BF09
@@ -217,7 +217,7 @@ class Afif:
 
     def _chemin_delai(self, tour: Tour, debut: float, demande: DemandeDelai, a_la_date: date,
                       avant: str = "") -> ReponseAfif:
-        """`avant` : une phrase écrite par le code (l'année supposée, Q63), placée en tête et vérifiée avec le reste."""
+        """`avant` : une phrase écrite par le code (l'année supposée, Q70), placée en tête et vérifiée avec le reste."""
         referentiel = charger_referentiel()
         details: dict = {"regles": demande.regles, "declencheur": demande.declencheur,
                          "unite_demandee": demande.unite}
