@@ -205,3 +205,31 @@ def test_dates_fractions_et_pourcentages_d_afif(racine):
     assert v.ok, v.motifs
     faux = reponse.model_copy(update={"texte": "Offres valables jusqu'au 18/09/2026, plafond 6 %."})
     assert not verifier(faux, enveloppes=[penalite, delais], message_visiteur="", langue="fr").ok
+
+
+# ---------------------------------------------------------------- arabizi : chiffres collés aux lettres (D-BF3)
+
+@pytest.mark.parametrize("langue", ["tn", "dz", "ly"])
+@pytest.mark.parametrize("texte, attendu", [("arb3a hectares", 4), ("3achra", 10), ("tes3a", 9), ("sab3a", 7)])
+def test_un_nombre_arabizi_avec_un_chiffre_est_lu(langue, texte, attendu):
+    from commun.llm.garde_arguments import nombres_dits
+    from commun.verificateur.chiffres import lire_chiffres
+
+    assert {v for n in lire_chiffres(texte, langue) for v in n.valeurs} == {attendu}
+    assert attendu in nombres_dits(texte, langue)
+
+
+@pytest.mark.parametrize("langue", ["tn", "dz", "ly"])
+@pytest.mark.parametrize("texte", ["3andi", "9rib", "ba3d", "n7eb"])
+def test_un_mot_arabizi_n_est_pas_un_nombre(langue, texte):
+    from commun.verificateur.chiffres import lire_chiffres
+
+    assert lire_chiffres(texte, langue) == []
+
+
+@pytest.mark.parametrize("langue", ["tn", "fr"])
+def test_un_nombre_colle_a_une_unite_reste_un_nombre(langue):
+    from commun.verificateur.chiffres import lire_chiffres
+
+    assert [n.valeurs for n in lire_chiffres("3000m2", langue)] == [{3000}]
+    assert [n.valeurs for n in lire_chiffres("12 530", langue)][0] >= {12530}

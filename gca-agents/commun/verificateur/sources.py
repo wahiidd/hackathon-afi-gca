@@ -14,8 +14,8 @@ MENTIONS_A_VERIFIER = {
     "en": "to be checked against the original",
     "ar": "يجب التحقق منه في النص الأصلي",
     "tn": "lazem tet2akked mel asl",
-    "dz": "lazem tverifi f l'original",
-    "ly": "lazem titakked min el asl",
+    "dz": "lazem tet2akked men l'original",
+    "ly": "lazem tet2akked min el asl",
     "de": "am Original zu prüfen",
     "tr": "orijinal belgeyle doğrulanmalıdır",
 }

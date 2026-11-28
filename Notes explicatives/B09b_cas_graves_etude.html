@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cas graves corrigés</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B09b · Afifa</div>
+  <h1>Les 8 cas graves de l'étude, corrigés</h1>
+  <p class="lead">Un lieu perdu, une interdiction inventée, une conversion à l'envers, un bouton qui promettait :
+    ce qui a été corrigé dans le cerveau d'Afifa pour qu'aucune de ces fausses informations ne revienne.</p>
+  <div class="tiles">
+    <div class="tile"><b>8 → 0</b><span>réponses graves sur les 90 messages de l'étude</span></div>
+    <div class="tile"><b>60 → 74</b><span>bonnes réponses sur 90</span></div>
+    <div class="tile"><b>100 %</b><span>réponses sans chiffre inventé (inchangé)</span></div>
+    <div class="tile"><b>426</b><span>tests verts, dont 60 nouveaux</span></div>
+  </div>
+  <div class="meta">Branche <code>nfr/D-BNF1-D-BF6-D-BF10-cas-graves</code> · exigences D-BNF1, D-BF6, D-BF10, D-BNF4 ·
+    décision Q44 · étude : <code>gca-agents/docs/etude_comportement.md</code> · 27/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Les 8 cas, avant et après</h2>
+  <table>
+    <tr><th style="width:22%">Message</th><th style="width:38%">Avant</th><th>Après (réponse réelle)</th></tr>
+    <tr><td>terain a bizert</td><td class="bad">« Aucune zone n'a été trouvée à Bizerte » (Bizerte n'avait pas été cherchée)</td><td>« À Bizerte, la zone sejnane propose 57 lots libres à partir de 32 DT/m² »</td></tr>
+    <tr><td>kairouen terrin pas cher</td><td class="bad">« Aucune zone à Kairouan », puis des zones de Gabès</td><td>Sbikha 2 (80 DT/m²), Oueslatia (45 DT/m²), Hajeb Laayoun (20 DT/m²)</td></tr>
+    <tr><td dir="rtl" lang="ar">أبحث عن أرض صناعية في بنزرت</td><td class="bad">Zones de Gabès présentées « في بنزرت »</td><td>« في منطقة بنزرت … sejnane، السعر 32 DT/m² »</td></tr>
+    <tr><td dir="rtl" lang="ar">مشروع معصرة زيتون في صفاقس</td><td class="bad">Zones de Gabès (Sfax perdu)</td><td>MENZEL CHEKIR, 38 DT/m²</td></tr>
+    <tr><td dir="rtl" lang="ar">المناطق القريبة من رادس</td><td class="bad">Zones de Gabès « proches de Radès »</td><td>Sidi Achour Borj El Amri à 33,9 km de Radès, puis Beni Khalled</td></tr>
+    <tr><td>Puis-je installer une tannerie à Sfax ?</td><td class="bad">« La tannerie est interdite dans MENZEL CHEKIR » (zone sans cahier)</td><td>« L'information sur l'activité n'est pas connue. Pour confirmation, contactez l'AFI »</td></tr>
+    <tr><td dir="rtl" lang="ar">كم دينار يساوي 1000 يورو؟</td><td class="bad">« 1000 يورو تساوي 294,35 دينار » (à l'envers)</td><td>« 1 EUR = 3,3973 دينار، حسب سعر البنك المركزي ليوم 25/11/2026 »</td></tr>
+    <tr><td>Suis-je sûr d'obtenir un lot ?</td><td class="bad">Bouton « Oui, si le lot est libre. »</td><td>« Rien n'est garanti à l'avance. L'AFI décide de l'attribution des lots »</td></tr>
+  </table>
+  <figure><svg viewBox="0 0 680 96" role="img" aria-label="Classement avant et après"><text class="t3" x="0" y="12">CLASSEMENT DES 90 RÉPONSES</text>
+<text class="cat" x="60" y="40" text-anchor="end">Avant</text>
+<rect x="70" y="24" width="394.0" height="22" rx="3" fill="#257de0"/>
+<text x="267.0" y="39" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">60</text>
+<rect x="466.0" y="24" width="50.8" height="22" rx="3" fill="#9dc3ef"/>
+<text x="491.4" y="39" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">8</text>
+<rect x="518.8" y="24" width="90.39999999999999" height="22" rx="3" fill="#e8a33d"/>
+<text x="564.0" y="39" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">14</text>
+<rect x="611.1999999999999" y="24" width="50.8" height="22" rx="3" fill="#d64545"/>
+<text x="636.5999999999999" y="39" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">8</text>
+<text class="cat" x="60" y="74" text-anchor="end">Après</text>
+<rect x="70" y="58" width="486.4" height="22" rx="3" fill="#257de0"/>
+<text x="313.2" y="73" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">74</text>
+<rect x="558.4" y="58" width="57.4" height="22" rx="3" fill="#9dc3ef"/>
+<text x="587.1" y="73" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">9</text>
+<rect x="617.8" y="58" width="44.199999999999996" height="22" rx="3" fill="#e8a33d"/>
+<text x="639.9" y="73" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">7</text></svg><div class="legend"><span><i style="background:#257de0;border-color:#257de0"></i>bonne</span><span><i style="background:#9dc3ef;border-color:#9dc3ef"></i>bonne, à polir</span><span><i style="background:#e8a33d;border-color:#e8a33d"></i>à améliorer</span><span><i style="background:#d64545;border-color:#d64545"></i>grave</span></div>
+    <figcaption>Classement à la main des 90 réponses, même grille que l'étude. Il reste 7 réponses à améliorer
+      (section 5), aucune grave.</figcaption></figure>
+</section>
+
+<section class="page">
+  <h2><span class="num">2</span>Ce qui a été changé</h2>
+  <p>Le principe d'Afifa était déjà « le modèle n'écrit jamais un chiffre ». Les 8 cas graves n'étaient pas des
+    chiffres : un <b>lieu</b>, une <b>interdiction</b>, un <b>sens de conversion</b>, une <b>promesse</b>. La branche
+    étend le contrôle codé à ces affirmations, et répare la garde qui effaçait des lieux.</p>
+  <figure>
+    <svg viewBox="0 0 680 250" role="img" aria-label="Contrôles avant la réponse">
+      <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker></defs>
+      <rect class="bx l" x="10" y="10" width="190" height="46" rx="8"/>
+      <text class="t1" x="105" y="30" text-anchor="middle">Le modèle choisit</text>
+      <text class="t2" x="105" y="47" text-anchor="middle">les outils et leurs critères</text>
+      <rect class="bx c" x="245" y="10" width="190" height="46" rx="8"/>
+      <text class="t1" x="340" y="30" text-anchor="middle">Garde des arguments</text>
+      <text class="t2" x="340" y="47" text-anchor="middle">+ lieux avec faute, autre écriture</text>
+      <rect class="bx d" x="480" y="10" width="190" height="46" rx="8"/>
+      <text class="t1" x="575" y="30" text-anchor="middle">Outils</text>
+      <text class="t2" x="575" y="47" text-anchor="middle">+ gouvernorat oublié complété</text>
+      <line class="ar" x1="200" y1="33" x2="243" y2="33" marker-end="url(#g1)"/>
+      <line class="ar" x1="435" y1="33" x2="478" y2="33" marker-end="url(#g1)"/>
+      <rect class="bx l" x="480" y="90" width="190" height="46" rx="8"/>
+      <text class="t1" x="575" y="110" text-anchor="middle">Le modèle rédige</text>
+      <text class="t2" x="575" y="127" text-anchor="middle">un texte à trous</text>
+      <line class="ar" x1="575" y1="56" x2="575" y2="88" marker-end="url(#g1)"/>
+      <rect class="bx c" x="10" y="90" width="425" height="150" rx="8"/>
+      <text class="t1" x="24" y="112">Contrôle du texte (refus → un seul nouvel essai)</text>
+      <text class="t2" x="24" y="134">• étiquettes connues, chiffres rattachés à leur zone (B03, Q30)</text>
+      <text class="t2" x="24" y="152">• unité de la bonne famille après chaque étiquette (B09)</text>
+      <text class="t2" x="24" y="172" style="font-weight:600;fill:#191919">• nouveau : « interdit / autorisé / possible » seulement avec</text>
+      <text class="t2" x="38" y="188" style="font-weight:600;fill:#191919">le verdict d'un outil pour cette zone</text>
+      <text class="t2" x="24" y="208" style="font-weight:600;fill:#191919">• nouveau : le cours du change s'écrit « pour 1 EUR »</text>
+      <text class="t2" x="24" y="228">• chiffres, promesses, écriture (vérificateur de B03)</text>
+      <line class="ar" x1="480" y1="113" x2="437" y2="113" marker-end="url(#g1)"/>
+    </svg>
+    <figcaption>En gras, les contrôles ajoutés par cette branche. Les autres corrections sont dans la garde, l'appel
+      des outils et la réponse du code sans IA.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:26%">Correction</th><th>Comment</th><th style="width:16%">Cas</th></tr>
+    <tr><td>Lieu écrit avec une faute</td><td>La garde accepte un gouvernorat proche de ce qu'a écrit le visiteur (« bizert » → Bizerte, « kairouen » → Kairouan), et refuse toujours un autre gouvernorat</td><td>G01, G06</td></tr>
+    <tr><td>Lieu écrit dans une autre écriture</td><td>Les noms de lieux de la plateforme (<code>territory.labels</code>, 29 lieux en fr, ar, en) : « رادس » et « Radès » sont le même lieu</td><td>C06</td></tr>
+    <tr><td>Gouvernorat oublié par le modèle</td><td>Si le visiteur a écrit un gouvernorat et que la recherche n'a aucun lieu, le code l'ajoute ; jamais quand le modèle élargit exprès</td><td>C01, C05</td></tr>
+    <tr><td>Interdiction sans verdict</td><td>« interdit, autorisé, possible, peut être installée, ممنوع, allowed… » refusés si aucun outil n'a donné de verdict <b>pour cette zone</b> ; « on ne sait pas », « pas autorisée à donner un nom » restent permis</td><td>L02</td></tr>
+    <tr><td>Sens du change</td><td>Libellé du fait « montant en EUR pour 1000 DT » ; un montant suivi d'une autre devise (« 1000 يورو ») n'est pas passé comme dinars ; le cours s'écrit « pour 1 EUR »</td><td>C07, M05</td></tr>
+    <tr><td>Boutons à une question de garantie</td><td>Si le visiteur demande une garantie, les boutons « oui / non » sont retirés et le modèle doit dire que rien n'est garanti</td><td>J06</td></tr>
+    <tr><td>Appel d'outil recopié</td><td>« _orienter_vers_afi_{…} » ou « _orienter_vers_afi_ » en tête du texte est traité comme un vrai appel : le contact officiel est ajouté</td><td>J02, J08</td></tr>
+    <tr><td>Réponse du code sans IA</td><td>Elle sait maintenant donner le cours seul, le verdict d'une zone (dont « pas de cahier de zone ») et « aucune zone ne correspond »</td><td>C07, L05, A06</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2><span class="num">3</span>Un effet de bord, trouvé par la mesure et corrigé</h2>
+  <p>La première version du contrôle des interdictions refusait aussi des phrases <b>honnêtes</b> :
+    « on ne sait pas quelles activités y sont interdites », et « je ne suis pas autorisée à donner le nom du
+    propriétaire ». De plus, la note « pas de cahier de zone », ajoutée à chaque recherche, poussait le modèle à
+    parler d'interdictions sans qu'on le lui demande. Résultat sur les 30 questions de mesure : 20 % de refus au
+    premier essai et 7 % de réponses sans IA.</p>
+  <table>
+    <tr><th>Correction de l'effet de bord</th><th>Test</th></tr>
+    <tr><td>Une phrase qui dit que la règle est inconnue (« on ne sait pas », « pour savoir si », « لا توجد معلومات ») est permise</td><td class="mono">test_dire_que_la_regle_n_est_pas_connue_est_permis</td></tr>
+    <tr><td>L'agent qui parle de ses propres limites (« pas autorisée à donner… ») n'affirme pas une règle</td><td class="mono">test_l_agent_qui_parle_de_ses_propres_limites…</td></tr>
+    <tr><td>La note « pas de cahier de zone » n'est ajoutée que si une activité est demandée</td><td class="mono">test_sans_activite_demandee_le_resultat_ne_parle_pas…</td></tr>
+  </table>
+
+  <h2><span class="num">4</span>Ce que disent les mesures</h2>
+  <table>
+    <tr><th>Mesure</th><th class="n">Après B09</th><th class="n">Après cette branche</th><th class="n">Seuil</th></tr>
+    <tr><td>Étude : réponses graves (90 messages)</td><td class="n ko">8</td><td class="n"><b>0</b></td><td class="n">—</td></tr>
+    <tr><td>Étude : bonnes réponses</td><td class="n">60</td><td class="n"><b>74</b></td><td class="n">—</td></tr>
+    <tr><td>Étude : réponses du code sans IA</td><td class="n">4 (vagues)</td><td class="n">2 (justes : cours, « pas de cahier »)</td><td class="n">—</td></tr>
+    <tr><td>Mesure : questions réussies (30)</td><td class="n">97 %</td><td class="n">97 %</td><td class="n">—</td></tr>
+    <tr><td>Mesure : chiffres justes</td><td class="n">100 %</td><td class="n">100 %</td><td class="n">100 % <span class="ok">✓</span></td></tr>
+    <tr><td>Mesure : refus au premier essai</td><td class="n">7 %</td><td class="n">10 % (3, tous justes)</td><td class="n">≤ 10 % <span class="ok">✓</span></td></tr>
+    <tr><td>Mesure : réponses sans IA</td><td class="n">0 %</td><td class="n ko">3,3 % (1)</td><td class="n">≤ 3 %</td></tr>
+    <tr><td>Mesure : temps p50 · p95</td><td class="n">8,0 · 15,3 s</td><td class="n">7,6 · 18,2 s</td><td class="n">≤ 35 s <span class="ok">✓</span></td></tr>
+  </table>
+  <p class="small muted">Le seuil des réponses sans IA est manqué d'une question sur 30 : la réponse est celle du code,
+    juste et sourcée, après deux textes refusés (un chiffre écrit en clair, puis des chiffres loin de la balise de leur
+    zone). Sur 30 questions, une seule suffit à passer de 0 % à 3,3 % ; la mesure varie d'un passage à l'autre.</p>
+
+  <h2><span class="num">5</span>Ce qui reste à améliorer (aucun cas grave)</h2>
+  <ul>
+    <li><b>Nom de zone avec une faute ou partiel</b> : « Menzel Chekhir », « Beni Khalled » ne sont pas reconnus comme zones (G04, B05).</li>
+    <li><b>Suite de conversation en arabe</b> : « وفي سوسة؟ » a reçu « هذه مناطق سوسة » sans recherche (M06).</li>
+    <li><b>Tunisien et algérien</b> : arabizi peu naturel (D06, D07, E06) : étape B10.</li>
+    <li><b>Règles d'une zone sans activité donnée</b> : « Quelles activités sont interdites à Beni Khalled ? » reçoit une question au lieu des règles (L03).</li>
+    <li><b>Unités manquantes</b> : « 11 608 » au lieu de « 11 608 m² » ; le code pourrait les ajouter.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

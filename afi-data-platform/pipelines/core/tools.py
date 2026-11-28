@@ -7,10 +7,12 @@ a few typed arguments (no free SQL from the model), and returns JSON-ready dicts
 
 so the answer can always say where a figure comes from and how fresh it is.
 
-Afifa:  search_zones, zone_details, zone_rules, exchange_rate
-Afif:   procedure_for_amount, tender_deadlines, late_penalty
+Afifa:  search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs
+Afif:   procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, onmp_watch
+Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
+import inspect
 from decimal import Decimal
 
 from .db import connect
@@ -18,6 +20,19 @@ from .score_inputs import resolve
 
 AVAILABLE_NOTE = ("available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, "
                   "awaiting AFI's confirmation")
+
+
+# A-BF02 / Q15: every cited article carries its version fields. legal_version and in_force_from are the law's own
+# (NULL = unknown); stored_* only describe the platform's copy and must never be quoted as a legal version.
+VERSION_COLS = """t.legal_version, t.in_force_from, a.version AS stored_revision, a.valid_from AS stored_from,
+                  a.valid_to AS stored_to"""
+VERSION_NOTE = ("legal_version null = the text's version is unknown: say so; stored_revision/stored_from/stored_to "
+                "only count our own copies of the text, never quote them as the law's version or date")
+
+
+def _version_note(*rules):
+    """The note, when a cited rule has no known legal version."""
+    return VERSION_NOTE if any(r and r.get("legal_version") is None for r in rules) else None
 
 
 def _sources(cur, *ids):
@@ -159,7 +174,7 @@ def zone_rules(code_zone, activity=None):
     with connect() as conn, conn.cursor() as cur:
         act = _activity(cur, activity)
         cur.execute("""SELECT r.id, r.kind, r.params, r.summary, r.verified, a.number AS article, a.page,
-                              t.title AS document, t.location AS pdf
+                              t.title AS document, t.location AS pdf, """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id
                        WHERE r.scope = %s ORDER BY r.kind, r.id""", ("zone:" + str(code_zone),))
@@ -181,7 +196,7 @@ def zone_rules(code_zone, activity=None):
         return _out(cur, "zone_rules", out, ["zone_specs"],
                     ["verified = false: read from OCR, say 'check the original' and give the article and page",
                      f"known conflict to mention with deadlines: {conflict['subject']}" if conflict and out["deadlines"]
-                     else None])
+                     else None, _version_note(*rules)])
 
 
 def exchange_rate(currency="EUR", amount_tnd=None, kind="interbank_avg"):
@@ -202,6 +217,69 @@ def exchange_rate(currency="EUR", amount_tnd=None, kind="interbank_avg"):
                     ["BCT average rate of the day shown (rate_date); banks apply their own rate: informative only"])
 
 
+def lot_shapes(code_zone, only_available=False):
+    """The zone's plots as a GeoJSON FeatureCollection for the map (polygons in WGS84, EPSG:4326).
+    Properties: plot number, areas, available or not, sector of activity only. Never an owner, investor or contract.
+    only_available: keep the available plots only."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT code_zone, name_fr, name_ar FROM territory.public_zones WHERE code_zone = %s",
+                    (str(code_zone),))
+        zone = cur.fetchone()
+        if not zone:
+            raise LookupError(f"unknown zone: {code_zone}")
+        # Explicit public columns only: territory.lots_private is never joined here.
+        cur.execute("""SELECT s.id AS shape_id, s.lot_num, l.lot_id, l.area_lotted_m2, l.area_staked_m2,
+                              round(s.area_m2, 1) AS shape_area_m2, l.available, l.project_sector,
+                              ST_AsGeoJSON(s.geom, 7)::json AS geometry,
+                              ST_X(s.centroid) AS centroid_lon, ST_Y(s.centroid) AS centroid_lat
+                       FROM territory.lot_shapes s
+                       LEFT JOIN territory.public_lots l ON l.code_zone = s.code_zone AND l.lot_num = s.lot_num
+                       WHERE s.code_zone = %s AND (NOT %s OR coalesce(l.available, false))
+                       ORDER BY s.lot_num, s.id""", (zone["code_zone"], bool(only_available)))
+        rows = cur.fetchall()
+        features = [{"type": "Feature", "id": r["shape_id"], "geometry": r.pop("geometry"),
+                     "properties": dict(r, matched_plot=r["lot_id"] is not None)} for r in rows]
+        unmatched = sum(1 for f in features if not f["properties"]["matched_plot"])
+        cur.execute("""SELECT ST_XMin(e) xmin, ST_YMin(e) ymin, ST_XMax(e) xmax, ST_YMax(e) ymax
+                       FROM (SELECT ST_Extent(geom) e FROM territory.lot_shapes WHERE code_zone = %s) x""",
+                    (zone["code_zone"],))
+        b = cur.fetchone()
+        fc = {"type": "FeatureCollection", "code_zone": zone["code_zone"], "name_fr": zone["name_fr"],
+              "name_ar": zone["name_ar"], "only_available": bool(only_available), "count": len(features),
+              "bbox": [b["xmin"], b["ymin"], b["xmax"], b["ymax"]] if b and b["xmin"] is not None else None,
+              "features": features}
+        return _out(cur, "lot_shapes", fc, ["afi_dump"],
+                    [AVAILABLE_NOTE, "neighbours are shown by sector only (project_sector); owners are never available",
+                     "no plot shapes for this zone in AFI's data: show the zone marker only" if not features
+                     and not only_available else None,
+                     f"{unmatched} shapes have no matching plot row (lot number not in AFI's plot table): "
+                     "availability unknown for them" if unmatched else None])
+
+
+def score_inputs(activity, place=None, code_zone=None, limit=10):
+    """Inputs for the compatibility score between a project and a place (the formula is decided by the agent):
+    the activity (ban category), the place (industrial or not), and the nearest AFI zones with ban, regional
+    development, price, distance, available plots, zone spec on hand. place: a free-text place ('Carthage',
+    'قرطاج'); or code_zone: an AFI zone. Nothing is combined into a score here."""
+    if place and code_zone:
+        raise ValueError("give place or code_zone, not both")
+    limit = max(1, min(int(limit), 50))
+    from .score_inputs import score_inputs as _inputs
+    r = _inputs(activity, place, limit=limit, code_zone=code_zone)
+    if r["activity"] is None:
+        raise LookupError(f"unknown activity: {activity} (add it to seed/vocabulary.yaml)")
+    if place and r["place"] is None:
+        raise LookupError(f"unknown place: {place}")
+    notes = list(r.pop("notes"))
+    with connect() as conn, conn.cursor() as cur:
+        return _out(cur, "score_inputs", r, ["afi_dump", "zone_specs", "vocabulary"],
+                    notes + ["price_m2 null = no price in AFI's data: say you don't know, never estimate",
+                             "distance_km null: the zone has no or wrong coordinates in AFI's data"
+                             if any(c["distance_km"] is None for c in r["candidates"]) and r["place"] else None,
+                             "banned comes from the zone spec; call zone_rules for the article and page"
+                             if any(c["banned"] for c in r["candidates"]) else None])
+
+
 # --- Afif -------------------------------------------------------------------------------------------
 CATEGORIES = {"works": "art50-works", "it_studies_supplies": "art50-it", "supplies_other": "art50-supplies",
               "studies_other": "art50-studies"}
@@ -214,7 +292,8 @@ def procedure_for_amount(category, amount_tnd, tax="TTC"):
         raise LookupError(f"category must be one of {sorted(CATEGORIES)}")
     amount = Decimal(str(amount_tnd))
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT r.id, r.params, r.summary, r.verified, a.number AS article, t.title AS document
+        cur.execute("""SELECT r.id, r.params, r.summary, r.verified, a.number AS article, t.title AS document,
+                              """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id WHERE r.id = %s""", (CATEGORIES[category],))
         rule = cur.fetchone()
@@ -236,7 +315,8 @@ def procedure_for_amount(category, amount_tnd, tax="TTC"):
                      f"thresholds are {rule['params'].get('tax')}; the amount given is {tax}: convert before comparing"
                      if tax != rule["params"].get("tax") else None,
                      f"open question: {conflict['subject']}" if conflict else None,
-                     "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None])
+                     "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None,
+                     _version_note(rule)])
 
 
 def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_alerts=True):
@@ -275,7 +355,8 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
         rate = Decimal(str(daily_rate))
     amount, final, days = Decimal(str(amount_ht)), Decimal(str(final_amount_ht)), int(days_late)
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT r.id, r.params, r.summary, a.number AS article, t.title AS document, t.location
+        cur.execute("""SELECT r.id, r.params, r.summary, a.number AS article, t.title AS document, t.location,
+                              """ + VERSION_COLS + """
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id WHERE r.id = 'penalty-late'""")
         rule = cur.fetchone()
@@ -287,7 +368,8 @@ def late_penalty(amount_ht, final_amount_ht, daily_rate, days_late):
                      "capped": raw > cap, "inputs": {"amount_ht": amount, "final_amount_ht": final,
                                                      "daily_rate": rate, "days_late": days}, "rule": rule},
                     ["legal_seed"],
-                    ["draft only: a person checks the contract's own rate and validates before anything is applied"])
+                    ["draft only: a person checks the contract's own rate and validates before anything is applied",
+                     _version_note(rule)])
 
 
 def tuneps_notices(kind=None, ref=None, limit=20):
@@ -309,6 +391,112 @@ def tuneps_notices(kind=None, ref=None, limit=20):
                      'The anonymous TUNEPS portal API is undocumented and may change.'])
 
 
+# ONMP / HAICOP portal (marchespublics.gov.tn), read from the pages the onmp_watch source keeps
+ONMP_KINDS = (("/annonces/", "announcement"), ("/appels-doffres/", "tender"), ("/resultats/", "award"),
+              ("/projets-annuels/", "annual_plan_project"), ("/legislation", "legal_texts"),
+              ("/documentation", "legal_texts"), ("/avis-", "opinion"), ("/liste-dexclusion", "exclusion_list"),
+              ("/guides-pour", "guide"), ("/faq", "faq"))
+ONMP_LISTINGS = {"", "/fr", "/fr/annonces", "/fr/appels-doffres", "/fr/resultats", "/fr/projets-annuels"}
+ONMP_BASELINE = 600            # seconds: pages first seen in the source's first run are the baseline, not news
+
+
+def _onmp_kind(url):
+    import urllib.parse
+    path = urllib.parse.urlparse(url).path.rstrip("/")
+    if path in ONMP_LISTINGS or "/inscription" in path or "/password" in path or path.endswith("/contact"):
+        return "listing"                                            # index or account pages: never news
+    return next((k for frag, k in ONMP_KINDS if frag in path), "page")
+
+
+def _onmp_fields(content):
+    """Public header fields of a portal page (title/object, reference, buyer, date, state); nothing else is read,
+    so a winner's name or tax id on an award page never leaves the database."""
+    import datetime as dt
+    import re
+    lines = [ln.strip() for ln in (content or "").splitlines() if ln.strip()]
+    keys = [ln.rstrip(" :").strip().lower() for ln in lines]
+    # skip the portal's sign-up banner ("Acheteur public ... S'inscrire / Fournisseur ... S'inscrire")
+    start = max((i + 1 for i, k in enumerate(keys[:12]) if k == "s'inscrire"), default=0)
+
+    def after(*labels):
+        for i, k in enumerate(keys[start:], start):
+            if k in labels and i + 1 < len(lines):
+                return lines[i + 1]
+        return None
+
+    published = None
+    raw = after("date de publication", "date de publication de l'avis")
+    m = re.search(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})", raw or "")
+    if m:
+        try:
+            published = dt.date(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            published = None
+    title = after("objet")
+    if not title and "date de publication" in keys[start:]:      # annual plan project: title just above the date
+        i = keys.index("date de publication", start)
+        title = lines[i - 1] if i > start else None
+    return {"title": title, "ref": after("numéro a.o", "id", "numéro projet"),
+            "buyer": after("acheteur public"), "published_on": published,
+            "portal_status": after("etat", "catégorie de résultat")}
+
+
+def onmp_watch(since=None, kind=None, limit=20):
+    """Legal and procurement watch on the ONMP/HAICOP portal (A-ANX1): what appeared or changed since a date.
+    Each item: link, kind (announcement, tender, award, annual_plan_project, legal_texts, guide, faq, page),
+    title, reference, buyer, publication date, detection date, change (new / changed), portal status and
+    review status. If nothing: result 'no new publication detected'. since: YYYY-MM-DD (default: 7 days ago)."""
+    import datetime as dt
+    limit = max(1, min(int(limit), 100))
+    try:
+        since_d = dt.date.fromisoformat(str(since).strip()) if since else dt.date.today() - dt.timedelta(days=7)
+    except ValueError:
+        raise ValueError(f"since must be a date YYYY-MM-DD, got {since!r}") from None
+    kinds = {k for _, k in ONMP_KINDS} | {"page"}
+    if kind and kind not in kinds:
+        raise ValueError(f"kind must be one of {sorted(kinds)}")
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT min(first_seen) AS baseline_at, count(*) AS pages
+                       FROM knowledge.official_pages WHERE site = 'onmp'""")
+        base = cur.fetchone()
+        cur.execute("""SELECT url, title, content, first_seen, changed_at,
+                              CASE WHEN first_seen > %(base)s + make_interval(secs => %(grace)s)
+                                        AND first_seen::date >= %(since)s THEN 'new'
+                                   WHEN changed_at > first_seen + interval '1 minute'
+                                        AND changed_at::date >= %(since)s THEN 'changed' END AS change
+                       FROM knowledge.official_pages
+                       WHERE site = 'onmp' AND %(base)s IS NOT NULL""",
+                    {"base": base["baseline_at"], "grace": ONMP_BASELINE, "since": since_d})
+        items = []
+        for r in cur.fetchall():
+            k = _onmp_kind(r["url"])
+            if not r["change"] or k == "listing" or (kind and k != kind):
+                continue
+            f = _onmp_fields(r["content"])
+            title = f["title"] or (r["title"] if r["title"] and r["title"].strip().upper() != "HAICOP" else None) \
+                or next((ln.strip() for ln in (r["content"] or "").splitlines() if ln.strip()), "")[:160]
+            items.append({"url": r["url"], "kind": k, "title": title, "ref": f["ref"], "buyer": f["buyer"],
+                          "published_on": f["published_on"], "change": r["change"],
+                          "detected_at": r["first_seen"] if r["change"] == "new" else r["changed_at"],
+                          "portal_status": f["portal_status"], "review_status": "to_review"})
+        items.sort(key=lambda x: x["detected_at"], reverse=True)
+        cur.execute("SELECT last_success, state FROM meta.freshness WHERE source_id = 'onmp_watch'")
+        fr = cur.fetchone() or {}
+        data = {"since": since_d, "result": "new_items" if items else "no new publication detected",
+                "count": len(items), "items": items[:limit], "watched_pages": base["pages"],
+                "baseline_at": base["baseline_at"], "last_check": fr.get("last_success")}
+        return _out(cur, "onmp_watch", data, ["onmp_watch"],
+                    ["no new publication detected on the ONMP/HAICOP portal since " + since_d.isoformat()
+                     if not items else None,
+                     "never checked: the onmp_watch source has not run yet" if not base["baseline_at"] else None,
+                     f"the watch is {fr.get('state')}: results may miss recent publications"
+                     if fr.get("state") not in (None, "ok") else None,
+                     "pages first seen in the first run are the baseline, never reported as new"
+                     if base["baseline_at"] else None,
+                     "the watch follows the pages linked from the portal's home page: not an exhaustive legal search",
+                     "review_status to_review: a person checks each item before it is used as a legal source"])
+
+
 def jort_watch(topic=None, limit=20):
     """List recent indexed JORT texts; topic is one of the watch topics."""
     topics = {'procurement', 'industrial_land', 'investment', 'regional_development', 'industry'}
@@ -325,7 +513,222 @@ def jort_watch(topic=None, limit=20):
                      'PDF extraction is unverified; consult the official original, and do not infer effective dates.'])
 
 
-TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, procedure_for_amount,
-                                 tender_deadlines, late_penalty, tuneps_notices, jort_watch)}
-AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "jort_watch"],
-               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]}
+# --- Deadline engine (A-ANX2) ------------------------------------------------------------------------
+DEADLINE_KINDS = ("deadline", "zone_obligation")
+# deadline rules = kind deadline / zone_obligation, plus procedure steps with a duration (the 4-month land rule)
+DEADLINE_SQL = "(r.kind = ANY(%s) OR (r.kind = 'procedure_step' AND r.params ? 'months'))"
+
+
+def _rule_unit(params):
+    return "months" if "months" in params else params.get("unit", "calendar")
+
+
+def _rule_n(params):
+    return params["months"] if "months" in params else params.get("days")
+
+
+def _deadline_rule(cur, rule_id):
+    cur.execute("""SELECT r.id, r.kind, r.scope, r.params, r.summary, r.verified, a.number AS article,
+                          t.id AS text_id, t.title AS document, t.kind AS document_kind, t.location
+                   FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
+                   LEFT JOIN legal.texts t ON t.id = r.text_id
+                   WHERE r.id = %s AND """ + DEADLINE_SQL, (str(rule_id), list(DEADLINE_KINDS)))
+    return cur.fetchone()
+
+
+def _open_conflicts(cur, rule_id):
+    cur.execute("""SELECT id, subject, side_a, side_b, rule_a, rule_b FROM legal.conflicts
+                   WHERE status = 'open' AND %s IN (rule_a, rule_b) ORDER BY id""", (rule_id,))
+    return cur.fetchall()
+
+
+def _rule_status(rule, conflicts):
+    if conflicts or rule["article"] is None:
+        return "to_confirm"
+    return "active"
+
+
+def deadline_rules(scope=None):
+    """The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, status.
+    scope: procurement | zone:<code_zone> | land (default: all)."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT r.id AS rule_id, r.kind, r.scope, r.params, r.summary, r.verified, a.number AS article,
+                              t.title AS document
+                       FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
+                       LEFT JOIN legal.texts t ON t.id = r.text_id
+                       WHERE """ + DEADLINE_SQL + """ AND (%s::text IS NULL OR r.scope = %s)
+                       ORDER BY r.scope, r.id""", (list(DEADLINE_KINDS), scope, scope))
+        rows = cur.fetchall()
+        cur.execute("SELECT rule_a, rule_b FROM legal.conflicts WHERE status = 'open'")
+        in_conflict = {x for c in cur.fetchall() for x in (c["rule_a"], c["rule_b"]) if x}
+        for r in rows:
+            p = r["params"]
+            r.update(unit=_rule_unit(p), n=_rule_n(p), event=p.get("event") or p.get("from"),
+                     direction=p.get("direction", "after"),
+                     status="to_confirm" if r["rule_id"] in in_conflict or r["article"] is None else "active")
+        return _out(cur, "deadline_rules", rows, ["legal_seed", "zone_specs"],
+                    ["status to_confirm: the rule is in an open conflict or has no article; show it as such"])
+
+
+def deadline(rule_id, trigger_date, unit_override=None):
+    """Due date of a legal or internal deadline from its trigger date, with the calculation shown step by step.
+    rule_id: from deadline_rules (e.g. deadline-art104-file). trigger_date: YYYY-MM-DD (the triggering event).
+    unit_override: calendar | working, to show the other reading of a disputed rule; the rule's own unit is kept
+    in the answer. Weekends and legal.holidays are skipped for working days; a calendar due date is never moved."""
+    from . import deadlines as D
+    start = D.parse_date(trigger_date)
+    if unit_override not in (None, "", "calendar", "working"):
+        raise ValueError("unit_override must be calendar or working")
+    with connect() as conn, conn.cursor() as cur:
+        rule = _deadline_rule(cur, rule_id)
+        if not rule:
+            raise LookupError(f"unknown deadline rule: {rule_id} (see the deadline_rules tool)")
+        p = rule["params"]
+        rule_unit = _rule_unit(p)
+        unit = unit_override or rule_unit
+        if unit_override and rule_unit == "months":
+            raise ValueError("unit_override does not apply to a rule counted in months")
+        cur.execute("SELECT day, name_fr, movable FROM legal.holidays ORDER BY day")
+        hol_rows = cur.fetchall()
+        holidays = {h["day"]: h["name_fr"] for h in hol_rows}
+        movable = {h["day"] for h in hol_rows if h["movable"]}
+        per_year = {}
+        for h in hol_rows:
+            per_year[h["day"].year] = per_year.get(h["day"].year, 0) + 1
+        covered = {y for y, c in per_year.items() if c >= 10}        # a full year has 12+ holidays
+
+        direction = p.get("direction", "after")
+        milestones = []
+        if p.get("milestones"):                                     # tracker: J0 = opening + 1, then J60/J90/J120
+            j0 = start + D.dt.timedelta(days=int(p.get("j0_offset", 0)))
+            milestones.append({"label": "J0", "due_date": j0})
+            for m in p["milestones"]:
+                milestones.append({"label": f"J{m}", "due_date": D.compute(j0, m, unit, holidays)[0]})
+            if p.get("alert_before_j120"):
+                milestones.append({"label": f"J120-{p['alert_before_j120']} alert",
+                                   "due_date": D.compute(j0, 120 - int(p["alert_before_j120"]), unit, holidays)[0]})
+            due, detail = D.compute(j0, max(p["milestones"]), unit, holidays)
+            detail["j0"] = j0
+        else:
+            n = _rule_n(p)
+            if n is None:
+                raise LookupError(f"rule {rule_id} has no duration in its params")
+            due, detail = D.compute(start, n, unit, holidays, direction)
+        special = None
+        if p.get("special_case_days"):
+            special = D.compute(start, p["special_case_days"], unit, holidays, direction)[0]
+
+        lo, hi = sorted((start, due))
+        unknown_years = sorted({y for y in range(lo.year, hi.year + 1) if y not in covered})
+        movable_in = sorted(d for d in movable if lo < d <= hi)
+        conflicts = _open_conflicts(cur, rule["id"])
+        status = _rule_status(rule, conflicts)                    # only the rule's own conflicts make it to_confirm
+        if rule["kind"] == "zone_obligation":                    # zone clocks vs the 4-month land rule
+            cur.execute("""SELECT id, subject, side_a, side_b, rule_a, rule_b FROM legal.conflicts
+                           WHERE status = 'open' AND id = 'four-months-vs-zone-deadlines'""")
+            conflicts += cur.fetchall()
+        other = []
+        for c in conflicts:
+            oid = c["rule_b"] if c["rule_a"] == rule["id"] else c["rule_a"]
+            o = _deadline_rule(cur, oid) if oid else None
+            if o and _rule_n(o["params"]) is not None and _rule_unit(o["params"]) != "months":
+                od = D.compute(start, _rule_n(o["params"]), _rule_unit(o["params"]), holidays,
+                               o["params"].get("direction", "after"))[0]
+                other.append({"conflict": c["id"], "subject": c["subject"], "side_a": c["side_a"],
+                              "side_b": c["side_b"], "other_rule": oid, "other_unit": _rule_unit(o["params"]),
+                              "other_due_date": od})
+            else:
+                other.append({"conflict": c["id"], "subject": c["subject"], "side_a": c["side_a"],
+                              "side_b": c["side_b"], "other_rule": oid})
+        data = {"rule_id": rule["id"], "trigger_date": start, "trigger_event": p.get("event") or p.get("from"),
+                "direction": direction, "duration": _rule_n(p) if not p.get("milestones") else max(p["milestones"]),
+                "unit": unit, "rule_unit": rule_unit, "due_date": due, "special_case_due_date": special,
+                "milestones": milestones or None, "calculation": detail, "status": status,
+                "verified": rule["verified"], "conflicts": other,
+                "rule": {k: rule[k] for k in ("summary", "article", "document", "document_kind", "location",
+                                              "scope", "params")}}
+        return _out(cur, "deadline", data, ["legal_seed"] + (["zone_specs"] if rule["kind"] == "zone_obligation" else []),
+                    [f"unit overridden: the rule itself counts {rule_unit} days" if unit_override and
+                     unit_override != rule_unit else None,
+                     *(f"open conflict, not decided: {c['subject']}"
+                       + (" — show both due dates" if c.get("other_due_date") else "") for c in other),
+                     "status to_confirm: no article for this rule in our data" if rule["article"] is None else None,
+                     "article text is a summary, not the official JORT text: check the original"
+                     if not rule["verified"] and rule["document_kind"] in ("law", "decree") else None,
+                     "not verified on the original document: check it"
+                     if not rule["verified"] and rule["document_kind"] not in ("law", "decree", "zone_spec") else None,
+                     "read from the zone spec by OCR: check the original" if not rule["verified"]
+                     and rule["kind"] == "zone_obligation" else None,
+                     f"public holidays unknown for {', '.join(map(str, unknown_years))}: the count assumes none"
+                     if unknown_years and unit == "working" else
+                     f"public holidays unknown for {', '.join(map(str, unknown_years))}" if unknown_years else None,
+                     "religious holidays in the period are estimates (lunar calendar): confirm with the official decree"
+                     if movable_in and unit == "working" else None,
+                     f"the due date falls on a non-working day ({detail['due_day_kind']}); no rule here says to move it"
+                     if detail.get("due_day_kind") else None,
+                     f"special case: {p['special_case_days']} days instead of {p.get('days')}"
+                     if special else None,
+                     "computed date for a person to check; the agent never notifies or decides"])
+
+# --- HTTP arguments -> typed Python arguments (GET /tools/<name>?...) --------------------------------------
+# Parameters whose default is None get their type here; the others take the type of their default.
+PARAM_TYPES = {"min_area_m2": "number", "amount_tnd": "number", "amount_ht": "number", "final_amount_ht": "number",
+               "days_late": "int", "row_no": "int", "limit": "int", "regional_dev": "bool", "only_available": "bool",
+               "with_alerts": "bool"}
+_BOOL = {"true": True, "1": True, "yes": True, "false": False, "0": False, "no": False}
+
+
+def _typed(name, param, value):
+    kind = PARAM_TYPES.get(param)
+    default = inspect.signature(TOOLS[name]).parameters[param].default
+    if kind is None and isinstance(default, bool):
+        kind = "bool"
+    elif kind is None and isinstance(default, int) and default is not inspect.Parameter.empty:
+        kind = "int"
+    v = value.strip()
+    if kind == "bool":
+        if v.lower() not in _BOOL:
+            raise ValueError(f"{param} must be true or false, got {value!r}")
+        return _BOOL[v.lower()]
+    if kind == "int":
+        try:
+            return int(v)
+        except ValueError:
+            raise ValueError(f"{param} must be a whole number, got {value!r}") from None
+    if kind == "number":
+        try:
+            n = Decimal(v)
+        except ArithmeticError:
+            raise ValueError(f"{param} must be a number, got {value!r}") from None
+        if not n.is_finite():
+            raise ValueError(f"{param} must be a finite number, got {value!r}")
+        return n
+    return value
+
+
+def parse_args(name, items):
+    """Query-string pairs -> keyword arguments for TOOLS[name], or ValueError with a message for the caller:
+    unknown, repeated, missing or badly typed parameter. Empty values count as absent."""
+    params = inspect.signature(TOOLS[name]).parameters
+    args = {}
+    for k, v in items:
+        if k not in params:
+            raise ValueError(f"unknown parameter for {name}: {k} (expected: {', '.join(params)})")
+        if k in args:
+            raise ValueError(f"parameter given twice for {name}: {k}")
+        if v is None or str(v).strip() == "":
+            continue
+        args[k] = _typed(name, k, str(v))
+    missing = [k for k, p in params.items() if p.default is inspect.Parameter.empty and k not in args]
+    if missing:
+        raise ValueError(f"missing parameter for {name}: {', '.join(missing)}")
+    return args
+
+
+TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
+                                 procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
+                                 onmp_watch, deadline, deadline_rules)}
+AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
+                         "jort_watch", "deadline", "deadline_rules"],
+               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
+                        "onmp_watch", "deadline", "deadline_rules"]}

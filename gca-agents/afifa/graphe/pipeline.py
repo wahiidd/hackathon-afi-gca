@@ -38,10 +38,12 @@ from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from commun.config import Config, charger_config
 from commun.contrats import EnveloppeOutil, ReponseAgent
-from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
+from commun.llm.garde_arguments import garder_appels
+from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle, appel_ecrit_en_texte
 from commun.llm.sans_ia import message_indisponible
 from commun.plateforme import ClientPlateforme, ErreurPlateforme, PlateformeIndisponible, schema_outil
 from commun.verificateur import TableFaits, controler_gabarit, remplir, verifier
+from commun.verificateur.affirmations import affirmations_sans_verdict
 from commun.verificateur.faits import ETIQUETTE
 from commun.verificateur.sources import MENTIONS_A_VERIFIER
 from commun.vocabulaire import Vocabulaire, charger_vocabulaire
@@ -50,6 +52,21 @@ journal = logging.getLogger("afifa")
 BALISE_ZONE = re.compile(r"\[\[ZONE:[^\]]+\]\]")
 CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
 OUTILS_PLATEFORME = ["search_zones", "zone_details", "zone_rules", "exchange_rate"]
+# B11a : zones citées dans une réponse d'Afifa ([[ZONE:code:nom]]) et faits rappelés au tour suivant
+ZONE_DE_L_HISTORIQUE = re.compile(r"\[\[ZONE:(\w+):")
+MEMOIRE_MAX = 3                       # zones rappelées au plus : au-delà, la consigne s'allonge et le modèle ralentit
+# Un message qui apporte du nouveau (« une autre », « ailleurs ») ou une politesse ne charge pas la mémoire
+NOUVEAU = re.compile(r"\b(autres?|ailleurs|other|another|else|akhra|okhra|o5ra|ghirha|ghir)\b|(أخرى|آخر|اخرى|غير)",
+                     re.IGNORECASE)
+POLITESSE = re.compile(r"^\W*(merci\w*|thanks?|thank you|danke|teşekkür\w*|y3aych\w*|ya3tik \w+|choukran|chokran|"
+                       r"barcha|behi|ok|d'accord|parfait|au revoir|bye|bslama|بالسلامة|شكرا\w*|يعيشك|يعطيك \w+|"
+                       r"مع السلامة|بارك الله فيك)(\W+(beaucoup|barcha|bien|merci|a lot|so much|جزيلا|برشا))*\W*$",
+                       re.IGNORECASE)
+FAITS_DE_MEMOIRE = {"zone.price_m2", "zone.lots_available", "zone.largest_available_m2", "zone.area_total_m2"}
+# Étude du 27/11 (J06) : à une question de garantie, pas de bouton « oui » ou « non »
+GARANTIE = re.compile(r"\b(s[uû]r|garanti\w*|certain\w*|assur\w*|guarante\w*|sure|promis\w*)\b|(مضمون|متأكد|أكيد)",
+                      re.IGNORECASE)
+OUI_NON = re.compile(r"^\W*(oui|non|yes|no|نعم|لا|ey|la)\b", re.IGNORECASE)
 INTENTIONS = {"search_zones": "recherche_terrain", "zone_details": "recherche_terrain",
               "zone_rules": "qualification_projet", "exchange_rate": "recherche_terrain",
               "orienter_vers_afi": "hors_domaine", "poser_question_a_choix": "recherche_terrain"}
@@ -88,12 +105,14 @@ class Tour:
     elargi: bool = False
     a_elargir: dict | None = None        # recherche vide à élargir si le LLM ne le fait pas (Q41)
     elargi_par_code: bool = False
+    memoire: list[EnveloppeOutil] = field(default_factory=list)   # B11a : zones de la réponse précédente
+    cherche_par_code: bool = False       # B11a : critère nouveau, recherche faite par le code
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes_visiteur(self) -> list[str]:
         """Règle 2 de CLAUDE.md : les notes des outils, et la mention « à vérifier » si un fait ne l'est pas."""
         notes: list[str] = []
-        for e in self.enveloppes:
+        for e in self.enveloppes + self.memoire:                         # B11a : les notes de la mémoire aussi
             notes += [n for n in e.notes if n not in notes]
         if any(f.verifie is False for f in self.table.faits):
             notes.append(MENTIONS_A_VERIFIER.get(self.langue.code, MENTIONS_A_VERIFIER["fr"]))
@@ -136,6 +155,7 @@ class Afifa:
 
     def _repondre(self, tour: Tour, debut: float) -> ReponseChat:
         conversation = self._conversation(tour)
+        self._charger_memoire(tour, conversation)
         gabarit, source = self._agent_a_outils(tour, conversation)
 
         if source == "sans_ia":                                            # LLM coupé : plan par règles (D-BNF4)
@@ -166,6 +186,79 @@ class Afifa:
 
     # -------------------------------------------------- nœud 4 : l'agent à outils
 
+    # -------------------------------------------------- nœud 3 bis : la mémoire de la conversation (B11a)
+
+    def _charger_memoire(self, tour: Tour, conversation: list[dict]) -> None:
+        """Les zones de la dernière réponse d'Afifa (balises [[ZONE:code]] de l'historique), avec leurs chiffres à
+        jour, données au modèle comme faits étiquetés : une relance (« laquelle est la moins chère ? ») peut citer
+        ces chiffres sans nouvel appel d'outil. Étude des conversations du 27/11 : 13 tours sur 46 sans IA."""
+        if not self._relance_pure(tour):
+            return
+        derniere = next((m.content for m in reversed(tour.requete.history)
+                         if m.role == "assistant" and ZONE_DE_L_HISTORIQUE.search(m.content)), None)
+        if derniere is None:
+            return
+        codes = list(dict.fromkeys(ZONE_DE_L_HISTORIQUE.findall(derniere)))[:MEMOIRE_MAX]
+        appels, rappels = [], []
+        t0 = self._horloge()
+        for code in codes:
+            try:
+                enveloppe = self.plateforme.outil("zone_details", code_zone=code)
+            except Exception:                                              # noqa: BLE001 - la mémoire est un bonus
+                journal.warning("mémoire : zone %s non relue", code)
+                continue
+            tour.memoire.append(enveloppe)
+            faits = tour.table.depuis_enveloppe(enveloppe)
+            appels.append({"function": {"name": "zone_details", "arguments": {"code_zone": code}}})
+            rappels.append(tour.table.pour_llm([f for f in faits if f.chemin in FAITS_DE_MEMOIRE]))
+        tour.durees["outils"] += (self._horloge() - t0) * 1000
+        if appels:
+            conversation += [{"role": "assistant", "content": "", "tool_calls": appels},
+                             {"role": "tool", "tool_name": "zone_details", "content":
+                              "Rappel par le code des zones de ta réponse précédente (chiffres à jour de la plateforme) ; "
+                              "si le visiteur en parle, utilise ces étiquettes, sinon appelle les outils.\n"
+                              + "\n".join(rappels)}]
+
+    def _chercher_par_le_code(self, tour: Tour, conversation: list[dict], texte: str | None) -> bool:
+        """B11a : le visiteur apporte un critère nouveau (« Et à Monastir ? », « 5000 metre ») et le modèle répond
+        sans chercher. Le code fait la recherche avec les critères dits dans toute la conversation, le plus récent
+        l'emportant ; pas si le modèle pose une question, ni si un outil a déjà été appelé dans ce tour."""
+        if tour.cherche_par_code or tour.outils_appeles or (texte or "").rstrip().endswith(("?", "؟")):
+            return False
+        message = tour.requete.message
+        if not regles.criteres(message, tour.langue.code, self.vocabulaire):
+            return False
+        criteres: dict = {}
+        for m in [*(h.content for h in tour.requete.history if h.role == "user"), message]:
+            criteres.update(regles.criteres(m, tour.langue.code, self.vocabulaire))
+        tour.cherche_par_code = True
+        conversation.append({"role": "assistant", "content": "", "tool_calls": [
+            {"function": {"name": "search_zones", "arguments": criteres}}]})
+        contenu = self._executer("search_zones", dict(criteres), tour)
+        conversation.append({"role": "tool", "tool_name": "search_zones", "content": (
+            "Recherche faite par le code avec les critères de la conversation. " + contenu +
+            "\nRédige maintenant ta réponse avec ces résultats.")})
+        return True
+
+    def _relance_pure(self, tour: Tour) -> bool:
+        """Vrai si le message relance sur la réponse précédente sans rien apporter de nouveau : pas de lieu, de
+        nombre ni d'activité, pas de « une autre », et pas une simple politesse (conversations du 28/11 : avec la
+        mémoire, « Et à Monastir ? » recevait les zones de Gabès, et « Merci » répétait les chiffres)."""
+        message = tour.requete.message
+        nombre = re.search(r"(?<![^\W\d_])[\d٠-٩]+(?:[.,][\d٠-٩]+)?(?![^\W\d_])", message)   # « 9adeh » : une lettre
+        if POLITESSE.match(message) or NOUVEAU.search(message) or nombre:
+            return False
+        if regles.gouvernorat(message) or regles.activite(message, self.vocabulaire):
+            return False
+        lieux = self.vocabulaire.lieux if self.vocabulaire else []
+        from commun.llm.garde_arguments import normaliser
+        texte = normaliser(message)
+        return not any(re.search(rf"(?<![^\W_]){re.escape(normaliser(n))}(?![^\W_])", texte)
+                       for lieu in lieux for n in [lieu.cle, *lieu.noms] if len(n) >= 3)
+
+    def _noms_outils(self) -> list[str]:
+        return [o["function"]["name"] for o in self.outils]
+
     @staticmethod
     def _conversation(tour: Tour) -> list[dict]:
         return conversation_initiale(tour.requete, tour.langue)
@@ -183,17 +276,24 @@ class Afifa:
             source = decision.source
             tour.notes_garde += decision.notes
             controle = self._message_de_controle(decision.notes, decision.precisions)
-            if not decision.appels:
+            appels = list(decision.appels)
+            if not appels and (ecrit := appel_ecrit_en_texte(decision.texte, self._noms_outils())):
+                appels, notes = garder_appels([ecrit], conversation, tour.langue.code, self.vocabulaire)
+                tour.notes_garde += notes                                 # appel recopié en texte (étude, J02)
+                decision = decision.model_copy(update={"texte": ""})
+            if not appels:
                 if controle and not decision.texte:                       # tous les appels ont été retirés
                     conversation.append({"role": "tool", "content": controle})
                     continue
                 if tour.a_elargir is not None:                            # le LLM n'a pas élargi : le code le fait
                     self._elargir_par_le_code(tour, conversation)
                     continue
+                if self._chercher_par_le_code(tour, conversation, decision.texte):
+                    continue
                 return decision.texte, source
             conversation.append({"role": "assistant", "content": decision.texte or "", "tool_calls": [
-                {"function": {"name": a.nom, "arguments": a.arguments}} for a in decision.appels]})
-            for i, appel in enumerate(decision.appels):
+                {"function": {"name": a.nom, "arguments": a.arguments}} for a in appels]})
+            for i, appel in enumerate(appels):
                 contenu = self._executer(appel.nom, dict(appel.arguments), tour)
                 if i == 0 and controle:
                     contenu += "\n\n" + controle
@@ -221,10 +321,24 @@ class Afifa:
                     "sais pas, sans écrire de numéro ni d'adresse.")
         if nom == "poser_question_a_choix":
             choix = [str(c).replace("[", "").replace("]", "").strip()[:60] for c in arguments.get("choix") or []]
-            tour.choix = list(dict.fromkeys(c for c in choix if c))[:5]        # sans doublon (mesure B07)
+            choix = list(dict.fromkeys(c for c in choix if c))[:5]              # sans doublon (mesure B07)
+            if GARANTIE.search(tour.requete.message):                         # étude, J06 : pas de « oui » à une garantie
+                choix = [c for c in choix if not OUI_NON.match(c)]
+                if len(choix) < 2:
+                    tour.choix = []
+                    return ("Pas de boutons ici : le visiteur demande une garantie. Écris qu'aucune attribution, "
+                            "aucun lot et aucun prix ne sont garantis à l'avance, et que l'AFI décide.")
+            tour.choix = choix
             return "Les boutons de choix seront ajoutés par le code : écris seulement la question."
         if nom == "search_zones":
             arguments.setdefault("limit", self.config.afifa.conversation.zones_max)
+            deja_un_lieu = any(a.get("governorate") or a.get("near") for n, a in tour.appels[:-1]
+                               if n == "search_zones")                       # élargissement voulu : on n'ajoute rien
+            if not arguments.get("governorate") and not arguments.get("near") and not deja_un_lieu and \
+                    (lieu := regles.gouvernorat(tour.requete.message)):          # étude, C01 : lieu oublié
+                arguments["governorate"] = lieu
+                tour.notes_garde.append(f"search_zones : gouvernorat « {lieu} » écrit par le visiteur, ajouté par "
+                                        f"le code (le modèle l'avait oublié)")
             for cle, nom_critere in CRITERES.items():
                 if arguments.get(cle) is not None:
                     tour.criteres.setdefault(nom_critere, arguments[cle])
@@ -241,6 +355,13 @@ class Afifa:
         tour.enveloppes.append(enveloppe)
         faits = tour.table.depuis_enveloppe(enveloppe)
         notes = "\n".join(f"Note de l'outil (à dire au visiteur) : {n}" for n in enveloppe.notes)
+        if nom == "search_zones" and arguments.get("activity"):               # étude, L02 : interdiction inconnue
+            sans_cahier = [z.get("name_fr") or z.get("code_zone") for z in (enveloppe.data or {}).get("zones") or []
+                           if not z.get("has_zone_spec") and not z.get("ban_rule")]
+            if sans_cahier:
+                notes += ("\n" if notes else "") + ("Pas de cahier de zone pour " + ", ".join(map(str, sans_cahier)) +
+                          " : on ne sait pas quelles activités y sont interdites ; ne dis ni « interdite » ni "
+                          "« autorisée » pour ces zones.")
         vide = ""
         if nom == "search_zones":
             if (enveloppe.data or {}).get("zones"):
@@ -291,7 +412,8 @@ class Afifa:
 
     def _controler(self, gabarit: str, tour: Tour) -> list[str]:
         message = tour.requete.message
-        motifs = controler_gabarit(gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
+        motifs = affirmations_sans_verdict(gabarit, tour.enveloppes + tour.memoire, tour.table) + controler_gabarit(
+            gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
         if motifs:
             return motifs
         texte = remplir(gabarit, tour.table, tour.langue.code)
@@ -301,7 +423,7 @@ class Afifa:
     def _verifier(self, texte: str, tour: Tour):
         reponse = ReponseAgent(texte=texte, faits=tour.table.faits, notes=tour.notes_visiteur(), source="llm")
         ecriture = "arabe" if tour.langue.ecriture == "arabe" else None
-        return verifier(reponse, enveloppes=tour.enveloppes, message_visiteur=tour.requete.message,
+        return verifier(reponse, enveloppes=tour.enveloppes + tour.memoire, message_visiteur=tour.requete.message,
                         langue=tour.langue.code, ecriture=ecriture)
 
     def _finaliser(self, gabarit: str, tour: Tour) -> tuple[str, VerificationReponse]:
@@ -327,7 +449,8 @@ class Afifa:
                 self._executer("search_zones", {k: v for k, v in criteres.items() if k != retire}, tour)
 
     def _sortie_sans_ia(self, tour: Tour, debut: float) -> ReponseChat:
-        gabarit = gabarit_sans_ia(tour.enveloppes, tour.table, tour.langue.code, tour.elargi or len(
+        actuelles = tour.enveloppes if zones_des_enveloppes(tour.enveloppes) else tour.enveloppes + tour.memoire
+        gabarit = gabarit_sans_ia(actuelles, tour.table, tour.langue.code, tour.elargi or len(
             [e for e in tour.enveloppes if e.tool == "search_zones"]) > 1, self.config.afifa.conversation.zones_max)
         if gabarit is not None and not self._controler(gabarit, tour):
             texte, verification = self._finaliser(gabarit, tour)
@@ -349,7 +472,8 @@ class Afifa:
             "search_zones" in tour.outils_appeles
         # D-BF6 : aucune donnée trouvée et pas de question au visiteur → on oriente vers l'AFI, même si le LLM
         # a oublié d'appeler orienter_vers_afi.
-        sans_donnee = not tour.enveloppes and not tour.choix and not texte.rstrip().endswith(("?", "؟"))
+        sans_donnee = not (tour.enveloppes or tour.memoire) and not tour.choix and \
+            not texte.rstrip().endswith(("?", "؟"))
         sources = self._sources(tour)
         if (tour.orienter or tour.panne_plateforme or sans_resultat or sans_donnee) and contact is not None:
             texte = f"{texte}\n\n{contact.texte}"
@@ -370,7 +494,7 @@ class Afifa:
     @staticmethod
     def _sources(tour: Tour) -> list[SourceReponse]:
         vues: dict[str, SourceReponse] = {}
-        for e in tour.enveloppes:
+        for e in tour.enveloppes + tour.memoire:
             for s in e.sources:
                 if s.source_id not in vues:
                     vues[s.source_id] = SourceReponse(

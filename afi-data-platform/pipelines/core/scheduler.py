@@ -49,16 +49,12 @@ def build_scheduler():
     return sched
 
 
-def serve(host=None, port=8800):
-    host = host or setting("SERVE_HOST", "127.0.0.1")
-    import uvicorn
+def build_app(sched=None):
+    """The HTTP API (without starting anything): serve() runs it; tests call it directly."""
+    import psycopg
     from fastapi import Body, FastAPI, HTTPException, Request
     from fastapi.encoders import jsonable_encoder
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    sync_sources()
-    sched = build_scheduler()
-    sched.start()
     app = FastAPI(title="AFI data pool")
 
     @app.get("/freshness")
@@ -84,20 +80,16 @@ def serve(host=None, port=8800):
 
     @app.get("/tools/{name}")
     def tool_run(name: str, request: Request):
-        import inspect
-        from .tools import TOOLS
+        from .tools import TOOLS, parse_args
         if name not in TOOLS:
             raise HTTPException(404, f"unknown tool: {name}")
-        allowed = inspect.signature(TOOLS[name]).parameters
-        args = {}
-        for k, v in request.query_params.items():
-            if k not in allowed:
-                raise HTTPException(400, f"unknown parameter for {name}: {k}")
-            args[k] = {"true": True, "false": False}.get(v.lower(), v) if isinstance(v, str) else v
         try:
+            args = parse_args(name, request.query_params.multi_items())
             return jsonable_encoder(TOOLS[name](**args))
         except (LookupError, ValueError, TypeError, ArithmeticError) as e:
             raise HTTPException(400, str(e))
+        except psycopg.errors.DataError as e:          # a value the database rejects: the caller's input, not a crash
+            raise HTTPException(400, f"invalid parameter value for {name}: {e.diag.message_primary or e}")
 
     @app.get("/checks")
     def checks(failed_only: bool = False):
@@ -107,7 +99,7 @@ def serve(host=None, port=8800):
 
     @app.get("/jobs")
     def jobs():
-        return [{"source": j.id, "next_run": str(j.next_run_time)} for j in sched.get_jobs()]
+        return [{"source": j.id, "next_run": str(j.next_run_time)} for j in (sched.get_jobs() if sched else [])]
 
     @app.post("/events/{sid}")
     def event(sid: str, payload: dict = Body(default={})):
@@ -122,4 +114,15 @@ def serve(host=None, port=8800):
             raise HTTPException(404, sid)
         return run_source(sid, triggered_by="manual")
 
-    uvicorn.run(app, host=host, port=port)
+    return app
+
+
+def serve(host=None, port=8800):
+    host = host or setting("SERVE_HOST", "127.0.0.1")
+    import uvicorn
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    sync_sources()
+    sched = build_scheduler()
+    sched.start()
+    uvicorn.run(build_app(sched), host=host, port=port)

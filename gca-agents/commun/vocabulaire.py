@@ -30,9 +30,15 @@ class Zone(BaseModel):
     noms: list[str]                           # nom français et nom arabe de la zone
 
 
+class Lieu(BaseModel):
+    cle: str
+    noms: list[str]                           # le même lieu en fr, ar, en (territory.labels, kind = place)
+
+
 class Vocabulaire(BaseModel):
     activites: list[Activite] = []
     zones: list[Zone] = []
+    lieux: list[Lieu] = []
 
     def zone_nommee(self, valeur: str) -> str | None:
         """Le code de la zone dont un nom est exactement `valeur` (casse, accents et espaces ignorés)."""
@@ -52,6 +58,9 @@ SELECT a.code, array_remove(array_agg(DISTINCT l.text) || ARRAY[a.name_fr, a.nam
 FROM territory.activities a LEFT JOIN territory.labels l ON l.kind = 'activity' AND l.key = a.code
 GROUP BY a.code, a.name_fr, a.name_ar, a.name_en ORDER BY a.code
 """
+REQUETE_LIEUX = """
+SELECT key, array_agg(DISTINCT text) FROM territory.labels WHERE kind = 'place' GROUP BY key ORDER BY key
+"""
 REQUETE_ZONES = """
 SELECT code_zone::text, array_remove(ARRAY[name_fr, name_ar], NULL) FROM territory.public_zones ORDER BY code_zone
 """
@@ -69,5 +78,7 @@ def charger_vocabulaire(config: Config | None = None, delai_s: int = 5) -> Vocab
                          password=secret.get_secret_value(), connect_timeout=delai_s) as connexion:
         lignes = connexion.execute(REQUETE).fetchall()
         zones = connexion.execute(REQUETE_ZONES).fetchall()
+        lieux = connexion.execute(REQUETE_LIEUX).fetchall()
     return Vocabulaire(activites=[Activite(code=code, libelles=sorted(set(libelles))) for code, libelles in lignes],
-                       zones=[Zone(code=code, noms=[n.strip() for n in noms if n and n.strip()]) for code, noms in zones])
+                       zones=[Zone(code=code, noms=[n.strip() for n in noms if n and n.strip()]) for code, noms in zones],
+                       lieux=[Lieu(cle=cle, noms=sorted({n.strip() for n in noms if n and n.strip()})) for cle, noms in lieux])
