@@ -53,3 +53,6 @@
 | 27/11/2026 | B05 | Afif répond en tunisien avec le gabarit français (module langue en B10, réponse trilingue en B38) | A-BF01 |
 | 27/11/2026 | B05 | La citation de l'art. 50 n'a pas de lien (`url`) : la plateforme n'en donne pas pour `legal_seed`. B34 devra l'exiger (`exiger_citation_juridique=True`) quand la plateforme l'aura (Q15) | A-BF02 |
 | 27/11/2026 | B05 | `pytest -m plateforme` : `jort_watch` rend aujourd'hui une liste sans les champs enregistrés (fixture du 26/11) ; réenregistrer les fixtures après vérification de la source JORT | A-ANX1, D-BNF1 |
+| 28/11/2026 | B11a | « هل توجد مناطق قريبة أخرى؟ » (d'autres zones proches ?) : chercher autour des zones déjà vues (near = la zone) au lieu d'une réponse vague | D-BF10 |
+| 28/11/2026 | B11a | Réponses en arabe : « Lots libres » laissé en français ; imposer les libellés arabes de la plateforme (مقاسم شاغرة) | D-BF3 |
+| 28/11/2026 | B11a | Tunisien : « y3aychek » → « N7eb 3ala 7adidat ? », « يعيشك » → « أهلاً وسهلاً » ; branche tunisien (B10-tn) | D-BF1, D-BF2, D-BF3 |
