@@ -1,5 +1,8 @@
 import { Injectable, signal } from '@angular/core';
-import { Lang } from '../i18n/dictionary';
+/** Langues des voix locales (service voix/ : Whisper et Piper) ; le tunisien est lu avec la voix arabe (repli annoncé). */
+export type VoiceLang = 'fr' | 'en' | 'ar' | 'de' | 'tr';
+/** Rappel de la dictée : texte transcrit, enregistrement (pour le réécouter) et durée en secondes. */
+export type Transcript = (text: string, audio?: Blob, seconds?: number) => void;
 
 function audioIsSilent(samples: Float32Array, threshold = 0.015): boolean {
   if (!samples.length) return true;
@@ -32,11 +35,25 @@ export class VoiceService {
   private vadTimer: number | null = null;
   private maxTimer: number | null = null;
   private chunks: BlobPart[] = [];
-  private onTranscriptCb: ((text: string) => void) | null = null;
-  private pendingLang: Lang = 'fr';
-  private pendingTranscriptCb: ((text: string) => void) | null = null;
+  private onTranscriptCb: Transcript | null = null;
+  private startedAt = 0;
+  private pendingLang: VoiceLang = 'fr';
+  private pendingTranscriptCb: Transcript | null = null;
 
-  openConsent(lang: Lang, onTranscript: (text: string) => void): void {
+  /** Lecture automatique des réponses d'Afifa (choix du visiteur, gardé dans ce navigateur). */
+  readonly autoRead = signal<boolean>(this.loadAutoRead());
+
+  setAutoRead(on: boolean): void {
+    this.autoRead.set(on);
+    try { localStorage.setItem('afifa-lecture-auto', on ? '1' : '0'); } catch { /* ignoré */ }
+    if (!on) this.stopSpeaking();
+  }
+
+  private loadAutoRead(): boolean {
+    try { return localStorage.getItem('afifa-lecture-auto') === '1'; } catch { return false; }
+  }
+
+  openConsent(lang: VoiceLang, onTranscript: Transcript): void {
     this.pendingLang = lang;
     this.pendingTranscriptCb = onTranscript;
     this.consentModalOpen.set(true);
@@ -57,7 +74,7 @@ export class VoiceService {
     }
   }
 
-  async toggleRecording(lang: Lang, onTranscript: (text: string) => void): Promise<void> {
+  async toggleRecording(lang: VoiceLang, onTranscript: Transcript): Promise<void> {
     if (this.isRecording()) {
       this.stopRecording();
       return;
@@ -116,6 +133,7 @@ export class VoiceService {
       };
 
       this.recorder.start();
+      this.startedAt = performance.now();
       this.isRecording.set(true);
       this.statusMessage.set('Je vous écoute… une pause enverra votre message.');
       this.startVad(this.stream, this.recorder);
@@ -187,7 +205,7 @@ export class VoiceService {
     this.chunks = [];
   }
 
-  private async transcribeLocally(audio: Blob, lang: Lang): Promise<void> {
+  private async transcribeLocally(audio: Blob, lang: VoiceLang): Promise<void> {
     if (!audio.size) return;
     this.isProcessing.set(true);
     this.statusMessage.set('Je traite votre message vocal localement…');
@@ -202,7 +220,7 @@ export class VoiceService {
       const text = data.text?.trim() || '';
       if (text && this.onTranscriptCb) {
         this.statusMessage.set('');
-        this.onTranscriptCb(text);
+        this.onTranscriptCb(text, audio, Math.round((performance.now() - this.startedAt) / 1000));
       } else {
         this.statusMessage.set('Je n’ai rien entendu. Réessayez ou saisissez votre question.');
       }
@@ -213,12 +231,12 @@ export class VoiceService {
     }
   }
 
-  private fallbackRecognition(lang: Lang, onTranscript: (text: string) => void): void {
+  private fallbackRecognition(lang: VoiceLang, onTranscript: Transcript): void {
     if (ALLOW_ONLINE_RECOGNITION) { this.tryWebSpeechRecognition(lang, onTranscript); return; }
     this.statusMessage.set('La reconnaissance vocale locale n’est pas installée sur ce poste. Vous pouvez saisir votre question.');
   }
 
-  private tryWebSpeechRecognition(lang: Lang, onTranscript: (text: string) => void): void {
+  private tryWebSpeechRecognition(lang: VoiceLang, onTranscript: Transcript): void {
     const win = window as unknown as {
       SpeechRecognition?: new () => {
         lang: string;
@@ -269,7 +287,7 @@ export class VoiceService {
     rec.start();
   }
 
-  async toggleSpeak(messageId: string, text: string, lang: Lang): Promise<void> {
+  async toggleSpeak(messageId: string, text: string, lang: VoiceLang | string): Promise<void> {
     if (this.speakingId() === messageId) {
       this.stopSpeaking();
       return;
@@ -301,7 +319,7 @@ export class VoiceService {
       try {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = lang === 'ar' ? 'ar-SA' : lang === 'en' ? 'en-US' : 'fr-FR';
+        utterance.lang = ({ ar: 'ar-SA', en: 'en-US', de: 'de-DE', tr: 'tr-TR' } as Record<string, string>)[lang] ?? 'fr-FR';
         // Voix installées sur le poste seulement (les voix « en ligne » du navigateur envoient le texte à l'extérieur).
         const prefix = utterance.lang.slice(0, 2);
         const local = (await this.loadVoices()).filter((v) => v.localService && v.lang.toLowerCase().startsWith(prefix));

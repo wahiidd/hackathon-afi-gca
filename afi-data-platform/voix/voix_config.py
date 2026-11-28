@@ -16,6 +16,10 @@ PIPER_REVISION = "v1.0.0"
 PIPER_MODEL_ROOT = VOICE_MODEL_ROOT / "piper"
 PIPER_VOICES = {
     "fr": PurePosixPath("fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx"),
-    "en": PurePosixPath("en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx"),
+    # voix anglaise de l'équipe (gca-agents/config/moteurs.yaml, licence MIT dans docs/modeles_licences.md)
+    "en": PurePosixPath("en/en_US/lessac/medium/en_US-lessac-medium.onnx"),
     "ar": PurePosixPath("ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx"),
+    # Allemand et turc : voix choisies par l'équipe (gca-agents/config/moteurs.yaml, licences dans docs/modeles_licences.md)
+    "de": PurePosixPath("de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx"),
+    "tr": PurePosixPath("tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx"),
 }

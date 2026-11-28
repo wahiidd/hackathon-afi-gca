@@ -1,5 +1,5 @@
 import { I18nService } from '../../core/services/i18n.service';
-import { VoiceService } from '../../core/services/voice.service';
+import { VoiceLang, VoiceService } from '../../core/services/voice.service';
 import { Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { ChatHistoryService } from '../../core/services/chat-history.service';
 import { CommonModule } from '@angular/common';
@@ -30,6 +30,8 @@ export interface ChatMessage {
   feedback?: 'like' | 'dislike' | null;
   /** Réponse du back d'Afifa (affichage riche). */
   afifa?: AfifaReply;
+  /** Message vocal : l'enregistrement (réécoute, non gardé après rechargement) et sa durée ; `text` est la transcription. */
+  voice?: { url?: string; seconds: number };
 }
 
 @Component({
@@ -86,7 +88,7 @@ export class AfifaChat {
         const first = msgs.find((m) => m.sender === 'user')?.text ?? '';
         this.history$.save({ id: this.convId, sessionId: this.sessionId, updatedAt: new Date().toISOString(),
           title: first.length > 48 ? first.slice(0, 47) + '…' : first || this.i18n.tr('Nouvelle conversation'),
-          messages: msgs.map(({ feedback, ...m }) => m) });
+          messages: msgs.map(({ feedback, ...m }) => (m.voice ? { ...m, voice: { seconds: m.voice.seconds } } : m)) });
       });
     });
     void this.afifa.check();
@@ -115,12 +117,22 @@ export class AfifaChat {
     this.pushAssistant(r);
   }
 
+  /** Le prochain message envoyé vient du micro : il s'affiche comme un message vocal avec sa transcription. */
+  private pendingVoice: ChatMessage['voice'] | null = null;
+  /** La réponse qui suit une question dictée est lue à voix haute (conversation vocale). */
+  private replyByVoice = false;
+  protected readonly playingVoice = signal<string | null>(null);
+  private voiceAudio: HTMLAudioElement | null = null;
+
   private pushUser(text: string): void {
-    this.messages.update((list) => [...list, { id: `user-${Date.now()}-${list.length}`, sender: 'user', text, timestamp: new Date() }]);
+    const voice = this.pendingVoice ?? undefined;
+    this.pendingVoice = null;
+    this.messages.update((list) => [...list, { id: `user-${Date.now()}-${list.length}`, sender: 'user', text, voice, timestamp: new Date() }]);
   }
 
   private pushAssistant(r: AssistantReply): void {
     this.isTyping.set(false);
+    this.replyByVoice = false;
     this.messages.update((list) => [...list, { id: `afifa-${Date.now()}-${list.length}`, sender: 'afifa', texts: r.texts, chips: r.chips, timestamp: new Date() }]);
     this.scrollToBottom();
   }
@@ -143,8 +155,11 @@ export class AfifaChat {
         langue_interface: this.i18n.lang(),
       });
       this.isTyping.set(false);
-      this.messages.update((list) => [...list, { id: `afifa-${reply.log_id}-${list.length}`, sender: 'afifa', afifa: reply, timestamp: new Date() }]);
+      const msg: ChatMessage = { id: `afifa-${reply.log_id}-${this.messages().length}`, sender: 'afifa', afifa: reply, timestamp: new Date() };
+      this.messages.update((list) => [...list, msg]);
       this.scrollToBottom();
+      if (this.voice.autoRead() || this.replyByVoice) this.speakMessage(msg);
+      this.replyByVoice = false;
     } catch {
       this.isTyping.set(false);
       this.messages.update((list) => list.slice(0, -1)); // le message sera rejoué par la réponse par défaut
@@ -260,7 +275,14 @@ export class AfifaChat {
   }
 
   protected speakMessage(msg: ChatMessage): void {
-    // Réponse d'Afifa : on lit le texte sans les balises ni le tableau Markdown (les noms de zones restent).
+    // Afifa prépare le texte à lire (unités en toutes lettres, sans balises ni tableau) et la voix de sa langue (D-BF8).
+    const v = msg.afifa?.voix;
+    if (v?.texte) {
+      if (v.note && this.voice.speakingId() !== msg.id) this.flash(v.note);
+      void this.voice.toggleSpeak(msg.id, v.texte, v.langue);
+      return;
+    }
+    // Ancien back (sans champ voix) : on lit le texte sans les balises ni le tableau Markdown (les noms de zones restent).
     const afifaText = msg.afifa?.message
       .split(String.fromCharCode(10)).filter((l) => !/^\s*\|/.test(l)).join(' ')
       .replace(/\[\[(?:ZONE|LOT|PDF):[^:\]]*:?([^\]]*)\]\]/g, '$1').replace(/\[\[CHOIX:[^\]]*\]\]/g, '');
@@ -272,10 +294,42 @@ export class AfifaChat {
   }
 
   protected onMicClick(): void {
-    void this.voice.toggleRecording(this.i18n.lang(), (transcript) => {
+    void this.voice.toggleRecording(this.micLang(), (transcript, audio, seconds) => {
+      this.pendingVoice = { url: audio ? URL.createObjectURL(audio) : undefined, seconds: seconds ?? 0 };
+      this.replyByVoice = true;
       this.userInput.set(transcript);
       this.onSubmit();
     });
+  }
+
+  /** Langue de la dictée : celle de la conversation en cours (dernière réponse d'Afifa), sinon celle de l'interface. */
+  private micLang(): VoiceLang {
+    const last = [...this.messages()].reverse().find((m) => m.afifa)?.afifa?.voix?.langue;
+    return (['fr', 'en', 'ar', 'de', 'tr'] as const).find((l) => l === last) ?? this.i18n.lang();
+  }
+
+  /** Réécouter son propre message vocal. */
+  protected playVoice(msg: ChatMessage): void {
+    this.voiceAudio?.pause();
+    if (this.playingVoice() === msg.id || !msg.voice?.url) { this.playingVoice.set(null); return; }
+    this.voiceAudio = new Audio(msg.voice.url);
+    this.voiceAudio.onended = () => this.playingVoice.set(null);
+    this.playingVoice.set(msg.id);
+    void this.voiceAudio.play().catch(() => this.playingVoice.set(null));
+  }
+
+  /** Barres de l'onde du message vocal (forme stable, tirée du texte transcrit). */
+  protected wave(msg: ChatMessage): number[] {
+    let h = 7;
+    return Array.from({ length: 22 }, (_, i) => { h = (h * 31 + (msg.text ?? '').charCodeAt(i % Math.max(1, (msg.text ?? '').length)) + i) % 97; return 25 + (h % 75); });
+  }
+
+  protected duree(s: number): string { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+  /** Message court dans la bannière (repli de voix annoncé), effacé après 5 s. */
+  private flash(text: string): void {
+    this.voice.statusMessage.set(text);
+    setTimeout(() => { if (this.voice.statusMessage() === text) this.voice.statusMessage.set(''); }, 5000);
   }
 
   private askQuestion(questionText: string, afifaReplies: string[], chips?: string[], highlight?: string): void {
@@ -371,10 +425,14 @@ export class AfifaChat {
 
   private processUserMessage(text: string): void {
     const lower = text.toLowerCase();
+    const voice = this.pendingVoice ?? undefined;
+    this.pendingVoice = null;
+    this.replyByVoice = false;
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       sender: 'user',
       text: text,
+      voice,
       timestamp: new Date(),
     };
 

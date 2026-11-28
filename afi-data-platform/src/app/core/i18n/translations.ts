@@ -934,6 +934,22 @@ const T: Record<string, Row> = {
   'Le service des comptes ne répond pas (portail, port 8840).': ['The accounts service is not responding (portal, port 8840).', 'خدمة الحسابات لا تستجيب (البوابة، المنفذ 8840).'],
   'Indiquez le motif : il est communiqué au demandeur.': ['Give the reason: it is sent to the applicant.', 'اذكر السبب: سيتم إبلاغه لصاحب الطلب.'],
   'Ce compte est désactivé : contactez l\'AFI.': ['This account is disabled: contact AFI.', 'هذا الحساب معطّل: اتصل بالوكالة.'],
+  // ---------------------------------------------------------------- visuels et voix d'Afifa
+  'Histogramme': ['Bar chart', 'مدرج تكراري'],
+  'Mesure dessinée': ['Plotted measure', 'المقياس المعروض'],
+  'Camembert': ['Pie chart', 'رسم دائري'],
+  'Courbe': ['Line chart', 'منحنى'],
+  'Tableau': ['Table', 'جدول'],
+  'Parcours': ['Steps', 'المسار'],
+  'Changer de présentation': ['Change the view', 'تغيير طريقة العرض'],
+  'cliquer pour voir la zone sur la carte': ['click to see the zone on the map', 'انقر لرؤية المنطقة على الخريطة'],
+  'données du': ['data of', 'بيانات'],
+  'Pour aller plus loin': ['Go further', 'للمزيد'],
+  'Lecture auto': ['Auto read', 'قراءة تلقائية'],
+  'Lire les réponses à voix haute (voix locale)': ['Read answers aloud (local voice)', 'قراءة الأجوبة بصوت عالٍ (صوت محلي)'],
+  'Arrêter': ['Stop', 'إيقاف'],
+  'Réécouter le message vocal': ['Play the voice message again', 'إعادة الاستماع إلى الرسالة الصوتية'],
+  'Transcription locale': ['Local transcription', 'تفريغ محلي'],
 };
 
 export type TrLang = 'en' | 'ar';

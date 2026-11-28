@@ -45,7 +45,13 @@ export interface AfifaReply {
   alternatives?: Array<{ code_zone: string; score: number; regional_dev: boolean; raison: string; distance_km?: number | null }>;
   raisonnement?: AfifaConseil | null;
   tableau?: { colonnes: string[]; lignes: string[][] } | null;
-  graphique?: { type: string; titre: string; labels: string[]; valeurs: Array<number | null>; unite: string; codes_zone?: string[] } | null;
+  graphique?: { type: string; titre: string; labels: string[]; valeurs: Array<number | null>; unite: string; codes_zone?: string[];
+    /** Ligne de référence (le budget du visiteur), source et date des données. */
+    reference?: { valeur: number; libelle: string } | null; source?: string | null; date_donnees?: string | null; note?: string | null } | null;
+  /** Questions suivantes proposées par Afifa (D-GR5). */
+  suggestions?: string[];
+  /** Texte à lire et voix à utiliser (D-BF8) ; `note` annonce un repli (dialecte lu avec la voix arabe). */
+  voix?: { texte: string; langue: string; voix?: string | null; repli: boolean; note?: string | null } | null;
   faits: AfifaFait[];
   sources: Array<{ source_id?: string | null; citation?: string | null; url?: string | null; date?: string | null; verifie?: boolean | null }>;
   notes: string[];

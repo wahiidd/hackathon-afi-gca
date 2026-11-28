@@ -10,6 +10,11 @@
           @else { {{ i18n.tr('Connexion à Afifa…') }} }
         </small>
       </div>
+      <button type="button" class="dchat-head-btn dchat-autoread" [class.on]="voice.autoRead()" [attr.aria-pressed]="voice.autoRead()"
+              (click)="voice.setAutoRead(!voice.autoRead())" [attr.title]="i18n.tr('Lire les réponses à voix haute (voix locale)')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>@if (voice.autoRead()) { <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/> } @else { <path d="M16 9l5 6M21 9l-5 6"/> }</svg>
+        {{ i18n.tr('Lecture auto') }}
+      </button>
       <button type="button" class="dchat-head-btn" [class.on]="showHistory()" (click)="showHistory.set(!showHistory())" [attr.aria-expanded]="showHistory()">{{ i18n.tr('Conversations') }}</button>
       <button type="button" class="dchat-head-btn" (click)="startNewConversation()">{{ i18n.tr('Nouvelle conversation') }}</button>
       <button type="button" class="dchat-close" (click)="goToMap()" [attr.aria-label]="i18n.tr('Fermer')">✕</button>
@@ -49,6 +54,18 @@
         @if (msg.sender === 'user') {
           <div class="chat-row user-row">
             <div class="user-text">
+              @if (msg.voice) {
+                <div class="voice-note" [class.playing]="playingVoice() === msg.id">
+                  <button type="button" class="voice-note-play" (click)="playVoice(msg)" [disabled]="!msg.voice.url"
+                          [attr.aria-label]="i18n.tr(playingVoice() === msg.id ? 'Arrêter' : 'Réécouter le message vocal')">
+                    @if (playingVoice() === msg.id) { <svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg> }
+                    @else { <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> }
+                  </button>
+                  <span class="voice-wave" aria-hidden="true">@for (h of wave(msg); track $index) { <i [style.height.%]="h" [style.animation-delay.ms]="$index * 40"></i> }</span>
+                  <small>{{ duree(msg.voice.seconds) }}</small>
+                </div>
+                <span class="voice-transcript-label">{{ i18n.tr('Transcription locale') }}</span>
+              }
               {{ i18n.tr(msg.text) }}
             </div>
             <img class="user-avatar" src="images/user-avatar.svg" alt="" width="36" height="36" />
@@ -108,7 +125,10 @@
                   [attr.title]="i18n.tr('Lire la réponse')"
                   [attr.aria-pressed]="voice.speakingId() === msg.id"
                   (click)="speakMessage(msg)"
-                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>                </button>
+                >@if (voice.speakingId() === msg.id) { <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span> }
+                  @else { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg> }
+                </button>
+                @if (voice.speakingId() === msg.id && msg.afifa?.voix?.note) { <small class="voice-repli">{{ msg.afifa!.voix!.note }}</small> }
               </div>
             </div>
           </div>
@@ -132,7 +152,9 @@
     </div>
   }
   <footer class="dchat-foot">
-    @if (voice.statusMessage()) {
+    @if (voice.isRecording()) {
+      <div class="voice-recording" role="status"><span class="rec-dot"></span><span class="eq eq-live" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>{{ i18n.tr('Je vous écoute… une pause enverra votre message.') }}</div>
+    } @else if (voice.statusMessage()) {
       <div class="voice-status-banner" role="status">{{ i18n.tr(voice.statusMessage()) }}</div>
     }
         <form class="chat-input-form" (ngSubmit)="onSubmit()">

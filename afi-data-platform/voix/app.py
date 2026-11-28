@@ -1,5 +1,6 @@
 """Service vocal local d'Afifa : reconnaissance (faster-whisper) et synthèse (Piper), sur ce poste uniquement.
 
+Langues : fr, en, ar, de, tr (le tunisien est lu avec la voix arabe, repli annoncé par Afifa).
 Routes attendues par le front (VoiceService) et par les tests d'Ahmed (dev/afifa-2/tests/test_voice.py) :
   GET  /api/voice/status?langue=fr     → {"recognition", "speech", "ready"}
   POST /api/voice/transcribe?langue=fr → corps = audio brut (webm, ogg, mp4, wav) → {"text": "..."}
@@ -19,7 +20,17 @@ import voix
 MAX_AUDIO_BYTES = 10 * 1024 * 1024      # 30 s d'audio compressé tiennent largement en dessous
 MAX_TEXT = 3000
 
-app = FastAPI(title="Voix locale d'Afifa")
+from contextlib import asynccontextmanager
+import threading
+
+
+@asynccontextmanager
+async def _cycle(_app):
+    threading.Thread(target=voix.prechauffer, daemon=True).start()     # modèles chargés pendant que le site démarre
+    yield
+
+
+app = FastAPI(title="Voix locale d'Afifa", lifespan=_cycle)
 
 
 class SpeechRequest(BaseModel):

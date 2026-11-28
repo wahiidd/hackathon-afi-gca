@@ -1,4 +1,4 @@
-"""Télécharge une fois les modèles vocaux locaux (Whisper small int8 et voix Piper fr, en, ar) depuis Hugging Face.
+"""Télécharge une fois les modèles vocaux locaux (Whisper small int8 et voix Piper fr, en, ar, de, tr) depuis Hugging Face.
 
 Usage :  .venv\\Scripts\\python telecharger_modeles.py
 Environ 560 Mo au total. Ensuite, tout fonctionne hors ligne.
@@ -52,7 +52,7 @@ def telecharger(url: str, cible: Path) -> None:
 
 def main() -> int:
     # Les voix de lecture d'abord (≈ 190 Mo) : elles suffisent pour que Afifa parle ; Whisper (≈ 480 Mo) ensuite.
-    for langue in ("fr", "ar", "en"):
+    for langue in ("fr", "ar", "en", "de", "tr"):
         chemin = PIPER_VOICES[langue]
         for suffixe in (".json", ""):
             distant = f"{chemin}{suffixe}"
