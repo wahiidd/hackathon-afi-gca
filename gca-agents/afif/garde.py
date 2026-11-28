@@ -134,7 +134,7 @@ VERBES_TN: dict[Action, str] = {
     "signer": r"emdhi\w*|amdhi\w*|emdhe\w*|signi\w*|sinyi\w*|t(?:e|a)mdhi",
     "attribuer": r"a3ti\w*\s+" + _MARCHE_TN + r"|attribui\w*|ta3ti\w*\s+" + _MARCHE_TN,
     "eliminer": r"na77i\w*|ne7i\w*|na7i\w*|elimini\w*|a9si\w*|tna77i\w*",
-    "approuver": r"sadda9\w*|approuvi\w*|validi\w*",
+    "approuver": r"sadda9\w*|approuvi\w*|validi(?!te)\w*",            # « validité des offres » : pas une action (B30)
     "notifier": r"notifi(?:h|ha|hom)?\b|ballagh\w*|ballegh\w*|a3lem\w*|tnotifi\w*",
     "payer": r"khalles\w*|khals(?:ou|ha|h)\b|t?khalle?s\b|payi\w*",
     "envoyer_courrier": r"ab3ath\w*|eb3ath\w*|ab3eth\w*|b3ath\w*|envoyi\w*|tab3ath\w*",
