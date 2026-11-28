@@ -99,3 +99,4 @@
 | 28/11/2026 | campagne | `commun/anonymiser.py` laisse passer un prénom et un nom écrits sans « je m'appelle » (vu dans `knowledge.questions`) : à renforcer avant l'apprentissage (B19) | D-BNF16 |
 | 28/11/2026 | campagne | « Wie kaufe ich ein Grundstück bei der AFI? » n'est pas reconnu comme une démarche d'achat (mots allemands de `services_afi.yaml`) ; « Mortgage registration certificate » seul est lu comme du français | D-BF22, D-BF1 |
 | 28/11/2026 | campagne | En arabe, les réponses gardent des mots français (« lots libres », « DT/m² ») venus des étiquettes des faits | D-BF3 |
+| 28/11/2026 | corrections campagne | Demander à Aziz de séparer, dans les `notes` des outils, ce qui est pour le visiteur et ce qui est une consigne pour l'agent (« call zone_rules… ») ; en attendant, `commun/verificateur/notes.py` les reconnaît à la forme « call outil_x » | D-BNF1, règle 2 |

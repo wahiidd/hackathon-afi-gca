@@ -115,3 +115,6 @@
 - {nom: score_inputs_carthage_court, chemin: /tools/score_inputs, params: {activity: "plastique", place: Carthage, limit: "50"}}
 - {nom: score_inputs_carthage_ar, chemin: /tools/score_inputs, params: {activity: "بلاستيك", place: Carthage, limit: "50"}}
 - {nom: score_inputs_carthage_tn, chemin: /tools/score_inputs, params: {activity: blastik, place: Carthage, limit: "50"}}
+# Campagne du 28/11 : zone sans lot libre (Mghira) et activité interdite par le cahier (tannerie à Korba)
+- {nom: score_inputs_mghira, chemin: /tools/score_inputs, params: {activity: plastique, code_zone: "930207", limit: "50"}}
+- {nom: score_inputs_korba_tannerie, chemin: /tools/score_inputs, params: {activity: tannerie, code_zone: "932112", limit: "50"}}

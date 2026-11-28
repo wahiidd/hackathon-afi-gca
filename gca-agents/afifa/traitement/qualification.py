@@ -95,21 +95,36 @@ LIBELLES = {
            'تنمية جهوية', 'ملاءمة النشاط تستوجب التثبت'),
 }
 
+SANS_LOT = {
+    'fr': "Cette zone n'a aucun lot libre aujourd'hui ; voici des zones avec des lots libres, à confirmer auprès de l’AFI :",
+    'en': 'This zone has no free plot today; here are zones with free plots, to confirm with AFI:',
+    'ar': 'لا توجد مقاسم شاغرة في هذه المنطقة اليوم؛ هذه مناطق فيها مقاسم شاغرة، للتثبت لدى الوكالة:',
+}
+
+
+def langue_du_detail(tour):
+    """La langue du détail chiffré : celle du visiteur si elle est écrite (fr, en, ar) ; l'arabe pour toute réponse
+    en lettres arabes (le tunisien en lettres arabes était refusé par le contrôle d'écriture, campagne du 28/11) ;
+    sinon le français."""
+    if tour.langue.ecriture == 'arabe':
+        return 'ar'
+    return tour.langue.code if tour.langue.code in LIBELLES else 'fr'
+
 
 def gabarit_score(tour):
     q = tour.qualification
     if not q or not q['score']:
         return ''
     s = q['score']
-    t = LIBELLES.get(tour.langue.code, LIBELLES['fr'])
+    t = LIBELLES[langue_du_detail(tour)]
     code = s['cible']['code_zone']
     cible = '{' + tour.table.balise_de('zone:' + str(code)) + '}' if code else s['cible']['nom'] or ''
     lignes = [f"{cible} — {t[0]} : {{{s['fait']}}} {t[1]} {{{s['fait_sur']}}}. {t[2]}"]
     for c in s['criteres']:
-        nom, explication = texte_critere(c, tour.langue.code)
+        nom, explication = texte_critere(c, langue_du_detail(tour))
         lignes.append(f"{cible} — {nom} : {{{c['faits'][0]}}} {t[1]} {{{c['fait_max']}}} ; {explication}.")
     if q['alternatives']:
-        lignes.append(t[3])
+        lignes.append(SANS_LOT[langue_du_detail(tour)] if s.get('sans_lot_libre') else t[3])
     for a in q['alternatives']:
         z = '{' + tour.table.balise_de('zone:' + a['code_zone']) + '}'
         raison = t[4] + '; ' + t[5] if a['regional_dev'] else t[5]
@@ -154,6 +169,12 @@ def contexte_score(tour):
     connus = '; '.join(c['explication'] for c in s['criteres'] if c['etat'] == 'connu')
     inconnus = ', '.join(NOMS['fr'][CODES.index(c['code'])].lower() for c in s['criteres'] if c['etat'] == 'inconnu')
     note = f" Note de la plateforme sur ce lieu (donnée) : {s['cible']['note']}." if s['cible'].get('note') else ''
+    if s.get('eliminatoire'):
+        niveau += (". L'activité est INTERDITE dans cette zone par son cahier des charges (critère éliminatoire) : "
+                   "dis-le clairement dès la première phrase, sans l'adoucir")
+    if s.get('sans_lot_libre'):
+        niveau += (". Cette zone n'a aucun lot libre aujourd'hui : dis-le clairement, puis oriente vers les zones "
+                   "proposées, qui ont des lots libres")
     zones = ', '.join('{' + tour.table.balise_de('zone:' + a['code_zone']) + '}'
                       + (' (développement régional)' if a['regional_dev'] else '') for a in q['alternatives'])
     return (f"Le code a calculé un score indicatif de compatibilité pour {cible} : niveau {niveau}. "
