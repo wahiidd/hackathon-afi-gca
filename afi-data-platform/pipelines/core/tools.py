@@ -8,7 +8,7 @@ a few typed arguments (no free SQL from the model), and returns JSON-ready dicts
 so the answer can always say where a figure comes from and how fresh it is.
 
 Afifa:  search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs
-Afif:   procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, onmp_watch
+Afif:   procedure_for_amount, procurement_plan, tender_deadlines, late_penalty, tuneps_notices, onmp_watch
 Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
@@ -352,6 +352,46 @@ def procedure_for_amount(category, amount_tnd, tax="TTC", vat_rate=None):
                      f"open question: {conflict['subject']}" if conflict else None,
                      "article text is a summary from AFI's spec [06], not the JORT text" if not rule["verified"] else None,
                      _version_note(rule)])
+
+
+PLAN_SHEETS = {"ao": "call_for_tenders", "consultation": "consultation"}
+
+
+def procurement_plan(sheet=None, row_no=None, code_zone=None, procedure=None, limit=50):
+    """The 2026 annual procurement plan as imported from AFI's file (A-CBF1): per row the subject (Arabic, as is),
+    estimated cost, duration, planned method/procedure and funding, planned months in step order, matched zone,
+    and the anomalies found on import. sheet: ao (calls for tenders) | consultation. Read-only: Afif proposes,
+    a person decides."""
+    from ..sources.procurement_files import PLAN_STEPS_AO, PLAN_STEPS_CS
+    if sheet is not None and sheet not in PLAN_SHEETS:
+        raise LookupError(f"sheet must be one of {sorted(PLAN_SHEETS)}")
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT id, sheet, row_no, subject, cost_kdt, cost_kdt * 1000 AS cost_tnd, duration_days, method,
+                              procedure, funding, planned, code_zone, issues
+                       FROM procurement.plan_2026
+                       WHERE (%(sheet)s::text IS NULL OR sheet = %(sheet)s)
+                         AND (%(row)s::int IS NULL OR row_no = %(row)s)
+                         AND (%(zone)s::text IS NULL OR code_zone = %(zone)s)
+                         AND (%(proc)s::text IS NULL OR procedure = %(proc)s)
+                       ORDER BY sheet, row_no LIMIT %(limit)s""",
+                    {"sheet": sheet, "row": row_no, "zone": code_zone, "proc": procedure, "limit": max(1, min(limit, 200))})
+        rows = cur.fetchall()
+        for r in rows:
+            steps = PLAN_STEPS_AO if r["sheet"] == "ao" else PLAN_STEPS_CS
+            planned = r["planned"] or {}
+            r["planned"] = [{"step": s, **planned.get(s, {"text": None, "month": None})} for s in steps]
+            r["cost_tax"] = None                               # not stated in AFI's file (open conflict plan-cost-tax)
+        cur.execute("SELECT subject, side_a, side_b FROM legal.conflicts WHERE id = 'plan-cost-tax'")
+        conflict = cur.fetchone()
+        flagged = [r["id"] for r in rows if any(i != "cost: excl./incl. tax not stated" for i in r["issues"] or [])]
+        return _out(cur, "procurement_plan", rows, ["annual_plan"],
+                    [None if rows else "no plan row matches these filters",
+                     "cost_kdt is in thousands of TND as written in AFI's plan; HT or TTC is not stated "
+                     f"({conflict['subject']}): the art. 50 thresholds are TTC, so compare only once the tax basis is known"
+                     if conflict else "cost: HT or TTC not stated in AFI's plan",
+                     f"import anomalies on {', '.join(flagged)}: see issues, check the original file" if flagged else None,
+                     "planned months are AFI's forecast, not deadlines; subjects are in Arabic as written",
+                     "a draft for a person: Afif never decides, approves or launches a procurement"])
 
 
 def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_alerts=True):
@@ -761,9 +801,9 @@ def parse_args(name, items):
 
 
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
-                                 procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
-                                 onmp_watch, deadline, deadline_rules)}
+                                 procedure_for_amount, procurement_plan, tender_deadlines, late_penalty, tuneps_notices,
+                                 jort_watch, onmp_watch, deadline, deadline_rules)}
 AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
                          "jort_watch", "deadline", "deadline_rules"],
-               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
-                        "onmp_watch", "deadline", "deadline_rules"]}
+               "afif": ["procedure_for_amount", "procurement_plan", "tender_deadlines", "late_penalty", "tuneps_notices",
+                        "jort_watch", "onmp_watch", "deadline", "deadline_rules"]}

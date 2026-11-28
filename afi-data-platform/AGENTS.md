@@ -164,6 +164,7 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 | Afifa | `lot_shapes(code_zone, only_available)` | Plot polygons as GeoJSON (no owner or contract field), available or not, sector only |
 | Afifa | `score_inputs(activity, place \| code_zone, limit)` | Score inputs per nearby zone (ban, regional dev, price, distance, available plots); no formula |
 | Afif | `procedure_for_amount(category, amount_tnd, tax, vat_rate)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range`. Thresholds are TTC: an HT amount needs `vat_rate` (percent, from the caller), else `procedure` is null and `status` = `needs_ttc_amount` |
+| Afif | `procurement_plan(sheet, row_no, code_zone, procedure, limit)` | 2026 plan rows: subject, cost (kDT, HT/TTC unknown), duration, planned method/procedure/funding, planned months in step order, matched zone, import anomalies (`issues`) |
 | Afif | `tender_deadlines(ref, row_no, code_zone, status)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
 | Both | `deadline(rule_id, trigger_date, unit_override)` | Due date from a trigger date, calculation detail (skipped weekends/holidays), article, status, open conflict with the other reading |
