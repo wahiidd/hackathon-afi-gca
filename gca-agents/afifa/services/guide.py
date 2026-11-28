@@ -1,6 +1,6 @@
 """D-BF22, D-BF24 : reconnaître le service dont le visiteur a besoin, même sans son nom ; sinon le dire hors liste.
 
-Lu par le code, sans LLM (décision Q57), avec les mots de donnees/afifa/services_afi.yaml dans les 8 langues :
+Lu par le code, sans LLM (décision Q58), avec les mots de donnees/afifa/services_afi.yaml dans les 8 langues :
 1. le message est le libellé d'un bouton de service (le front renvoie le bouton cliqué) → ce service ;
 2. « Autre besoin » juste après une de nos questions → hors liste ;
 3. le message nomme un service (« hypothèque », « copie conforme ») → ce service ; plusieurs → une question ;

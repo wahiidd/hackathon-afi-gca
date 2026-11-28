@@ -194,7 +194,7 @@ class Afifa:
         texte, verification = self._finaliser(gabarit, tour)
         return self._reponse(tour, debut, texte, source, verification, gabarit=gabarit)
 
-    # -------------------------------------------------- nœud 3 : les services de l'AFI (B14, décision Q57)
+    # -------------------------------------------------- nœud 3 : les services de l'AFI (B14, décision Q58)
 
     def _service_afi(self, tour: Tour, debut: float) -> ReponseChat | None:
         """D-BF22 à D-BF24 : une demande de service reçoit la fiche, une question à choix ou le contact de l'AFI,

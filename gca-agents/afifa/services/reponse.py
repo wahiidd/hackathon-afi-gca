@@ -1,4 +1,4 @@
-"""D-BF22, D-BF23, D-BF24 : la réponse écrite par le code (sans LLM, décision Q57).
+"""D-BF22, D-BF23, D-BF24 : la réponse écrite par le code (sans LLM, décision Q58).
 
 - une fiche : nom, conditions, pièces, frais, lieu de dépôt, source avec lien et date. Chaque chiffre est un fait
   {F…} de la TableFaits (source : la fiche kb_qa, sa date) ; le texte passe ensuite le vérificateur ;

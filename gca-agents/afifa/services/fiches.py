@@ -1,4 +1,4 @@
-"""Le catalogue des 8 services de l'AFI (D-BF23, décision Q57) : donnees/afifa/services_afi.yaml, chargé et validé.
+"""Le catalogue des 8 services de l'AFI (D-BF23, décision Q58) : donnees/afifa/services_afi.yaml, chargé et validé.
 
 Une fiche devient une EnveloppeOutil « service_afi » : un outil interne, sans réseau, dont la source est la fiche
 kb_qa de la base de connaissances de l'AFI et sa date de mise à jour. Les chiffres entrent ainsi par la même porte

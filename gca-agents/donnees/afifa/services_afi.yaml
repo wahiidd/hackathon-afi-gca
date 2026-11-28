@@ -1,4 +1,4 @@
-# Les 8 services de l'AFI (cahier [01], section IV.6) : D-BF22, D-BF23, D-BF24. Décision Q57.
+# Les 8 services de l'AFI (cahier [01], section IV.6) : D-BF22, D-BF23, D-BF24. Décision Q58.
 #
 # Fiches structurées, extraites À LA MAIN des fiches 12 à 25 de la base de connaissances de l'AFI
 # (knowledge.kb_qa de la plateforme, source « afi_dump », mises à jour le 23/09/2026, texte du site officiel de l'AFI,
@@ -624,7 +624,7 @@ demarche:
   ar: [إجراءات, اجراءات, وثائق, الوثائق, شروط, الشروط, كيف, كيفية, كيفاش, ملف]
   de: [Verfahren, Schritte, Unterlagen, Voraussetzungen, wie, Ablauf]
   tr: [nasıl, belgeler, adımlar, prosedür, şartlar, süreç]
-  arabizi: [ijra2at, kifech, kifach, kifesh, wra9, lwra9, chorout]
+  arabizi: [ijra2at, kifech, kifach, kifesh, wra9, lwra9, chorout, lezem, lazem, lazim, yelzem]
 
 # D-BF24 : une demande de document ou d'autorisation qui ne correspond à aucun service = hors liste
 document:

@@ -1,4 +1,4 @@
-"""D-BF23, décision Q57 : les fiches des services (donnees/afifa/services_afi.yaml) ne vieillissent pas en silence.
+"""D-BF23, décision Q58 : les fiches des services (donnees/afifa/services_afi.yaml) ne vieillissent pas en silence.
 
 Relit les fiches kb_qa de la plateforme avec le rôle en lecture seule afifa_ro et vérifie, pour chaque service :
 - la fiche existe et est active ; sa date de mise à jour est celle écrite dans le YAML (sinon : relire la fiche) ;

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services de l'AFI</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B14 · Afifa</div>
+  <h1>Les services de l'AFI</h1>
+  <p class="lead">Comment Afifa mène un investisseur au bon service de l'AFI quand il ne connaît pas son nom, lui donne
+    les conditions, les pièces, les frais exacts, le lieu de dépôt et la source, et le dit honnêtement quand le service
+    n'existe pas.</p>
+  <div class="tiles">
+    <div class="tile"><b>8 / 8</b><span>services de la section IV.6 couverts, 5 rubriques chacun</span></div>
+    <div class="tile"><b>11 / 11</b><span>écritures des 8 langues : la banque → une question → l'hypothèque</span></div>
+    <div class="tile"><b>≈ 10 ms</b><span>par réponse : écrite par le code, sans LLM</span></div>
+    <div class="tile"><b>35 / 214</b><span>vraies questions de Dalila qui sont des demandes de service</span></div>
+  </div>
+  <div class="meta">Branche <code>feat/D-BF22-D-BF23-D-BF24-services-afi</code> · exigences D-BF22, D-BF23, D-BF24
+    (et une part de D-BNF16) · décision Q58 · données : <code>gca-agents/donnees/afifa/services_afi.yaml</code> · 28/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Le problème</h2>
+  <p>Le cahier des charges demande trois choses. <b>D-BF22</b> : « La banque me demande un papier pour mon prêt » doit
+    mener, <i>après une question</i>, à l'attestation d'insertion d'hypothèque, dans chacune des 8 langues.
+    <b>D-BF23</b> : pour chacun des 8 services, les conditions, les pièces, les frais, le lieu de dépôt et le lien
+    vers la source ; les frais sont ceux de la source, jamais une estimation. <b>D-BF24</b> : une demande hors liste
+    reçoit le contact de l'AFI, et la question est notée pour l'analyse des besoins.</p>
+  <p>Les données existent : la base de connaissances de l'AFI (fiches <code>kb_qa</code> 12 à 25, copiées du site
+    officiel, mises à jour le 23/09/2026). Mais deux obstacles :</p>
+  <div class="cols">
+    <div class="card no"><h3>La règle n° 1</h3><p class="small">Tout chiffre vient d'un outil <code>/tools/…</code>,
+      jamais d'un passage de <code>/search</code>. Or les frais (50 DT, 150 DT, 15 DT par copie) ne sont écrits que
+      dans le texte des fiches.</p></div>
+    <div class="card no"><h3>La recherche ne les trouve pas</h3><p class="small">Le 28/11, <code>/search</code> pour
+      « attestation d'insertion d'hypothèque » renvoyait 8 articles « Insertion » de cahiers de zones, et pas la
+      fiche n° 19 qui répond exactement (signalé à Aziz).</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>La solution : des fiches relues, servies comme un outil</h2>
+  <p>Les 14 fiches ont été <b>extraites à la main et relues</b> dans un fichier du dépôt. Chaque nombre y est un
+    champ à part, jamais écrit dans une phrase ; la phrase dit <code>{frais}</code>. Le code transforme la fiche en
+    résultat d'outil (« service_afi »), avec la source <code>kb_qa n° 19</code> et la date. Les nombres deviennent
+    alors des faits étiquetés <span class="tag f">{F1}</span>, exactement comme un prix de zone, et passent le
+    <b>même vérificateur</b>, sans y rien changer.</p>
+  <figure>
+    <svg viewBox="0 0 680 250" role="img" aria-label="Des fiches kb_qa à la réponse vérifiée">
+      <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker></defs>
+      <rect class="bx d" x="10" y="20" width="150" height="70"/>
+      <text class="t1" x="22" y="45">Fiches kb_qa 12–25</text>
+      <text class="t2" x="22" y="64">base de l'AFI, 23/09/2026</text>
+      <text class="t2" x="22" y="80">« frais : 50 DT »</text>
+      <rect class="bx g" x="200" y="20" width="170" height="70"/>
+      <text class="t1" x="212" y="45">services_afi.yaml</text>
+      <text class="tm" x="212" y="64">frais: {valeur: 50,</text>
+      <text class="tm" x="212" y="80">  unite: DT, fiche: 19}</text>
+      <rect class="bx c" x="410" y="20" width="120" height="70"/>
+      <text class="t1" x="422" y="45">Enveloppe</text>
+      <text class="t2" x="422" y="64">« service_afi »</text>
+      <text class="t2" x="422" y="80">source + date</text>
+      <rect class="bx c" x="560" y="20" width="110" height="70"/>
+      <text class="t1" x="572" y="45">Faits</text>
+      <text class="tm" x="572" y="64">{F1} = 50 DT</text>
+      <text class="tm" x="572" y="80">{F3} = fiche 19</text>
+      <path class="ar" d="M160,55 H196" marker-end="url(#fl)"/>
+      <path class="ar" d="M370,55 H406" marker-end="url(#fl)"/>
+      <path class="ar" d="M530,55 H556" marker-end="url(#fl)"/>
+      <text class="lab" x="164" y="110">relu à la main</text>
+      <rect class="bx c" x="200" y="150" width="200" height="70"/>
+      <text class="t1" x="212" y="175">Réponse écrite par le code</text>
+      <text class="tm" x="212" y="195">Frais : {F1} DT.</text>
+      <text class="t2" x="212" y="211">5 rubriques, lien, date</text>
+      <rect class="bx c" x="450" y="150" width="220" height="70"/>
+      <text class="t1" x="462" y="175">Vérificateur (inchangé)</text>
+      <text class="t2" x="462" y="195">tout chiffre = un fait déclaré</text>
+      <text class="lab g" x="462" y="211">« 50 DT » accepté</text>
+      <path class="ar" d="M615,90 V120 H300 V146" marker-end="url(#fl)"/>
+      <path class="ar" d="M400,185 H446" marker-end="url(#fl)"/>
+      <rect class="bx w" x="10" y="150" width="160" height="70"/>
+      <text class="t1" x="22" y="175">Test de dérive</text>
+      <text class="t2" x="22" y="195">relit la base (afifa_ro)</text>
+      <text class="t2" x="22" y="211">date et chiffres = source ?</text>
+      <path class="ar w" d="M90,146 V90" marker-end="url(#fl)"/>
+    </svg>
+    <figcaption>Le chiffre ne passe jamais par le modèle : il va de la fiche relue au fait étiqueté, puis au texte.
+      Si l'AFI modifie une fiche, le test de dérive échoue et on relit.</figcaption>
+  </figure>
+  <div class="legend"><span><i class="d"></i>données de l'AFI</span><span><i class="c"></i>code d'Afifa</span>
+    <span><i class="g"></i>fichier relu</span><span><i class="w"></i>contrôle</span></div>
+  <div class="note">Pourquoi pas un outil de la plateforme (<code>GET /tools/afi_service</code>) ? C'est plus propre,
+    mais B14 aurait attendu la relecture d'Aziz. Le fichier a déjà la forme d'un résultat d'outil : le jour où l'outil
+    existe, seul le chargeur change. Pourquoi pas le LLM ? Une fiche est un texte fixe : le code l'écrit en 10 ms, la
+    même à chaque fois, même LLM coupé, sans charger Ollama partagé.</div>
+</section>
+
+<section class="page">
+  <h2><span class="num">3</span>Le guide : une question, puis la fiche</h2>
+  <p>Le guide lit le message avec des mots dans les 8 langues (arabizi compris). Il ne prend <b>que</b> les demandes
+    de service : un message avec un lieu, une surface ou une activité (« un lot à Sfax de 3000 m² ») reste à la
+    recherche de zones habituelle. Sur les 168 messages des études, un seul quitte le chemin habituel, et c'est
+    voulu : « chnowa lezem na3mel bech nechri? », que la session du tunisien avait renvoyé à B14.</p>
+  <figure>
+    <svg viewBox="0 0 680 300" role="img" aria-label="Arbre de décision du guide des services">
+      <defs><marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker></defs>
+      <rect class="bx g" x="250" y="10" width="180" height="40"/>
+      <text class="t1" x="268" y="35">Message du visiteur</text>
+      <rect class="bx c" x="10" y="90" width="150" height="62"/>
+      <text class="t1" x="20" y="112">Bouton cliqué</text>
+      <text class="t2" x="20" y="130">ou nom du service</text>
+      <text class="t2" x="20" y="146">« hypothèque », « ipotek »</text>
+      <rect class="bx c" x="180" y="90" width="150" height="62"/>
+      <text class="t1" x="190" y="112">Besoin flou</text>
+      <text class="t2" x="190" y="130">banque, contrat, achat</text>
+      <text class="t2" x="190" y="146">sans critère de zone</text>
+      <rect class="bx w" x="350" y="90" width="150" height="62"/>
+      <text class="t1" x="360" y="112">Document inconnu</text>
+      <text class="t2" x="360" y="130">« attestation de</text>
+      <text class="t2" x="360" y="146">non-faillite »</text>
+      <rect class="bx o" x="520" y="90" width="150" height="62"/>
+      <text class="t1" x="530" y="112">Rien de tout ça</text>
+      <text class="t2" x="530" y="130">lieu, surface, activité,</text>
+      <text class="t2" x="530" y="146">relance, hors domaine</text>
+      <path class="ar" d="M340,50 V70 H85 V86" marker-end="url(#fl2)"/>
+      <path class="ar" d="M340,70 H255 V86" marker-end="url(#fl2)"/>
+      <path class="ar" d="M340,70 H425 V86" marker-end="url(#fl2)"/>
+      <path class="ar" d="M340,70 H595 V86" marker-end="url(#fl2)"/>
+      <rect class="bx d" x="10" y="210" width="150" height="62"/>
+      <text class="t1" x="20" y="232">La fiche</text>
+      <text class="t2" x="20" y="250">conditions, pièces, frais,</text>
+      <text class="t2" x="20" y="266">dépôt, source</text>
+      <rect class="bx c" x="180" y="210" width="150" height="62"/>
+      <text class="t1" x="190" y="232">Une question</text>
+      <text class="t2" x="190" y="250">2 à 4 boutons de services</text>
+      <text class="t2" x="190" y="266">+ « Autre besoin »</text>
+      <rect class="bx w" x="350" y="210" width="150" height="62"/>
+      <text class="t1" x="360" y="232">Contact de l'AFI</text>
+      <text class="t2" x="360" y="250">+ ligne anonymisée dans</text>
+      <text class="t2" x="360" y="266">le journal des besoins</text>
+      <rect class="bx l" x="520" y="210" width="150" height="62"/>
+      <text class="t1" x="530" y="232">Afifa comme avant</text>
+      <text class="t2" x="530" y="250">LLM, outils, faits,</text>
+      <text class="t2" x="530" y="266">vérificateur</text>
+      <path class="ar" d="M85,152 V206" marker-end="url(#fl2)"/>
+      <path class="ar" d="M255,152 V206" marker-end="url(#fl2)"/>
+      <path class="ar" d="M425,152 V206" marker-end="url(#fl2)"/>
+      <path class="ar" d="M595,152 V206" marker-end="url(#fl2)"/>
+      <path class="ar g" d="M180,250 H164" marker-end="url(#fl2)"/>
+      <text class="lab g" x="138" y="195">bouton</text>
+      <path class="ar w" d="M330,262 H346" marker-end="url(#fl2)"/>
+    </svg>
+    <figcaption>Le bouton cliqué revient comme message : son libellé désigne le service. « Autre besoin » après une de
+      nos questions mène au contact de l'AFI, et la question d'avant est notée.</figcaption>
+  </figure>
+
+  <h3>Exemple réel : la phrase du cahier des charges</h3>
+  <div class="steps">
+    <div class="step"><div class="dot">1</div><div class="body"><h4>Le visiteur</h4>
+      <pre>La banque me demande un papier pour mon prêt</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">2</div><div class="body"><h4>Afifa (47 ms, aucun LLM)</h4>
+      <pre>Pour quel besoin la banque vous demande-t-elle ce document ?
+[Obtenir un prêt sur mon lot (hypothèque)] [Le prêt est remboursé (mainlevée)] [Autre besoin]</pre></div></div>
+    <div class="down"></div>
+    <div class="step data"><div class="dot">3</div><div class="body"><h4>Clic sur le premier bouton (13 ms)</h4>
+      <pre>Attestation d'insertion d'hypothèque (prêt bancaire)
+
+Conditions :
+- Demande écrite et justifiée, au nom du Président Directeur Général de l'AFI.
+- L'AFI vérifie la situation légale et foncière du lot ; le comité chargé des documents
+  administratifs approuve ; […] après paiement des frais, l'attestation est remise.
+Pièces à fournir :
+- Demande écrite. - Formulaire selon le modèle fourni par l'AFI.
+- Copie conforme du contrat de vente enregistré.
+- Copie légale de l'accord préliminaire de l'établissement prêteur, ou du contrat de prêt.
+- Certificat d'entrée en phase de production (APII), pour un contrat de plus de <span class="tag f">3</span> ans.
+- Quittance de paiement des frais.
+Frais : <span class="tag f">50</span> DT.
+Où déposer : Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise
+  pas le bureau de dépôt).
+Source : base de connaissances de l'AFI, fiche n° <span class="tag f">19</span>, mise à jour le 23/09/2026
+  (site officiel de l'AFI, « Nos services ») : https://www.afi.nat.tn/fr/nos-services/</pre></div></div>
+  </div>
+  <p class="small muted">En surligné : les faits étiquetés (source <code>afi_dump:kb_qa:19</code>, date 23/09/2026).
+    Le lieu de dépôt n'est écrit que pour l'acquisition ; pour les autres services, la fiche dit seulement « demande
+    adressée au PDG » : Afifa le dit tel quel plutôt que d'inventer un bureau.</p>
+</section>
+
+<section class="page">
+  <h2><span class="num">4</span>Les 8 services et leurs frais</h2>
+  <table>
+    <tr><th>Service</th><th>Fiches</th><th class="n">Frais de la source</th><th>Autres chiffres (faits)</th></tr>
+    <tr><td>Acquisition d'un lot</td><td>12 à 17</td><td class="n">non indiqué</td><td>30 jours pour payer, 3 ans pour produire</td></tr>
+    <tr><td>Vente aux enchères</td><td>24, 25</td><td class="n">garantie : dans le cahier de la vente</td><td>2 jours, 30 % du prix, 10 % des frais, solde sous 60 jours</td></tr>
+    <tr><td>Attestation de situation foncière</td><td>18</td><td class="n">50 DT</td><td>—</td></tr>
+    <tr><td>Attestation d'insertion d'hypothèque</td><td>19</td><td class="n">50 DT</td><td>certificat de production si contrat de plus de 3 ans</td></tr>
+    <tr><td>Attestation de mainlevée</td><td>23</td><td class="n">50 DT</td><td>—</td></tr>
+    <tr><td>Acte de précision ou contrat final</td><td>20</td><td class="n">150 DT + frais du GMG</td><td>production sous 3 ans</td></tr>
+    <tr><td>Autorisation de vente (leasing)</td><td>21</td><td class="n">aucun frais AFI indiqué</td><td>—</td></tr>
+    <tr><td>Copie conforme</td><td>22</td><td class="n">15 DT par copie</td><td>—</td></tr>
+  </table>
+  <p>Quand la fiche ne donne pas de montant, Afifa écrit « montant non indiqué par la fiche » : jamais d'estimation.</p>
+
+  <h3>Les langues</h3>
+  <table>
+    <tr><th>Visiteur</th><th>Question et boutons</th><th>Contenu de la fiche</th></tr>
+    <tr><td>français</td><td>français</td><td>français (texte de la source)</td></tr>
+    <tr><td>anglais, allemand, turc</td><td>dans sa langue</td><td>anglais (traduction de l'équipe, signalée en de et tr)</td></tr>
+    <tr><td>arabe, et tn / dz / ly en lettres arabes</td><td>arabe ou dialecte</td><td>arabe (traduction de l'équipe)</td></tr>
+    <tr><td>tn / dz / ly en arabizi</td><td>arabizi</td><td>français, avec une phrase en arabizi qui le dit</td></tr>
+  </table>
+  <div class="note warn">À relire par des locuteurs : les questions et boutons en tn, dz, ly, de, tr, et les
+    traductions anglaise et arabe des fiches (<code>docs/a_faire.md</code>).</div>
+
+  <h3>Hors liste : exemple réel</h3>
+  <div class="steps">
+    <div class="step"><div class="dot">1</div><div class="body"><h4>Le visiteur</h4>
+      <pre>Comment obtenir une attestation de non-faillite ? Je m'appelle Karim Ben Salah, 98 123 456</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">2</div><div class="body"><h4>Afifa</h4>
+      <pre>Je ne connais pas de service de l'AFI qui corresponde à cette demande, et je préfère ne pas
+inventer de démarche. Votre question est notée pour aider l'AFI à connaître les besoins des
+investisseurs. Le mieux est de contacter directement l'AFI :
+
+Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ;
+téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)</pre></div></div>
+    <div class="down"></div>
+    <div class="step data"><div class="dot">3</div><div class="body"><h4>Ligne ajoutée au journal des besoins (var/, hors Git)</h4>
+      <pre>{"date": "2026-11-28T02:42Z", "langue": "fr", "motif": "service_hors_liste",
+ "question": "Comment obtenir une attestation de non-faillite ? Je m'appelle [nom], [telephone]"}</pre></div></div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="num">5</span>Ce que disent les mesures</h2>
+  <table>
+    <tr><th>Contrôle</th><th class="n">Résultat</th></tr>
+    <tr><td>La banque → une question → l'hypothèque, 8 langues (11 écritures)</td><td class="n ok">11 / 11</td></tr>
+    <tr><td>8 services × 6 langues de visiteur : 5 rubriques, lien, date, vérificateur accepte</td><td class="n ok">48 / 48</td></tr>
+    <tr><td>Frais égaux à la source (relus dans la base par le test de dérive)</td><td class="n ok">5 / 5 montants</td></tr>
+    <tr><td>Hors liste : contact + une ligne anonymisée, 6 langues</td><td class="n ok">6 / 6</td></tr>
+    <tr><td>Vraies questions de Dalila (<code>knowledge.questions</code>) prises comme service</td><td class="n">35 / 214</td></tr>
+    <tr><td>Messages des études et du jeu de test détournés de la recherche de zones</td><td class="n ok">0 (1 voulu)</td></tr>
+    <tr><td>Appels au LLM pour une réponse de service</td><td class="n ok">0</td></tr>
+    <tr><td>Suite rapide (<code>pytest -m "not plateforme and not llm"</code>)</td><td class="n ok">812 réussis</td></tr>
+  </table>
+  <p>Parmi les vraies questions, « Procédure d'acquisition ? » et « إجراءات الاقتناء؟ » reviennent 30 fois, fautes
+    comprises (« acquistion », espaces doublés) ; deux demandes d'« attestation de subvention » (un document de l'APII,
+    pas de l'AFI) partent en hors liste : c'est la première ligne de l'analyse des besoins.</p>
+
+  <h2><span class="num">6</span>Ce qui reste</h2>
+  <ul>
+    <li>Signaler à Aziz que <code>/search</code> ne remonte pas la fiche n° 19 pour la question de l'hypothèque.</li>
+    <li>Relire les textes tn, dz, ly, de, tr et les traductions ; écrire les fiches dans ces langues.</li>
+    <li>L'écran « Consulter les besoins » (cas d'utilisation V.15), qui lira le journal.</li>
+    <li>Relier le concept « Service AFI » de l'ontologie (B16) aux 8 codes du fichier.</li>
+    <li>Plus tard, si Aziz le souhaite : un outil <code>GET /tools/afi_service</code> de la plateforme, même forme.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

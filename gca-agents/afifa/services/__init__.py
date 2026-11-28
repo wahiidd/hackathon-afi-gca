@@ -1,4 +1,4 @@
-"""B14 : les services de l'AFI (D-BF22 guider, D-BF23 fiches, D-BF24 hors liste). Décision Q57.
+"""B14 : les services de l'AFI (D-BF22 guider, D-BF23 fiches, D-BF24 hors liste). Décision Q58.
 
     resultat = traiter(message, historique, langue, criteres_zone)   # None : le reste d'Afifa répond
 

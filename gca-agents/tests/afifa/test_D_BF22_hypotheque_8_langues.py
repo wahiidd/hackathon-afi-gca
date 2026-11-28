@@ -2,7 +2,7 @@
 connaît pas le nom du service.
 
 Critère du cahier [01] : « La banque me demande un papier pour mon prêt » mène, APRÈS UNE QUESTION, à l'attestation
-d'insertion d'hypothèque, DANS CHACUNE DES 8 LANGUES. Le parcours est écrit par le code (décision Q57) : aucun appel
+d'insertion d'hypothèque, DANS CHACUNE DES 8 LANGUES. Le parcours est écrit par le code (décision Q58) : aucun appel
 au LLM, donc le même résultat à chaque fois, même LLM coupé.
 """
 import re
@@ -107,8 +107,9 @@ def test_les_vraies_questions_des_visiteurs(message, service):
 
 
 def test_aucun_message_des_etudes_n_est_intercepte(racine, vocabulaire):
-    """Le moins d'impact : les 168 messages des études et du jeu de test (recherche de zones, relances, hors
-    domaine) ne contiennent aucune demande de service ; aucun ne doit quitter le chemin habituel d'Afifa."""
+    """Le moins d'impact : les messages des études et du jeu de test (recherche de zones, relances, hors domaine)
+    restent sur le chemin habituel d'Afifa ; seule la démarche d'achat en tunisien, renvoyée à B14 par l'a_faire
+    du 28/11, passe par les services."""
     import json
 
     import yaml
@@ -138,4 +139,11 @@ def test_aucun_message_des_etudes_n_est_intercepte(racine, vocabulaire):
     assert len(messages) > 100
     pris = [m for m in messages
             if orienter(m, [], bool(regles.criteres(m, detecter(m, "auto").code, vocabulaire))) is not None]
-    assert pris == []
+    assert pris == ["behi, chnowa lezem na3mel bech nechri?"]
+
+
+def test_une_demarche_d_achat_en_tunisien_recoit_la_question_des_services():
+    """a_faire du 28/11 (B10-tn) : « chnowa lezem na3mel bech nechri? » recevait les zones en mémoire."""
+    from afifa.services import orienter
+    o = orienter("chnowa lezem na3mel bech nechri?", [], criteres_zone=False)
+    assert (o.sorte, o.services) == ("question", ["plot_acquisition", "auction"])
