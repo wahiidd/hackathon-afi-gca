@@ -443,7 +443,10 @@ class Afifa:
         """B11a : le visiteur apporte un critère nouveau (« Et à Monastir ? », « 5000 metre ») et le modèle répond
         sans chercher. Le code fait la recherche avec les critères dits dans toute la conversation, le plus récent
         l'emportant ; pas si le modèle pose une question, ni si un outil a déjà été appelé dans ce tour."""
-        if tour.cherche_par_code or tour.outils_appeles or (texte or "").rstrip().endswith(("?", "؟")):
+        question = (texte or "").rstrip().endswith(("?", "؟"))
+        # Campagne multilingue du 28/11 : « la, f Gabès » après des zones de Sfax : le modèle reposait la question
+        # du projet au lieu de chercher ; une conversation qui a déjà montré des zones cherche avec le critère nouveau
+        if tour.cherche_par_code or tour.outils_appeles or (question and not self._zones_du_contexte(tour)):
             return False
         message = tour.requete.message
         if (arguments := arguments_score(message, self.vocabulaire)):

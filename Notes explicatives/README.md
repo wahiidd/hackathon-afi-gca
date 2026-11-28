@@ -28,3 +28,5 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `Etat_backend_28-11.html` | état, 28/11 | Ce qui marche côté back (routes vérifiées en réel), état du dépôt, grille du jury : tests par critère, exemples rejoués en réel, ce qui manque |
 | `Guide_Walid_backend.html` | guide front | Brancher le front sur Afifa : lancement, 13 routes, JSON réels, dessin du raisonnement, back-office, exemple de code, schémas |
 | `Afifa_configuration.html` | récapitulatif | Toute la configuration d'Afifa : parcours d'une question, fichiers, modèle et hyperparamètres, langues, score, apprentissage, ontologie, sources de données, seuils du code ; avec la justification de chaque choix |
+| `Guide_lancer_Afifa.html` | guide | Lancer Afifa (plateforme, Ollama, ontologie, API), la page de test `/afifa/demo`, brancher le front, dépannage (dont « exit code 143 ») |
+| `Recap_reponses_Afifa.html` | campagne, 28/11 | Réponses d'Afifa en chiffres : 9 variantes de langue × 2 essais, grille du jury, corrections, limites, exemples réels |

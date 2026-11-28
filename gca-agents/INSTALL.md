@@ -68,6 +68,10 @@ Ouvrez `.env` avec le Bloc-notes et recopiez les mots de passe des rôles en lec
 
 Seules les adresses locales ou privées sont acceptées : une adresse sur internet est refusée au démarrage (D-BNF9).
 
+## Lancer Afifa
+
+Voir `Notes explicatives/Guide_lancer_Afifa.html` : `python -m afifa.api`, puis la page de test `http://127.0.0.1:8810/afifa/demo`.
+
 ## Si quelque chose ne va pas
 
 Lancez d'abord `outils/verifier_machine.py` et lisez la ligne `→` sous chaque `AVERT` ou `ERREUR`.

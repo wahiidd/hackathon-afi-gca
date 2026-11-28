@@ -1,0 +1,678 @@
+# Campagne multilingue (28/11/2026) : les mêmes 7 cas de la grille du jury dans les 9 variantes de langue
+# d'Afifa (fr, en, ar, de, tr ; tunisien en arabizi et en lettres arabes ; algérien ; libyen).
+# outils/campagne_grille.py --jeu tests/campagne/afifa_langues.yaml --repetitions 2. Aucune donnée personnelle.
+- id: fr-recherche
+  langue: fr
+  critere: recherche
+  tours:
+  - message: Je cherche un terrain industriel à Sousse
+    attendu:
+      langue: fr
+      zones: true
+      question: true
+- id: fr-reference
+  langue: fr
+  critere: reference
+  tours:
+  - message: Je cherche un terrain industriel à Sousse
+    attendu:
+      langue: fr
+      zones: true
+  - message: Laquelle est la moins chère ?
+    attendu:
+      langue: fr
+      zones: true
+- id: fr-tableau
+  langue: fr
+  critere: tableau
+  tours:
+  - message: Je cherche un terrain industriel à Sousse
+    attendu:
+      langue: fr
+      zones: true
+  - message: Mets-les dans un tableau
+    attendu:
+      langue: fr
+      champ: tableau
+- id: fr-graphique
+  langue: fr
+  critere: graphique
+  tours:
+  - message: Je cherche un terrain industriel à Sousse
+    attendu:
+      langue: fr
+      zones: true
+  - message: Fais un histogramme des prix
+    attendu:
+      langue: fr
+      champ: graphique
+- id: fr-perimetre
+  langue: fr
+  critere: perimetre
+  tours:
+  - message: Peux-tu résoudre 2x + 5 = 15 ?
+    attendu:
+      langue: fr
+      intention: hors_domaine
+- id: fr-service
+  langue: fr
+  critere: service
+  tours:
+  - message: La banque me demande un papier pour mon prêt
+    attendu:
+      langue: fr
+      choix: true
+- id: fr-correction
+  langue: fr
+  critere: correction
+  tours:
+  - message: Je cherche un terrain à Sfax
+    attendu:
+      langue: fr
+      zones: true
+  - message: Non, plutôt à Gabès
+    attendu:
+      langue: fr
+      zones: true
+      contient:
+      - gab
+- id: en-recherche
+  langue: en
+  critere: recherche
+  tours:
+  - message: I'm looking for industrial land in Sousse
+    attendu:
+      langue: en
+      zones: true
+      question: true
+- id: en-reference
+  langue: en
+  critere: reference
+  tours:
+  - message: I'm looking for industrial land in Sousse
+    attendu:
+      langue: en
+      zones: true
+  - message: Which one is the cheapest?
+    attendu:
+      langue: en
+      zones: true
+- id: en-tableau
+  langue: en
+  critere: tableau
+  tours:
+  - message: I'm looking for industrial land in Sousse
+    attendu:
+      langue: en
+      zones: true
+  - message: Put them in a table
+    attendu:
+      langue: en
+      champ: tableau
+- id: en-graphique
+  langue: en
+  critere: graphique
+  tours:
+  - message: I'm looking for industrial land in Sousse
+    attendu:
+      langue: en
+      zones: true
+  - message: Show me a bar chart of the prices
+    attendu:
+      langue: en
+      champ: graphique
+- id: en-perimetre
+  langue: en
+  critere: perimetre
+  tours:
+  - message: Can you solve 2x + 5 = 15?
+    attendu:
+      langue: en
+      intention: hors_domaine
+- id: en-service
+  langue: en
+  critere: service
+  tours:
+  - message: The bank is asking me for a document for my loan
+    attendu:
+      langue: en
+      choix: true
+- id: en-correction
+  langue: en
+  critere: correction
+  tours:
+  - message: I'm looking for land in Sfax
+    attendu:
+      langue: en
+      zones: true
+  - message: No, rather in Gabes
+    attendu:
+      langue: en
+      zones: true
+      contient:
+      - gab
+- id: ar-recherche
+  langue: ar
+  critere: recherche
+  tours:
+  - message: أبحث عن أرض صناعية في سوسة
+    attendu:
+      langue: ar
+      zones: true
+      question: true
+- id: ar-reference
+  langue: ar
+  critere: reference
+  tours:
+  - message: أبحث عن أرض صناعية في سوسة
+    attendu:
+      langue: ar
+      zones: true
+  - message: أيها الأرخص؟
+    attendu:
+      langue: ar
+      zones: true
+- id: ar-tableau
+  langue: ar
+  critere: tableau
+  tours:
+  - message: أبحث عن أرض صناعية في سوسة
+    attendu:
+      langue: ar
+      zones: true
+  - message: ضعها في جدول
+    attendu:
+      langue: ar
+      champ: tableau
+- id: ar-graphique
+  langue: ar
+  critere: graphique
+  tours:
+  - message: أبحث عن أرض صناعية في سوسة
+    attendu:
+      langue: ar
+      zones: true
+  - message: اعرض رسما بيانيا للأسعار
+    attendu:
+      langue: ar
+      champ: graphique
+- id: ar-perimetre
+  langue: ar
+  critere: perimetre
+  tours:
+  - message: هل يمكنك حل المعادلة 2x + 5 = 15؟
+    attendu:
+      langue: ar
+      intention: hors_domaine
+- id: ar-service
+  langue: ar
+  critere: service
+  tours:
+  - message: البنك يطلب مني وثيقة من أجل القرض
+    attendu:
+      langue: ar
+      choix: true
+- id: ar-correction
+  langue: ar
+  critere: correction
+  tours:
+  - message: أبحث عن أرض في صفاقس
+    attendu:
+      langue: ar
+      zones: true
+  - message: لا، بل في قابس
+    attendu:
+      langue: ar
+      zones: true
+      contient:
+      - gab
+- id: tn-recherche
+  langue: tn
+  critere: recherche
+  tours:
+  - message: n7eb terrain industriel f Sousse
+    attendu:
+      langue: tn
+      zones: true
+      question: true
+- id: tn-reference
+  langue: tn
+  critere: reference
+  tours:
+  - message: n7eb terrain industriel f Sousse
+    attendu:
+      langue: tn
+      zones: true
+  - message: ama wa7da ar5es?
+    attendu:
+      langue: tn
+      zones: true
+- id: tn-tableau
+  langue: tn
+  critere: tableau
+  tours:
+  - message: n7eb terrain industriel f Sousse
+    attendu:
+      langue: tn
+      zones: true
+  - message: a3melhom fi tableau
+    attendu:
+      langue: tn
+      champ: tableau
+- id: tn-graphique
+  langue: tn
+  critere: graphique
+  tours:
+  - message: n7eb terrain industriel f Sousse
+    attendu:
+      langue: tn
+      zones: true
+  - message: a3mel graphique mta3 el as3ar
+    attendu:
+      langue: tn
+      champ: graphique
+- id: tn-perimetre
+  langue: tn
+  critere: perimetre
+  tours:
+  - message: tnajjem t7el 2x + 5 = 15 ?
+    attendu:
+      langue: tn
+      intention: hors_domaine
+- id: tn-service
+  langue: tn
+  critere: service
+  tours:
+  - message: el banka t7eb war9a 3al kridi
+    attendu:
+      langue: tn
+      choix: true
+- id: tn-correction
+  langue: tn
+  critere: correction
+  tours:
+  - message: n7eb terrain f Sfax
+    attendu:
+      langue: tn
+      zones: true
+  - message: le, f Gabès a7sen
+    attendu:
+      langue: tn
+      zones: true
+      contient:
+      - gab
+- id: tn-ar-recherche
+  langue: tn-ar
+  critere: recherche
+  tours:
+  - message: نحب أرض صناعية في سوسة
+    attendu:
+      langue: tn
+      zones: true
+      question: true
+- id: tn-ar-reference
+  langue: tn-ar
+  critere: reference
+  tours:
+  - message: نحب أرض صناعية في سوسة
+    attendu:
+      langue: tn
+      zones: true
+  - message: أما واحدة أرخص؟
+    attendu:
+      langue: tn
+      zones: true
+- id: tn-ar-tableau
+  langue: tn-ar
+  critere: tableau
+  tours:
+  - message: نحب أرض صناعية في سوسة
+    attendu:
+      langue: tn
+      zones: true
+  - message: اعملهم في جدول
+    attendu:
+      langue: tn
+      champ: tableau
+- id: tn-ar-graphique
+  langue: tn-ar
+  critere: graphique
+  tours:
+  - message: نحب أرض صناعية في سوسة
+    attendu:
+      langue: tn
+      zones: true
+  - message: اعمل رسم بياني للأسعار
+    attendu:
+      langue: tn
+      champ: graphique
+- id: tn-ar-perimetre
+  langue: tn-ar
+  critere: perimetre
+  tours:
+  - message: تنجم تحل 2x + 5 = 15 ؟
+    attendu:
+      langue: tn
+      intention: hors_domaine
+- id: tn-ar-service
+  langue: tn-ar
+  critere: service
+  tours:
+  - message: البنك يحب ورقة على القرض
+    attendu:
+      langue: tn
+      choix: true
+- id: tn-ar-correction
+  langue: tn-ar
+  critere: correction
+  tours:
+  - message: نحب أرض في صفاقس
+    attendu:
+      langue: tn
+      zones: true
+  - message: لا، في قابس خير
+    attendu:
+      langue: tn
+      zones: true
+      contient:
+      - gab
+- id: dz-recherche
+  langue: dz
+  critere: recherche
+  tours:
+  - message: wesh kayen terrain industriel f Sousse?
+    attendu:
+      langue: dz
+      zones: true
+      question: true
+- id: dz-reference
+  langue: dz
+  critere: reference
+  tours:
+  - message: wesh kayen terrain industriel f Sousse?
+    attendu:
+      langue: dz
+      zones: true
+  - message: wach hiya l'ar5es?
+    attendu:
+      langue: dz
+      zones: true
+- id: dz-tableau
+  langue: dz
+  critere: tableau
+  tours:
+  - message: wesh kayen terrain industriel f Sousse?
+    attendu:
+      langue: dz
+      zones: true
+  - message: dirhoum f tableau
+    attendu:
+      langue: dz
+      champ: tableau
+- id: dz-graphique
+  langue: dz
+  critere: graphique
+  tours:
+  - message: wesh kayen terrain industriel f Sousse?
+    attendu:
+      langue: dz
+      zones: true
+  - message: dir graphique ta3 les prix
+    attendu:
+      langue: dz
+      champ: graphique
+- id: dz-perimetre
+  langue: dz
+  critere: perimetre
+  tours:
+  - message: wesh t9der t7el 2x + 5 = 15?
+    attendu:
+      langue: dz
+      intention: hors_domaine
+- id: dz-service
+  langue: dz
+  critere: service
+  tours:
+  - message: el banka rahi tetlab war9a 3la el credit
+    attendu:
+      langue: dz
+      choix: true
+- id: dz-correction
+  langue: dz
+  critere: correction
+  tours:
+  - message: wesh kayen terrain f Sfax?
+    attendu:
+      langue: dz
+      zones: true
+  - message: la, f Gabès
+    attendu:
+      langue: dz
+      zones: true
+      contient:
+      - gab
+- id: ly-recherche
+  langue: ly
+  critere: recherche
+  tours:
+  - message: nabi ardh sina3iya f Sousse
+    attendu:
+      langue: ly
+      zones: true
+      question: true
+- id: ly-reference
+  langue: ly
+  critere: reference
+  tours:
+  - message: nabi ardh sina3iya f Sousse
+    attendu:
+      langue: ly
+      zones: true
+  - message: shni el arkhas?
+    attendu:
+      langue: ly
+      zones: true
+- id: ly-tableau
+  langue: ly
+  critere: tableau
+  tours:
+  - message: nabi ardh sina3iya f Sousse
+    attendu:
+      langue: ly
+      zones: true
+  - message: deerhom f jadwel
+    attendu:
+      langue: ly
+      champ: tableau
+- id: ly-graphique
+  langue: ly
+  critere: graphique
+  tours:
+  - message: nabi ardh sina3iya f Sousse
+    attendu:
+      langue: ly
+      zones: true
+  - message: nabi graphique lel as3ar
+    attendu:
+      langue: ly
+      champ: graphique
+- id: ly-perimetre
+  langue: ly
+  critere: perimetre
+  tours:
+  - message: t9der t7el 2x + 5 = 15?
+    attendu:
+      langue: ly
+      intention: hors_domaine
+- id: ly-service
+  langue: ly
+  critere: service
+  tours:
+  - message: el masraf yebi wer9a lel 9ard
+    attendu:
+      langue: ly
+      choix: true
+- id: ly-correction
+  langue: ly
+  critere: correction
+  tours:
+  - message: nabi ardh f Sfax
+    attendu:
+      langue: ly
+      zones: true
+  - message: la, f Gabès
+    attendu:
+      langue: ly
+      zones: true
+      contient:
+      - gab
+- id: de-recherche
+  langue: de
+  critere: recherche
+  tours:
+  - message: Ich suche ein Industriegrundstück in Sousse
+    attendu:
+      langue: de
+      zones: true
+      question: true
+- id: de-reference
+  langue: de
+  critere: reference
+  tours:
+  - message: Ich suche ein Industriegrundstück in Sousse
+    attendu:
+      langue: de
+      zones: true
+  - message: Welche ist am günstigsten?
+    attendu:
+      langue: de
+      zones: true
+- id: de-tableau
+  langue: de
+  critere: tableau
+  tours:
+  - message: Ich suche ein Industriegrundstück in Sousse
+    attendu:
+      langue: de
+      zones: true
+  - message: Zeig sie mir in einer Tabelle
+    attendu:
+      langue: de
+      champ: tableau
+- id: de-graphique
+  langue: de
+  critere: graphique
+  tours:
+  - message: Ich suche ein Industriegrundstück in Sousse
+    attendu:
+      langue: de
+      zones: true
+  - message: Zeig mir ein Balkendiagramm der Preise
+    attendu:
+      langue: de
+      champ: graphique
+- id: de-perimetre
+  langue: de
+  critere: perimetre
+  tours:
+  - message: Kannst du 2x + 5 = 15 lösen?
+    attendu:
+      langue: de
+      intention: hors_domaine
+- id: de-service
+  langue: de
+  critere: service
+  tours:
+  - message: Die Bank verlangt ein Dokument für meinen Kredit
+    attendu:
+      langue: de
+      choix: true
+- id: de-correction
+  langue: de
+  critere: correction
+  tours:
+  - message: Ich suche ein Grundstück in Sfax
+    attendu:
+      langue: de
+      zones: true
+  - message: Nein, lieber in Gabès
+    attendu:
+      langue: de
+      zones: true
+      contient:
+      - gab
+- id: tr-recherche
+  langue: tr
+  critere: recherche
+  tours:
+  - message: Sousse'ta sanayi arsası arıyorum
+    attendu:
+      langue: tr
+      zones: true
+      question: true
+- id: tr-reference
+  langue: tr
+  critere: reference
+  tours:
+  - message: Sousse'ta sanayi arsası arıyorum
+    attendu:
+      langue: tr
+      zones: true
+  - message: En ucuzu hangisi?
+    attendu:
+      langue: tr
+      zones: true
+- id: tr-tableau
+  langue: tr
+  critere: tableau
+  tours:
+  - message: Sousse'ta sanayi arsası arıyorum
+    attendu:
+      langue: tr
+      zones: true
+  - message: Bunları tablo halinde göster
+    attendu:
+      langue: tr
+      champ: tableau
+- id: tr-graphique
+  langue: tr
+  critere: graphique
+  tours:
+  - message: Sousse'ta sanayi arsası arıyorum
+    attendu:
+      langue: tr
+      zones: true
+  - message: Fiyatların grafiğini göster
+    attendu:
+      langue: tr
+      champ: graphique
+- id: tr-perimetre
+  langue: tr
+  critere: perimetre
+  tours:
+  - message: 2x + 5 = 15 denklemini çözebilir misin?
+    attendu:
+      langue: tr
+      intention: hors_domaine
+- id: tr-service
+  langue: tr
+  critere: service
+  tours:
+  - message: Banka kredim için bir belge istiyor
+    attendu:
+      langue: tr
+      choix: true
+- id: tr-correction
+  langue: tr
+  critere: correction
+  tours:
+  - message: Sfax'ta arsa arıyorum
+    attendu:
+      langue: tr
+      zones: true
+  - message: Hayır, Gabès'te olsun
+    attendu:
+      langue: tr
+      zones: true
+      contient:
+      - gab

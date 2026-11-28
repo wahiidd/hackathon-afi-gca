@@ -150,3 +150,5 @@
 | 28/11/2026 | Grille | Le budget demandé (D-GR1) ne filtre pas la recherche : `search_zones` n'a pas de prix maximal ; à proposer à Aziz, ou filtrer par le code sur `price_m2` | D-GR1 |
 | 28/11/2026 | Grille | Front (Walid) : dessiner `graphique` (Chart.js) et `tableau` sous la bulle | D-GR2 |
 | 28/11/2026 | Grille | Les mêmes comportements pour Afif (tableau, hors domaine, références « ce même marché ») | Grille, Afif |
+| 28/11/2026 | Langues | Phrases ambiguës entre deux langues (« البنك يحب ورقة » arabe ou tunisien ; « t9der » libyen ou algérien) : la bulle peut fixer `lang` | D-BF1 |
+| 28/11/2026 | Front | Le widget de la PR #59 appelle `POST /chat` (`mapActions`, `choices`) : prévoir un adaptateur vers `POST /afifa/chat` avant de le brancher | D-BF5 |

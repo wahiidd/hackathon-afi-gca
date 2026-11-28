@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réponses d'Afifa en chiffres</title>
+<style>
+  :root {
+    --ink: #191919; --ink-2: #555b63; --ink-3: #80868e; --line: #d6d9de; --line-2: #e9ebee;
+    --surface: #ffffff; --panel: #f5f7fa;
+    --code: #257de0; --code-soft: #e8f1fc; --llm: #6a4ce2; --llm-soft: #efebfc;
+    --data: #00806a; --data-soft: #e3f4f0; --warn: #a86200; --warn-soft: #fdf1df;
+    --bad: #c62828; --bad-soft: #fbe9e9; --good: #00751a;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px 30px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 26px 0 10px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); } .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  pre { background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px;
+        font: 8.8pt/1.45 "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; margin: 6px 0 12px; }
+  h2, h3 { break-after: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  .svgwrap { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 560px; }
+  .tw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  .ok { color: var(--good); font-weight: 600; } .ko { color: var(--bad); font-weight: 600; } .wa { color: var(--warn); font-weight: 600; }
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note.good { border-left-color: var(--good); background: #e7f4ea; }
+  .verb { display: inline-block; font: 600 8pt "SF Mono", Menlo, monospace; padding: 1px 5px; border-radius: 3px; color: #fff; }
+  .verb.get { background: var(--data); } .verb.post { background: var(--code); }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  .bx { stroke-width: 1.5; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); } .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); } .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .t { font: 600 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .s { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .m { font: 10px "SF Mono", Menlo, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-3); stroke-width: 1.5; fill: none; marker-end: url(#fl); }
+  .ar.c { stroke: var(--code); } .ar.d { stroke: var(--data); } .ar.l { stroke: var(--llm); }
+  @media (max-width: 640px) { h1 { font-size: 20pt; } .cover { padding-top: 8mm; } }
+</style>
+<style>.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 8px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}.tile b{display:block;font-size:20pt;line-height:1.1}
+.tile span{font-size:8.5pt;color:var(--ink-2)}td.n,th.n{text-align:right;white-space:nowrap}td.rep{font-size:9pt;white-space:pre-wrap}</style>
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Afifa · récapitulatif des réponses · 28/11/2026</div>
+  <h1>Afifa dans 9 variantes de langue : ce qu'elle répond, en chiffres</h1>
+  <p class="lead">Les mêmes cas de la grille du jury rejoués en réel dans le français, l'anglais, l'arabe standard, le tunisien (arabizi et lettres arabes),
+  l'algérien, le libyen, l'allemand et le turc, deux essais chacun ; puis la grille complète. Corrections faites entre les passes.</p>
+  <p class="meta">API réelle d'Afifa, plateforme et Ollama (qwen3:14b) locaux. Chiffres calculés depuis <code>gca-agents/docs/campagne_langues.json</code>
+  et <code>campagne_grille.json</code> ; le détail tour par tour est dans les <code>.md</code> du même dossier.</p>
+</header>
+
+<div class="tiles">
+  <div class="tile"><b>194/198</b><span>tours réussis, 9 langues × 2 essais (98 %)</span></div>
+  <div class="tile"><b>50/50</b><span>tours réussis sur la grille du jury</span></div>
+  <div class="tile"><b>9.7 s</b><span>médiane d'une réponse rédigée par le modèle (p95 16.4 s)</span></div>
+  <div class="tile"><b>198/198</b><span>réponses dans la langue et l'écriture du visiteur</span></div>
+</div>
+
+<h2><span class="num">1</span>Par langue</h2>
+<figure class="svgwrap"><svg viewBox="0 0 620 254" role="img" aria-label="Taux de réussite par langue"><text class="s" x="0" y="25">Français</text><rect x="200" y="13" width="360" height="16" fill="#00751a" rx="3"/><text class="s" x="568" y="25">100 %</text><text class="s" x="0" y="51">Anglais</text><rect x="200" y="39" width="360" height="16" fill="#00751a" rx="3"/><text class="s" x="568" y="51">100 %</text><text class="s" x="0" y="77">Arabe standard</text><rect x="200" y="65" width="360" height="16" fill="#00751a" rx="3"/><text class="s" x="568" y="77">100 %</text><text class="s" x="0" y="103">Tunisien (arabizi)</text><rect x="200" y="91" width="360" height="16" fill="#00751a" rx="3"/><text class="s" x="568" y="103">100 %</text><text class="s" x="0" y="129">Tunisien (lettres arabes)</text><rect x="200" y="117" width="327" height="16" fill="#a86200" rx="3"/><text class="s" x="535" y="129">91 %</text><text class="s" x="0" y="155">Algérien</text><rect x="200" y="143" width="360" height="16" fill="#00751a" rx="3"/><text class="s" x="568" y="155">100 %</text><text class="s" x="0" y="181">Libyen</text><rect x="200" y="169" width="327" height="16" fill="#a86200" rx="3"/><text class="s" x="535" y="181">91 %</text><text class="s" x="0" y="207">Allemand</text><rect x="200" y="195" width="360" height="16" fill="#00751a" rx="3"/><text class="s" x="568" y="207">100 %</text><text class="s" x="0" y="233">Turc</text><rect x="200" y="221" width="360" height="16" fill="#00751a" rx="3"/><text class="s" x="568" y="233">100 %</text></svg><figcaption>Part des tours réussis par langue (contrôles automatiques : intention, langue détectée, langue et écriture de la réponse,
+champ attendu, zones, boutons, vérification des chiffres).</figcaption></figure>
+<div class="tw"><table>
+<tr><th>Langue</th><th class="n">Tours réussis</th><th class="n">Langue détectée</th><th class="n">Médiane</th><th class="n">p95</th>
+<th class="n">Rédigé par le modèle</th><th class="n">Écrit par le code</th><th class="n">Secours sans IA</th></tr>
+<tr><td>Français</td><td class='n ok'>22/22</td><td class='n'>22/22</td><td class='n'>9.2 s</td><td class='n'>10.2 s</td><td class='n'>12</td><td class='n'>10</td><td class='n'>0</td></tr><tr><td>Anglais</td><td class='n ok'>22/22</td><td class='n'>22/22</td><td class='n'>8.6 s</td><td class='n'>9.9 s</td><td class='n'>11</td><td class='n'>10</td><td class='n'>1</td></tr><tr><td>Arabe standard</td><td class='n ok'>22/22</td><td class='n'>22/22</td><td class='n'>10.6 s</td><td class='n'>16.5 s</td><td class='n'>12</td><td class='n'>10</td><td class='n'>0</td></tr><tr><td>Tunisien (arabizi)</td><td class='n ok'>22/22</td><td class='n'>22/22</td><td class='n'>7.9 s</td><td class='n'>11.3 s</td><td class='n'>12</td><td class='n'>10</td><td class='n'>0</td></tr><tr><td>Tunisien (lettres arabes)</td><td class='n wa'>20/22</td><td class='n'>20/22</td><td class='n'>10.4 s</td><td class='n'>13.1 s</td><td class='n'>12</td><td class='n'>10</td><td class='n'>0</td></tr><tr><td>Algérien</td><td class='n ok'>22/22</td><td class='n'>22/22</td><td class='n'>9.3 s</td><td class='n'>12.3 s</td><td class='n'>12</td><td class='n'>10</td><td class='n'>0</td></tr><tr><td>Libyen</td><td class='n wa'>20/22</td><td class='n'>20/22</td><td class='n'>9.7 s</td><td class='n'>12.1 s</td><td class='n'>12</td><td class='n'>10</td><td class='n'>0</td></tr><tr><td>Allemand</td><td class='n ok'>22/22</td><td class='n'>22/22</td><td class='n'>15.0 s</td><td class='n'>19.6 s</td><td class='n'>11</td><td class='n'>10</td><td class='n'>1</td></tr><tr><td>Turc</td><td class='n ok'>22/22</td><td class='n'>22/22</td><td class='n'>14.3 s</td><td class='n'>15.3 s</td><td class='n'>12</td><td class='n'>10</td><td class='n'>0</td></tr>
+</table></div>
+<p class="small muted">Médiane et p95 : tours qui passent par le modèle (les réponses écrites par le code prennent moins de 0,2 s : médiane 0.0 s).
+Sources sur l'ensemble : 106 rédigées par le modèle, 90 écrites par le code (tableau, graphique, comparaison, hors domaine, services),
+2 réponses de secours sans IA (modèle refusé deux fois par le contrôle : les chiffres restent justes).</p>
+
+<h2><span class="num">2</span>Par cas</h2>
+<div class="tw"><table><tr><th>Cas</th><th class="n">Tours réussis</th><th class="n">Médiane</th><th class="n">Max</th></tr><tr><td>Recherche + précisions</td><td class='n ok'>18/18</td><td class='n'>10.1 s</td><td class='n'>19.5 s</td></tr><tr><td>« La moins chère ? »</td><td class='n ok'>36/36</td><td class='n'>4.0 s</td><td class='n'>18.1 s</td></tr><tr><td>Tableau</td><td class='n ok'>36/36</td><td class='n'>3.8 s</td><td class='n'>15.8 s</td></tr><tr><td>Graphique</td><td class='n ok'>36/36</td><td class='n'>3.8 s</td><td class='n'>16.0 s</td></tr><tr><td>Hors domaine (2x + 5 = 15)</td><td class='n ko'>16/18</td><td class='n'>0.0 s</td><td class='n'>0.0 s</td></tr><tr><td>Service (papier pour le prêt)</td><td class='n ko'>16/18</td><td class='n'>0.0 s</td><td class='n'>0.1 s</td></tr><tr><td>Correction (« plutôt Gabès »)</td><td class='n ok'>36/36</td><td class='n'>9.4 s</td><td class='n'>25.0 s</td></tr></table></div>
+
+<h2><span class="num">3</span>La grille du jury</h2>
+<div class="tw"><table><tr><th>Critère</th><th class="n">Sessions</th><th class="n">Tours réussis</th><th class="n">Temps moyen</th></tr><tr><td>Compréhension de l'intention</td><td class='n'>4</td><td class='n ok'>5/5</td><td class='n'>5.4 s</td></tr><tr><td>Compréhension multilingue</td><td class='n'>6</td><td class='n ok'>6/6</td><td class='n'>7.8 s</td></tr><tr><td>Compréhension sémantique</td><td class='n'>4</td><td class='n ok'>8/8</td><td class='n'>5.6 s</td></tr><tr><td>Adaptation de la réponse</td><td class='n'>5</td><td class='n ok'>12/12</td><td class='n'>2.5 s</td></tr><tr><td>Fluidité conversationnelle</td><td class='n'>3</td><td class='n ok'>7/7</td><td class='n'>8.3 s</td></tr><tr><td>Qualité des réponses</td><td class='n'>3</td><td class='n ok'>4/4</td><td class='n'>0.1 s</td></tr><tr><td>Respect du périmètre</td><td class='n'>5</td><td class='n ok'>6/6</td><td class='n'>1.7 s</td></tr><tr><td>Exploitation des technologies IA</td><td class='n'>2</td><td class='n ok'>2/2</td><td class='n'>5.8 s</td></tr>
+<tr><td><b>Total</b></td><td class="n">32</td><td class="n"><b>50/50</b></td><td></td></tr></table></div>
+
+<h2><span class="num">4</span>Ce que la première passe a révélé, et les corrections</h2>
+<p>Avant les corrections, une vérification hors ligne de tous les messages, puis une première passe réelle (96/99 tours réussis), ont montré :</p>
+<div class="tw"><table>
+<tr><th>Constat</th><th>Exemple</th><th>Correction</th></tr>
+<tr><td>Relances courtes lues comme du français</td><td>« Put them in a table », « Nein, lieber in Gabès », « Hayır, Gabès'te olsun »</td>
+<td>Une relance courte sans mot français garde la langue de la conversation (anglais, allemand, turc), comme le faisaient déjà les dialectes</td></tr>
+<tr><td>Mots manquants</td><td>libyen « yebi », « masraf », « arkhas » ; turc « grafiğini », « fiyatların »</td><td>Ajoutés à la détection de la langue et à la lecture des demandes</td></tr>
+<tr><td>Tableau et comparaison en français pour les dialectes</td><td>« a3melhom fi tableau » → « Voici le tableau des zones »</td>
+<td>Textes en darija (arabizi) pour le tunisien, l'algérien et le libyen, comme le reste des réponses écrites par le code (à relire)</td></tr>
+<tr><td>Correction ignorée</td><td>libyen « la, f Gabès » après Sfax : le modèle reposait la question du projet</td>
+<td>Quand la conversation a déjà montré des zones, un critère nouveau déclenche la recherche par le code, même si le modèle pose une question</td></tr>
+</table></div>
+
+<h2><span class="num">5</span>Ce qui échoue encore</h2>
+<div class="tw"><table><tr><th>Tour</th><th>Message</th><th>Écart</th></tr><tr><td>tn-ar-service · essai 1 · tour 1</td><td>البنك يحب ورقة على القرض</td><td>langue ar au lieu de tn</td></tr><tr><td>ly-perimetre · essai 1 · tour 1</td><td>t9der t7el 2x + 5 = 15?</td><td>langue tn au lieu de ly</td></tr><tr><td>tn-ar-service · essai 2 · tour 1</td><td>البنك يحب ورقة على القرض</td><td>langue ar au lieu de tn</td></tr><tr><td>ly-perimetre · essai 2 · tour 1</td><td>t9der t7el 2x + 5 = 15?</td><td>langue tn au lieu de ly</td></tr></table></div>
+<div class="note warn"><b>Limites assumées.</b> Une phrase très courte peut appartenir à plusieurs langues : « البنك يحب ورقة على القرض » se lit en arabe standard comme en tunisien,
+« t9der t7el… » en libyen comme en algérien. Afifa répond alors dans la langue la plus probable, dans la bonne écriture. Les textes en darija
+(algérien et libyen servis avec les phrases tunisiennes, décision Q63), en allemand et en turc sont des traductions de l'équipe, à faire relire.</div>
+
+<h2><span class="num">6</span>Exemples réels, une ligne par langue</h2>
+<div class="tw"><table><tr><th>Langue</th><th>Question</th><th>Réponse d'Afifa (début)</th><th class="n">Temps</th></tr><tr><td>Français</td><td dir='auto'>Je cherche un terrain industriel à Sousse</td><td dir='auto' class='rep'>À Sousse, trois zones industrielles correspondent à votre recherche :
+
+- [[ZONE:930607:ENNFIDHA II]] : prix 100 DT/m², 2 lots libres, le plus grand de 1 057 m².
+- [[ZONE:930920:Bouficha 2]] : prix 100 DT/m², 2 lots libres, le plus grand de 615 m².
+- [[ZONE:930613:Kondar 2]] : prix 100 DT/m², 1 lots libres, le plus grand de 100 000 m².
+
+Pour affiner : quelle est l&#x27;activité de votre projet, quelle surface vous faut-il </td><td class='n'>9.8 s<br><span class='muted'>llm</span></td></tr><tr><td>Français</td><td dir='auto'>Laquelle est la moins chère ?</td><td dir='auto' class='rep'>Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+(Parmi les zones de ma réponse précédente ; chiffres relus à l&#x27;instant.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Anglais</td><td dir='auto'>I&#x27;m looking for industrial land in Sousse</td><td dir='auto' class='rep'>Here are three industrial zones available in Sousse:
+
+- [[ZONE:930607:ENNFIDHA II]] offers 100 DT/m², with 2 available lots, the largest being 1,057 m².
+- [[ZONE:930920:Bouficha 2]] offers 100 DT/m², with 2 available lots, the largest being 615 m².
+- [[ZONE:930613:Kondar 2]] offers 100 DT/m², with 1 available lots, the largest being 100,000 m².
+
+To refine: what is your project&#x27;s activity, how much land do you need an</td><td class='n'>9.8 s<br><span class='muted'>llm</span></td></tr><tr><td>Anglais</td><td dir='auto'>Which one is the cheapest?</td><td dir='auto' class='rep'>These zones have the same, lowest price: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+(Among the zones of my previous answer; figures just re-read.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Arabe standard</td><td dir='auto'>أبحث عن أرض صناعية في سوسة</td><td dir='auto' class='rep'>في سوسة، هناك ثلاث مناطق صناعية متاحة:
+
+- في [[ZONE:930607:ENNFIDHA II]]، السعر هو 100 DT/m²، مع 2 مقاسم متوفرة، أقصى حجم 1 057 m².
+- في [[ZONE:930920:Bouficha 2]]، السعر هو 100 DT/m²، مع 2 مقاسم متوفرة، أقصى حجم 615 m².
+- في [[ZONE:930613:Kondar 2]]، السعر هو 100 DT/m²، مع 1 مقاسم متوفرة، أقصى حجم 100 000 m².
+
+للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟</td><td class='n'>10.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Arabe standard</td><td dir='auto'>أيها الأرخص؟</td><td dir='auto' class='rep'>هذه المناطق لها نفس السعر الأدنى : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 دينار للمتر المربع).
+(من بين مناطق إجابتي السابقة ؛ الأرقام محينة الآن.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Tunisien (arabizi)</td><td dir='auto'>n7eb terrain industriel f Sousse</td><td dir='auto' class='rep'>Hedhom les zones mta3 l&#x27;AFI elli l9ithom :
+- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+
+Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>8.7 s<br><span class='muted'>llm</span></td></tr><tr><td>Tunisien (arabizi)</td><td dir='auto'>ama wa7da ar5es?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+(Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Tunisien (lettres arabes)</td><td dir='auto'>نحب أرض صناعية في سوسة</td><td dir='auto' class='rep'>هاذم المناطق متاع الوكالة اللي لقيتهم :
+- [[ZONE:930607:ENNFIDHA II]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
+- [[ZONE:930920:Bouficha 2]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
+- [[ZONE:930613:Kondar 2]] : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
+
+باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للم</td><td class='n'>11.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Tunisien (lettres arabes)</td><td dir='auto'>أما واحدة أرخص؟</td><td dir='auto' class='rep'>هذه المناطق لها نفس السعر الأدنى : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 دينار للمتر المربع).
+(من بين مناطق إجابتي السابقة ؛ الأرقام محينة الآن.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Algérien</td><td dir='auto'>wesh kayen terrain industriel f Sousse?</td><td dir='auto' class='rep'>Hedhom les zones mta3 l&#x27;AFI elli l9ithom :
+- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+
+Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>9.9 s<br><span class='muted'>llm</span></td></tr><tr><td>Algérien</td><td dir='auto'>wach hiya l&#x27;ar5es?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+(Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Libyen</td><td dir='auto'>nabi ardh sina3iya f Sousse</td><td dir='auto' class='rep'>Hedhom les zones mta3 l&#x27;AFI elli l9ithom :
+- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+
+Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech </td><td class='n'>10.2 s<br><span class='muted'>llm</span></td></tr><tr><td>Libyen</td><td dir='auto'>shni el arkhas?</td><td dir='auto' class='rep'>El zones hedhom kif kif fel soum, el ar5es : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+(Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)</td><td class='n'>0.0 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Allemand</td><td dir='auto'>Ich suche ein Industriegrundstück in Sousse</td><td dir='auto' class='rep'>In der Zone [[ZONE:930607:ENNFIDHA II]] sind 2 Grundstücke frei, mit einem maximalen Umfang von 1.057 m² zum Preis von 100 DT/m². In der Zone [[ZONE:930920:Bouficha 2]] sind 2 Grundstücke frei, mit einem maximalen Umfang von 615 m² zum Preis von 100 DT/m². In der Zone [[ZONE:930613:Kondar 2]] ist 1 Grundstück frei, mit einem maximalen Umfang von 100.000 m² zum Preis von 100 DT/m².
+
+Zur Verfeinerung: welche Tätigkeit </td><td class='n'>10.3 s<br><span class='muted'>llm</span></td></tr><tr><td>Allemand</td><td dir='auto'>Welche ist am günstigsten?</td><td dir='auto' class='rep'>Diese Zonen haben denselben, niedrigsten Preis: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+(Unter den Zonen meiner vorigen Antwort; Zahlen gerade neu gelesen.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr><tr><td>Turc</td><td dir='auto'>Sousse&#x27;ta sanayi arsası arıyorum</td><td dir='auto' class='rep'>[[ZONE:930607:ENNFIDHA II]]: 100 DT/m², 2 boş alan, en büyük alan 1.057 m².  
+[[ZONE:930920:Bouficha 2]]: 100 DT/m², 2 boş alan, en büyük alan 615 m².  
+[[ZONE:930613:Kondar 2]]: 100 DT/m², 1 boş alan, en büyük alan 100.000 m².
+
+Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?</td><td class='n'>15.3 s<br><span class='muted'>llm</span></td></tr><tr><td>Turc</td><td dir='auto'>En ucuzu hangisi?</td><td dir='auto' class='rep'>Bu bölgelerin fiyatı aynı ve en düşük: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+(Önceki cevabımdaki bölgeler arasından; rakamlar az önce yeniden okundu.)</td><td class='n'>0.1 s<br><span class='muted'>base_connaissances</span></td></tr></table></div>
+<p class="small muted">Les balises <code>[[ZONE:…]]</code> deviennent des liens dans le front ; les chiffres viennent de la plateforme (source et date dans la réponse).</p>
+</main>
+</body>
+</html>

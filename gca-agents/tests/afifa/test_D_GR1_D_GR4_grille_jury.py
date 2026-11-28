@@ -250,3 +250,44 @@ def test_un_nombre_de_lots_ecrit_en_clair_comme_prix_est_refuse():
     assert prix_au_m2_faux("{Z1} : 159 lots libres à partir de 159 DT/m².", table)
     assert prix_au_m2_faux("{Z2} : 50 DT/m², 125 lots libres.", table) == []
     assert prix_au_m2_faux("{Z2} : {F3} DT/m².", table) == []
+
+
+# ---------------------------------------------------------------- campagne multilingue du 28/11
+
+def test_en_tunisien_le_tableau_est_en_darija(fabriquer):
+    afifa, _ = fabriquer({})
+    r = afifa.repondre(_req("a3melhom fi tableau", ("user", "n7eb terrain f Sfax"), ("assistant", ZONES)))
+    assert r.langue.code == "tn" and r.message.startswith("Hedha el tableau") and r.tableau["colonnes"][1] == "Soum (DT/m²)"
+
+
+def test_en_libyen_la_comparaison_est_en_darija(fabriquer):
+    afifa, _ = fabriquer({})
+    r = afifa.repondre(_req("shni el arkhas?", ("user", "nabi ardh f Sfax"), ("assistant", ZONES)))
+    assert r.langue.code == "ly" and "El zones hedhom kif kif fel soum" in r.message
+
+
+@pytest.mark.parametrize("historique, message, attendu", [
+    ("I'm looking for land in Sfax", "No, rather in Gabes", "en"),
+    ("Ich suche ein Grundstück in Sfax", "Nein, lieber in Gabès", "de"),
+    ("Sfax'ta arsa arıyorum", "Hayır, Gabès'te olsun", "tr"),
+    ("I'm looking for land in Sousse", "Put them in a table", "en")])
+def test_une_relance_courte_garde_la_langue_de_la_conversation(historique, message, attendu):
+    assert detecter(message, "auto", [{"role": "user", "content": historique}]).code == attendu
+
+
+def test_une_correction_apres_des_zones_cherche_meme_si_le_modele_pose_une_question(fabriquer):
+    """Campagne multilingue (ly-correction) : « la, f Gabès » après Sfax ; le modèle reposait la question du projet."""
+    afifa, _ = fabriquer({PRINCIPAL: [texte("Quelle est votre activité ?"), texte("Voici les zones de Sfax.")]})
+    _, tour = afifa.repondre_et_tracer(_req("Non, plutôt à Sfax", ("user", "Je cherche un terrain à Sousse"),
+                                            ("assistant", "Voici [[ZONE:930607:ENNFIDHA II]].")))
+    assert ("search_zones", {"governorate": "Sfax"}) in [(n, {k: v for k, v in a.items()})
+                                                                    for n, a in tour.appels]
+
+
+def test_la_page_de_test_est_servie_par_afifa(fabriquer):
+    from fastapi.testclient import TestClient
+    from afifa.api import creer_app
+    afifa, _ = fabriquer({})
+    r = TestClient(creer_app(afifa)).get("/afifa/demo")
+    assert r.status_code == 200 and "Afifa — page de test" in r.text and "/afifa/chat" in r.text
+    assert "http" not in r.text.split("<script>")[1].replace("http-equiv", "")     # aucune ressource externe

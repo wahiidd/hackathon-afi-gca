@@ -30,7 +30,7 @@ TABLEAU = _mots("tableau", "tableaux", "sous forme de tableau", "en tableau", "t
                 "tablo", "tablosu", "tabloda", "jadwel", "jadoul", "جدول", "جدولا", "شكل جدول")
 GRAPHIQUE = _mots("graphique", "graphiques", "graphe", "diagramme", "histogramme", "camembert", "courbe", "schema",
                   "schéma", "visualiser", "visualisation", "chart", "graph", "bar chart", "pie chart", "histogram",
-                  "diagram", "diagramm", "grafik", "kreisdiagramm", "balkendiagramm", "grafigi", "grafiği",
+                  "diagram", "diagramm", "grafik", "kreisdiagramm", "balkendiagramm", "grafigi", "grafiği", "grafigini", "grafiğini", "grafigin",
                   "رسم بياني", "مخطط بياني", "رسما بيانيا", "رسم بيانى")  # « رسم » seul : le titre foncier
 CAMEMBERT = _mots("camembert", "circulaire", "pie", "pie chart", "kreisdiagramm", "kreis", "pasta", "دائري",
                   "دائرية", "دائريا")
@@ -44,7 +44,7 @@ DETAIL = _mots("plus de details", "plus de detail", "en detail", "en details", "
                "ausfuhrlich", "ausführlich", "mehr details", "detayli", "detaylı", "ayrintili", "ayrıntılı",
                "بالتفصيل", "تفاصيل أكثر", "تفاصيل اكثر", "tfasil", "bel tafsil", "b tafsil")
 MESURES = {
-    "prix": _mots("prix", "price", "prices", "cout", "tarif", "tarifs", "preis", "preise", "fiyat", "fiyatlar",
+    "prix": _mots("prix", "price", "prices", "cout", "tarif", "tarifs", "preis", "preise", "fiyat", "fiyatlar", "fiyatlarin", "fiyatları", "fiyatların", "as3ar",
                   "soum", "s3ar", "سعر", "الأسعار", "اسعار", "الاسعار", "السعر", "سوم"),
     "lots": _mots("lots", "lot", "lots libres", "plots", "free plots", "parcelles", "grundstucke", "grundstücke",
                   "arsa", "arsalar", "مقاسم", "المقاسم", "مقسم"),
@@ -57,7 +57,7 @@ MESURES = {
 SUPERLATIFS = [
     (("prix", "min"), _mots("moins chere", "moins cher", "la moins", "plus abordable", "meilleur prix", "cheapest",
                             "least expensive", "lowest price", "günstigste", "gunstigste", "billigste",
-                            "am gunstigsten", "am günstigsten", "en ucuz", "ucuzu", "ar5es", "arkhes", "الأرخص",
+                            "am gunstigsten", "am günstigsten", "en ucuz", "ucuzu", "ar5es", "arkhes", "arkhas", "ar5as", "الأرخص",
                             "ارخص", "أرخص", "اقل سعر", "أقل سعر")),
     (("prix", "max"), _mots("plus chere", "plus cher", "most expensive", "teuerste", "en pahali", "en pahalı",
                             "الأغلى", "اغلى", "أغلى")),
@@ -192,12 +192,42 @@ TEXTES = {
            "comparaison": {("prix", "min"): "En ucuzu {Z}: {F} TND/m².", ("prix", "max"): "En pahalısı {Z}: {F} TND/m².", ("surface", "max"): "En büyük boş arsa {Z} bölgesinde: {F} m².", ("lots", "max"): "En çok boş arsası olan bölge {Z}: {F} boş arsa."}, "egalite": {("prix", "min"): "Bu bölgelerin fiyatı aynı ve en düşük: {Z} ({F} TND/m²).", ("prix", "max"): "Bu bölgelerin fiyatı aynı ve en yüksek: {Z} ({F} TND/m²).", ("surface", "max"): "En büyük boş arsa aynı büyüklükte: {Z} ({F} m²).", ("lots", "max"): "En çok boş arsa: {Z} ({F} boş arsa)."}, "parmi": "(Önceki cevabımdaki bölgeler arasından; rakamlar az önce yeniden okundu.)", "sans": "Değeri bilinmeyen: {zones}.",
            "rubrique": "Konu", "element": "Ayrıntı"},
 }
+# Campagne multilingue du 28/11 : en tunisien, algérien et libyen (lettres latines), le tableau sortait en français.
+# Darija de l'équipe, avec les mots du lexique tunisien (commun/langue/tunisien.yaml) ; à relire (Q57, Q63).
+TEXTES["tn"] = {
+    "zone": "Zone", "prix": "Soum (DT/m²)", "lots": "Lots fer8in", "max": "Akbar lot fer8 (m²)",
+    "total": "Mesa7a kol (m²)", "gouv": "Wileya",
+    "intro_tableau": "Hedha el tableau mta3 el zones :",
+    "intro_graphique": "Hedha el graphique ({sorte}) : {mesure}, zone b zone. El ar9am fel tableau :",
+    "intro_court": "Bel 9sir :", "intro_detail": "El tafasil mta3 el zones :",
+    "court": "{Z} : {prix}, {lots}", "prix_court": "{F} DT/m²", "lots_court": "{F} lots fer8in",
+    "inconnu": "mouch ma3rouf",
+    "detail": "{Z} ({gouv}) : soum {prix} ; {lots} lots fer8in men {nb} ; akbar lot fer8 {max} m² ; "
+              "mesa7a kol {total} m², menha {dev} m² mhayya ; tanmia jihawiya : {rd}.",
+    "oui": "ey", "non": "le",
+    "titres": {"prix": "Soum el metre (DT)", "lots": "Lots fer8in", "surface": "Akbar lot fer8 (m²)"},
+    "sortes": {"barres": "barres", "camembert": "camembert", "courbe": "courbe"},
+    "absentes": "Mafamech 9ima fel données mta3 l'AFI l : {zones}.",
+    "rien": "Najjem nwarrik el zones (soum, lots fer8in, mesa7at) f tableau walla graphique. 9olli 9bal chnowa t7eb : "
+            "el wileya, el mesa7a walla el activité mta3 el projet.",
+    "rubrique": "Rubrique", "element": "Tafasil",
+    "comparaison": {("prix", "min"): "El ar5es hiya {Z} : {F} DT/m².", ("prix", "max"): "El a8la hiya {Z} : {F} DT/m².",
+                    ("surface", "max"): "Akbar lot fer8 fi {Z} : {F} m².",
+                    ("lots", "max"): "El zone elli fiha akther lots fer8in hiya {Z} : {F} lots fer8in."},
+    "egalite": {("prix", "min"): "El zones hedhom kif kif fel soum, el ar5es : {Z} ({F} DT/m²).",
+                ("prix", "max"): "El zones hedhom kif kif fel soum, el a8la : {Z} ({F} DT/m²).",
+                ("surface", "max"): "Akbar lot fer8 kif kif fi : {Z} ({F} m²).",
+                ("lots", "max"): "Akther lots fer8in : {Z} ({F} lots fer8in)."},
+    "parmi": "(Mel zones elli 9otlek 3lihom 9bal ; el ar9am t9raw tawa.)", "sans": "El 9ima mouch ma3roufa l : {zones}.",
+}
 CHARTJS = {"barres": "bar", "camembert": "pie", "courbe": "line"}
 
 
 def langue_textes(code: str, ecriture: str) -> str:
     if code == "ar" or ecriture == "arabe":
         return "ar"
+    if code in ("tn", "dz", "ly"):
+        return "tn"
     return code if code in TEXTES else "fr"
 
 
