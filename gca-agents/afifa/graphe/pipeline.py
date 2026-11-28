@@ -33,6 +33,7 @@ from typing import Any
 from afifa.communication.contrat import (LangueDetectee, ReponseChat, RequeteChat, SourceReponse,
                                          VerificationReponse)
 from afifa.graphe import regles
+from afifa.graphe.etapes import construire_etapes
 from afifa.graphe.langue import detecter
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
@@ -478,14 +479,15 @@ class Afifa:
         if (tour.orienter or tour.panne_plateforme or sans_resultat or sans_donnee) and contact is not None:
             texte = f"{texte}\n\n{contact.texte}"
             sources.append(SourceReponse(citation=contact.source, url=contact.url))
-        utilises = set(ETIQUETTE.findall(gabarit or ""))
+        etapes, faits_etapes = construire_etapes(tour, texte)
+        utilises = set(ETIQUETTE.findall(gabarit or "")) | faits_etapes
         zones = sorted({b.split(":")[1] for b in _balises_zone(texte)})
         intention = next((INTENTIONS[n] for n in tour.outils_appeles if n in INTENTIONS), None)
         return ReponseChat(
             message=texte,
             log_id=f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}-{uuid.uuid4().hex[:6]}",
             source=source, action={"ouvrir_zone": zones[0]} if len(zones) == 1 else None,
-            langue=tour.langue, intention=intention, criteres=tour.criteres,
+            langue=tour.langue, intention=intention, criteres=tour.criteres, etapes=etapes,
             faits=[f for f in tour.table.faits if f.id in utilises], sources=sources,
             notes=tour.notes_visiteur(), verification=verification,
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
