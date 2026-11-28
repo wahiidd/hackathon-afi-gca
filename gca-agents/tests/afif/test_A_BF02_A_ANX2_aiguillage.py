@@ -1,4 +1,4 @@
-"""Aiguillage délai (B30, A-ANX2) / réponse juridique (B34, A-BF02) : décision Q63, conçue avec Aziz.
+"""Aiguillage délai (B30, A-ANX2) / réponse juridique (B34, A-BF02) : décision Q70, conçue avec Aziz.
 
 « Que dit l'article 72 ? » allait au calcul des délais au lieu d'une réponse juridique (conflit de #29 et #27).
 Règles fixes pour les cas évidents ; le LLM (simulé ici, Ollama absent du poste de CI) ne choisit que le chemin,

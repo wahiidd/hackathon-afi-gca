@@ -1,4 +1,4 @@
-"""La réponse juridique d'Afif (B34), choisie par l'aiguillage (`afif/graphe/aiguillage.py`, Q63).
+"""La réponse juridique d'Afif (B34), choisie par l'aiguillage (`afif/graphe/aiguillage.py`, Q70).
 
 `repondre_question_juridique` (A-BF02, A-BF03, A-BF17) : les passages de `/search?agent=afif` deviennent des
    citations. Seules les citations COMPLÈTES (texte, article, version, lien) fondent une réponse ; le LLM ne
