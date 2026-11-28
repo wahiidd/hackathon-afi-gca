@@ -24,6 +24,7 @@ from afif.graphe.pipeline import Afif
 from afif.plan import routes as plan_routes
 from afif.veille import routes as veille
 from afif.penalites import routes as penalites_routes
+from afif.redaction import routes as redaction_routes
 from afif.tableau import routes as tableau_routes
 from afif import journal_routes
 from afif.audit import PROFIL_INCONNU, profil_courant
@@ -34,6 +35,7 @@ ROUTEURS: list[APIRouter] = [
     plan_routes.routeur,          # B31 : GET /afif/plan-2026/controle
     delais_routes.routeur,        # B30 : GET /afif/delais/regles, /afif/delais/calcul
     penalites_routes.routeur,     # B33 : POST /afif/penalites
+    redaction_routes.routeur,     # A-BF07 : POST /afif/projets/{modele} (projets à valider)
     commissions.routeur,          # B35 : /afif/commissions (référentiel, dossiers, événements)
     veille.routeur,               # B37 : /afif/veille (relevé du jour, validations du juriste)
     suivi_routes.routeur,         # B32 : GET /afif/suivi/ao/{row_no}, /afif/suivi/alertes
