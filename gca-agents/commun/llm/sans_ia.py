@@ -17,7 +17,7 @@ MESSAGES_INDISPONIBLE = {
     "ly": "Smahli, ma n9darsh n3tik jawab tafsili tawwa. 3awed 7awel ba3d shwaya, wala tawasal ma3 l'AFI.",
     "de": "Ich kann gerade keine ausführliche Antwort verfassen. Bitte versuchen Sie es gleich noch einmal "
           "oder wenden Sie sich an die AFI.",
-    "tr": "Şu anda ayrıntılı bir yanıt yazamıyorum. Lütfen birazdan tekrar deneyin veya AFI ile iletişime geçin.",
+    "tr": "Şu anda ayrıntılı bir yanıt sunamıyorum. Lütfen kısa bir süre sonra yeniden deneyin veya AFI ile iletişime geçin.",
 }
 
 

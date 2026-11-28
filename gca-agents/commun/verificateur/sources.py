@@ -17,7 +17,7 @@ MENTIONS_A_VERIFIER = {
     "dz": "lazem tet2akked men l'original",
     "ly": "lazem tet2akked min el asl",
     "de": "am Original zu prüfen",
-    "tr": "asıl belgeden doğrulanmalıdır",
+    "tr": "orijinal belgeyle doğrulanmalıdır",
 }
 
 # A-BF03 : étiquette de chaque rang de source (legal.texts.rank de la plateforme : 1 décret ou loi,

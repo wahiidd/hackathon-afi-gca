@@ -83,26 +83,29 @@ GOUVERNORATS = {
     "kebili": ["kébili", "9bili", "kbeli", "قبلي"],
 }
 LIEUX_GENERIQUES = {
-    "port": ["port", "ports", "mina", "minaa", "ميناء", "مرسى", "harbour", "harbor", "seaport", "hafen", "liman"],
+    "port": ["port", "ports", "mina", "minaa", "ميناء", "مرسى", "harbour", "harbor", "seaport", "hafen", "liman", "deniz limanı", "liman bölgesi"],
     "aeroport": ["aéroport", "airport", "matar", "mtar", "مطار", "flughafen", "havalimanı", "havaalanı"],
-    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة", "الطريق السيار", "tari9 sari3", "tariq sari3", "الطريق السريع"],
-    "gare": ["gare", "train station", "محطة القطار", "bahnhof", "gar", "station train"],
-    "frontiere": ["frontière", "border", "حدود", "hdoud", "7doud", "houdoud", "7oudoud", "grenze", "sınır", "7udud", "7dod"],
-    "mer": ["mer", "sea", "بحر", "b7ar", "bhar", "ba7r", "meer", "deniz", "plage", "beach"],
+    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة", "الطريق السيار", "tari9 sari3", "tariq sari3", "الطريق السريع", "otoban"],
+    "gare": ["gare", "train station", "محطة القطار", "bahnhof", "gar", "station train", "tren garı", "tren istasyonu"],
+    "frontiere": ["frontière", "border", "حدود", "hdoud", "7doud", "houdoud", "7oudoud", "grenze", "sınır", "7udud", "7dod", "gümrük kapısı"],
+    "mer": ["mer", "sea", "بحر", "b7ar", "bhar", "ba7r", "meer", "deniz", "plage", "beach", "akdeniz", "sahil", "kıyı"],
 }
 CODES = {
     "EUR": ["eur", "euro", "euros", "€", "يورو", "ewro", "avro"],
-    "USD": ["usd", "dollar", "dollars", "$", "دولار", "dolar"],
-    "GBP": ["gbp", "livre sterling", "livres sterling", "pound", "pounds", "sterlin", "جنيه إسترليني"],
+    "USD": ["usd", "dollar", "dollars", "$", "دولار", "dolar", "abd doları"],
+    "GBP": ["gbp", "livre sterling", "livres sterling", "pound", "pounds", "sterlin", "ingiliz sterlini",
+            "جنيه إسترليني"],
     "CHF": ["chf", "franc suisse", "francs suisses", "franken"],
     "CAD": ["cad", "dollar canadien", "dollars canadiens"],
-    "HT": ["ht", "hors taxe", "hors taxes", "hors tva", "excluding tax", "دون احتساب الأداءات"],
-    "TTC": ["ttc", "toutes taxes comprises", "including tax", "باعتبار الأداءات"],
+    "HT": ["ht", "hors taxe", "hors taxes", "hors tva", "excluding tax", "دون احتساب الأداءات",
+           "kdv hariç", "kdv'siz", "vergi hariç"],
+    "TTC": ["ttc", "toutes taxes comprises", "including tax", "باعتبار الأداءات", "kdv dahil", "kdv dâhil",
+            "vergiler dahil"],
 }
 # Un filtre oui/non qui réduit les résultats : « oui » seulement si le visiteur l'a demandé.
 DRAPEAUX = {
     "regional_dev": ["développement régional", "regional development", "zone de développement", "تنمية جهوية",
-                     "tanmia jihawia", "tanmiya jihawia", "التنمية الجهوية", "regionalentwicklung", "bölgesel kalkınma", "tanmiya jihawiya", "tanmiya jihaweeya"],
+                     "tanmia jihawia", "tanmiya jihawia", "التنمية الجهوية", "regionalentwicklung", "bölgesel kalkınma", "tanmiya jihawiya", "tanmiya jihaweeya", "kalkınma bölgesi", "kalkınma teşvikleri"],
 }
 MOTS_VIDES = {"de", "du", "des", "d", "la", "le", "les", "l", "un", "une", "en", "au", "aux", "a", "the", "of", "an",
               "near", "close", "to", "pres", "proche", "et", "and", "f", "fi", "mel", "men", "el", "al", "من", "في",
