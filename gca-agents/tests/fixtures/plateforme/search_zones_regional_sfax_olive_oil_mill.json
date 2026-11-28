@@ -1,0 +1,107 @@
+{
+ "chemin": "/tools/search_zones",
+ "params": {
+  "near": "Sfax",
+  "activity": "olive oil mill",
+  "regional_dev": "true",
+  "only_available": "true",
+  "limit": "3"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "search_zones",
+  "data": {
+   "activity": {
+    "code": "oil_mill",
+    "name_fr": "huilerie",
+    "name_ar": "معصرة زيتون",
+    "name_en": "olive oil mill",
+    "ban_category": "oil_mill"
+   },
+   "zones": [
+    {
+     "code_zone": "931011",
+     "name_fr": "MENZEL CHEKIR",
+     "name_ar": "منزل شاكر",
+     "governorate_fr": "Sfax",
+     "governorate_ar": "صفاقس",
+     "regional_dev": true,
+     "price_m2": 38,
+     "lots_available": 2,
+     "largest_available_m2": 2909,
+     "has_zone_spec": false,
+     "lat": 34.9616855025,
+     "lon": 10.385851878,
+     "distance_km": 42.1,
+     "ban_rule": null,
+     "ban_verified": null,
+     "ban_conditional": null,
+     "activity_check": "unknown: no zone spec"
+    },
+    {
+     "code_zone": "931900",
+     "name_fr": "LASSOUDA",
+     "name_ar": "لسودة القسط الأول",
+     "governorate_fr": "Sidi Bouzid",
+     "governorate_ar": "سيدي بوزيد",
+     "regional_dev": true,
+     "price_m2": 32,
+     "lots_available": 1,
+     "largest_available_m2": 825,
+     "has_zone_spec": true,
+     "lat": 35.105758,
+     "lon": 9.543495,
+     "distance_km": 118.3,
+     "ban_rule": null,
+     "ban_verified": null,
+     "ban_conditional": null,
+     "activity_check": "not banned in the zone spec"
+    },
+    {
+     "code_zone": "931402",
+     "name_fr": "KAIROUAN II",
+     "name_ar": "القيروان 2",
+     "governorate_fr": "Kairouan",
+     "governorate_ar": "القيروان",
+     "regional_dev": true,
+     "price_m2": 32,
+     "lots_available": 1,
+     "largest_available_m2": 1823,
+     "has_zone_spec": true,
+     "lat": 35.698475361,
+     "lon": 10.115099638,
+     "distance_km": 121.4,
+     "ban_rule": "zone-931402-ban-oil_mill",
+     "ban_verified": false,
+     "ban_conditional": null,
+     "activity_check": "banned"
+    }
+   ]
+  },
+  "sources": [
+   {
+    "source_id": "afi_dump",
+    "last_success": "2026-11-26T22:18:13.542272+00:00",
+    "data_as_of": "2026-11-13T07:10:00+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "vocabulary",
+    "last_success": "2026-11-26T22:18:17.293246+00:00",
+    "data_as_of": "2026-11-26T22:18:17.293246+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-26T22:18:17.563660+00:00",
+    "data_as_of": "2026-11-26T22:18:17.563660+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, awaiting AFI's confirmation",
+   "price_m2 null = no price in AFI's data: say you don't know, never estimate",
+   "activity_check 'banned' comes from the zone spec; call zone_rules for the article and page"
+  ]
+ }
+}

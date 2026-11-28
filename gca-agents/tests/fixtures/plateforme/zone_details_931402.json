@@ -1,0 +1,367 @@
+{
+ "chemin": "/tools/zone_details",
+ "params": {
+  "code_zone": "931402"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "zone_details",
+  "data": {
+   "zone": {
+    "code_zone": "931402",
+    "name_fr": "KAIROUAN II",
+    "name_ar": "القيروان 2",
+    "governorate_fr": "Kairouan",
+    "governorate_ar": "القيروان",
+    "area_total_m2": 262574,
+    "area_developed_m2": 205528,
+    "regional_dev": true,
+    "price_m2": 32,
+    "lot_count": 91,
+    "lots_available": 1,
+    "largest_available_m2": 1823,
+    "has_zone_spec": true,
+    "lat": 35.698475361,
+    "lon": 10.115099638,
+    "location_ok": true,
+    "gouv_id": 10,
+    "extent": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        10.111661199,
+        35.695182075
+       ],
+       [
+        10.111661199,
+        35.701792481
+       ],
+       [
+        10.118412267,
+        35.701792481
+       ],
+       [
+        10.118412267,
+        35.695182075
+       ],
+       [
+        10.111661199,
+        35.695182075
+       ]
+      ]
+     ]
+    }
+   },
+   "available_lots": [
+    {
+     "lot_id": 261,
+     "lot_num": "83",
+     "area_lotted_m2": 1823,
+     "project_sector": null
+    }
+   ],
+   "amenities": [
+    {
+     "label_fr": "A1",
+     "label_ar": "A1",
+     "value_text": "50 km"
+    },
+    {
+     "label_fr": "GP2",
+     "label_ar": "GP2",
+     "value_text": "1 km"
+    },
+    {
+     "label_fr": " Sousse  Ezzouhor(Marchandise) ",
+     "label_ar": " Sousse  Ezzouhor(Marchandise) ",
+     "value_text": "50 km"
+    },
+    {
+     "label_fr": "Enfidha ",
+     "label_ar": "Enfidha ",
+     "value_text": "60 km"
+    },
+    {
+     "label_fr": "Sousse ",
+     "label_ar": "Sousse ",
+     "value_text": "50 km"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": " bar"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "100 Kva/Hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "40 m3/j/hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "7 paires"
+    },
+    {
+     "label_fr": "GMG",
+     "label_ar": "GMG",
+     "value_text": "non actif "
+    },
+    {
+     "label_fr": "OTC",
+     "label_ar": "OTC",
+     "value_text": "Zone assainie"
+    }
+   ],
+   "nearest_services": [
+    {
+     "category": "bank",
+     "name": "Attijari",
+     "distance_km": 2.99,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "clinique",
+     "name": "Clinic Al Wifac",
+     "distance_km": 46.77,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "college",
+     "name": "Collège 2 Mars",
+     "distance_km": 2.8,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "ecole",
+     "name": "École Primaire El Aswar",
+     "distance_km": 2.7,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "faculte",
+     "name": "Institut Supérieur d'Informatique et de Gestion",
+     "distance_km": 2.53,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hospital",
+     "name": "Hôpital Ibn El Jazzar",
+     "distance_km": 2.41,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hotel",
+     "name": "Hôtel Amina",
+     "distance_km": 1.23,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "lycee",
+     "name": "Lycée secondaire Ibn Rachik",
+     "distance_km": 2.86,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "parking",
+     "name": null,
+     "distance_km": 1.6,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "poste",
+     "name": "Kairouan Medina (3172)",
+     "distance_km": 2.57,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "restaurant",
+     "name": "El Brija",
+     "distance_km": 1.99,
+     "origin": "osm",
+     "source_id": "osm_services"
+    }
+   ],
+   "region_indicators": [
+    {
+     "code": "active_population",
+     "label": "Population active",
+     "period": "2016",
+     "value": 176,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "employed_population",
+     "label": "Population occupée",
+     "period": "2016",
+     "value": 149,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "population",
+     "label": "Population au 1er janvier",
+     "period": "2026",
+     "value": 600565,
+     "unit": "persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "unemployment_rate",
+     "label": "Taux de chômage (calculé)",
+     "period": "2016",
+     "value": 15.3,
+     "unit": "%",
+     "derived": true,
+     "note": "(population active - population occupée) / population active x 100, INS C_NSO, même année"
+    }
+   ],
+   "rules": [
+    {
+     "id": "zone-931402-ban-concrete_plant",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : concrete_plant",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-ban-housing",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : housing",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-ban-oil_mill",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : oil_mill",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-ban-quarry",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : quarry",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-ban-scrap_waste",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : scrap_waste",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-ban-tannery",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : tannery",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-build",
+     "kind": "zone_obligation",
+     "summary": "Construction dans 18 mois",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-fence",
+     "kind": "zone_obligation",
+     "summary": "Clôture dans 6 mois",
+     "verified": false
+    },
+    {
+     "id": "zone-931402-urbanism",
+     "kind": "zone_urbanism",
+     "summary": "COS 0.40–0.50 · hauteur 12–14 m (R+1/R+2) · CUF 1.5",
+     "verified": false
+    }
+   ],
+   "regional_dev_procedure": [
+    {
+     "id": "land-apii-aid-deduction",
+     "summary": "Aide APII déduite du prix du terrain en zone de développement régional",
+     "params": {
+      "aid": "APII",
+      "zones": "regional_dev",
+      "applies_to": "land_price"
+     },
+     "source": "Présentation DALILA — procédure en zone de développement régional"
+    },
+    {
+     "id": "land-regional-4-months",
+     "summary": "Zone de développement régional : 4 mois après la lettre d'affectation",
+     "params": {
+      "from": "allocation_letter",
+      "steps": [
+       "documents",
+       "payment",
+       "staking_out",
+       "contract"
+      ],
+      "zones": "regional_dev",
+      "months": 4
+     },
+     "source": "Présentation DALILA — procédure en zone de développement régional"
+    }
+   ]
+  },
+  "sources": [
+   {
+    "source_id": "afi_dump",
+    "last_success": "2026-11-26T22:18:13.542272+00:00",
+    "data_as_of": "2026-11-13T07:10:00+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "afi_map",
+    "last_success": "2026-11-27T11:00:03.328784+00:00",
+    "data_as_of": "2026-11-27T11:00:03.328784+00:00",
+    "state": "ok (last run failed)"
+   },
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-26T22:18:17.230142+00:00",
+    "data_as_of": "2026-11-26T22:18:17.230142+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "osm_services",
+    "last_success": "2026-11-26T22:26:59.028575+00:00",
+    "data_as_of": "2026-11-26T22:26:59.028575+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "regional_indicators",
+    "last_success": "2026-11-26T22:21:39.744200+00:00",
+    "data_as_of": "2026-11-26T22:21:39.744200+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-26T22:18:17.563660+00:00",
+    "data_as_of": "2026-11-26T22:18:17.563660+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, awaiting AFI's confirmation",
+   "neighbours are shown by sector only (project_sector); owners are never available",
+   "region_indicators: unemployment_rate is derived by us from INS active/employed population (2016)"
+  ]
+ }
+}
