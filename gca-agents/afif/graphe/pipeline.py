@@ -4,7 +4,8 @@
     reponse = afif.repondre(RequeteAfif(message="travaux de 450 000 DT TTC"))
 
 Les nœuds, dans l'ordre :
-1. langue : ar (lettres arabes), tn (arabizi), sinon fr ; version simple, remplacée en B10/B38 (A-BF01) ;
+1. langue : ar, fr ou tn (afif/langue.py, B38, A-BF01, Q81) ; les réponses écrites par le code sont rendues en
+   arabe pour l'arabe et le tunisien en lettres arabes, en français (avec accueil tunisien) pour l'arabizi ;
 2. garde A-BF18 (afif/garde.py) : une action réservée est refusée tout de suite, sans LLM ni outil ;
 3. règles : si la catégorie ET le montant sont lus (graphe/regles.py), `procedure_for_amount` est appelé
    directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
@@ -16,7 +17,8 @@ Les nœuds, dans l'ordre :
    il écrit un gabarit avec les étiquettes {Fn} ;
 5. contrôle : controler_gabarit puis verifier (D-BNF1, A-BF02) ; un rejet donne UN nouvel essai avec ses
    raisons, puis la réponse écrite par le code (Q29) ;
-6. sortie : citation, « résumé non vérifié », source et date, « PROJET À VALIDER », ajoutés par le code.
+6. sortie : citation, « résumé non vérifié », source et date, « PROJET À VALIDER », ajoutés par le code ;
+7. journal d'audit (afif/audit.py, B38, A-SEC, Q82) : chaque réponse est consignée, en ajout seul.
 Aucune erreur brute ne remonte : au pire, un message poli sans chiffre.
 """
 from __future__ import annotations
@@ -41,6 +43,8 @@ from afif.suivi import moteur as suivi_moteur
 from afif.suivi import redaction as redaction_suivi
 from afif.suivi.lecture import DemandeSuivi, lire_suivi
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
+from afif import langue as langues
+from afif.audit import JournalAudit, profil_courant
 from afif.garde import action_reservee, refus
 from afif.graphe import aiguillage, redaction
 from afif.graphe.regles import lire_seuil
@@ -71,14 +75,8 @@ NOMS_LANGUES = {"fr": "français", "ar": "arabe standard", "tn": "tunisien (en l
 
 
 def detecter_langue(message: str, choisie: str = "auto") -> str:
-    """ar, tn ou fr (A-BF01 : Afif n'active que ces trois langues)."""
-    if choisie != "auto":
-        return choisie
-    arabes = sum(1 for c in message if "؀" <= c <= "ۿ")
-    lettres = sum(1 for c in message if c.isalpha()) or 1
-    if arabes / lettres >= 0.5:
-        return "ar"
-    return "tn" if ARABIZI.search(message) else "fr"
+    """ar, tn ou fr (A-BF01 : Afif n'active que ces trois langues). Détail et écriture : afif/langue.py (B38)."""
+    return langues.detecter(message, choisie).code
 
 
 @dataclass
@@ -95,6 +93,8 @@ class Tour:
     rejets: list[list[str]] = field(default_factory=list)
     panne_plateforme: bool = False
     saisies: str = ""                     # données saisies par une personne (B35) : permises comme son message
+    route: str = "route_typee"            # chemin suivi, pour le journal d'audit (B38) : garde, plan, llm…
+    parle: langues.Langue | None = None   # langue et écriture détectées (B38) ; None : déduite de `langue`
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes(self) -> list[str]:
@@ -119,56 +119,75 @@ class Afif:
         self.lire_plan = lire_plan or (lambda: lire_plan_sql(config))     # B31 : plan 2026 (rôle afif_ro)
         self.aujourd_hui = aujourd_hui                      # date du jour : « aujourd'hui », situation d'une échéance
         self.outils = [schema_outil(n) for n in OUTILS_AFIF]
+        self.journal_audit: JournalAudit | None = None      # B38 : posé par depuis_config (tests : un fichier temporaire)
 
     @classmethod
     def depuis_config(cls, config: Config | None = None) -> Afif:
         config = config or charger_config()
-        return cls(config, Passerelle(config.moteurs), ClientPlateforme("afif"))
+        afif = cls(config, Passerelle(config.moteurs), ClientPlateforme("afif"))
+        afif.journal_audit = JournalAudit()                 # var/afif/audit.db, hors de Git
+        return afif
 
     # -------------------------------------------------- le tour complet
 
     def repondre(self, requete: RequeteAfif) -> ReponseAfif:
         debut = self._horloge()
-        langue = detecter_langue(requete.message, requete.lang)
+        parle = langues.detecter(requete.message, requete.lang)
+        langue = parle.code
 
         # 2. garde A-BF18 : avant tout le reste, sans LLM ni outil
         trouvee = action_reservee(requete.message)
         if trouvee is not None:
             journal.info("action réservée bloquée : %s (%s)", trouvee.action, trouvee.motif)
-            tour = Tour(requete=requete, langue=trouvee.langue, echeance=0)
+            if requete.lang != "auto":                                    # B38 : la langue choisie l'emporte
+                trouvee = trouvee.model_copy(update={"langue": requete.lang})
+            tour = Tour(requete=requete, langue=trouvee.langue, echeance=0, route="garde")
             return self._reponse(tour, debut, refus(trouvee), "sans_ia", "action_reservee",
                                  projet=False, action=trouvee.action)
 
-        tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
+        tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour(), parle=parle,
+                    route="chemin_type")
         try:
             if plan_2026.demande_plan(requete.message):                    # B31 : contrôle du plan, sans LLM
+                tour.route = "chemin_type:plan"
                 return plan_2026.chemin_plan(self, tour, debut)
             if (penalite := lire_penalite(requete.message)) is not None:   # B33 : pénalité, sans LLM
+                tour.route = "chemin_type:penalite"
                 return chemin_penalite(self, tour, debut, penalite)
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
+                tour.route = "chemin_type:seuil"
                 return self._chemin_seuil(tour, debut, demande)
             # 3 bis. délai (B30) ou réponse juridique (B34) ? règles fixes, puis LLM aiguilleur, sinon question (Q70)
             if (evident := aiguillage.cas_evident(self, tour)) is not None:
+                tour.route = "aiguillage:regles"
                 return aiguillage.repondre(self, tour, debut, evident)
             suivi = lire_suivi(requete.message, self.aujourd_hui())
             if suivi.reconnue:                                            # B32 : AO précis (n°/année), avant B35
+                tour.route = "chemin_type:suivi_ao"
                 return self._chemin_suivi(tour, debut, suivi, self.aujourd_hui())
             execution = lire_execution(requete.message)
             if execution.reconnue:                                        # B39 : exécution, DONNÉES FICTIVES
+                tour.route = "chemin_type:execution"
                 return self._chemin_execution(tour, debut, execution, self.aujourd_hui())
             if veille_routes.est_demande_de_veille(requete.message):                   # B37 : A-ANX1
+                tour.route = "chemin_type:veille"
                 return veille_releve.releve(self, tour, debut)
             if commissions.est_question_suivi(requete.message):                        # B35 : A-BF10, A-BF09
+                tour.route = "chemin_type:commissions"
                 return commissions.repondre_suivi(self, tour, debut)
             if commissions.est_question_referentiel(requete.message):                  # B35 : A-BF05
+                tour.route = "chemin_type:commissions"
                 return commissions.repondre_referentiel(self, tour, debut)
+            tour.route = "aiguillage:llm"
             choix = aiguillage.choisir(self, tour)
             if (reponse := aiguillage.repondre(self, tour, debut, choix)) is not None:
                 return reponse
+            tour.route = "llm"
             return self._chemin_llm(tour, debut)                          # 4. LLM
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
+            tour.route += ":erreur"
             return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "question_juridique",
                                  projet=False)
 
@@ -578,6 +597,10 @@ class Afif:
 
     def _reponse(self, tour: Tour, debut: float, texte: str, source: str, type_demande: str, *, projet: bool,
                  action: str | None = None, gabarit: str | None = None, details: dict | None = None) -> ReponseAfif:
+        # B38 (A-BF01) : une réponse écrite par le code est rendue dans la langue de l'utilisateur, avant vérification
+        if source == "sans_ia" and type_demande != "action_reservee" and texte != message_indisponible(tour.langue):
+            parle = tour.parle or langues.detecter("", tour.langue)
+            texte = langues.rendre(texte, parle, ecrit_par_le_code=True)
         v = self._verifier(texte, tour, gabarit)
         if not v.ok:                                                       # jamais une réponse non vérifiée
             journal.error("réponse refusée par le vérificateur : %s", v.motifs + v.balises_rejetees)
@@ -590,7 +613,7 @@ class Afif:
         else:
             faits = self._faits_cites(tour, gabarit, texte)
             verification = VerificationReponse(ok=True, chiffres_controles=v.chiffres_controles)
-        return ReponseAfif(
+        reponse = ReponseAfif(
             message=texte,
             log_id=f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}-{uuid.uuid4().hex[:6]}",
             source=source, type_demande=type_demande, langue=tour.langue, projet_a_valider=projet,
@@ -598,6 +621,17 @@ class Afif:
             notes=tour.notes(), verification=verification, details=details or {},
             durees_ms={"total": round((self._horloge() - debut) * 1000, 1), "llm": round(tour.durees["llm"], 1),
                        "outils": round(tour.durees["outils"], 1)})
+        self._journaliser(tour, reponse)
+        return reponse
+
+    def _journaliser(self, tour: Tour, reponse: ReponseAfif) -> None:
+        """B38 (A-SEC) : chaque réponse va au journal d'audit ; une panne du journal ne bloque pas la réponse."""
+        if self.journal_audit is None:
+            return
+        try:
+            self.journal_audit.ecrire_reponse(tour, reponse, tour.requete.profil or profil_courant.get())
+        except Exception:                                                  # noqa: BLE001 - la réponse passe
+            journal.exception("journal d'audit : écriture impossible (%s)", reponse.log_id)
 
     @staticmethod
     def _sources(tour: Tour) -> list[SourceReponse]:

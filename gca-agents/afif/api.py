@@ -13,6 +13,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
+from commun.config import charger_config
+
 from afif.commissions import routes as commissions
 from afif.communication import chat
 from afif.delais import routes as delais_routes
@@ -23,6 +25,8 @@ from afif.plan import routes as plan_routes
 from afif.veille import routes as veille
 from afif.penalites import routes as penalites_routes
 from afif.tableau import routes as tableau_routes
+from afif import journal_routes
+from afif.audit import PROFIL_INCONNU, profil_courant
 
 # ---------------------------------------------------------------- routeurs d'Afif : une ligne par branche
 ROUTEURS: list[APIRouter] = [
@@ -35,8 +39,29 @@ ROUTEURS: list[APIRouter] = [
     suivi_routes.routeur,         # B32 : GET /afif/suivi/ao/{row_no}, /afif/suivi/alertes
     execution_routes.routeur,     # B39 : GET /afif/execution, /afif/execution/{ref} (données fictives)
     tableau_routes.routeur,       # B36 : GET /afif/tableau-de-bord (page), /afif/tableau-de-bord/donnees (JSON)
+    journal_routes.routeur,       # B38 : GET /afif/journal, POST /afif/journal/{log_id}/signalement
 ]
 # ----------------------------------------------------------------
+
+
+class ProfilAfif:
+    """B38 (A-SEC) : le profil de démonstration de la requête (en-tête X-Afif-Profil) pour le journal d'audit.
+    Middleware ASGI pur : la valeur suit la requête jusque dans les routes synchrones (contextvars)."""
+
+    def __init__(self, app):
+        self.app = app
+        self.profils = set(charger_config(env={}).afif.profils)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        entetes = dict(scope.get("headers") or [])
+        valeur = entetes.get(b"x-afif-profil", b"").decode("latin-1").strip()
+        jeton = profil_courant.set(valeur if valeur in self.profils else PROFIL_INCONNU)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            profil_courant.reset(jeton)
 
 
 def creer_app(afif: Afif | None = None) -> FastAPI:
@@ -50,6 +75,7 @@ def creer_app(afif: Afif | None = None) -> FastAPI:
     app = FastAPI(title="Afif", description="Assistant interne des marchés publics de l'AFI (cahier [06])",
                   lifespan=cycle)
     app.state.afif = afif
+    app.add_middleware(ProfilAfif)
     for routeur in ROUTEURS:
         app.include_router(routeur)
 
@@ -64,7 +90,6 @@ def creer_app(afif: Afif | None = None) -> FastAPI:
 def main() -> None:
     import uvicorn
 
-    from commun.config import charger_config
     ecoute = charger_config().services.afif
     uvicorn.run(creer_app(), host=ecoute.hote, port=ecoute.port)
 
