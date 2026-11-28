@@ -291,3 +291,10 @@ def test_la_page_de_test_est_servie_par_afifa(fabriquer):
     r = TestClient(creer_app(afifa)).get("/afifa/demo")
     assert r.status_code == 200 and "Afifa — page de test" in r.text and "/afifa/chat" in r.text
     assert "http" not in r.text.split("<script>")[1].replace("http-equiv", "")     # aucune ressource externe
+
+
+def test_le_singulier_apres_un():
+    from afifa.graphe.pipeline import accorder
+    assert accorder("[[ZONE:1:Kondar 2]] : 1 lots libres ; [[ZONE:2:X]] : 21 lots libres, 1 001 lots") == \
+        "[[ZONE:1:Kondar 2]] : 1 lot libre ; [[ZONE:2:X]] : 21 lots libres, 1 001 lots"
+    assert accorder("1 free plots") == "1 free plot" and accorder("1 lots fer8in") == "1 lot fer8"

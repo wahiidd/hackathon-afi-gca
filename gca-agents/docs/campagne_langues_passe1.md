@@ -1,4 +1,4 @@
-# Campagne de la grille du jury — Afifa (28/11/2026 17:07)
+# Campagne de la grille du jury — Afifa (28/11/2026 18:01)
 
 Sessions de `tests/campagne/afifa_grille.yaml` rejouées sur l'API réelle (plateforme et Ollama locaux).
 
@@ -22,9 +22,9 @@ Sessions de `tests/campagne/afifa_grille.yaml` rejouées sur l'API réelle (plat
 ```
 À Sousse, trois zones industrielles sont disponibles :
 
-- [[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lots libres, le plus grand étant de 1 057 m².
-- [[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lots libres, le plus grand étant de 615 m².
-- [[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lots libres, le plus grand étant de 100 000 m².
+- ENNFIDHA II : 100 DT/m², 2 lots libres, le plus grand étant de 1 057 m².
+- Bouficha 2 : 100 DT/m², 2 lots libres, le plus grand étant de 615 m².
+- Kondar 2 : 100 DT/m², 1 lots libres, le plus grand étant de 100 000 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 ```
@@ -35,9 +35,9 @@ Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-
 
 ```
 À Sousse, trois zones industrielles ont des lots libres :  
-- [[ZONE:930607:ENNFIDHA II]] : prix 100 DT/m², 2 lot(s) libre(s), jusqu’à 1 057 m².  
-- [[ZONE:930920:Bouficha 2]] : prix 100 DT/m², 2 lot(s) libre(s), jusqu’à 615 m².  
-- [[ZONE:930613:Kondar 2]] : prix 100 DT/m², 1 lot(s) libre(s), jusqu’à 100 000 m².  
+- ENNFIDHA II : prix 100 DT/m², 2 lot(s) libre(s), jusqu’à 1 057 m².  
+- Bouficha 2 : prix 100 DT/m², 2 lot(s) libre(s), jusqu’à 615 m².  
+- Kondar 2 : prix 100 DT/m², 1 lot(s) libre(s), jusqu’à 100 000 m².  
 Les prix sont confirmés par l’AFI.
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
@@ -48,7 +48,7 @@ Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-
 > Laquelle est la moins chère ?
 
 ```
-Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+Ces zones ont le même prix, le plus bas : ENNFIDHA II, Bouficha 2, Kondar 2 (100 DT/m²).
 (Parmi les zones de ma réponse précédente ; chiffres relus à l'instant.)
 ```
 
@@ -59,9 +59,9 @@ Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:9
 ```
 À Sousse, trois zones industrielles correspondent à votre recherche :
 
-- [[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lots libres, le plus grand étant de 1 057 m².
-- [[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lots libres, le plus grand étant de 615 m².
-- [[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lots libres, le plus grand étant de 100 000 m².
+- ENNFIDHA II : 100 DT/m², 2 lots libres, le plus grand étant de 1 057 m².
+- Bouficha 2 : 100 DT/m², 2 lots libres, le plus grand étant de 615 m².
+- Kondar 2 : 100 DT/m², 1 lots libres, le plus grand étant de 100 000 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 ```
@@ -75,9 +75,9 @@ Voici le tableau des zones :
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### fr-graphique · tour 1 · réussi (9.0 s, llm, fr)
@@ -87,9 +87,9 @@ Voici le tableau des zones :
 ```
 À Sousse, trois zones industrielles sont disponibles :
 
-- ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]) : prix 100 DT/m², 2 lots libres, le plus grand 1 057 m².
-- Bouficha 2 ([[ZONE:930920:Bouficha 2]]) : prix 100 DT/m², 2 lots libres, le plus grand 615 m².
-- Kondar 2 ([[ZONE:930613:Kondar 2]]) : prix 100 DT/m², 1 lots libres, le plus grand 100 000 m².
+- ENNFIDHA II (ENNFIDHA II) : prix 100 DT/m², 2 lots libres, le plus grand 1 057 m².
+- Bouficha 2 (Bouficha 2) : prix 100 DT/m², 2 lots libres, le plus grand 615 m².
+- Kondar 2 (Kondar 2) : prix 100 DT/m², 1 lots libres, le plus grand 100 000 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 ```
@@ -103,9 +103,9 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### fr-perimetre · tour 1 · réussi (0.0 s, base_connaissances, fr)
@@ -114,7 +114,7 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 ```
 Je suis Afifa, l'assistante des investisseurs de l'Agence Foncière Industrielle (AFI) : cette question sort de mon domaine, je ne peux pas y répondre. Je peux en revanche vous aider à trouver un terrain dans une zone industrielle de l'AFI (prix, lots libres, surfaces), à connaître les aides à l'investissement et les services de l'AFI.
-[[CHOIX:Je cherche un terrain industriel]] [[CHOIX:Quelles aides à l'investissement ?]]
+[Je cherche un terrain industriel] [Quelles aides à l'investissement ?]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -125,7 +125,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 Pour quel besoin la banque vous demande-t-elle ce document ?
-[[CHOIX:Obtenir un prêt sur mon lot (hypothèque)]] [[CHOIX:Le prêt est remboursé (mainlevée)]] [[CHOIX:Autre besoin]]
+[Obtenir un prêt sur mon lot (hypothèque)] [Le prêt est remboursé (mainlevée)] [Autre besoin]
 ```
 
 ### fr-correction · tour 1 · réussi (5.4 s, llm, fr)
@@ -133,7 +133,7 @@ Pour quel besoin la banque vous demande-t-elle ce document ?
 > Je cherche un terrain à Sfax
 
 ```
-À Sfax, la zone MENZEL CHEKIR ([[ZONE:931011:MENZEL CHEKIR]]) a 2 lots libres, avec un prix du m² de 38 DT/m². Le plus grand lot libre mesure 2 909 m².
+À Sfax, la zone MENZEL CHEKIR (MENZEL CHEKIR) a 2 lots libres, avec un prix du m² de 38 DT/m². Le plus grand lot libre mesure 2 909 m².
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 ```
@@ -143,9 +143,9 @@ Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-
 > Non, plutôt à Gabès
 
 ```
-[[ZONE:931101:GABES]] : 50 DT/m², 12 lots libres, 6 773 m² maximum.  
-[[ZONE:931104:Gabes III]] : 50 DT/m², 125 lots libres, 40 824 m² maximum.  
-[[ZONE:88888:Gabes I & II & III]] : 159 lots libres, 28 291 m² maximum.
+GABES : 50 DT/m², 12 lots libres, 6 773 m² maximum.  
+Gabes III : 50 DT/m², 125 lots libres, 40 824 m² maximum.  
+Gabes I & II & III : 159 lots libres, 28 291 m² maximum.
 
 Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-il et quel est votre budget au m² ?
 ```
@@ -157,9 +157,9 @@ Pour affiner : quelle est l'activité de votre projet, quelle surface vous faut-
 ```
 Here are three industrial areas available in Sousse:
 
-- [[ZONE:930607:ENNFIDHA II]]: Price 100 DT/m², 2 available lots, largest free lot 1,057 m².
-- [[ZONE:930920:Bouficha 2]]: Price 100 DT/m², 2 available lots, largest free lot 615 m².
-- [[ZONE:930613:Kondar 2]]: Price 100 DT/m², 1 available lots, largest free lot 100,000 m².
+- ENNFIDHA II: Price 100 DT/m², 2 available lots, largest free lot 1,057 m².
+- Bouficha 2: Price 100 DT/m², 2 available lots, largest free lot 615 m².
+- Kondar 2: Price 100 DT/m², 1 available lots, largest free lot 100,000 m².
 
 To refine: what is your project's activity, how much land do you need and what is your budget per m²?
 ```
@@ -171,9 +171,9 @@ To refine: what is your project's activity, how much land do you need and what i
 ```
 Here are three industrial zones available in Sousse:
 
-- [[ZONE:930607:ENNFIDHA II]] offers 100 DT/m², with 2 lots free, the largest being 1,057 m².
-- [[ZONE:930920:Bouficha 2]] offers 100 DT/m², with 2 lots free, the largest being 615 m².
-- [[ZONE:930613:Kondar 2]] offers 100 DT/m², with 1 lots free, the largest being 100,000 m².
+- ENNFIDHA II offers 100 DT/m², with 2 lots free, the largest being 1,057 m².
+- Bouficha 2 offers 100 DT/m², with 2 lots free, the largest being 615 m².
+- Kondar 2 offers 100 DT/m², with 1 lots free, the largest being 100,000 m².
 
 To refine: what is your project's activity, how much land do you need and what is your budget per m²?
 ```
@@ -183,7 +183,7 @@ To refine: what is your project's activity, how much land do you need and what i
 > Which one is the cheapest?
 
 ```
-These zones have the same, lowest price: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+These zones have the same, lowest price: ENNFIDHA II, Bouficha 2, Kondar 2 (100 TND/m²).
 (Among the zones of my previous answer; figures just re-read.)
 ```
 
@@ -194,9 +194,9 @@ These zones have the same, lowest price: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930
 ```
 Here are three industrial areas in Sousse:
 
-- [[ZONE:930607:ENNFIDHA II]]: Price 100 DT/m², 2 available lots, largest free lot 1,057 m².
-- [[ZONE:930920:Bouficha 2]]: Price 100 DT/m², 2 available lots, largest free lot 615 m².
-- [[ZONE:930613:Kondar 2]]: Price 100 DT/m², 1 available lots, largest free lot 100,000 m².
+- ENNFIDHA II: Price 100 DT/m², 2 available lots, largest free lot 1,057 m².
+- Bouficha 2: Price 100 DT/m², 2 available lots, largest free lot 615 m².
+- Kondar 2: Price 100 DT/m², 1 available lots, largest free lot 100,000 m².
 
 To refine: what is your project's activity, how much land do you need and what is your budget per m²?
 ```
@@ -210,9 +210,9 @@ Here is the table of the zones:
 
 | Zone | Price (TND/m²) | Free plots | Largest free plot (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1,057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100,000 |
+| ENNFIDHA II | 100 | 2 | 1,057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100,000 |
 ```
 
 ### en-graphique · tour 1 · réussi (9.1 s, llm, en)
@@ -222,9 +222,9 @@ Here is the table of the zones:
 ```
 In Sousse, here are some available industrial zones:
 
-- [[ZONE:930607:ENNFIDHA II]]: 100 DT/m², 2 lots free, largest free lot 1,057 m².
-- [[ZONE:930920:Bouficha 2]]: 100 DT/m², 2 lots free, largest free lot 615 m².
-- [[ZONE:930613:Kondar 2]]: 100 DT/m², 1 lots free, largest free lot 100,000 m².
+- ENNFIDHA II: 100 DT/m², 2 lots free, largest free lot 1,057 m².
+- Bouficha 2: 100 DT/m², 2 lots free, largest free lot 615 m².
+- Kondar 2: 100 DT/m², 1 lots free, largest free lot 100,000 m².
 
 Note: Prices and availability are based on AFI's data. For confirmation, contact AFI directly.
 
@@ -240,9 +240,9 @@ Here is the chart (bars): price per m² (TND), zone by zone. The values are in t
 
 | Zone | Price (TND/m²) | Free plots | Largest free plot (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1,057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100,000 |
+| ENNFIDHA II | 100 | 2 | 1,057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100,000 |
 ```
 
 ### en-perimetre · tour 1 · réussi (0.0 s, base_connaissances, en)
@@ -251,7 +251,7 @@ Here is the chart (bars): price per m² (TND), zone by zone. The values are in t
 
 ```
 I am Afifa, the investors' assistant of the Industrial Land Agency (AFI): this question is outside my field, so I cannot answer it. I can help you find land in an AFI industrial zone (prices, free plots, areas), and learn about investment incentives and AFI services.
-[[CHOIX:I am looking for industrial land]] [[CHOIX:What investment incentives are there?]]
+[I am looking for industrial land] [What investment incentives are there?]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -262,7 +262,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 What does the bank need this document for?
-[[CHOIX:Get a loan on my plot (mortgage)]] [[CHOIX:The loan is repaid (release)]] [[CHOIX:Something else]]
+[Get a loan on my plot (mortgage)] [The loan is repaid (release)] [Something else]
 ```
 
 ### en-correction · tour 1 · réussi (5.6 s, llm, en)
@@ -270,7 +270,7 @@ What does the bank need this document for?
 > I'm looking for land in Sfax
 
 ```
-In Sfax, I found one industrial zone: [[ZONE:931011:MENZEL CHEKIR]] with 38 DT/m² price, 2 available lots, and the largest lot is 2,909 m². Note: Price details might not be fully available.
+In Sfax, I found one industrial zone: MENZEL CHEKIR with 38 DT/m² price, 2 available lots, and the largest lot is 2,909 m². Note: Price details might not be fully available.
 
 To refine: what is your project's activity, how much land do you need and what is your budget per m²?
 ```
@@ -282,9 +282,9 @@ To refine: what is your project's activity, how much land do you need and what i
 ```
 In Gabes, I found 3 industrial zones:
 
-- [[ZONE:88888:Gabes I & II & III]]: 159 lots free, largest lot 28,291 m²
-- [[ZONE:931104:Gabes III]]: 50 DT/m² price, 125 lots free, largest lot 40,824 m²
-- [[ZONE:931101:GABES]]: 50 DT/m² price, 12 lots free, largest lot 6,773 m²
+- Gabes I & II & III: 159 lots free, largest lot 28,291 m²
+- Gabes III: 50 DT/m² price, 125 lots free, largest lot 40,824 m²
+- GABES: 50 DT/m² price, 12 lots free, largest lot 6,773 m²
 
 Note: Some prices are not available in AFI's data.
 
@@ -298,9 +298,9 @@ To refine: what is your project's activity, how much land do you need and what i
 ```
 في سوسة، وجدنا 3 مناطق صناعية متاحة:
 
-- في ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]])، تبدأ أسعار الأراضي من 100 DT/m²، مع وجود 2 مقاسم شاغرة، والمساحة الأكبر المتاحة هي 1 057 m².
-- في Bouficha 2 ([[ZONE:930920:Bouficha 2]])، تبدأ أسعار الأراضي من 100 DT/m²، مع وجود 2 مقاسم شاغرة، والمساحة الأكبر المتاحة هي 615 m².
-- في Kondar 2 ([[ZONE:930613:Kondar 2]])، تبدأ أسعار الأراضي من 100 DT/m²، مع وجود 1 مقاسم شاغرة، والمساحة الأكبر المتاحة هي 100 000 m².
+- في ENNFIDHA II (ENNFIDHA II)، تبدأ أسعار الأراضي من 100 DT/m²، مع وجود 2 مقاسم شاغرة، والمساحة الأكبر المتاحة هي 1 057 m².
+- في Bouficha 2 (Bouficha 2)، تبدأ أسعار الأراضي من 100 DT/m²، مع وجود 2 مقاسم شاغرة، والمساحة الأكبر المتاحة هي 615 m².
+- في Kondar 2 (Kondar 2)، تبدأ أسعار الأراضي من 100 DT/m²، مع وجود 1 مقاسم شاغرة، والمساحة الأكبر المتاحة هي 100 000 m².
 
 للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟
 ```
@@ -312,9 +312,9 @@ To refine: what is your project's activity, how much land do you need and what i
 ```
 في سوسة، وجدنا 3 مناطق صناعية متوفرة:
 
-- في ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]]): سعر المتر المربع 100 DT/m²، مع 2 مقاسم شاغرة، أكبر مقسم يبلغ 1 057 m².
-- في Bouficha 2 ([[ZONE:930920:Bouficha 2]]): سعر المتر المربع 100 DT/m²، مع 2 مقاسم شاغرة، أكبر مقسم يبلغ 615 m².
-- في Kondar 2 ([[ZONE:930613:Kondar 2]]): سعر المتر المربع 100 DT/m²، مع 1 مقاسم شاغرة، أكبر مقسم يبلغ 100 000 m².
+- في ENNFIDHA II (ENNFIDHA II): سعر المتر المربع 100 DT/m²، مع 2 مقاسم شاغرة، أكبر مقسم يبلغ 1 057 m².
+- في Bouficha 2 (Bouficha 2): سعر المتر المربع 100 DT/m²، مع 2 مقاسم شاغرة، أكبر مقسم يبلغ 615 m².
+- في Kondar 2 (Kondar 2): سعر المتر المربع 100 DT/m²، مع 1 مقاسم شاغرة، أكبر مقسم يبلغ 100 000 m².
 
 للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟
 ```
@@ -324,7 +324,7 @@ To refine: what is your project's activity, how much land do you need and what i
 > أيها الأرخص؟
 
 ```
-هذه المناطق لها نفس السعر الأدنى : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 دينار للمتر المربع).
+هذه المناطق لها نفس السعر الأدنى : ENNFIDHA II, Bouficha 2, Kondar 2 (100 دينار للمتر المربع).
 (من بين مناطق إجابتي السابقة ؛ الأرقام محينة الآن.)
 ```
 
@@ -335,9 +335,9 @@ To refine: what is your project's activity, how much land do you need and what i
 ```
 في سوسة، وجدنا 3 مناطق صناعية متاحة:
 
-- في ENNFIDHA II ([[ZONE:930607:ENNFIDHA II]])، تبدأ الأسعار من 100 DT/m²، مع 2 مقاسم شاغرة، واللّot الأكبر هو 1 057 m².
-- في Bouficha 2 ([[ZONE:930920:Bouficha 2]])، تبدأ الأسعار من 100 DT/m²، مع 2 مقاسم شاغرة، واللّot الأكبر هو 615 m².
-- في Kondar 2 ([[ZONE:930613:Kondar 2]])، تبدأ الأسعار من 100 DT/m²، مع 1 مقاسم شاغرة، واللّot الأكبر هو 100 000 m².
+- في ENNFIDHA II (ENNFIDHA II)، تبدأ الأسعار من 100 DT/m²، مع 2 مقاسم شاغرة، واللّot الأكبر هو 1 057 m².
+- في Bouficha 2 (Bouficha 2)، تبدأ الأسعار من 100 DT/m²، مع 2 مقاسم شاغرة، واللّot الأكبر هو 615 m².
+- في Kondar 2 (Kondar 2)، تبدأ الأسعار من 100 DT/m²، مع 1 مقاسم شاغرة، واللّot الأكبر هو 100 000 m².
 
 للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟
 ```
@@ -351,9 +351,9 @@ To refine: what is your project's activity, how much land do you need and what i
 
 | المنطقة | السعر (دينار/م²) | المقاسم الشاغرة | أكبر مقسم شاغر (م²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### ar-graphique · tour 1 · réussi (9.2 s, llm, ar)
@@ -363,9 +363,9 @@ To refine: what is your project's activity, how much land do you need and what i
 ```
 في سوسة، وجدنا 3 مناطق صناعية متاحة:
 
-- [[ZONE:930607:ENNFIDHA II]] بسعر 100 DT/m²، مع 2 مقاسم شاغرة، وال أكبر مقسم يبلغ 1 057 m².
-- [[ZONE:930920:Bouficha 2]] بسعر 100 DT/m²، مع 2 مقاسم شاغرة، وال أكبر مقسم يبلغ 615 m².
-- [[ZONE:930613:Kondar 2]] بسعر 100 DT/m²، مع 1 مقاسم شاغرة، وال أكبر مقسم يبلغ 100 000 m².
+- ENNFIDHA II بسعر 100 DT/m²، مع 2 مقاسم شاغرة، وال أكبر مقسم يبلغ 1 057 m².
+- Bouficha 2 بسعر 100 DT/m²، مع 2 مقاسم شاغرة، وال أكبر مقسم يبلغ 615 m².
+- Kondar 2 بسعر 100 DT/m²، مع 1 مقاسم شاغرة، وال أكبر مقسم يبلغ 100 000 m².
 
 للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟
 ```
@@ -379,9 +379,9 @@ To refine: what is your project's activity, how much land do you need and what i
 
 | المنطقة | السعر (دينار/م²) | المقاسم الشاغرة | أكبر مقسم شاغر (م²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### ar-perimetre · tour 1 · réussi (0.0 s, base_connaissances, ar)
@@ -390,7 +390,7 @@ To refine: what is your project's activity, how much land do you need and what i
 
 ```
 أنا عفيفة، مساعدة المستثمرين في الوكالة العقارية الصناعية : هذا السؤال خارج مجال عملي ولا يمكنني الإجابة عنه. يمكنني في المقابل مساعدتك على إيجاد أرض في منطقة صناعية تابعة للوكالة (الأسعار، المقاسم الشاغرة، المساحات)، والتعريف بحوافز الاستثمار وخدمات الوكالة.
-[[CHOIX:أبحث عن أرض صناعية]] [[CHOIX:ما هي حوافز الاستثمار؟]]
+[أبحث عن أرض صناعية] [ما هي حوافز الاستثمار؟]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -401,7 +401,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 لأي غرض يطلب منك البنك هذه الوثيقة؟
-[[CHOIX:الحصول على قرض بضمان المقسم (رهن)]] [[CHOIX:سددت القرض (رفع اليد)]] [[CHOIX:حاجة أخرى]]
+[الحصول على قرض بضمان المقسم (رهن)] [سددت القرض (رفع اليد)] [حاجة أخرى]
 ```
 
 ### ar-correction · tour 1 · réussi (5.8 s, llm, ar)
@@ -409,7 +409,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 > أبحث عن أرض في صفاقس
 
 ```
-في صفاقس، وجدت منطقة [[ZONE:931011:MENZEL CHEKIR]]:
+في صفاقس، وجدت منطقة MENZEL CHEKIR:
 
 - سعر المتر المربع: 38 DT/m²
 - عدد الأراضي المتاحة: 2
@@ -424,10 +424,10 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 هذه المناطق الصناعية التي وجدتها في معطيات الوكالة :
-- [[ZONE:88888:Gabes I & II & III]] : السعر غير معروف, 159 مقاسم شاغرة, أكبر مقسم شاغر 28 291 متر مربع
-- [[ZONE:931104:Gabes III]] : السعر 50 دينار للمتر المربع, 125 مقاسم شاغرة, أكبر مقسم شاغر 40 824 متر مربع
-- [[ZONE:931101:GABES]] : السعر 50 دينار للمتر المربع, 12 مقاسم شاغرة, أكبر مقسم شاغر 6 773 متر مربع
-- [[ZONE:931102:GABES II]] : السعر 50 دينار للمتر المربع, 12 مقاسم شاغرة, أكبر مقسم شاغر 21 543 متر مربع
+- Gabes I & II & III : السعر غير معروف, 159 مقاسم شاغرة, أكبر مقسم شاغر 28 291 متر مربع
+- Gabes III : السعر 50 دينار للمتر المربع, 125 مقاسم شاغرة, أكبر مقسم شاغر 40 824 متر مربع
+- GABES : السعر 50 دينار للمتر المربع, 12 مقاسم شاغرة, أكبر مقسم شاغر 6 773 متر مربع
+- GABES II : السعر 50 دينار للمتر المربع, 12 مقاسم شاغرة, أكبر مقسم شاغر 21 543 متر مربع
 
 للتدقيق : ما هو نشاط مشروعك، ما هي المساحة التي تحتاجها وما هي ميزانيتك للمتر المربع؟
 ```
@@ -438,9 +438,9 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -451,9 +451,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -463,7 +463,7 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 > ama wa7da ar5es?
 
 ```
-Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+Ces zones ont le même prix, le plus bas : ENNFIDHA II, Bouficha 2, Kondar 2 (100 DT/m²).
 (Parmi les zones de ma réponse précédente ; chiffres relus à l'instant.)
 ```
 
@@ -473,9 +473,9 @@ Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:9
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -489,9 +489,9 @@ Voici le tableau des zones :
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### tn-graphique · tour 1 · réussi (7.4 s, llm, tn)
@@ -500,9 +500,9 @@ Voici le tableau des zones :
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -516,9 +516,9 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### tn-perimetre · tour 1 · réussi (0.0 s, base_connaissances, tn)
@@ -527,7 +527,7 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 ```
 Ena Afifa, n3awen el mosta4mrin mta3 l'AFI : el so2el hedha mouch fi ikhtisasi, ma najjamch njewbek 3lih. Ama najjem n3awnek tal9a terrain fil zones industrielles mta3 l'AFI (soum, lots fer8in, mesa7at), w n7ki m3ak 3al aides wel services mta3 l'AFI.
-[[CHOIX:N7eb terrain industriel]] [[CHOIX:Chnowa el aides ?]]
+[N7eb terrain industriel] [Chnowa el aides ?]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -538,7 +538,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 El banka t7eb el war9a hedhi 3la chnowa ?
-[[CHOIX:Na5ou kredi 3al ma9sam (rahn)]] [[CHOIX:Khallast el kredi (raf3 el yed)]] [[CHOIX:7aja okhra]]
+[Na5ou kredi 3al ma9sam (rahn)] [Khallast el kredi (raf3 el yed)] [7aja okhra]
 ```
 
 ### tn-correction · tour 1 · réussi (4.4 s, llm, tn)
@@ -547,7 +547,7 @@ El banka t7eb el war9a hedhi 3la chnowa ?
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:931011:MENZEL CHEKIR]] : soum el metre 38 DT/m², 2 lots fer8in, akbar lot fer8 2 909 m²
+- MENZEL CHEKIR : soum el metre 38 DT/m², 2 lots fer8in, akbar lot fer8 2 909 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -558,10 +558,10 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:88888:Gabes I & II & III]] : soum el metre mouch ma3rouf, 159 lots fer8in, akbar lot fer8 28 291 m²
-- [[ZONE:931104:Gabes III]] : soum el metre 50 DT/m², 125 lots fer8in, akbar lot fer8 40 824 m²
-- [[ZONE:931101:GABES]] : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 6 773 m²
-- [[ZONE:931102:GABES II]] : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 21 543 m²
+- Gabes I & II & III : soum el metre mouch ma3rouf, 159 lots fer8in, akbar lot fer8 28 291 m²
+- Gabes III : soum el metre 50 DT/m², 125 lots fer8in, akbar lot fer8 40 824 m²
+- GABES : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 6 773 m²
+- GABES II : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 21 543 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -572,9 +572,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 هاذم المناطق متاع الوكالة اللي لقيتهم :
-- [[ZONE:930607:ENNFIDHA II]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
-- [[ZONE:930920:Bouficha 2]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
-- [[ZONE:930613:Kondar 2]] : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
+- ENNFIDHA II : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
+- Bouficha 2 : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
+- Kondar 2 : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
 
 باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للمتر ؟
 ```
@@ -585,9 +585,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 هاذم المناطق متاع الوكالة اللي لقيتهم :
-- [[ZONE:930607:ENNFIDHA II]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
-- [[ZONE:930920:Bouficha 2]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
-- [[ZONE:930613:Kondar 2]] : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
+- ENNFIDHA II : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
+- Bouficha 2 : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
+- Kondar 2 : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
 
 باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للمتر ؟
 ```
@@ -597,7 +597,7 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 > أما واحدة أرخص؟
 
 ```
-هذه المناطق لها نفس السعر الأدنى : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 دينار للمتر المربع).
+هذه المناطق لها نفس السعر الأدنى : ENNFIDHA II, Bouficha 2, Kondar 2 (100 دينار للمتر المربع).
 (من بين مناطق إجابتي السابقة ؛ الأرقام محينة الآن.)
 ```
 
@@ -607,9 +607,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 هاذم المناطق متاع الوكالة اللي لقيتهم :
-- [[ZONE:930607:ENNFIDHA II]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
-- [[ZONE:930920:Bouficha 2]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
-- [[ZONE:930613:Kondar 2]] : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
+- ENNFIDHA II : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
+- Bouficha 2 : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
+- Kondar 2 : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
 
 باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للمتر ؟
 ```
@@ -623,9 +623,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 | المنطقة | السعر (دينار/م²) | المقاسم الشاغرة | أكبر مقسم شاغر (م²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### tn-ar-graphique · tour 1 · réussi (10.0 s, llm, tn)
@@ -634,9 +634,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 هاذم المناطق متاع الوكالة اللي لقيتهم :
-- [[ZONE:930607:ENNFIDHA II]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
-- [[ZONE:930920:Bouficha 2]] : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
-- [[ZONE:930613:Kondar 2]] : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
+- ENNFIDHA II : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 1 057 متر مربع
+- Bouficha 2 : سوم المتر 100 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 615 متر مربع
+- Kondar 2 : سوم المتر 100 دينار, 1 مقاسم فارغين, أكبر مقسم فارغ 100 000 متر مربع
 
 باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للمتر ؟
 ```
@@ -650,9 +650,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 | المنطقة | السعر (دينار/م²) | المقاسم الشاغرة | أكبر مقسم شاغر (م²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### tn-ar-perimetre · tour 1 · réussi (0.0 s, base_connaissances, tn)
@@ -661,7 +661,7 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 أنا عفيفة، نعاون المستثمرين متاع الوكالة : السؤال هذا موش في اختصاصي، ما نجمش نجاوبك عليه. أما نجم نعاونك تلقى أرض في المناطق الصناعية متاع الوكالة (السوم، المقاسم الفارغين، المساحات)، ونحكي معاك على الحوافز والخدمات متاع الوكالة.
-[[CHOIX:نحب أرض صناعية]] [[CHOIX:شنوة الحوافز؟]]
+[نحب أرض صناعية] [شنوة الحوافز؟]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -672,7 +672,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 لأي غرض يطلب منك البنك هذه الوثيقة؟
-[[CHOIX:الحصول على قرض بضمان المقسم (رهن)]] [[CHOIX:سددت القرض (رفع اليد)]] [[CHOIX:حاجة أخرى]]
+[الحصول على قرض بضمان المقسم (رهن)] [سددت القرض (رفع اليد)] [حاجة أخرى]
 ```
 
 Écarts : langue ar au lieu de tn
@@ -683,7 +683,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 هاذم المناطق متاع الوكالة اللي لقيتهم :
-- [[ZONE:931011:MENZEL CHEKIR]] : سوم المتر 38 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 2 909 متر مربع
+- MENZEL CHEKIR : سوم المتر 38 دينار, 2 مقاسم فارغين, أكبر مقسم فارغ 2 909 متر مربع
 
 باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للمتر ؟
 ```
@@ -694,9 +694,9 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 هاذم المناطق متاع الوكالة اللي لقيتهم :
-- [[ZONE:88888:Gabes I & II & III]] : السوم موش معروف, 159 مقاسم فارغين, أكبر مقسم فارغ 28 291 متر مربع
-- [[ZONE:931104:Gabes III]] : سوم المتر 50 دينار, 125 مقاسم فارغين, أكبر مقسم فارغ 40 824 متر مربع
-- [[ZONE:931101:GABES]] : سوم المتر 50 دينار, 12 مقاسم فارغين, أكبر مقسم فارغ 6 773 متر مربع
+- Gabes I & II & III : السوم موش معروف, 159 مقاسم فارغين, أكبر مقسم فارغ 28 291 متر مربع
+- Gabes III : سوم المتر 50 دينار, 125 مقاسم فارغين, أكبر مقسم فارغ 40 824 متر مربع
+- GABES : سوم المتر 50 دينار, 12 مقاسم فارغين, أكبر مقسم فارغ 6 773 متر مربع
 
 باش نقربلك : شنوة النشاط متاع المشروع متاعك، قداش من متر تحب وقداش الميزانية متاعك للمتر ؟
 ```
@@ -707,9 +707,9 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -720,9 +720,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -732,7 +732,7 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 > wach hiya l'ar5es?
 
 ```
-Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+Ces zones ont le même prix, le plus bas : ENNFIDHA II, Bouficha 2, Kondar 2 (100 DT/m²).
 (Parmi les zones de ma réponse précédente ; chiffres relus à l'instant.)
 ```
 
@@ -742,9 +742,9 @@ Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:9
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -758,9 +758,9 @@ Voici le tableau des zones :
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### dz-graphique · tour 1 · réussi (6.7 s, llm, dz)
@@ -769,9 +769,9 @@ Voici le tableau des zones :
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -785,9 +785,9 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### dz-perimetre · tour 1 · réussi (0.0 s, base_connaissances, dz)
@@ -796,7 +796,7 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 ```
 Ena Afifa, n3awen el mosta4mrin mta3 l'AFI : el so2el hedha mouch fi ikhtisasi, ma najjamch njewbek 3lih. Ama najjem n3awnek tal9a terrain fil zones industrielles mta3 l'AFI (soum, lots fer8in, mesa7at), w n7ki m3ak 3al aides wel services mta3 l'AFI.
-[[CHOIX:N7eb terrain industriel]] [[CHOIX:Chnowa el aides ?]]
+[N7eb terrain industriel] [Chnowa el aides ?]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -807,7 +807,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 El banka rahi tetlab had el wra9a 3la wach ?
-[[CHOIX:Na5ou kredi 3al ma9sam (rahn)]] [[CHOIX:Khallast el kredi (raf3 el yed)]] [[CHOIX:7aja okhra]]
+[Na5ou kredi 3al ma9sam (rahn)] [Khallast el kredi (raf3 el yed)] [7aja okhra]
 ```
 
 ### dz-correction · tour 1 · réussi (4.8 s, llm, dz)
@@ -816,7 +816,7 @@ El banka rahi tetlab had el wra9a 3la wach ?
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:931011:MENZEL CHEKIR]] : soum el metre 38 DT/m², 2 lots fer8in, akbar lot fer8 2 909 m²
+- MENZEL CHEKIR : soum el metre 38 DT/m², 2 lots fer8in, akbar lot fer8 2 909 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -827,10 +827,10 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:88888:Gabes I & II & III]] : soum el metre mouch ma3rouf, 159 lots fer8in, akbar lot fer8 28 291 m²
-- [[ZONE:931104:Gabes III]] : soum el metre 50 DT/m², 125 lots fer8in, akbar lot fer8 40 824 m²
-- [[ZONE:931101:GABES]] : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 6 773 m²
-- [[ZONE:931102:GABES II]] : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 21 543 m²
+- Gabes I & II & III : soum el metre mouch ma3rouf, 159 lots fer8in, akbar lot fer8 28 291 m²
+- Gabes III : soum el metre 50 DT/m², 125 lots fer8in, akbar lot fer8 40 824 m²
+- GABES : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 6 773 m²
+- GABES II : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 21 543 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -841,9 +841,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -854,9 +854,9 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -866,7 +866,7 @@ Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t
 > shni el arkhas?
 
 ```
-Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 DT/m²).
+Ces zones ont le même prix, le plus bas : ENNFIDHA II, Bouficha 2, Kondar 2 (100 DT/m²).
 (Parmi les zones de ma réponse précédente ; chiffres relus à l'instant.)
 ```
 
@@ -876,9 +876,9 @@ Ces zones ont le même prix, le plus bas : [[ZONE:930607:ENNFIDHA II]], [[ZONE:9
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -892,9 +892,9 @@ Voici le tableau des zones :
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### ly-graphique · tour 1 · réussi (7.1 s, llm, ly)
@@ -903,9 +903,9 @@ Voici le tableau des zones :
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:930607:ENNFIDHA II]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
-- [[ZONE:930920:Bouficha 2]] : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
-- [[ZONE:930613:Kondar 2]] : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
+- ENNFIDHA II : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 1 057 m²
+- Bouficha 2 : soum el metre 100 DT/m², 2 lots fer8in, akbar lot fer8 615 m²
+- Kondar 2 : soum el metre 100 DT/m², 1 lots fer8in, akbar lot fer8 100 000 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -919,9 +919,9 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 | Zone | Prix (DT/m²) | Lots libres | Plus grand lot libre (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1 057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100 000 |
+| ENNFIDHA II | 100 | 2 | 1 057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100 000 |
 ```
 
 ### ly-perimetre · tour 1 · à revoir (0.0 s, base_connaissances, tn)
@@ -930,7 +930,7 @@ Voici le graphique (barres) : prix au m² (DT), zone par zone. Les valeurs sont 
 
 ```
 Ena Afifa, n3awen el mosta4mrin mta3 l'AFI : el so2el hedha mouch fi ikhtisasi, ma najjamch njewbek 3lih. Ama najjem n3awnek tal9a terrain fil zones industrielles mta3 l'AFI (soum, lots fer8in, mesa7at), w n7ki m3ak 3al aides wel services mta3 l'AFI.
-[[CHOIX:N7eb terrain industriel]] [[CHOIX:Chnowa el aides ?]]
+[N7eb terrain industriel] [Chnowa el aides ?]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -943,7 +943,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 El masraf yebi el wer9a hadi 3lash ?
-[[CHOIX:Na5ou kredi 3al ma9sam (rahn)]] [[CHOIX:Khallast el kredi (raf3 el yed)]] [[CHOIX:7aja okhra]]
+[Na5ou kredi 3al ma9sam (rahn)] [Khallast el kredi (raf3 el yed)] [7aja okhra]
 ```
 
 ### ly-correction · tour 1 · réussi (5.8 s, llm, ly)
@@ -952,7 +952,7 @@ El masraf yebi el wer9a hadi 3lash ?
 
 ```
 Hedhom les zones mta3 l'AFI elli l9ithom :
-- [[ZONE:931011:MENZEL CHEKIR]] : soum el metre 38 DT/m², 2 lots fer8in, akbar lot fer8 2 909 m²
+- MENZEL CHEKIR : soum el metre 38 DT/m², 2 lots fer8in, akbar lot fer8 2 909 m²
 
 Bech n9arreb lik : chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb w 9adech el budget mte3ek lel metre ?
 ```
@@ -972,7 +972,7 @@ Chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb, w fi ana wiley
 > Ich suche ein Industriegrundstück in Sousse
 
 ```
-In der Zone [[ZONE:930607:ENNFIDHA II]] sind 2 Grundstücke verfügbar, das größte ist 1.057 m² groß und kostet 100 DT/m². In der Zone [[ZONE:930920:Bouficha 2]] sind ebenfalls 2 Grundstücke frei, das größte beträgt 615 m² und kostet 100 DT/m². In der Zone [[ZONE:930613:Kondar 2]] ist 1 Grundstück frei, das 100.000 m² groß ist und 100 DT/m² kostet.
+In der Zone ENNFIDHA II sind 2 Grundstücke verfügbar, das größte ist 1.057 m² groß und kostet 100 DT/m². In der Zone Bouficha 2 sind ebenfalls 2 Grundstücke frei, das größte beträgt 615 m² und kostet 100 DT/m². In der Zone Kondar 2 ist 1 Grundstück frei, das 100.000 m² groß ist und 100 DT/m² kostet.
 
 Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen Sie und welches Budget haben Sie pro m²?
 ```
@@ -983,9 +983,9 @@ Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen S
 
 ```
 In Sousse, three industrial areas have available plots:  
-- [[ZONE:930607:ENNFIDHA II]] offers 2 lots with a maximum size of 1.057 m² at 100 DT/m².  
-- [[ZONE:930920:Bouficha 2]] offers 2 lots with a maximum size of 615 m² at 100 DT/m².  
-- [[ZONE:930613:Kondar 2]] offers 1 lot with a maximum size of 100.000 m² at 100 DT/m².
+- ENNFIDHA II offers 2 lots with a maximum size of 1.057 m² at 100 DT/m².  
+- Bouficha 2 offers 2 lots with a maximum size of 615 m² at 100 DT/m².  
+- Kondar 2 offers 1 lot with a maximum size of 100.000 m² at 100 DT/m².
 
 Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen Sie und welches Budget haben Sie pro m²?
 ```
@@ -995,7 +995,7 @@ Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen S
 > Welche ist am günstigsten?
 
 ```
-Diese Zonen haben denselben, niedrigsten Preis: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+Diese Zonen haben denselben, niedrigsten Preis: ENNFIDHA II, Bouficha 2, Kondar 2 (100 TND/m²).
 (Unter den Zonen meiner vorigen Antwort; Zahlen gerade neu gelesen.)
 ```
 
@@ -1004,9 +1004,9 @@ Diese Zonen haben denselben, niedrigsten Preis: [[ZONE:930607:ENNFIDHA II]], [[Z
 > Ich suche ein Industriegrundstück in Sousse
 
 ```
-[[ZONE:930607:ENNFIDHA II]]: 100 DT/m², 2 freie Parzellen, größte Parzelle 1.057 m².  
-[[ZONE:930920:Bouficha 2]]: 100 DT/m², 2 freie Parzellen, größte Parzelle 615 m².  
-[[ZONE:930613:Kondar 2]]: 100 DT/m², 1 freie Parzellen, größte Parzelle 100.000 m².
+ENNFIDHA II: 100 DT/m², 2 freie Parzellen, größte Parzelle 1.057 m².  
+Bouficha 2: 100 DT/m², 2 freie Parzellen, größte Parzelle 615 m².  
+Kondar 2: 100 DT/m², 1 freie Parzellen, größte Parzelle 100.000 m².
 
 Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen Sie und welches Budget haben Sie pro m²?
 ```
@@ -1020,9 +1020,9 @@ Hier ist die Tabelle der Zonen:
 
 | Zone | Preis (TND/m²) | Freie Grundstücke | Größtes freies Grundstück (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1.057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100.000 |
+| ENNFIDHA II | 100 | 2 | 1.057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100.000 |
 ```
 
 ### de-graphique · tour 1 · réussi (7.8 s, llm, de)
@@ -1030,7 +1030,7 @@ Hier ist die Tabelle der Zonen:
 > Ich suche ein Industriegrundstück in Sousse
 
 ```
-In der Zone [[ZONE:930607:ENNFIDHA II]] sind 2 Grundstücke verfügbar, mit einem Preis von 100 DT/m². In der Zone [[ZONE:930920:Bouficha 2]] sind ebenfalls 2 Grundstücke verfügbar, zum gleichen Preis von 100 DT/m². In der Zone [[ZONE:930613:Kondar 2]] ist 1 Grundstück vorhanden, ebenfalls zum Preis von 100 DT/m².
+In der Zone ENNFIDHA II sind 2 Grundstücke verfügbar, mit einem Preis von 100 DT/m². In der Zone Bouficha 2 sind ebenfalls 2 Grundstücke verfügbar, zum gleichen Preis von 100 DT/m². In der Zone Kondar 2 ist 1 Grundstück vorhanden, ebenfalls zum Preis von 100 DT/m².
 
 Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen Sie und welches Budget haben Sie pro m²?
 ```
@@ -1044,9 +1044,9 @@ Hier ist das Diagramm (Balken): preis pro m² (TND), Zone für Zone. Die Werte s
 
 | Zone | Preis (TND/m²) | Freie Grundstücke | Größtes freies Grundstück (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1.057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100.000 |
+| ENNFIDHA II | 100 | 2 | 1.057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100.000 |
 ```
 
 ### de-perimetre · tour 1 · réussi (0.0 s, base_connaissances, de)
@@ -1055,7 +1055,7 @@ Hier ist das Diagramm (Balken): preis pro m² (TND), Zone für Zone. Die Werte s
 
 ```
 Ich bin Afifa, die Assistentin für Investoren der Agentur für Industrieflächen (AFI): Diese Frage liegt außerhalb meines Bereichs, ich kann sie nicht beantworten. Ich helfe Ihnen gern, ein Grundstück in einer Industriezone der AFI zu finden (Preise, freie Grundstücke, Flächen), und informiere über Investitionsförderungen und die Dienstleistungen der AFI.
-[[CHOIX:Ich suche ein Industriegrundstück]] [[CHOIX:Welche Investitionsförderungen gibt es?]]
+[Ich suche ein Industriegrundstück] [Welche Investitionsförderungen gibt es?]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -1066,7 +1066,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 Wofür verlangt die Bank dieses Dokument?
-[[CHOIX:Einen Kredit auf mein Grundstück bekommen (Hypothek)]] [[CHOIX:Der Kredit ist zurückgezahlt (Löschung)]] [[CHOIX:Etwas anderes]]
+[Einen Kredit auf mein Grundstück bekommen (Hypothek)] [Der Kredit ist zurückgezahlt (Löschung)] [Etwas anderes]
 ```
 
 ### de-correction · tour 1 · réussi (5.7 s, llm, de)
@@ -1076,7 +1076,7 @@ Wofür verlangt die Bank dieses Dokument?
 ```
 In Sfax, ich habe folgende Informationen für Sie:
 
-- In der Zone [[ZONE:931011:MENZEL CHEKIR]] sind 2 Grundstücke verfügbar, mit einem Preis von 38 DT/m². Der größte verfügbare Lot ist 2.909 m² groß.
+- In der Zone MENZEL CHEKIR sind 2 Grundstücke verfügbar, mit einem Preis von 38 DT/m². Der größte verfügbare Lot ist 2.909 m² groß.
 
 Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen Sie und welches Budget haben Sie pro m²?
 ```
@@ -1086,9 +1086,9 @@ Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen S
 > Nein, lieber in Gabès
 
 ```
-[[ZONE:88888:Gabes I & II & III]] – 159 Grundstücke verfügbar, größtes Lot 28.291 m².  
-[[ZONE:931104:Gabes III]] – Preis 50 DT/m², 125 Grundstücke, größtes Lot 40.824 m².  
-[[ZONE:931101:GABES]] – Preis 50 DT/m², 12 Grundstücke, größtes Lot 6.773 m².
+Gabes I & II & III – 159 Grundstücke verfügbar, größtes Lot 28.291 m².  
+Gabes III – Preis 50 DT/m², 125 Grundstücke, größtes Lot 40.824 m².  
+GABES – Preis 50 DT/m², 12 Grundstücke, größtes Lot 6.773 m².
 
 Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen Sie und welches Budget haben Sie pro m²?
 ```
@@ -1098,9 +1098,9 @@ Zur Verfeinerung: welche Tätigkeit hat Ihr Projekt, wie viel Fläche brauchen S
 > Sousse'ta sanayi arsası arıyorum
 
 ```
-[[ZONE:930607:ENNFIDHA II]]: 100 DT/m², 2 adet boş arsa, en büyük arsa 1.057 m².  
-[[ZONE:930920:Bouficha 2]]: 100 DT/m², 2 adet boş arsa, en büyük arsa 615 m².  
-[[ZONE:930613:Kondar 2]]: 100 DT/m², 1 adet boş arsa, en büyük arsa 100.000 m².
+ENNFIDHA II: 100 DT/m², 2 adet boş arsa, en büyük arsa 1.057 m².  
+Bouficha 2: 100 DT/m², 2 adet boş arsa, en büyük arsa 615 m².  
+Kondar 2: 100 DT/m², 1 adet boş arsa, en büyük arsa 100.000 m².
 
 Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?
 ```
@@ -1110,9 +1110,9 @@ Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacın�
 > Sousse'ta sanayi arsası arıyorum
 
 ```
-ENNFIDHA II [[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lot libre, jusqu'à 1.057 m².  
-Bouficha 2 [[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lot libre, jusqu'à 615 m².  
-Kondar 2 [[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lot libre, jusqu'à 100.000 m².
+ENNFIDHA II ENNFIDHA II : 100 DT/m², 2 lot libre, jusqu'à 1.057 m².  
+Bouficha 2 Bouficha 2 : 100 DT/m², 2 lot libre, jusqu'à 615 m².  
+Kondar 2 Kondar 2 : 100 DT/m², 1 lot libre, jusqu'à 100.000 m².
 
 Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?
 ```
@@ -1122,7 +1122,7 @@ Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacın�
 > En ucuzu hangisi?
 
 ```
-Bu bölgelerin fiyatı aynı ve en düşük: [[ZONE:930607:ENNFIDHA II]], [[ZONE:930920:Bouficha 2]], [[ZONE:930613:Kondar 2]] (100 TND/m²).
+Bu bölgelerin fiyatı aynı ve en düşük: ENNFIDHA II, Bouficha 2, Kondar 2 (100 TND/m²).
 (Önceki cevabımdaki bölgeler arasından; rakamlar az önce yeniden okundu.)
 ```
 
@@ -1131,9 +1131,9 @@ Bu bölgelerin fiyatı aynı ve en düşük: [[ZONE:930607:ENNFIDHA II]], [[ZONE
 > Sousse'ta sanayi arsası arıyorum
 
 ```
-[[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 boş arazi parçaları, en büyük alan 1.057 m²  
-[[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 boş arazi parçaları, en büyük alan 615 m²  
-[[ZONE:930613:Kondar 2]] : 100 DT/m², 1 boş arazi parçaları, en büyük alan 100.000 m²
+ENNFIDHA II : 100 DT/m², 2 boş arazi parçaları, en büyük alan 1.057 m²  
+Bouficha 2 : 100 DT/m², 2 boş arazi parçaları, en büyük alan 615 m²  
+Kondar 2 : 100 DT/m², 1 boş arazi parçaları, en büyük alan 100.000 m²
 
 Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?
 ```
@@ -1147,9 +1147,9 @@ Bölgelerin tablosu:
 
 | Bölge | Fiyat (TND/m²) | Boş arsa | En büyük boş arsa (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1.057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100.000 |
+| ENNFIDHA II | 100 | 2 | 1.057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100.000 |
 ```
 
 ### tr-graphique · tour 1 · réussi (14.2 s, llm, tr)
@@ -1157,9 +1157,9 @@ Bölgelerin tablosu:
 > Sousse'ta sanayi arsası arıyorum
 
 ```
-[[ZONE:930607:ENNFIDHA II]]: 100 DT/m², 2 boş alan, en büyük alan 1.057 m².  
-[[ZONE:930920:Bouficha 2]]: 100 DT/m², 2 boş alan, en büyük alan 615 m².  
-[[ZONE:930613:Kondar 2]]: 100 DT/m², 1 boş alan, en büyük alan 100.000 m².
+ENNFIDHA II: 100 DT/m², 2 boş alan, en büyük alan 1.057 m².  
+Bouficha 2: 100 DT/m², 2 boş alan, en büyük alan 615 m².  
+Kondar 2: 100 DT/m², 1 boş alan, en büyük alan 100.000 m².
 
 Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?
 ```
@@ -1173,9 +1173,9 @@ Grafik (sütun): m² fiyatı (TND), bölge bölge. Değerler tabloda:
 
 | Bölge | Fiyat (TND/m²) | Boş arsa | En büyük boş arsa (m²) |
 |---|---|---|---|
-| [[ZONE:930607:ENNFIDHA II]] | 100 | 2 | 1.057 |
-| [[ZONE:930920:Bouficha 2]] | 100 | 2 | 615 |
-| [[ZONE:930613:Kondar 2]] | 100 | 1 | 100.000 |
+| ENNFIDHA II | 100 | 2 | 1.057 |
+| Bouficha 2 | 100 | 2 | 615 |
+| Kondar 2 | 100 | 1 | 100.000 |
 ```
 
 ### tr-perimetre · tour 1 · réussi (0.0 s, base_connaissances, tr)
@@ -1184,7 +1184,7 @@ Grafik (sütun): m² fiyatı (TND), bölge bölge. Değerler tabloda:
 
 ```
 Ben Afifa, Sanayi Arazi Ajansı'nın (AFI) yatırımcı asistanıyım: bu soru benim alanımın dışında, yanıtlayamam. Ama AFI sanayi bölgelerinde arsa bulmanıza (fiyatlar, boş arsalar, alanlar), yatırım teşvikleri ve AFI hizmetleri hakkında bilgi almanıza yardımcı olabilirim.
-[[CHOIX:Sanayi arsası arıyorum]] [[CHOIX:Hangi yatırım teşvikleri var?]]
+[Sanayi arsası arıyorum] [Hangi yatırım teşvikleri var?]
 
 Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)
 ```
@@ -1195,7 +1195,7 @@ Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tuni
 
 ```
 Banka bu belgeyi ne için istiyor?
-[[CHOIX:Arsam için kredi almak (ipotek)]] [[CHOIX:Kredi ödendi (ipotek kaldırma)]] [[CHOIX:Başka bir ihtiyaç]]
+[Arsam için kredi almak (ipotek)] [Kredi ödendi (ipotek kaldırma)] [Başka bir ihtiyaç]
 ```
 
 ### tr-correction · tour 1 · réussi (4.8 s, llm, tr)
@@ -1203,7 +1203,7 @@ Banka bu belgeyi ne için istiyor?
 > Sfax'ta arsa arıyorum
 
 ```
-[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m², 2 lot(s) libre(s), plus grand lot 2.909 m².
+MENZEL CHEKIR : 38 DT/m², 2 lot(s) libre(s), plus grand lot 2.909 m².
 
 Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?
 ```
@@ -1213,9 +1213,9 @@ Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacın�
 > Hayır, Gabès'te olsun
 
 ```
-Gabes I & II & III ([[ZONE:88888:Gabes I & II & III]]) : 159 lot(s) libre(s), plus grand lot 28.291 m².  
-Gabes III ([[ZONE:931104:Gabes III]]) : 50 DT/m², 125 lot(s) libre(s), plus grand lot 40.824 m².  
-GABES ([[ZONE:931101:GABES]]) : 50 DT/m², 12 lot(s) libre(s), plus grand lot 6.773 m².
+Gabes I & II & III (Gabes I & II & III) : 159 lot(s) libre(s), plus grand lot 28.291 m².  
+Gabes III (Gabes III) : 50 DT/m², 125 lot(s) libre(s), plus grand lot 40.824 m².  
+GABES (GABES) : 50 DT/m², 12 lot(s) libre(s), plus grand lot 6.773 m².
 
 Aramayı daraltmak için: projenizin faaliyeti nedir, ne kadar alana ihtiyacınız var ve m² başına bütçeniz nedir?
 ```

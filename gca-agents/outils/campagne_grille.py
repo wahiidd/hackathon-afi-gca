@@ -104,6 +104,19 @@ def jouer(sessions: list[dict], url: str, repetitions: int = 1) -> list[dict]:
     return tours
 
 
+BALISE = re.compile(r"\[\[(ZONE|LOT|CHOIX|PDF):([^\]]*)\]\]")
+
+
+def lisible(texte: str) -> str:
+    """La réponse telle que le visiteur la voit : le nom de la zone au lieu de [[ZONE:code:nom]], [bouton] pour un choix."""
+    def un(m: re.Match) -> str:
+        sorte, corps = m.group(1), m.group(2)
+        if sorte == "CHOIX":
+            return f"[{corps}]"
+        return corps.split(":", 1)[1] if sorte in ("ZONE", "LOT") and ":" in corps else "document"
+    return BALISE.sub(un, texte)
+
+
 def rapport(tours: list[dict]) -> str:
     l = [f"# Campagne de la grille du jury — Afifa ({datetime.now():%d/%m/%Y %H:%M})", "",
          "Sessions de `tests/campagne/afifa_grille.yaml` rejouées sur l'API réelle (plateforme et Ollama locaux).", "",
@@ -120,10 +133,15 @@ def rapport(tours: list[dict]) -> str:
     for t in tours:
         l += [f"### {t['session']} · tour {t['tour']} · {'réussi' if t['reussi'] else 'à revoir'} "
               f"({t['duree_s']} s, {t['source']}, {t['langue']})", "", f"> {t['message']}", "",
-              "```", re.sub(r"\n{3,}", "\n\n", t["reponse"])[:1200], "```", ""]
+              "```", re.sub(r"\n{3,}", "\n\n", lisible(t["reponse"]))[:1200], "```", ""]
         if t["ecarts"]:
             l += ["Écarts : " + " ; ".join(t["ecarts"]), ""]
     return "\n".join(l) + "\n"
+
+
+def reecrire(json_: Path) -> None:
+    """Réécrit le rapport .md depuis le .json d'une campagne déjà jouée (sans rejouer)."""
+    json_.with_suffix(".md").write_text(rapport(json.loads(json_.read_text(encoding="utf-8"))), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
