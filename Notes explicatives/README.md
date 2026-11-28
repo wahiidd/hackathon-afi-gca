@@ -20,3 +20,4 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B13_score_reorientation.html` | B13 | Score de compatibilité expliqué critère par critère et réorientation vers 3 zones mieux notées ; Carthage en réel ; reprise du travail de Codex |
 | `Point_avancement_28-11.html` | campagne, 28/11 | Où en est le cerveau d'Afifa : 59 tours dans les 8 langues (vitesse, langue, qualité), score, services, ontologie et apprentissage ; avancement et plan |
 | `B17_sens_ontologie.html` | B17 | L'ontologie branchée sur la compréhension : Ölmühle → huilerie, Karthago → Carthage, terrain/plot/أرض/9at3a → Lot ; avant / après sur la campagne |
+| `B11_langues_campagne.html` | B11 (langues) | Turc, algérien, libyen : détection, contrôle de la langue de la réponse, repli sans IA en de et tr ; turc 1/6 → 6/6 |

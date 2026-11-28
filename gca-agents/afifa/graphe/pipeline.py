@@ -34,7 +34,7 @@ from afifa.communication.contrat import (LangueDetectee, ReponseChat, RequeteCha
                                          VerificationReponse)
 from afifa.graphe import regles
 from afifa.graphe.etapes import construire_etapes
-from afifa.graphe.langue import detecter, ecriture_parasite, langue_de_reponse_fausse
+from afifa.graphe.langue import NOMS_LANGUES, detecter, ecriture_parasite, langue_de_reponse_fausse
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
 from afifa import services
@@ -82,8 +82,9 @@ INTENTIONS = {"score_inputs": "qualification_projet", "search_zones": "recherche
               "zone_rules": "qualification_projet", "exchange_rate": "recherche_terrain",
               "orienter_vers_afi": "hors_domaine", "poser_question_a_choix": "recherche_terrain"}
 CRITERES = {"min_area_m2": "surface_m2", "governorate": "gouvernorat", "activity": "activite", "near": "pres_de"}
-NOMS_LANGUES = {"fr": "français", "en": "anglais", "ar": "arabe standard", "tn": "tunisien", "dz": "algérien",
-                "ly": "libyen", "de": "allemand", "tr": "turc"}
+# Campagne du 28/11 : Qwen n'écrit ni le tunisien, ni l'algérien, ni le libyen ; les trois reçoivent les phrases
+# relues du lexique tunisien (darija la plus proche disponible ; décision Q63)
+MAGHREB = ("tn", "dz", "ly")
 
 
 def conversation_initiale(requete: RequeteChat, langue: LangueDetectee) -> list[dict]:
@@ -184,7 +185,7 @@ class Afifa:
                 self._plan_par_regles(tour)
             return self._sortie_sans_ia(tour, debut)
 
-        if tour.langue.code == "tn":                                       # B10-tn : la réponse en tunisien
+        if tour.langue.code in MAGHREB:                                    # B10-tn : la réponse en darija (Q63)
             gabarit = self._gabarit_tunisien(tour, gabarit)
         motifs = self._controler(gabarit, tour) if gabarit is not None else ["aucune rédaction"]
         if motifs:
@@ -504,8 +505,8 @@ class Afifa:
         message = tour.requete.message
         ecriture = ecriture_parasite(gabarit)
         motifs = ([ecriture] if ecriture else []) + (
-            ["réponse en français à une question en anglais : réponds en anglais"]
-            if langue_de_reponse_fausse(tour.langue.code, gabarit) else [])
+            [f"réponse en français à une question en {NOMS_LANGUES[tour.langue.code]} : réponds en "
+             f"{NOMS_LANGUES[tour.langue.code]}"] if langue_de_reponse_fausse(tour.langue.code, gabarit) else [])
         if NOM_D_OUTIL.search(gabarit):
             motifs.append("un nom d'outil interne est écrit pour le visiteur : retire-le")
         motifs += affirmations_sans_verdict(gabarit, tour.enveloppes + tour.memoire, tour.table) + controler_gabarit(
@@ -550,7 +551,7 @@ class Afifa:
 
     def _sortie_sans_ia(self, tour: Tour, debut: float) -> ReponseChat:
         intro = (intro_tunisienne(tour, tunisien.textes(tour.langue.ecriture))
-                 if tour.qualification and tour.langue.code == "tn" else "")
+                 if tour.qualification and tour.langue.code in MAGHREB else "")
         if tour.qualification and not self._controler(intro, tour):         # B13 : synthèse du code, sans IA
             texte, verification = self._finaliser(intro, tour)
             return self._reponse(tour, debut, texte, "sans_ia", verification)
