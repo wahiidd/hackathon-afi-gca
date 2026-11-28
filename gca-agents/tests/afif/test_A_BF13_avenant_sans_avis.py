@@ -55,3 +55,15 @@ def test_les_donnees_doivent_porter_fictif(tmp_path):
     f.write_text("marches: []\n", encoding="utf-8")
     with pytest.raises(ValueError):
         moteur.charger.__wrapped__(f)
+
+
+@pytest.mark.parametrize("message, execution", [
+    ("Que dit la loi sur les avenants d'un marché ?", False),       # question sur la règle : B34, pas la démo
+    ("Quel article pour un avenant de marché ?", False),
+    ("Où en est l'exécution des marchés ?", True),
+    ("Quels avenants sans avis sur les marchés en cours ?", True),
+    ("Suivi d'exécution du marché FICTIF-TRV-01", True),
+])
+def test_aiguillage_execution(message, execution):
+    from afif.execution.lecture import lire_execution
+    assert lire_execution(message).reconnue is execution

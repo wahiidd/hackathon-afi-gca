@@ -1,0 +1,71 @@
+{
+ "note": "FICTIF (B37) : forme exacte de onmp_watch, publications inventées pour le test de veille (annexe 3).",
+ "chemin": "/tools/onmp_watch",
+ "params": {
+  "since": "2026-11-20",
+  "limit": "20"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "onmp_watch",
+  "data": {
+   "since": "2026-11-20",
+   "result": "new_items",
+   "count": 3,
+   "items": [
+    {
+     "url": "https://www.marchespublics.gov.tn/fr/documentation/circulaire-fictive-delais",
+     "kind": "legal_texts",
+     "title": "Circulaire relative aux délais d'évaluation des offres (fictif)",
+     "ref": null,
+     "buyer": null,
+     "published_on": "2026-11-24",
+     "change": "new",
+     "detected_at": "2026-11-25T06:00:12+00:00",
+     "portal_status": null,
+     "review_status": "to_review"
+    },
+    {
+     "url": "https://www.marchespublics.gov.tn/fr/faq-fictive-avis-commission",
+     "kind": "faq",
+     "title": "FAQ : délai de l'avis de la commission de contrôle (fictif)",
+     "ref": null,
+     "buyer": null,
+     "published_on": null,
+     "change": "changed",
+     "detected_at": "2026-11-26T06:00:09+00:00",
+     "portal_status": null,
+     "review_status": "to_review"
+    },
+    {
+     "url": "https://www.marchespublics.gov.tn/fr/appels-doffres/fictif-ao-2026",
+     "kind": "tender",
+     "title": "Appel d'offres de travaux (fictif)",
+     "ref": "FICTIF",
+     "buyer": "Acheteur fictif",
+     "published_on": "2026-11-23",
+     "change": "new",
+     "detected_at": "2026-11-24T06:00:05+00:00",
+     "portal_status": "en cours",
+     "review_status": "to_review"
+    }
+   ],
+   "watched_pages": 54,
+   "baseline_at": "2026-11-27T18:28:24+00:00",
+   "last_check": "2026-11-27T18:28:24+00:00"
+  },
+  "sources": [
+   {
+    "source_id": "onmp_watch",
+    "last_success": "2026-11-27T18:28:24+00:00",
+    "data_as_of": "2026-11-27T18:28:24+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "pages first seen in the first run are the baseline, never reported as new",
+   "the watch follows the pages linked from the portal's home page: not an exhaustive legal search",
+   "review_status to_review: a person checks each item before it is used as a legal source"
+  ]
+ }
+}

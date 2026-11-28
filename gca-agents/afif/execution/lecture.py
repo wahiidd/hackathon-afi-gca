@@ -13,6 +13,9 @@ from afif.delais.referentiel import mots_normalises
 
 REF = re.compile(r"(?<![\w-])(fictif-[a-z]{3}-\d{2})(?![\w-])", re.IGNORECASE)
 EXECUTION = re.compile(r"(?<!\w)(execution|decomptes?|avenants?|marches? en cours|تنفيذ|ملحق|ملاحق)(?!\w)")
+# la liste n'est donnée que pour une question de suivi, jamais pour une question sur la règle (B34, décision Q70)
+SUIVI = re.compile(r"(?<!\w)(suivi|ou en (est|sont)|etat|liste|quels?|quelles?|alertes?|tableau|متابعة)(?!\w)")
+JURIDIQUE = re.compile(r"(?<!\w)(que dit|dit la|loi|article|art|regle|texte|decret|ينص|الفصل|القانون)(?!\w)")
 
 
 class DemandeExecution(BaseModel):
@@ -28,4 +31,5 @@ def lire_execution(message: str) -> DemandeExecution:
     if m := REF.search(message):
         return DemandeExecution(ref=m.group(1).upper())
     texte = mots_normalises(message)
-    return DemandeExecution(liste=bool(EXECUTION.search(texte)) and "marche" in texte)
+    liste = bool(EXECUTION.search(texte) and SUIVI.search(texte) and not JURIDIQUE.search(texte)) and "marche" in texte
+    return DemandeExecution(liste=liste)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from afifa.graphe import regles
+from afifa.graphe.langue import NOMS_LANGUES
 from afifa.traitement.score import calculer
 from commun.llm.garde_arguments import normaliser, _dans
 
@@ -16,13 +17,17 @@ def arguments_score(message, vocabulaire):
     if vocabulaire is None:
         return None
     texte = normaliser(message)
-    explicite = re.search(r'\b(score|compatibilite|implantation|implanter|installer)\b', texte)
-    projet = re.search(r'\b(usine|projet|unite|factory|plant|masna3)\b|مصنع|مشروع', texte)
+    explicite = re.search(r'\b(score|compatibilite|implantation|implanter|installer|bauen|errichten|ansiedeln|'
+                          r'kurmak|kurabilir\w*|kurmayi)\b', texte)                       # B17 : de et tr aussi
+    projet = re.search(r'\b(usine|projet|unite|factory|plant|masna3|projekt|proje|tesis)\b|fabri[kq]|مصنع|مشروع',
+                       texte)
     if not explicite and (not projet or re.search(r'\b(pres|near|terrain|lot)\b', texte)):
         return None
     # « plastic factory » : l'activité précise (plastique) passe avant l'usine en général (factory_generic)
     precises = [l for a in vocabulaire.activites if a.code != GENERIQUE for l in a.libelles
                 if normaliser(l).strip() and _dans(normaliser(l).strip(), texte)]
+    precises += [a.canonique for a in vocabulaire.activites if a.code != GENERIQUE and a.canonique   # B17
+                 for l in a.synonymes if normaliser(l).strip() and _dans(normaliser(l).strip(), texte)]
     activite = max(precises, key=len) if precises else regles.activite(message, vocabulaire)
     if not activite:
         return None
@@ -31,7 +36,7 @@ def arguments_score(message, vocabulaire):
     # gouvernorat (GAFSA, ZAGHOUAN…) est lue comme le gouvernorat.
     zones = [(len(n), z.code) for z in vocabulaire.zones for n in z.noms
              if len(n) >= 3 and normaliser(n) not in GOUVERNORATS and _dans(normaliser(n), texte)]
-    lieux = [(len(n), l.cle) for l in vocabulaire.lieux for n in [l.cle, *l.noms]
+    lieux = [(len(n), l.cle) for l in vocabulaire.lieux for n in [l.cle, *l.noms, *l.synonymes]
              if len(n) >= 3 and normaliser(l.cle) not in GOUVERNORATS and _dans(normaliser(n), texte)]
     cible = {'code_zone':max(zones)[1]} if zones else {'place':max(lieux)[1]} if lieux else None
     return {'activity':activite, **cible, 'limit':50} if cible else None
@@ -95,21 +100,36 @@ LIBELLES = {
            'تنمية جهوية', 'ملاءمة النشاط تستوجب التثبت'),
 }
 
+SANS_LOT = {
+    'fr': "Cette zone n'a aucun lot libre aujourd'hui ; voici des zones avec des lots libres, à confirmer auprès de l’AFI :",
+    'en': 'This zone has no free plot today; here are zones with free plots, to confirm with AFI:',
+    'ar': 'لا توجد مقاسم شاغرة في هذه المنطقة اليوم؛ هذه مناطق فيها مقاسم شاغرة، للتثبت لدى الوكالة:',
+}
+
+
+def langue_du_detail(tour):
+    """La langue du détail chiffré : celle du visiteur si elle est écrite (fr, en, ar) ; l'arabe pour toute réponse
+    en lettres arabes (le tunisien en lettres arabes était refusé par le contrôle d'écriture, campagne du 28/11) ;
+    sinon le français."""
+    if tour.langue.ecriture == 'arabe':
+        return 'ar'
+    return tour.langue.code if tour.langue.code in LIBELLES else 'fr'
+
 
 def gabarit_score(tour):
     q = tour.qualification
     if not q or not q['score']:
         return ''
     s = q['score']
-    t = LIBELLES.get(tour.langue.code, LIBELLES['fr'])
+    t = LIBELLES[langue_du_detail(tour)]
     code = s['cible']['code_zone']
     cible = '{' + tour.table.balise_de('zone:' + str(code)) + '}' if code else s['cible']['nom'] or ''
     lignes = [f"{cible} — {t[0]} : {{{s['fait']}}} {t[1]} {{{s['fait_sur']}}}. {t[2]}"]
     for c in s['criteres']:
-        nom, explication = texte_critere(c, tour.langue.code)
+        nom, explication = texte_critere(c, langue_du_detail(tour))
         lignes.append(f"{cible} — {nom} : {{{c['faits'][0]}}} {t[1]} {{{c['fait_max']}}} ; {explication}.")
     if q['alternatives']:
-        lignes.append(t[3])
+        lignes.append(SANS_LOT[langue_du_detail(tour)] if s.get('sans_lot_libre') else t[3])
     for a in q['alternatives']:
         z = '{' + tour.table.balise_de('zone:' + a['code_zone']) + '}'
         raison = t[4] + '; ' + t[5] if a['regional_dev'] else t[5]
@@ -154,6 +174,12 @@ def contexte_score(tour):
     connus = '; '.join(c['explication'] for c in s['criteres'] if c['etat'] == 'connu')
     inconnus = ', '.join(NOMS['fr'][CODES.index(c['code'])].lower() for c in s['criteres'] if c['etat'] == 'inconnu')
     note = f" Note de la plateforme sur ce lieu (donnée) : {s['cible']['note']}." if s['cible'].get('note') else ''
+    if s.get('eliminatoire'):
+        niveau += (". L'activité est INTERDITE dans cette zone par son cahier des charges (critère éliminatoire) : "
+                   "dis-le clairement dès la première phrase, sans l'adoucir")
+    if s.get('sans_lot_libre'):
+        niveau += (". Cette zone n'a aucun lot libre aujourd'hui : dis-le clairement, puis oriente vers les zones "
+                   "proposées, qui ont des lots libres")
     zones = ', '.join('{' + tour.table.balise_de('zone:' + a['code_zone']) + '}'
                       + (' (développement régional)' if a['regional_dev'] else '') for a in q['alternatives'])
     return (f"Le code a calculé un score indicatif de compatibilité pour {cible} : niveau {niveau}. "
@@ -163,7 +189,9 @@ def contexte_score(tour):
               "lieu convient ou non et ce qui reste inconnu" + (", puis invite à regarder les zones proposées"
                                                               if zones else "")
             + ". Le code ajoute sous ton texte le score, le détail de chaque critère et la liste des zones : ne les "
-              "recopie pas. Ne garantis ni autorisation ni aide.")
+              "recopie pas. Ne garantis ni autorisation ni aide."
+            # Campagne du 28/11 : en allemand, l'explication du score revenait en français (consigne en français)
+            + f" Écris en {NOMS_LANGUES.get(tour.langue.code, 'français')}, la langue du visiteur.")
 
 
 NOMS = {

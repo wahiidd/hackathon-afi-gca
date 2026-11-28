@@ -1,0 +1,46 @@
+# Référentiel des commissions et organes (B35, A-BF05), tiré du cahier [06] section III et §2.1.
+# Les dénominations sont reprises EXACTEMENT : Afif ne les fusionne jamais dans un nom générique.
+# Les articles sont ceux que le cahier [06] cite ; leur texte et leur version restent à vérifier sur le JORT (Q15).
+# seuils_competence : null = les seuils de compétence NE SONT PAS dans nos données (Q16). Afif le dit, il ne les
+# invente jamais.
+
+source: "Cahier des charges de l'assistant IA de l'AFI, section sur les organes et acteurs et tableau des articles de référence"
+seuils_manquants: "Les seuils de compétence des commissions de contrôle ne figurent ni dans la plateforme ni dans le cahier des charges (Q16) : demandez-les à l'administrateur juridique de l'AFI."
+
+commissions:
+  - id: achats_specifique
+    nom: "Commission d'achats spécifique aux marchés à procédure simplifiée"
+    role: "Pour les marchés de l'article 50 : ouverture et évaluation des offres selon la méthodologie fixée, proposition d'attribution ; examen des avenants et des problèmes ou litiges visés par l'article 51."
+    fondement: {texte: "Décret n° 2014-1039 (modifié par le décret n° 2018-416)", articles: ["50", "51"], rang: 1}
+    precaution: "Ne pas lui attribuer les compétences d'une commission de contrôle ; ne pas la confondre avec la commission interne de contrôle de l'AFI."
+    seuils_competence: null
+  - id: ouverture
+    nom: "Commission d'ouverture des offres"
+    role: "Ouvre les offres et accomplit les opérations qui relèvent de sa compétence dans la procédure considérée."
+    fondement: {texte: "Décret n° 2014-1039 (modifié par le décret n° 2018-416)", articles: ["58", "59", "60"], rang: 1}
+    precaution: "Ne pas lui attribuer l'évaluation lorsque celle-ci relève d'une commission d'évaluation."
+    seuils_competence: null
+  - id: evaluation
+    nom: "Commission d'évaluation des offres"
+    role: "Analyse les offres conformément à la méthodologie annoncée et établit le rapport d'évaluation, signé par ses membres."
+    fondement: {texte: "Décret n° 2014-1039 (modifié par le décret n° 2018-416)", articles: ["63", "64", "65", "66", "67"], rang: 1}
+    precaution: "L'IA prépare des tableaux et des contrôles ; elle ne se substitue pas aux membres et ne crée aucun critère."
+    seuils_competence: null
+  - id: controle
+    nom: "Commission de contrôle des marchés compétente"
+    role: "Examine les dossiers soumis à son contrôle et émet les avis relevant de ses compétences."
+    fondement: {texte: "Décret n° 2014-1039 (modifié par le décret n° 2018-416)", articles: ["72"], rang: 1}
+    precaution: "Le délai de son avis court à partir du dossier COMPLET, jamais de la première réception. L'IA suit transmissions, réserves et avis sans préjuger de la décision."
+    seuils_competence: null
+  - id: controle_interne_afi
+    nom: "Commission interne de contrôle des marchés de l'AFI / secrétariat permanent"
+    role: "Organisation interne et traitement des dossiers conformément aux textes et décisions applicables à l'AFI."
+    fondement: {texte: "Décisions internes de l'AFI (non fournies)", articles: [], rang: 3}
+    precaution: "Ne pas lui attribuer automatiquement les compétences d'une commission d'achats de l'article 51."
+    seuils_competence: null
+  - id: conseil_administration
+    nom: "Conseil d'administration"
+    role: "Examine les avis des commissions de contrôle des marchés et décide, le cas échéant, de passer outre leurs avis, dans les conditions de l'article 163."
+    fondement: {texte: "Décret n° 2014-1039 (modifié par le décret n° 2018-416)", articles: ["163"], rang: 1}
+    precaution: "Les avis des commissions de contrôle sont consultatifs ; seul le Conseil décide."
+    seuils_competence: null

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprendre par le sens</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B17 · Afifa</div>
+  <h1>L'ontologie au service de la compréhension</h1>
+  <p class="lead">Jusqu'ici, l'ontologie existait mais n'aidait pas Afifa. Désormais, un mot du visiteur, dans
+    n'importe laquelle des 8 langues, mène au concept, puis au nom que la plateforme connaît.</p>
+  <div class="tiles">
+    <div class="tile"><b>2 → 6</b><span>bonnes réponses sur 10 aux mots de l'ontologie (campagne, même jeu)</span></div>
+    <div class="tile"><b>3 → 9</b><span>bonnes réponses sur 13 au score, dans les 8 langues</span></div>
+    <div class="tile"><b>4 → 0</b><span>replis sans IA sur ces 23 tours</span></div>
+    <div class="tile"><b>306</b><span>termes dans le lexique (15 activités, 29 lieux), chargé en quelques ms</span></div>
+  </div>
+  <div class="meta">Branche <code>feat/D-BF17-D-BF20-sens-ontologie</code> · exigence D-BF17 (en cours) · décision
+    Q62 · code : <code>gca-agents/afifa/ontologie/comprendre.py</code> · 28/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Le problème mesuré</h2>
+  <p>Un investisseur allemand écrit « Ich möchte eine Ölmühle in Sfax eröffnen ». La plateforme ne connaît pas
+    « Ölmühle » : elle renvoie <b>0 zone, sans note</b>. Afifa répondait par une question absurde (« huile végétale ou
+    graisse animale ? »). Même chose pour « zeytinyağı fabrikası », « Kunststofffabrik », « Karthago », « Kartaca ».
+    L'ontologie connaissait pourtant ces mots : elle n'était pas branchée.</p>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Ce qui change</h2>
+  <div class="steps">
+    <div class="step data"><div class="dot">1</div><div class="body"><h4>À la génération de l'ontologie</h4>
+      <pre>python -m afifa.ontologie generer écrit aussi var/ontologie/lexique.json :
+activité → tous ses libellés et synonymes (fr, ar, en, de, tr, tunisien…) et son nom français ;
+lieu → tous ses noms (Carthage : قرطاج, Karthago, Kartaca).</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">2</div><div class="body"><h4>Au démarrage d'Afifa</h4>
+      <pre>le lexique est ajouté au vocabulaire de la plateforme, rangé à part (synonymes).
+Sans lexique, rien ne change.</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">3</div><div class="body"><h4>À chaque message</h4>
+      <pre>les règles, le déclencheur du score et la garde des arguments comprennent ces mots ;
+avant l'appel, le code remplace le mot du visiteur par le nom connu de la plateforme :
+« Ölmühle » → « huilerie », « Karthago » → « Carthage ».</pre></div></div>
+  </div>
+  <p>Le critère du cahier pour BF17 est tenu mot pour mot : « terrain », « plot », « أرض » et « 9at3a » mènent au même
+    concept (Lot), comme « Grundstück », « arsa » et « ardh ».</p>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Avant / après, en réel (qwen3:14b)</h2>
+  <table>
+    <tr><th>Message</th><th>Avant</th><th>Après</th></tr>
+    <tr><td>Ich möchte eine Ölmühle in Sfax eröffnen</td><td>question absurde</td><td class="ok">Menzel Chekir, 38 DT/m², 2 lots libres (en allemand)</td></tr>
+    <tr><td>Sfax'ta zeytinyağı fabrikası kurmak istiyorum</td><td>réponse en français, « précisez l'activité »</td><td class="ok">la même zone, en turc</td></tr>
+    <tr><td>Gerberei in Sousse, ist das möglich?</td><td>liste en français</td><td class="ok">3 zones, en allemand</td></tr>
+    <tr><td>Kann ich eine Kunststofffabrik in Karthago bauen?</td><td>question hors sujet</td><td>score 0/100 et 3 zones ; mais réponse en français (étape suivante : les langues)</td></tr>
+    <tr><td>Kartaca'da plastik fabrikası kurabilir miyim?</td><td>« Kartaca n'est pas un gouvernorat »</td><td class="ok">score 0/100 et 3 zones, en turc</td></tr>
+    <tr><td>Welche Zonen liegen in der Nähe eines Hafens?</td><td>« dans quelle ville ? »</td><td>inchangé (voir §4)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Ce qui reste</h2>
+  <ul>
+    <li><b>Similarité par vecteurs</b> (bge-m3) pour les fautes et les reformulations (« jkendouba », « sajnene ») :
+      la seconde moitié du critère BF17.</li>
+    <li><b>« Près d'un port »</b> : le graphe sait quelles zones offrent un port, mais le sens des codes de commodités et
+      leurs distances (du texte) doivent être confirmés par l'AFI avant qu'Afifa s'en serve.</li>
+    <li>Faire relire les synonymes ajoutés (allemand, turc, noms de lieux, synonymes de Lot).</li>
+  </ul>
+  <p class="small muted">Tests : <code>tests/afifa/test_D_BF17_sens_ontologie.py</code> (15), dont le fil complet
+    « Ölmühle » avec la plateforme enregistrée, et l'absence de détournement des 167 messages des études.</p>
+</section>
+</main>
+</body>
+</html>

@@ -13,12 +13,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
+from afif.commissions import routes as commissions
 from afif.communication import chat
 from afif.delais import routes as delais_routes
 from afif.execution import routes as execution_routes
 from afif.suivi import routes as suivi_routes
 from afif.graphe.pipeline import Afif
 from afif.plan import routes as plan_routes
+from afif.veille import routes as veille
 from afif.penalites import routes as penalites_routes
 
 # ---------------------------------------------------------------- routeurs d'Afif : une ligne par branche
@@ -27,6 +29,8 @@ ROUTEURS: list[APIRouter] = [
     plan_routes.routeur,          # B31 : GET /afif/plan-2026/controle
     delais_routes.routeur,        # B30 : GET /afif/delais/regles, /afif/delais/calcul
     penalites_routes.routeur,     # B33 : POST /afif/penalites
+    commissions.routeur,          # B35 : /afif/commissions (référentiel, dossiers, événements)
+    veille.routeur,               # B37 : /afif/veille (relevé du jour, validations du juriste)
     suivi_routes.routeur,         # B32 : GET /afif/suivi/ao/{row_no}, /afif/suivi/alertes
     execution_routes.routeur,     # B39 : GET /afif/execution, /afif/execution/{ref} (données fictives)
 ]

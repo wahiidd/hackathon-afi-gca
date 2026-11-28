@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point d'avancement</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · point d'avancement · Afifa et Afif</div>
+  <h1>Où en est le cerveau d'Afifa</h1>
+  <p class="lead">Une campagne de 59 tours dans les 8 langues, contre la vraie plateforme et le vrai modèle, pour
+    mesurer la vitesse, la langue, la qualité des réponses, le score, les services et ce que l'ontologie apporte ;
+    puis l'avancement par rapport aux cahiers des charges et le plan.</p>
+  <div class="tiles">
+    <div class="tile"><b>59 / 59</b><span>réponses dont chaque chiffre est vérifié (aucun chiffre inventé)</span></div>
+    <div class="tile"><b>7,0 s</b><span>temps médian ; 19,1 s au 95ᵉ centile, 22,1 s au plus (cible 35 s)</span></div>
+    <div class="tile"><b>28 / 59</b><span>réponses jugées bonnes, 15 acceptables, 16 mauvaises</span></div>
+    <div class="tile"><b>0</b><span>effet de l'ontologie sur les discussions aujourd'hui : elle n'est pas encore branchée</span></div>
+  </div>
+  <div class="meta">Campagne du 28/11/2026 08:25 · modèle qwen3:14b sur le Mac · jeu
+    <code>gca-agents/tests/campagne/afifa_campagne.yaml</code> · outil <code>python -m outils.campagne_afifa</code> ·
+    résultats bruts <code>gca-agents/docs/campagne_afifa.md</code> et <code>.json</code>.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>En bref</h2>
+  <div class="cols">
+    <div class="card yes"><h3>Ce qui tient</h3><ul>
+      <li><b>Exactitude</b> : tous les chiffres viennent des outils et passent le vérificateur (D-BNF1).</li>
+      <li><b>Vitesse</b> : bien sous les 35 s demandés, même au pire cas.</li>
+      <li><b>Français, anglais, allemand, tunisien</b> (arabizi et lettres arabes) : langue juste.</li>
+      <li><b>Mémoire</b> : « À Sousse » puis « Et à Monastir ? » gardent le projet textile.</li>
+      <li><b>Services de l'AFI</b> : fiches en 0 s, sans modèle, en fr, en, ar ; hors liste orienté vers l'AFI.</li>
+      <li><b>Hors domaine</b> : « je ne sais pas » + contact de l'AFI.</li>
+    </ul></div>
+    <div class="card no"><h3>Ce qui ne tient pas encore</h3><ul>
+      <li><b>Turc</b> : 5 réponses sur 6 en français. <b>Algérien et libyen</b> lus comme du français.</li>
+      <li><b>Mots hors du vocabulaire de la plateforme</b> : « Ölmühle », « zeytinyağı », « Karthago », « près
+        d'un port » → réponses fausses ou questions inutiles.</li>
+      <li><b>Score</b> : 4 replis sans IA sur 9, un refus systématique en tunisien en lettres arabes, une zone
+        sans lot libre jugée « favorable ».</li>
+      <li><b>Compréhension par le sens et apprentissage</b> (D-BF17 à 21) : pas encore faits.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>L'avancement par rapport aux cahiers des charges</h2>
+  <table>
+    <tr><th>Exigences</th><th class="n">Fait</th><th class="n">En cours</th><th class="n">À faire</th><th>Ce qui est fait</th></tr>
+    <tr><td>Afifa, fonctionnelles (BF1–BF24)</td><td class="n">4</td><td class="n">7</td><td class="n">13</td><td>ontologie (BF16), services (BF22–24) ; en cours : langues, zones cliquables, « je ne sais pas », actions enchaînées, état des sources</td></tr>
+    <tr><td>Afifa, non fonctionnelles (BNF1–BNF19)</td><td class="n">2</td><td class="n">10</td><td class="n">7</td><td>licences (BNF12), format OWL (BNF19) ; en cours : exactitude, temps, pannes, mêmes chiffres dans les 8 langues</td></tr>
+    <tr><td>Afifa, produit (carte, score, aides…)</td><td class="n">2</td><td class="n">1</td><td class="n">4</td><td>score et réorientation (B13) ; étapes de carte côté serveur (B08)</td></tr>
+    <tr><td>Afif, fonctionnelles (A-BF01–18)</td><td class="n">3</td><td class="n">3</td><td class="n">12</td><td>procédure selon le montant (A-BF04), pénalités (A-BF14), « ne décide jamais » (A-BF18). Les réponses juridiques (#29) et le suivi des appels d'offres (#30) ont été annulés (#33, CI rouge) : à refaire</td></tr>
+  </table>
+  <p>La matrice suit le travail fusionné. Le <b>fil de base</b> (question → outil → réponse sourcée et vérifiée)
+    est solide. Le cœur « intelligent » que le jury cochera n'est pas encore là : <b>comprendre par le sens</b>
+    (BF17), <b>raisonner sur le graphe</b> (BF20), <b>apprendre sous contrôle</b> (BF18, 19, 21, BNF15–18), ainsi
+    que la <b>voix</b> (BF7–9, BF13), confiée à d'autres membres de l'équipe.</p>
+</section>
+
+<section>
+  <h2><span class="num">3</span>La campagne : langues, vitesse, qualité</h2>
+  <p>44 conversations (59 tours) en 7 familles : recherche, proximité, score, services, mots de l'ontologie,
+    mémoire, hors domaine. Chaque tour reçoit l'historique réel de la conversation, comme le front l'enverra.</p>
+  <table>
+    <tr><th>Langue</th><th class="n">Tours</th><th class="n">Médiane</th><th class="n">95ᵉ centile</th><th class="n">Langue juste</th><th class="n">Bon outil</th><th class="n">Sans IA</th></tr>
+    <tr><td>français</td><td class="n">18</td><td class="n">6,7 s</td><td class="n">19,1 s</td><td class="n ok">18/18</td><td class="n">13/14</td><td class="n">1</td></tr>
+    <tr><td>anglais</td><td class="n">7</td><td class="n">4,6 s</td><td class="n">11,3 s</td><td class="n">6/7</td><td class="n">4/5</td><td class="n">1</td></tr>
+    <tr><td>arabe</td><td class="n">6</td><td class="n">8,5 s</td><td class="n">14,2 s</td><td class="n ok">6/6</td><td class="n">5/5</td><td class="n">1</td></tr>
+    <tr><td>allemand</td><td class="n">7</td><td class="n">5,9 s</td><td class="n">21,9 s</td><td class="n">5/7</td><td class="n">4/6</td><td class="n">0</td></tr>
+    <tr><td>turc</td><td class="n">6</td><td class="n">7,9 s</td><td class="n">19,1 s</td><td class="n ko">1/6</td><td class="n">4/5</td><td class="n">0</td></tr>
+    <tr><td>tunisien</td><td class="n">9</td><td class="n">5,7 s</td><td class="n">11,2 s</td><td class="n ok">9/9</td><td class="n">6/7</td><td class="n">1</td></tr>
+    <tr><td>algérien</td><td class="n">3</td><td class="n">8,1 s</td><td class="n">9,3 s</td><td class="n ko">0/3</td><td class="n">2/2</td><td class="n">0</td></tr>
+    <tr><td>libyen</td><td class="n">3</td><td class="n">10,4 s</td><td class="n">11,6 s</td><td class="n ko">0/3</td><td class="n">2/2</td><td class="n">0</td></tr>
+  </table>
+  <p class="small muted">« Bon outil » : les services répondus par une question à choix ou un hors liste comptent ici
+    comme « sans outil » alors que c'est le comportement voulu (4 cas) ; l'algérien et le libyen reçoivent du
+    français puis du tunisien : le détecteur ne les distingue pas encore.</p>
+
+  <h3>La qualité, réponse par réponse</h3>
+  <p>Chaque réponse a été lue et classée selon une grille fixée avant la lecture : <b>bonne</b> (répond à la
+    question, dans la langue, chiffres justes, utile), <b>acceptable</b> (juste mais incomplète, mélange de langue
+    ou repli sans IA correct), <b>mauvaise</b> (mauvaise langue, ne répond pas, trompeuse ou fuite interne).</p>
+  <table>
+    <tr><th>Famille</th><th class="n">Tours</th><th class="n">Bonne</th><th class="n">Acceptable</th><th class="n">Mauvaise</th><th>Ce qui fait la différence</th></tr>
+    <tr><td>Recherche de terrain</td><td class="n">18</td><td class="n">9</td><td class="n">5</td><td class="n">4</td><td>turc en français ; algérien et libyen en français puis en tunisien ; en arabe, « lots libres » reste en français</td></tr>
+    <tr><td>Proximité</td><td class="n">3</td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td>distances justes ; même mélange en arabe</td></tr>
+    <tr><td>Score</td><td class="n">13</td><td class="n">3</td><td class="n">5</td><td class="n">5</td><td>Karthago, Kartaca inconnus ; tunisien en lettres arabes refusé ; Mghira sans lot jugée favorable ; « Pourquoi Zriba ? » sans réponse</td></tr>
+    <tr><td>Services</td><td class="n">8</td><td class="n">5</td><td class="n">2</td><td class="n">1</td><td>« Wie kaufe ich ein Grundstück » non reconnu ; un court message anglais lu comme du français</td></tr>
+    <tr><td>Mots de l'ontologie</td><td class="n">10</td><td class="n">2</td><td class="n">2</td><td class="n">6</td><td>voir §5 : c'est là que l'ontologie manque</td></tr>
+    <tr><td>Mémoire</td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">0</td><td>contexte gardé sur 5 tours</td></tr>
+    <tr><td>Hors domaine</td><td class="n">2</td><td class="n">2</td><td class="n">0</td><td class="n">0</td><td>« je ne sais pas » + contact</td></tr>
+    <tr><td><b>Total</b></td><td class="n"><b>59</b></td><td class="n"><b>28</b></td><td class="n"><b>15</b></td><td class="n"><b>16</b></td><td></td></tr>
+  </table>
+  <div class="note warn"><b>Refus au premier essai : 11 tours sur 59 (19 %)</b>, au-dessus du seuil de 10 % fixé
+    avant la mesure (Q32). Le vérificateur fait son travail (aucun chiffre faux n'est passé) ; c'est la rédaction
+    du modèle qu'il faut rendre plus sûre, langue par langue. Une fuite aussi : une note de la plateforme
+    (« call zone_rules for the article ») est montrée au visiteur comme « appelez <code>zone_rules</code> ».</div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Le score (B13) en conditions réelles</h2>
+  <table>
+    <tr><th>Question</th><th>Résultat</th><th>Verdict</th></tr>
+    <tr><td>Usine de plastique à Carthage (fr, tn arabizi, dz, ly)</td><td>0/100 expliqué, 3 zones dont Zriba en développement régional</td><td class="ok">bon</td></tr>
+    <tr><td>… en anglais, en arabe</td><td>repli sans IA (refus intermittent du modèle) : la synthèse chiffrée du code reste juste ; rejouées, elles passent</td><td>acceptable</td></tr>
+    <tr><td>… en tunisien en lettres arabes</td><td>le détail du score est écrit en français → refusé à chaque fois par le contrôle d'écriture : le visiteur perd son score</td><td class="ko">à corriger</td></tr>
+    <tr><td>… en allemand (Karthago), en turc (Kartaca)</td><td>lieu inconnu du code : le modèle pose une question hors sujet</td><td class="ko">à corriger (B17)</td></tr>
+    <tr><td>Projet de tannerie à Korba</td><td>0/100 éliminatoire (interdite par le cahier), 3 zones ; mais le modèle dit « contraintes qui pourraient affecter »</td><td>acceptable</td></tr>
+    <tr><td>Usine de 2000 m² à Mghira, budget 120 DT/m²</td><td>55/100 « favorable » alors que la zone n'a <b>aucun lot libre</b>, et aucune autre zone proposée</td><td class="ko">à corriger</td></tr>
+    <tr><td>Une tannerie à Sfax ? (gouvernorat)</td><td>recherche de zones, comme prévu</td><td class="ok">bon</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">5</span>L'ontologie : à quoi elle sert, et son effet aujourd'hui</h2>
+  <p><b>À quoi elle sert.</b> Un investisseur écrit « huilerie », « معصرة », « zit », « Ölmühle » ou « zeytinyağı
+    fabrikası » : c'est la même activité. L'ontologie range ces mots sous un même concept, dans les 8 langues, et
+    relie les concepts entre eux (une zone <i>offre</i> un port, un secteur <i>relève</i> d'un organisme d'aide).
+    Elle doit servir à <b>comprendre</b> (BF17 : le mot du visiteur → le concept → le bon argument d'outil), à
+    <b>raisonner</b> (BF20 : « projet de pêche » → APIA + zones proches d'un port) et à <b>apprendre</b> (BF18 : un
+    nouveau synonyme est ajouté au graphe, contrôlé par le raisonneur, versionné, annulable).</p>
+  <div class="note warn"><b>Effet sur les discussions aujourd'hui : aucun.</b> L'ontologie existe et elle est
+    valide (B16), mais Afifa comprend encore avec le vocabulaire de la plateforme et ses règles : c'est l'étape B17
+    qui la branche. Les mesures ci-dessous chiffrent ce qu'elle apportera, sans le supposer.</div>
+  <h3>Ce que la campagne montre</h3>
+  <table>
+    <tr><th>Message</th><th>Aujourd'hui</th><th>L'ontologie reconnaît</th></tr>
+    <tr><td>Ich möchte eine Ölmühle in Sfax eröffnen</td><td>la plateforme ne connaît pas « Ölmühle » : 0 zone, sans note ; le modèle demande « huile végétale ou graisse animale ? »</td><td>huilerie</td></tr>
+    <tr><td>Sfax'ta zeytinyağı fabrikası kurmak istiyorum</td><td>réponse en français, « précisez l'activité »</td><td>huilerie</td></tr>
+    <tr><td>Welche Zonen liegen in der Nähe eines Hafens?</td><td>« dans quelle ville est le port ? »</td><td>port (et le graphe sait quelles zones offrent un port)</td></tr>
+    <tr><td>Limana yakın sanayi bölgesi var mı?</td><td>« Limana n'est pas reconnu comme un lieu » (en français)</td><td>port</td></tr>
+    <tr><td>Kann ich eine Kunststofffabrik in Karthago bauen?</td><td>question hors sujet</td><td>rien : « Karthago » et « Kunststoff » manquent aussi au graphe</td></tr>
+    <tr><td>nheb n7el ma3sra zit f Sfax · مشروع معصرة زيتون</td><td>compris (la plateforme connaît ces mots)</td><td>huilerie</td></tr>
+  </table>
+  <h3>Sur les 214 vraies questions posées à Dalila</h3>
+  <p>Le code actuel ne tire rien de <b>118</b> questions (salutations, montants seuls, « Zones disponibles ? »,
+    fautes comme « jkendouba », « sajnene »). L'ontologie reconnaît un concept que le code n'a pas dans
+    <b>41</b> questions : noms de zones (« Choutrana », « Utique », « Oueslatia »), commodités (« près de
+    l'aéroport », « gare ou port »), organismes (« AFI », « GMG »). Elle ne connaît pas « zone subventionnée »
+    (développement régional) : un exemple de ce que l'apprentissage devra ajouter.</p>
+</section>
+
+<section>
+  <h2><span class="num">6</span>L'apprentissage : ce que demande le cahier, ce qui existe</h2>
+  <p>Le cahier (BF18, BF19, BF21, BNF15–18) demande une boucle : repérer les questions mal comprises, fréquentes
+    ou mal notées ; proposer un synonyme, un concept ou une connaissance ; le <b>contrôler automatiquement</b>
+    (source vérifiable, ontologie cohérente, jeu de test pas dégradé) ; le publier sans agent de l'AFI ; le
+    <b>journaliser</b> avec annulation possible ; mesurer le gain avant et après dans chaque langue. Il n'apprend
+    jamais un prix, une disponibilité ou une condition venus d'un visiteur, et un ajout exige plusieurs
+    conversations distinctes.</p>
+  <table>
+    <tr><th>Brique</th><th>État</th></tr>
+    <tr><td>Journal anonymisé des besoins hors liste (B14)</td><td class="ok">fait</td></tr>
+    <tr><td>Ontologie versionnée (copie datée à chaque génération, B16)</td><td class="ok">fait</td></tr>
+    <tr><td>Jeux de test pour mesurer avant / après (30 questions, études, cette campagne)</td><td class="ok">fait</td></tr>
+    <tr><td>Repérage des questions mal comprises, proposition, contrôles, publication, journal, annulation</td><td class="ko">à faire (B19)</td></tr>
+    <tr><td>Anonymisation suffisante pour apprendre</td><td class="ko">à renforcer : un prénom et un nom écrits sans « je m'appelle » passent (vu dans les vraies questions)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">7</span>Le plan</h2>
+  <div class="steps">
+    <div class="step"><div class="dot">1</div><div class="body"><h4>Corrections trouvées par la campagne (petite PR, ~1 h)</h4>
+      <pre>score : détail en arabe pour le tunisien en lettres arabes ; zone sans lot libre → réorientation ;
+interdiction dite clairement ; notes de la plateforme destinées à l'agent jamais montrées au visiteur.</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">2</div><div class="body"><h4>B17 : comprendre par le sens (BF17, une part de BF20)</h4>
+      <pre>mot du visiteur → concept de l'ontologie → argument que la plateforme connaît (Ölmühle → huilerie) ;
+« près d'un port » → zones qui offrent un port (requête sur le graphe) ; noms de villes en de et tr ;
+bge-m3 en secours pour les fautes. Mesure : la même campagne avant / après.</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">3</div><div class="body"><h4>B11 : les langues qui ne tiennent pas</h4>
+      <pre>turc répondu en français (contrôle de la langue latine, pas seulement de l'écriture) ; algérien et libyen ;
+mots français dans les réponses arabes.</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">4</div><div class="body"><h4>B19 : apprendre sous contrôle (BF18, 19, 21, BNF15–18)</h4>
+      <pre>anonymisation renforcée → questions mal comprises → synonyme proposé (plusieurs conversations) →
+6 contrôles (source, rien de chiffré, raisonneur, jeu de test…) → publication versionnée → journal et annulation.</pre></div></div>
+    <div class="down"></div>
+    <div class="step data"><div class="dot">5</div><div class="body"><h4>Puis Afif</h4>
+      <pre>refaire proprement les réponses juridiques (#29) et le suivi des appels d'offres (#30), CI verte, puis la suite.</pre></div></div>
+  </div>
+  <p class="small muted">En parallèle, une autre session reprend B15 (aides, délais, conseiller), laissé par Codex.</p>
+</section>
+</main>
+</body>
+</html>
