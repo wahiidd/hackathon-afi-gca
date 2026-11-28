@@ -9,6 +9,8 @@ personnelle. Il sert à la garde des arguments (décision Q31).
 
 À relancer quand la plateforme change (nouvel outil, nouveau champ), puis relancer les tests :
     python outils/enregistrer_fixtures.py
+Pour n'enregistrer que quelques cas (sans toucher aux autres fixtures ni au vocabulaire) :
+    python outils/enregistrer_fixtures.py outils_liste deadline_art104_file
 """
 from __future__ import annotations
 
@@ -33,10 +35,15 @@ def lire_cas() -> list[dict]:
     return yaml.safe_load((DOSSIER / "cas.yaml").read_text(encoding="utf-8"))
 
 
-def main() -> int:
+def main(noms: list[str] | None = None) -> int:
     url = charger_config().services.plateforme.url
+    tous = lire_cas()
+    choisis = [c for c in tous if not noms or c["nom"] in noms]
+    if noms and (inconnus := set(noms) - {c["nom"] for c in tous}):
+        print(f"cas inconnus dans cas.yaml : {', '.join(sorted(inconnus))}")
+        return 1
     with httpx.Client(base_url=url, timeout=30) as client:
-        for cas in lire_cas():
+        for cas in choisis:
             params = cas.get("params", {})
             reponse = client.get(cas["chemin"], params=params)
             contenu = {"chemin": cas["chemin"], "params": params, "statut": reponse.status_code,
@@ -44,6 +51,8 @@ def main() -> int:
             (DOSSIER / f"{cas['nom']}.json").write_text(
                 json.dumps(contenu, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print(f"{reponse.status_code}  {cas['nom']}")
+    if noms:
+        return 0
     from commun.vocabulaire import charger_vocabulaire
     vocabulaire = charger_vocabulaire()
     VOCABULAIRE.parent.mkdir(parents=True, exist_ok=True)
@@ -53,4 +62,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
