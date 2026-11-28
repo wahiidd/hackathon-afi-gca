@@ -65,7 +65,7 @@ class ReponseChat(BaseModel):
     langue: LangueDetectee
     intention: str | None = None
     criteres: dict[str, Any] = {}
-    etapes: list[dict[str, Any]] = []            # mode guide de la carte (B12)
+    etapes: list[dict[str, Any]] = []            # étapes serveur B08 ; lecture par le front B12
     score: dict[str, Any] | None = None          # B13
     alternatives: list[dict[str, Any]] = []      # B13
     scene3d: dict[str, Any] | None = None        # B21
