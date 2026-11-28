@@ -532,7 +532,7 @@ générée : 503.
 - Chaque indicateur est déclaré dans `donnees/afif/indicateurs.yaml` : identifiant, libellé en français et en arabe, **définition**, calcul (outil et champ, ou vue SQL), source, fréquence. Le tableau de bord affiche, au survol de chaque chiffre, sa définition, sa source et sa date : il est traçable.
 - Premiers indicateurs : appels d'offres et consultations programmés, lancés, attribués, infructueux ; taux de réalisation du plan ; glissement moyen entre dates prévues et réelles (A-CBF2) ; alertes ouvertes par type (J120 − 45, évaluation en retard) ; offres qui expirent dans les 45 jours ; montant programmé par catégorie ; nouveautés de veille à valider.
 - Le tableau de bord sépare **faits**, **alertes** et **recommandations** ([06] III, ligne « Direction Générale »).
-- Front : pages HTML avec Chart.js, en arabe de droite à gauche et en français (A-UI).
+- Front : pages HTML sans ressource externe (le tableau de bord DG dessine ses barres en CSS), en arabe de droite à gauche et en français (A-UI).
 
 ### 9.3 Veille (A-ANX1)
 
