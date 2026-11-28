@@ -1,4 +1,4 @@
-"""D-PRD5 (B15, décision Q62) : aides (APII, APIA, TIA) et délais, écrits par le code à partir des outils.
+"""D-PRD5 (B15, décision Q73) : aides (APII, APIA, TIA) et délais, écrits par le code à partir des outils.
 
 Scénario de recette (présentation de l'AFI [11], diapo 10) : Sami veut une huilerie d'olive près de Sfax.
 - interdiction vérifiée dans le cahier de chaque zone (Kairouan II l'interdit, Lassouda non), ou inconnue et dite

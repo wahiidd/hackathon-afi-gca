@@ -1,4 +1,4 @@
-"""B15 : aides, délais et relais vers un conseiller (D-PRD5, D-PRD7). Décision Q62.
+"""B15 : aides, délais et relais vers un conseiller (D-PRD5, D-PRD7). Décision Q73.
 
     reponse = repondre(afifa, tour, debut)      # None : rien à voir avec les aides ou un conseiller
 

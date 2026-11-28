@@ -121,3 +121,9 @@
 | 28/11/2026 | B11 | Faire relire les textes allemands et turcs du repli sans IA (`afifa/graphe/sans_ia.py`) et compléter les mots algériens et libyens du détecteur avec les relectures #17 et #18 | D-BF1, D-BF3 |
 | 28/11/2026 | B11 | Algérien et libyen reçoivent la darija tunisienne (Q63) : écrire de vrais lexiques dz et ly quand des locuteurs les auront relus | D-BF3 |
 | 28/11/2026 | B11 | Le détecteur lit parfois une réponse turque courte comme du français ou de l'allemand (campagne) : la mesure « langue juste » de `outils/campagne_afifa.py` sous-estime le turc | D-LIV3 |
+| 28/11/2026 | B15 | Garde des arguments : contrôler `trigger_date` de `deadline` (date écrite par le visiteur), puis donner `deadline` au LLM ; aujourd'hui seul le code l'appelle (Q73) | D-PRD5, D-BNF1 |
+| 28/11/2026 | B15 | Front (B12) : afficher `action.conseiller` (contact et source) quand le bouton « parler à un conseiller » est cliqué | D-PRD7 |
+| 28/11/2026 | B15 | Rôles des organismes (APII, APIA, TIA) dans `donnees/afifa/aides_demarches.yaml` écrits par l'équipe d'après `sources.yaml` : à faire relire, et à remplacer par un outil de la plateforme (pages APII/TIA/APIA déjà collectées) quand il existera ; textes de, tr, tn, dz, ly à écrire | D-PRD5, D-BF3 |
+| 28/11/2026 | B15 | Échéances depuis la **date du contrat** (clôture, construction de la zone) : `deadline(rule_id=zone-<code>-fence, trigger_date)` existe, pas encore branché ; dates écrites en lettres (« le 1er décembre ») non lues | D-PRD5 |
+| 28/11/2026 | B15 | Les activités en allemand ou en turc (« Ölmühle ») ne sont pas dans le vocabulaire : pas de verdict du cahier pour elles (même cause que la ligne « campagne » sur `search_zones`) | D-PRD5, D-BF2 |
+| 28/11/2026 | B15 | Les notes des outils (en anglais) s'accumulent sous une réponse à 3 zones (10 notes) : les regrouper et les traduire | D-BF3, D-BNF5 |

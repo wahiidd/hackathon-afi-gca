@@ -1,4 +1,4 @@
-"""D-PRD7 (B15, décision Q62) : relais vers un conseiller de l'AFI.
+"""D-PRD7 (B15, décision Q73) : relais vers un conseiller de l'AFI.
 
 Critère d'acceptation (exigences.md) : un bouton « parler à un conseiller », avec le contact sourcé. Le bouton
 apparaît sous chaque réponse d'aides et de délais ; quand le visiteur le clique (le front renvoie son libellé) ou

@@ -1,4 +1,4 @@
-"""B15 : la réponse « aides et délais », écrite par le code à partir des outils (D-PRD5). Décision Q62.
+"""B15 : la réponse « aides et délais », écrite par le code à partir des outils (D-PRD5). Décision Q73.
 
 1. Les zones : celles que le visiteur nomme, sinon celles de la dernière réponse d'Afifa ; avec un gouvernorat dans
    la conversation, complétées (3 au plus) par les zones de développement régional proches, avec lots libres
