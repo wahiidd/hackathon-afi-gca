@@ -203,6 +203,7 @@ class Conversation(_Strict):
 class Apprentissage(_Strict):
     sessions_distinctes_min: int = Field(ge=2)     # D-BNF18 : « plusieurs conversations distinctes »
     intervalle_minutes: int = Field(gt=0)
+    similarite_min: float = Field(0.85, gt=0.5, le=1)   # B19 : ressemblance d'un mot mal compris avec un nom connu
 
 
 class ContactAFI(_Strict):
@@ -249,6 +250,8 @@ class Plateforme(_Strict):
 class Ecoute(_Strict):
     hote: str
     port: int = Field(ge=1, le=65535)
+    # Origines du front autorisées à appeler l'API depuis le navigateur (CORS) ; locales seulement (D-BNF9)
+    origines_front: list[str] = []
 
     @field_validator("hote")
     @classmethod

@@ -138,6 +138,10 @@ class Afifa:
         self.config, self.passerelle, self.plateforme, self.vocabulaire = config, passerelle, plateforme, vocabulaire
         self._horloge = horloge
         self.journal_besoins = services.JOURNAL                           # B14 : besoins hors liste (D-BF24)
+        self.journal_apprentissage: Path | None = None                    # B19 : activé par depuis_config seulement
+        self.noms_propres = None
+        self.index_apprentissage = None
+        self.vocabulaire_de_base: Vocabulaire | None = None             # avant les ajouts appris (BF21 : annuler)
         self.outils = [schema_outil(n) for n in OUTILS_PLATEFORME] + list(OUTILS_INTERNES.values())
 
     @classmethod
@@ -148,8 +152,26 @@ class Afifa:
         except Exception as e:                                             # noqa: BLE001
             journal.warning("vocabulaire des activités indisponible (%s) : garde stricte", type(e).__name__)
             vocabulaire = None
+        from afifa import apprentissage
         from afifa.ontologie.comprendre import enrichir_si_possible          # B17 : synonymes de l'ontologie
-        return cls(config, Passerelle(config.moteurs), ClientPlateforme("afifa"), enrichir_si_possible(vocabulaire))
+        base = enrichir_si_possible(vocabulaire)
+        afifa = cls(config, Passerelle(config.moteurs), ClientPlateforme("afifa"), base)
+        afifa.vocabulaire_de_base = base
+        afifa.journal_apprentissage = apprentissage.QUESTIONS
+        afifa.appliquer_apprentissage()                                  # B19 : ajouts publiés
+        return afifa
+
+    def appliquer_apprentissage(self, chemin: Path | None = None) -> None:
+        """B19, BF21 : (re)charge les ajouts publiés sur le vocabulaire de base ; un ajout annulé n'est plus utilisé
+        dès le tour suivant, sans redémarrer Afifa."""
+        from afifa import apprentissage
+        if self.vocabulaire_de_base is None:
+            return
+        self.vocabulaire = apprentissage.appliquer_si_possible(self.vocabulaire_de_base,
+                                                                chemin or apprentissage.APPRIS)
+        self.noms_propres = apprentissage.noms_propres(self.vocabulaire)
+        from afifa.apprentissage.proposer import Index
+        self.index_apprentissage = Index(self.vocabulaire)
 
     # -------------------------------------------------- le tour complet
 
@@ -162,11 +184,25 @@ class Afifa:
         tour = Tour(requete=requete, langue=detecter(requete.message, requete.lang, requete.history),
                     echeance=self.passerelle.fin_du_tour())
         try:
-            return self._repondre(tour, debut), tour
+            reponse = self._repondre(tour, debut)
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
-            return self._reponse(tour, debut, self._texte_secours(tour), "sans_ia",
-                                 VerificationReponse(ok=True)), tour
+            reponse = self._reponse(tour, debut, self._texte_secours(tour), "sans_ia", VerificationReponse(ok=True))
+        self._noter_pour_apprendre(tour, reponse)
+        return reponse, tour
+
+    def _noter_pour_apprendre(self, tour: Tour, reponse: ReponseChat) -> None:
+        """B19 (D-BF18) : une question mal comprise est notée, anonymisée, pour l'apprentissage contrôlé."""
+        if self.journal_apprentissage is None:
+            return
+        try:
+            from afifa.apprentissage import noter
+            inconnus = bool(self.index_apprentissage and self.index_apprentissage.proches(
+                tour.requete.message, self.config.afifa.apprentissage.similarite_min))
+            noter(tour.requete.message, tour.requete.session_id, tour.langue.code, tour.appels, reponse.source,
+                  tour.rejets, self.noms_propres, self.journal_apprentissage, mots_inconnus=inconnus)
+        except Exception:                                                  # noqa: BLE001 - jamais au détriment du tour
+            journal.exception("journal d'apprentissage indisponible")
 
     def _repondre(self, tour: Tour, debut: float) -> ReponseChat:
         if (reponse := self._service_afi(tour, debut)) is not None:      # B14 : services de l'AFI, sans LLM

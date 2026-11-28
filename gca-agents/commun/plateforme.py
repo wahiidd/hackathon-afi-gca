@@ -102,7 +102,7 @@ def schema_outil(nom: str) -> dict:
 # ---------------------------------------------------------------- le client
 
 class ClientPlateforme:
-    """Accès en lecture à la plateforme pour UN agent ("afifa" ou "afif")."""
+    """Accès à la plateforme pour UN agent ("afifa" ou "afif") : lecture, plus la relance d'une source (D-BF15)."""
 
     def __init__(self, agent: Agent, url: str | None = None, delai_s: float | None = None,
                  transport: httpx.BaseTransport | None = None, horloge: Callable[[], float] = time.monotonic,
@@ -120,6 +120,7 @@ class ClientPlateforme:
         self._cache_s = cache_s
         self._cache: dict[tuple, tuple[float, EnveloppeOutil]] = {}
         self._outils: list[str] | None = None
+        self._delai_relance = 120.0          # D-BF15 : une relance relit la source (site, PDF) ; plus long qu'un outil
 
     def __enter__(self) -> ClientPlateforme:
         return self
@@ -218,6 +219,29 @@ class ClientPlateforme:
             return [EtatSource.model_validate(e) for e in self._get("/freshness")]
         except (ValidationError, TypeError) as e:
             raise ReponsePlateformeInvalide(f"/freshness : réponse invalide ({e})") from None
+
+    def taches(self) -> dict[str, str]:
+        """La prochaine lecture planifiée de chaque source (/jobs) : source → date ISO."""
+        try:
+            return {str(j["source"]): str(j["next_run"]) for j in self._get("/jobs")}
+        except (KeyError, TypeError) as e:
+            raise ReponsePlateformeInvalide(f"/jobs : réponse invalide ({e})") from None
+
+    def relancer(self, source_id: str) -> dict:
+        """D-BF15 : relance la lecture d'une source par la plateforme (POST /run/<source>) ; rend sa réponse."""
+        try:
+            reponse = self._http.post(f"/run/{source_id}", timeout=self._delai_relance)
+        except httpx.HTTPError as e:
+            raise PlateformeIndisponible(f"plateforme injoignable ({type(e).__name__}) : {e}") from e
+        if reponse.status_code == 404:
+            raise ErreurOutil(f"source inconnue de la plateforme : {source_id}")
+        if reponse.status_code != 200:
+            raise PlateformeIndisponible(f"/run/{source_id} : HTTP {reponse.status_code}")
+        try:
+            corps = reponse.json()
+        except ValueError:
+            corps = {}
+        return corps if isinstance(corps, dict) else {"resultat": corps}
 
     def controles(self, echecs_seulement: bool = True) -> list[Controle]:
         """Les contrôles des données de la plateforme (/checks) ; par défaut, seulement ceux en échec."""
