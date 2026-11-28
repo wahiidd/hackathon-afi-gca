@@ -1,0 +1,145 @@
+# B15 (D-PRD5, D-PRD7) : textes des réponses « aides et délais » et du relais vers un conseiller. Décision Q73.
+#
+# Aucun chiffre ici : les durées (4 mois, clôture, construction), les articles, les pages et les dates viennent des
+# outils de la plateforme (deadline_rules, deadline, zone_rules, zone_details) et passent par la table des faits.
+# Les {balises} entre accolades simples sont remplies par le code (afifa/demarches/reponse.py) ; les étiquettes de
+# faits ({F…}, {Z…}) sont ajoutées par le code, jamais écrites ici.
+# Contenu en fr, en et ar (relu par l'équipe le 28/11) ; de et tr reçoivent l'anglais, tn, dz et ly le français ou
+# l'arabe selon leur écriture, avec une phrase qui le dit. Le bouton du conseiller existe dans les 8 langues.
+
+# Organismes d'aide (cahier [01] IV.5 et IV.6 ; présentation de l'AFI [11], pilier 2). Rôles et liens repris de la
+# configuration des sources de la plateforme (afi-data-platform/sources.yaml : apii_pages, apia_pages, tia_pages).
+# Le montant et le taux des aides ne sont pas dans nos données : on ne les donne jamais.
+organismes:
+  - sigle: APII
+    url: https://www.tunisieindustrie.nat.tn
+    role: {fr: "projets industriels et innovation", en: "industrial projects and innovation", ar: "المشاريع الصناعية والتجديد"}
+    nom: {fr: "Agence de Promotion de l'Industrie et de l'Innovation", en: "Industry and Innovation Promotion Agency", ar: "وكالة النهوض بالصناعة والتجديد"}
+  - sigle: APIA
+    url: https://www.apia.com.tn
+    role: {fr: "projets agricoles, de pêche et de première transformation", en: "agriculture, fishing and first-processing projects", ar: "المشاريع الفلاحية والصيد البحري والتحويل الأولي"}
+    nom: {fr: "Agence de Promotion des Investissements Agricoles", en: "Agricultural Investment Promotion Agency", ar: "وكالة النهوض بالاستثمارات الفلاحية"}
+  - sigle: TIA
+    url: https://tia.gov.tn
+    role: {fr: "grands projets d'investissement", en: "large investment projects", ar: "مشاريع الاستثمار الكبرى"}
+    nom: {fr: "Instance Tunisienne de l'Investissement", en: "Tunisia Investment Authority", ar: "الهيئة التونسية للاستثمار"}
+source_organismes:
+  fr: "sites officiels suivis chaque semaine par la plateforme de données de l'AFI"
+  en: "official websites checked weekly by the AFI data platform"
+  ar: "المواقع الرسمية التي تتابعها منصة بيانات الوكالة كل أسبوع"
+
+# Étapes de la procédure en développement régional (deadline_rules, params.steps)
+etapes:
+  documents: {fr: "pièces du dossier", en: "file documents", ar: "وثائق الملف"}
+  payment: {fr: "paiement", en: "payment", ar: "الدفع"}
+  staking_out: {fr: "piquetage", en: "staking out", ar: "التنصيب على الميدان"}
+  contract: {fr: "contrat", en: "contract", ar: "العقد"}
+
+textes:
+  fr:
+    titre_delais: "Délais pour votre projet{activite} :"
+    titre: "Aides et délais pour votre projet{activite} :"
+    titre_zones: "Aides et délais pour votre projet{activite}, zone par zone :"
+    activite: " ({nom})"
+    regionale: "zone de développement régional."
+    non_regionale: "zone hors développement régional : l'aide APII sur le terrain et la règle des {mois} mois de la présentation ne visent que le développement régional."
+    interdite: "Activité : interdite par le cahier des charges de la zone ({article}, page {page}), lecture automatique à vérifier sur l'original. Je vous déconseille cette zone."
+    non_interdite: "Activité : pas interdite par le cahier des charges de la zone (lecture automatique, à vérifier sur l'original)."
+    activite_inconnue: "Activité : on ne sait pas si elle est interdite ici, car la zone n'a pas de cahier des charges dans nos données."
+    aide_apii: "Aide : l'aide APII est déduite du prix du terrain (source : {source})."
+    delais_zone: "Délais du cahier de la zone, à compter du contrat : clôture en {cloture} mois, construction en {construction} mois ({article}, page {page} ; sanction : {sanction})."
+    delais_zone_inconnus: "Délais de clôture et de construction : inconnus, faute de cahier des charges de la zone dans nos données."
+    conflit_titre: "Ne confondez pas ces délais (conflit ouvert entre les sources, que je ne tranche pas) :"
+    conflit_4_mois: "- Présentation de l'AFI ({article}) : en zone de développement régional, {mois} mois à compter de la lettre d'affectation pour {etapes}."
+    conflit_zone: "- Cahiers des charges des zones : délais de clôture et de construction comptés à partir du contrat (chiffres de chaque zone ci-dessus)."
+    conflit_zone_sans: "- Cahiers des charges des zones : délais de clôture et de construction propres à chaque zone, comptés à partir du contrat."
+    conflit_fin: "Ces sources ne parlent pas du même point de départ et l'AFI n'a pas confirmé laquelle s'applique à votre dossier : demandez-le à un conseiller."
+    echeance: "Avec une lettre d'affectation datée du {depart}, la présentation donne une échéance au {echeance} (règle à confirmer par l'AFI)."
+    organismes: "Pour les aides, selon votre projet, adressez-vous à ({source}) :"
+    organisme: "- {sigle} ({nom}) : {role}, {url}"
+    sans_taux: "Le montant et le taux des aides ne sont pas dans nos données : l'organisme concerné vous les confirmera."
+    sans_zone: "Dites-moi la zone ou le gouvernorat visé, et votre activité : je vérifierai le cahier des charges de chaque zone et ses délais."
+    traduction: ""
+  en:
+    titre_delais: "Time limits for your project{activite}:"
+    titre: "Incentives and time limits for your project{activite}:"
+    titre_zones: "Incentives and time limits for your project{activite}, zone by zone:"
+    activite: " ({nom})"
+    regionale: "regional development zone."
+    non_regionale: "not a regional development zone: the APII land aid and the {mois}-month rule of the presentation only concern regional development."
+    interdite: "Activity: banned by the zone's specifications ({article}, page {page}), automatic reading to check on the original. I advise against this zone."
+    non_interdite: "Activity: not banned by the zone's specifications (automatic reading, to check on the original)."
+    activite_inconnue: "Activity: we don't know whether it is banned here, as we have no specifications for this zone."
+    aide_apii: "Incentive: the APII aid is deducted from the land price (source: {source})."
+    delais_zone: "Time limits in the zone's specifications, from the contract: fencing within {cloture} months, building within {construction} months ({article}, page {page}; penalty: {sanction})."
+    delais_zone_inconnus: "Fencing and building time limits: unknown, as we have no specifications for this zone."
+    conflit_titre: "Do not confuse these time limits (open conflict between the sources, which I do not settle):"
+    conflit_4_mois: "- AFI presentation ({article}): in a regional development zone, {mois} months from the allocation letter for {etapes}."
+    conflit_zone: "- Zone specifications: fencing and building time limits counted from the contract (figures for each zone above)."
+    conflit_zone_sans: "- Zone specifications: fencing and building time limits specific to each zone, counted from the contract."
+    conflit_fin: "These sources do not start from the same event and AFI has not confirmed which one applies to your file: ask an advisor."
+    echeance: "With an allocation letter dated {depart}, the presentation gives a deadline of {echeance} (rule to be confirmed by AFI)."
+    organismes: "For incentives, depending on your project, contact ({source}):"
+    organisme: "- {sigle} ({nom}): {role}, {url}"
+    sans_taux: "The amount and rate of the incentives are not in our data: the relevant agency will confirm them."
+    sans_zone: "Tell me the zone or governorate and your activity: I will check each zone's specifications and time limits."
+    traduction: ""
+  ar:
+    titre_delais: "الآجال لمشروعك{activite} :"
+    titre: "الحوافز والآجال لمشروعك{activite} :"
+    titre_zones: "الحوافز والآجال لمشروعك{activite}، منطقة بمنطقة :"
+    activite: " ({nom})"
+    regionale: "منطقة تنمية جهوية."
+    non_regionale: "منطقة خارج التنمية الجهوية : منحة وكالة النهوض بالصناعة على الأرض وقاعدة الأشهر {mois} في العرض لا تخص إلا التنمية الجهوية."
+    interdite: "النشاط : ممنوع حسب كراس شروط المنطقة ({article}، الصفحة {page})، قراءة آلية يجب التثبت منها في الأصل. لا أنصحك بهذه المنطقة."
+    non_interdite: "النشاط : غير ممنوع في كراس شروط المنطقة (قراءة آلية، يجب التثبت منها في الأصل)."
+    activite_inconnue: "النشاط : لا نعرف إن كان ممنوعا هنا، لأنه لا يوجد كراس شروط لهذه المنطقة في بياناتنا."
+    aide_apii: "الحوافز : منحة وكالة النهوض بالصناعة والتجديد تطرح من ثمن الأرض (المصدر : {source})."
+    delais_zone: "آجال كراس شروط المنطقة، بداية من العقد : التسييج في {cloture} أشهر، والبناء في {construction} شهرا ({article}، الصفحة {page} ؛ الجزاء : {sanction})."
+    delais_zone_inconnus: "آجال التسييج والبناء : غير معروفة، لعدم وجود كراس شروط لهذه المنطقة في بياناتنا."
+    conflit_titre: "لا تخلط بين هذه الآجال (تعارض مفتوح بين المصادر، لا أحسم فيه) :"
+    conflit_4_mois: "- عرض الوكالة ({article}) : في منطقة التنمية الجهوية، {mois} أشهر بداية من رسالة التخصيص من أجل {etapes}."
+    conflit_zone: "- كراسات شروط المناطق : آجال التسييج والبناء تحتسب بداية من العقد (أرقام كل منطقة أعلاه)."
+    conflit_zone_sans: "- كراسات شروط المناطق : آجال تسييج وبناء خاصة بكل منطقة، تحتسب بداية من العقد."
+    conflit_fin: "هذه المصادر لا تنطلق من نفس الحدث، ولم تؤكد الوكالة أيها ينطبق على ملفك : اسأل مستشارا."
+    echeance: "برسالة تخصيص مؤرخة في {depart}، يحدد العرض الأجل في {echeance} (قاعدة تؤكدها الوكالة)."
+    organismes: "بالنسبة إلى الحوافز، حسب مشروعك، اتصل بـ ({source}) :"
+    organisme: "- {sigle} ({nom}) : {role}، {url}"
+    sans_taux: "مبلغ الحوافز ونسبتها غير موجودين في بياناتنا : الهيكل المعني يؤكدهما لك."
+    sans_zone: "أخبرني بالمنطقة أو الولاية وبنشاطك : سأتثبت من كراس شروط كل منطقة ومن آجالها."
+    traduction: ""
+
+# Une phrase qui dit que le contenu suit dans une autre langue (de et tr : anglais ; tn, dz, ly : français ou arabe)
+traduction:
+  de: "Die Einzelheiten folgen auf Englisch (Übersetzung des Teams)."
+  tr: "Ayrıntılar aşağıda İngilizce olarak verilmiştir (ekibin çevirisi)."
+  tn: "El tafasil bel fran9ais."
+  dz: "Les détails b el fran9ais."
+  ly: "Et-tafasil bel fransi."
+
+# D-PRD7 : le bouton (libellé renvoyé par le front quand il est cliqué) et la réponse
+conseiller:
+  bouton:
+    fr: "Parler à un conseiller"
+    en: "Talk to an advisor"
+    ar: "التحدث مع مستشار"
+    de: "Mit einem Berater sprechen"
+    tr: "Bir danışmanla görüşün"
+    tn: "N7ki m3a conseiller"
+    tn_ar: "نحكي مع مستشار"
+    dz: "Nahdar m3a conseiller"
+    dz_ar: "نهدر مع مستشار"
+    ly: "Nehki m3a mustashar"
+    ly_ar: "نحكي مع مستشار"
+  reponse:
+    fr: "Un conseiller de l'AFI peut vous accompagner pour votre dossier (aides, délais, choix du lot). Voici le contact officiel de l'AFI :"
+    en: "An AFI advisor can help you with your file (incentives, time limits, choice of plot). Here is AFI's official contact:"
+    ar: "يمكن لمستشار من الوكالة العقارية الصناعية مرافقتك في ملفك (الحوافز، الآجال، اختيار المقسم). هذه بيانات الاتصال الرسمية بالوكالة :"
+    de: "Ein Berater der AFI kann Sie bei Ihrem Vorhaben begleiten (Förderungen, Fristen, Wahl des Grundstücks). Hier ist der offizielle Kontakt der AFI:"
+    tr: "Bir AFI danışmanı dosyanızda size yardımcı olabilir (teşvikler, süreler, arsa seçimi). AFI'nin resmi iletişim bilgileri:"
+    tn: "Conseiller mta3 l'AFI ynajem y3awnek fel dossier mte3ek (el i3anat, el ajel, ikhtiyar el lot). Hedha el contact el rasmi mta3 l'AFI :"
+    tn_ar: "مستشار متاع الوكالة ينجم يعاونك في الملف متاعك (الإعانات، الآجال، اختيار المقسم). هذا الاتصال الرسمي متاع الوكالة :"
+    dz: "Conseiller ta3 l'AFI yeqder y3awnek f le dossier ta3ek (el i3anat, el ajal, ikhtiyar el lot). Hada el contact el rasmi ta3 l'AFI :"
+    dz_ar: "مستشار تاع الوكالة يقدر يعاونك في الملف تاعك (الإعانات، الآجال، اختيار المقسم). هادا الاتصال الرسمي تاع الوكالة :"
+    ly: "Mustashar mta3 el AFI yegdar y3awnak fel malaf mta3ak (el i3anat, el ajal, ikhtiyar el maqsam). Hada el ittisal er-rasmi mta3 el AFI :"
+    ly_ar: "مستشار متاع الوكالة يقدر يعاونك في الملف متاعك (الإعانات، الآجال، اختيار المقسم). هادا الاتصال الرسمي متاع الوكالة :"
