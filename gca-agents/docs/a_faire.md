@@ -93,3 +93,9 @@
 | 28/11/2026 | B13 | Le détail du score est écrit en fr, en, ar ; de, tr, dz, ly et le tunisien reçoivent le français. Les noms allemands et turcs des villes (« Karthago », « Kartaca ») manquent au vocabulaire des lieux : le code ne déclenche pas le score | D-PRD3, D-BF3 |
 | 28/11/2026 | B13 | Faire relire par un locuteur les 4 phrases tunisiennes du score (`commun/langue/tunisien.yaml`, clés `score_…`) | D-BF3 |
 | 28/11/2026 | B13 | La surface et le budget au m² ne sont lus que dans le message courant (un ancien budget n'est pas attribué à un nouveau projet) : relier aux critères de la conversation (B11a) | D-PRD3, D-BF10 |
+| 28/11/2026 | campagne | Turc : 5 réponses sur 6 en français alors que la langue est bien détectée ; le contrôle ne vérifie que l'écriture. Algérien et libyen lus comme du français (`afifa/graphe/langue.py`) | D-BF1, D-BF3, D-BNF5 |
+| 28/11/2026 | campagne | Refus au premier essai : 19 % des tours (11/59), au-dessus du seuil Q32 de 10 % ; classer les motifs par langue | D-BNF1, D-BNF4 |
+| 28/11/2026 | campagne | Signaler à Aziz : `search_zones(activity=« Ölmühle »)` renvoie 0 zone **sans note** (activité inconnue silencieuse) ; il faudrait une note « activité non reconnue » | D-BF6, D-BNF1 |
+| 28/11/2026 | campagne | `commun/anonymiser.py` laisse passer un prénom et un nom écrits sans « je m'appelle » (vu dans `knowledge.questions`) : à renforcer avant l'apprentissage (B19) | D-BNF16 |
+| 28/11/2026 | campagne | « Wie kaufe ich ein Grundstück bei der AFI? » n'est pas reconnu comme une démarche d'achat (mots allemands de `services_afi.yaml`) ; « Mortgage registration certificate » seul est lu comme du français | D-BF22, D-BF1 |
+| 28/11/2026 | campagne | En arabe, les réponses gardent des mots français (« lots libres », « DT/m² ») venus des étiquettes des faits | D-BF3 |

@@ -1,0 +1,2851 @@
+[
+ {
+  "conversation": "R-fr",
+  "famille": "R",
+  "langue": "fr",
+  "n": 1,
+  "message": "Je cherche un terrain de 3000 m² à Sousse",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 7.2,
+  "llm_ms": 7120.9,
+  "outils_ms": 36.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "min_area_m2": 3000,
+     "governorate": "Sousse",
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "À Sousse, une zone industrielle propose des lots libres : [[ZONE:930613:Kondar 2]] avec 100 DT/m², 1 lot(s) libre(s) et un maximum de 100 000 m². Une seule zone a été trouvée (1). Les prix précis ne sont pas disponibles dans les données de l'AFI.",
+  "code_comprend": {
+   "governorate": "Sousse",
+   "min_area_m2": 3000
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sousse",
+    "Sousse",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-fr",
+  "famille": "R",
+  "langue": "fr",
+  "n": 2,
+  "message": "Laquelle est la moins chère ?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 3.9,
+  "llm_ms": 3824.5,
+  "outils_ms": 40.7,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "La zone [[ZONE:930613:Kondar 2]] a un prix de 100 DT/m², avec 1 lot(s) libre(s). C’est la seule zone trouvée à Sousse.",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-en",
+  "famille": "R",
+  "langue": "en",
+  "n": 1,
+  "message": "I'm looking for 5000 m² of industrial land in Sfax",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 8.2,
+  "llm_ms": 8179.0,
+  "outils_ms": 52.3,
+  "langue_reponse": "en",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "min_area_m2": 5000,
+     "governorate": "Sfax",
+     "limit": 3
+    }
+   ],
+   [
+    "search_zones",
+    {
+     "limit": 3,
+     "governorate": "Sfax"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "In Sfax, the closest match is [[ZONE:931011:MENZEL CHEKIR]], which has 2 available lots with a maximum size of 2,909 m². The price per square meter is 38 DT/m². No other zones meet your criteria.",
+  "code_comprend": {
+   "governorate": "Sfax",
+   "min_area_m2": 5000
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sfax",
+    "Sfax",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-en",
+  "famille": "R",
+  "langue": "en",
+  "n": 2,
+  "message": "What is the price per m² in the first one?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 2.9,
+  "llm_ms": 2761.5,
+  "outils_ms": 34.6,
+  "langue_reponse": "en",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "The price per square meter in [[ZONE:931011:MENZEL CHEKIR]] is 38 DT/m².",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-ar",
+  "famille": "R",
+  "langue": "ar",
+  "n": 1,
+  "message": "أبحث عن أرض صناعية في نابل مساحتها 2000 متر مربع",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 11.9,
+  "llm_ms": 11822.9,
+  "outils_ms": 25.2,
+  "langue_reponse": "ar",
+  "ecriture_reponse": "arabe",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "limit": 3,
+     "min_area_m2": 2000
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "في نابل، توجد أرض صناعية في منطقة \"Beni khalled Borj Ettoumi\" [[ZONE:931208:Beni khalled Borj Ettoumi]] بسعر 100 DT/m² مع 19 lots libres و أكبر lot يبلغ 12 530 m².",
+  "code_comprend": {
+   "governorate": "Nabeul",
+   "min_area_m2": 2000
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Nabeul",
+    "نابل",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-ar",
+  "famille": "R",
+  "langue": "ar",
+  "n": 2,
+  "message": "ما هي أكبر قطعة متاحة؟",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 7.0,
+  "llm_ms": 6863.7,
+  "outils_ms": 32.7,
+  "langue_reponse": "ar",
+  "ecriture_reponse": "arabe",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "[[ZONE:931208:Beni khalled Borj Ettoumi]] - أكبر قطعة متاحة تبلغ 12 530 م².",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-de",
+  "famille": "R",
+  "langue": "de",
+  "n": 1,
+  "message": "Ich suche ein Grundstück von 4000 m² in Sousse",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 10.7,
+  "llm_ms": 10633.8,
+  "outils_ms": 36.1,
+  "langue_reponse": "de",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "limit": 3,
+     "min_area_m2": 4000,
+     "governorate": "Sousse"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "In der Zone [[ZONE:930613:Kondar 2]] gibt es 1 lot(s) mit einer Fläche von bis zu 100.000 m² zum Preis von 100 DT/m².",
+  "code_comprend": {
+   "governorate": "Sousse",
+   "min_area_m2": 4000
+  },
+  "ontologie": [
+   [
+    "Lot",
+    "Lot",
+    "Lot",
+    "Grundstück",
+    "de"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sousse",
+    "Sousse",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-de",
+  "famille": "R",
+  "langue": "de",
+  "n": 2,
+  "message": "Welche ist am günstigsten?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 4.0,
+  "llm_ms": 3907.6,
+  "outils_ms": 0.2,
+  "langue_reponse": "de",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "Die günstigste Option ist [[ZONE:930613:Kondar 2]], mit einem Preis von 100 DT/m². Die Zone bietet 1 lot(s) mit einer maximalen Fläche von 100.000 m².",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-tr",
+  "famille": "R",
+  "langue": "tr",
+  "n": 1,
+  "message": "Sfax'ta 3000 m² sanayi arsası arıyorum",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 19.1,
+  "llm_ms": 19065.7,
+  "outils_ms": 40.9,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "limit": 3,
+     "governorate": "Sfax",
+     "min_area_m2": 3000
+    }
+   ],
+   [
+    "search_zones",
+    {
+     "governorate": "Sfax",
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m², 2 lots libres, plus grand lot 2.909 m². La surface demandée est de 3000 m², mais le plus grand lot libre est de 2.909 m².",
+  "code_comprend": {
+   "governorate": "Sfax",
+   "min_area_m2": 3000
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Secteur",
+    "industrie",
+    "sanayi",
+    "tr"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-tr",
+  "famille": "R",
+  "langue": "tr",
+  "n": 2,
+  "message": "En ucuzu hangisi?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 5.0,
+  "llm_ms": 4982.3,
+  "outils_ms": 0.2,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] est la zone la moins chère, avec un prix de 38 DT/m². La surface totale de la zone est de 157 909 m², et il y a 2 lots libres, dont le plus grand est de 2 909 m².",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-tn",
+  "famille": "R",
+  "langue": "tn",
+  "n": 1,
+  "message": "n7eb ardh 3000 metre f Monastir",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 10.5,
+  "llm_ms": 10470.3,
+  "outils_ms": 32.2,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "governorate": "Monastir",
+     "min_area_m2": 3000,
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "Hedhom les zones mta3 l'AFI elli l9ithom :\n- [[ZONE:932119:Ras El Morj Monastir]] : soum el metre 70 DT/m², 54 lots fer8in, akbar lot fer8 16 154 m²",
+  "code_comprend": {
+   "governorate": "Monastir",
+   "min_area_m2": 3000
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Monastir",
+    "Monastir",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-tn",
+  "famille": "R",
+  "langue": "tn",
+  "n": 2,
+  "message": "9adeh soum el metre?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 2.7,
+  "llm_ms": 2586.8,
+  "outils_ms": 24.4,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "Hedhom les zones mta3 l'AFI elli l9ithom :\n- [[ZONE:932119:Ras El Morj Monastir]] : soum el metre 70 DT/m², 54 lots fer8in, akbar lot fer8 16 154 m²",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-tn-ar",
+  "famille": "R",
+  "langue": "tn",
+  "n": 1,
+  "message": "نحب أرض في بنزرت، 5000 متر",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 11.2,
+  "llm_ms": 11179.3,
+  "outils_ms": 30.7,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabe",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "min_area_m2": 5000,
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "هاذم المناطق متاع الوكالة اللي لقيتهم :\n- [[ZONE:930900:sejnane]] : سوم المتر 32 دينار, 57 مقاسم فارغين, أكبر مقسم فارغ 11 608 متر مربع",
+  "code_comprend": {
+   "governorate": "Bizerte",
+   "min_area_m2": 5000
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Bizerte",
+    "بنزرت",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-tn-ar",
+  "famille": "R",
+  "langue": "tn",
+  "n": 2,
+  "message": "قداش سوم المتر؟",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 2.8,
+  "llm_ms": 2725.0,
+  "outils_ms": 33.4,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabe",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "هاذم المناطق متاع الوكالة اللي لقيتهم :\n- [[ZONE:930900:sejnane]] : سوم المتر 32 دينار, 57 مقاسم فارغين, أكبر مقسم فارغ 11 608 متر مربع",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-dz",
+  "famille": "R",
+  "langue": "dz",
+  "n": 1,
+  "message": "wesh kayen terrain f Gabès, 10000 metre?",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 8.1,
+  "llm_ms": 8078.6,
+  "outils_ms": 22.5,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "governorate": "Gabès",
+     "min_area_m2": 10000,
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "[[ZONE:88888:Gabes I & II & III]] : 159 lots libres, 28 291 m² le plus grand lot.  \n[[ZONE:931104:Gabes III]] : 50 DT/m², 125 lots libres, 40 824 m² le plus grand lot.  \n[[ZONE:931102:GABES II]] : 50 DT/m², 12 lots libres, 21 543 m² le plus grand lot.",
+  "code_comprend": {
+   "governorate": "Gabes",
+   "min_area_m2": 10000
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Gabès",
+    "Gabès",
+    "en"
+   ],
+   [
+    "Lieu",
+    "ZoneIndustrielle",
+    "GABES",
+    "Gabès",
+    "fr"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-dz",
+  "famille": "R",
+  "langue": "dz",
+  "n": 2,
+  "message": "w chhal soum el metre?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 9.3,
+  "llm_ms": 9149.7,
+  "outils_ms": 88.9,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "Hedhom les zones mta3 l'AFI elli l9ithom :\n- [[ZONE:88888:Gabes I & II & III]] : soum el metre mouch ma3rouf, 159 lots fer8in, akbar lot fer8 28 291 m²\n- [[ZONE:931104:Gabes III]] : soum el metre 50 DT/m², 125 lots fer8in, akbar lot fer8 40 824 m²\n- [[ZONE:931102:GABES II]] : soum el metre 50 DT/m², 12 lots fer8in, akbar lot fer8 21 543 m²",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "R-ly",
+  "famille": "R",
+  "langue": "ly",
+  "n": 1,
+  "message": "shni el aradi el mawjouda f Kairouan?",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 10.4,
+  "llm_ms": 10400.5,
+  "outils_ms": 35.3,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "only_available": true,
+     "governorate": "Kairouan"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "Dans la gouvernorat de Kairouan, voici les zones industrielles avec des lots libres :\n\n- [[ZONE:932132:Sbikha 2]] : 80 DT/m², 52 lots libres, le plus grand lot libre est de 40 392 m².\n- [[ZONE:930211:Oueslatia]] : 45 DT/m², 17 lots libres, le plus grand lot libre est de 7 993 m².\n- [[ZONE:931403:HAJEB LAAYOUN]] : 20 DT/m², 13 lots libres, le plus grand lot libre est de 4 340 m².",
+  "code_comprend": {
+   "governorate": "Kairouan"
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Kairouan",
+    "Kairouan",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "R-ly",
+  "famille": "R",
+  "langue": "ly",
+  "n": 2,
+  "message": "kam se3r el metr?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 11.6,
+  "llm_ms": 11435.8,
+  "outils_ms": 77.1,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "Hedhom les zones mta3 l'AFI elli l9ithom :\n- [[ZONE:932132:Sbikha 2]] : soum el metre 80 DT/m², 52 lots fer8in, akbar lot fer8 40 392 m²\n- [[ZONE:930211:Oueslatia]] : soum el metre 45 DT/m², 17 lots fer8in, akbar lot fer8 7 993 m²\n- [[ZONE:931403:HAJEB LAAYOUN]] : soum el metre 20 DT/m², 13 lots fer8in, akbar lot fer8 4 340 m²",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "P-fr",
+  "famille": "P",
+  "langue": "fr",
+  "n": 1,
+  "message": "Un terrain près de Radès pour un entrepôt",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 11.8,
+  "llm_ms": 11749.2,
+  "outils_ms": 34.6,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "near": "Radès",
+     "activity": "entrepôt",
+     "only_available": true
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "Voici des terrains près de Radès pour un entrepôt :\n\n- [[ZONE:930508:Sidi Achour Borj El Amri]] : prix 120 DT/m², 37 lots libres, plus grand lot 5 370 m², à 33,9 km.\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] : prix 100 DT/m², 19 lots libres, plus grand lot 12 530 m², à 34,6 km.\n- [[ZONE:931206:Zriba 4 1 Tranche]] : prix 60 DT/m², 4 lots libres, plus grand lot 1 811 m², à 45,7 km.",
+  "code_comprend": {
+   "activity": "entrepôt"
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Ville",
+    "Radès",
+    "Radès",
+    "en"
+   ],
+   [
+    "Lieu",
+    "ZoneIndustrielle",
+    "RADES",
+    "Radès",
+    "fr"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "logistique et entreposage",
+    "entrepôt",
+    "fr"
+   ]
+  ]
+ },
+ {
+  "conversation": "P-en",
+  "famille": "P",
+  "langue": "en",
+  "n": 1,
+  "message": "Industrial land near Hammamet",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 11.3,
+  "llm_ms": 11234.6,
+  "outils_ms": 50.2,
+  "langue_reponse": "en",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "near": "Hammamet",
+     "only_available": true
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "Here are some industrial areas near Hammamet with available plots:\n\n- [[ZONE:930920:Bouficha 2]]: Price 100 DT/m², 2 lots free, largest plot 615 m², 19 km away.\n- [[ZONE:931208:Beni khalled Borj Ettoumi]]: Price 100 DT/m², 19 lots free, largest plot 12,530 m², 25.5 km away.\n- [[ZONE:931206:Zriba 4 1 Tranche]]: Price 60 DT/m², 4 lots free, largest plot 1,811 m², 37.7 km away.\n\nNote: These results are based on AFI's public map and require confirmation.",
+  "code_comprend": {},
+  "ontologie": [
+   [
+    "Lieu",
+    "Ville",
+    "Hammamet",
+    "Hammamet",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "P-ar",
+  "famille": "P",
+  "langue": "ar",
+  "n": 1,
+  "message": "أرض صناعية قرب الحمامات",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 10.0,
+  "llm_ms": 9951.4,
+  "outils_ms": 39.8,
+  "langue_reponse": "ar",
+  "ecriture_reponse": "arabe",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "only_available": true,
+     "near": "الحمامات"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "[[ZONE:930920:Bouficha 2]] تبعد 19 كم، وسعر المتر المربع هو 100 DT/m² مع وجود 2 lots libres.  \n[[ZONE:931208:Beni khalled Borj Ettoumi]] تبعد 25,5 كم، وسعر المتر المربع هو 100 DT/m² مع وجود 19 lots libres.  \n[[ZONE:931206:Zriba 4 1 Tranche]] تبعد 37,7 كم، وسعر المتر المربع هو 60 DT/m² مع وجود 4 lots libres.",
+  "code_comprend": {},
+  "ontologie": [
+   [
+    "Lieu",
+    "Ville",
+    "Hammamet",
+    "الحمامات",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-fr",
+  "famille": "S",
+  "langue": "fr",
+  "n": 1,
+  "message": "Usine de plastique à Carthage",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 6.2,
+  "llm_ms": 6115.3,
+  "outils_ms": 56.1,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "plastique",
+     "place": "Carthage",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [
+   "931208",
+   "931206",
+   "930508"
+  ],
+  "zones": 3,
+  "reponse": "Carthage est un lieu résidentiel et archéologique protégé, non industriel. L’AFI n’a pas de zones industrielles à cet endroit. Des zones mieux adaptées, avec des lots libres, sont disponibles : [[ZONE:931208:Beni khalled Borj Ettoumi]], [[ZONE:931206:Zriba 4 1 Tranche]] et [[ZONE:930508:Sidi Achour Borj El Amri]]. Elles peuvent convenir à une usine de plastique. Pour en savoir plus, je peux vous aider à les découvrir.\n\nCarthage — Score indicatif partiel : 0 sur 100. Critères inconnus sans points acquis ; ce score ne vaut pas autorisation.\nCarthage — Activité : 0 sur 30 ; Compatibilité de l'activité inconnue : cahier ou verdict absent.\nCarthage — Nature du lieu : 0 sur 20 ; Lieu non industriel.\nCarthage — Surface : 0 sur 20 ; Donnée ou besoin inconnu.\nCarthage — Accès : 0 sur 15 ; Accès non évalué : besoin ou distance structurée vers cet accès indisponible.\nCarthage — Développement régional : 0 sur 10 ; Statut de développement régional inconnu.\nCarthage — Prix : 0 sur 5 ; Prix ou budget par mètre carré inconnu.\nPour votre projet, voici des pistes mieux notées avec des lots libres, à confirmer auprès de l’AFI :\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] : 50 sur 100 ; compatibilité de l’activité à confirmer.\n- [[ZONE:931206:Zriba 4 1 Tranche]] : 30 sur 100 ; développement régional; compatibilité de l’activité à confirmer.\n- [[ZONE:930508:Sidi Achour Borj El Amri]] : 20 sur 100 ; compatibilité de l’activité à confirmer.",
+  "code_comprend": {
+   "activity": "plastique",
+   "score": {
+    "activity": "plastique",
+    "place": "Carthage"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "Usine",
+    "aeb-Latn"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "plastique",
+    "aeb-Latn"
+   ],
+   [
+    "Lieu",
+    "Ville",
+    "Carthage",
+    "Carthage",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-fr",
+  "famille": "S",
+  "langue": "fr",
+  "n": 2,
+  "message": "Pourquoi la zone de Zriba ?",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 15.1,
+  "llm_ms": 14970.7,
+  "outils_ms": 71.4,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "[[ZONE:931208:Beni khalled Borj Ettoumi]] a un prix de 100 DT/m², avec 19 lots libres. [[ZONE:931206:Zriba 4 1 Tranche]] propose un prix de 60 DT/m², avec 4 lots libres. [[ZONE:930508:Sidi Achour Borj El Amri]] offre un prix de 120 DT/m², avec 37 lots libres.",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "S-en",
+  "famille": "S",
+  "langue": "en",
+  "n": 1,
+  "message": "Can I build a plastic factory in Carthage?",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "sans_ia",
+  "duree_s": 4.6,
+  "llm_ms": 4514.7,
+  "outils_ms": 56.4,
+  "langue_reponse": "en",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "plastic",
+     "place": "Carthage",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [
+   "931208",
+   "931206",
+   "930508"
+  ],
+  "zones": 3,
+  "reponse": "Carthage — Partial indicative score : 0 out of 100. Unknown criteria earn no points; this score is not an authorization.\nCarthage — Activity : 0 out of 30 ; Data or project requirement unknown.\nCarthage — Place type : 0 out of 20 ; Non-industrial place.\nCarthage — Area : 0 out of 20 ; Data or project requirement unknown.\nCarthage — Access : 0 out of 15 ; Data or project requirement unknown.\nCarthage — Regional development : 0 out of 10 ; Data or project requirement unknown.\nCarthage — Price : 0 out of 5 ; Data or project requirement unknown.\nHere are higher-scoring options with free plots, to confirm with AFI:\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] : 50 out of 100 ; activity compatibility to be confirmed.\n- [[ZONE:931206:Zriba 4 1 Tranche]] : 30 out of 100 ; regional development; activity compatibility to be confirmed.\n- [[ZONE:930508:Sidi Achour Borj El Amri]] : 20 out of 100 ; activity compatibility to be confirmed.",
+  "code_comprend": {
+   "activity": "factory",
+   "score": {
+    "activity": "plastic",
+    "place": "Carthage"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "plastic",
+    "en"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "factory",
+    "en"
+   ],
+   [
+    "Lieu",
+    "Ville",
+    "Carthage",
+    "Carthage",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-ar",
+  "famille": "S",
+  "langue": "ar",
+  "n": 1,
+  "message": "هل يمكنني إقامة مصنع بلاستيك في قرطاج؟",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "sans_ia",
+  "duree_s": 6.9,
+  "llm_ms": 6771.9,
+  "outils_ms": 53.6,
+  "langue_reponse": "ar",
+  "ecriture_reponse": "arabe",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "بلاستيك",
+     "place": "Carthage",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [
+   "931208",
+   "931206",
+   "930508"
+  ],
+  "zones": 3,
+  "reponse": "Carthage — تقييم استرشادي جزئي : 0 من 100. المعايير غير المعروفة لا تمنح نقاطا. هذا التقييم ليس ترخيصا.\nCarthage — النشاط : 0 من 30 ; المعطيات أو حاجة المشروع غير معروفة.\nCarthage — طبيعة الموقع : 0 من 20 ; موقع غير صناعي.\nCarthage — المساحة : 0 من 20 ; المعطيات أو حاجة المشروع غير معروفة.\nCarthage — الوصول : 0 من 15 ; المعطيات أو حاجة المشروع غير معروفة.\nCarthage — التنمية الجهوية : 0 من 10 ; المعطيات أو حاجة المشروع غير معروفة.\nCarthage — السعر : 0 من 5 ; المعطيات أو حاجة المشروع غير معروفة.\nهذه مناطق ذات تقييم أفضل ومقاسم شاغرة، للتثبت لدى الوكالة:\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] : 50 من 100 ; ملاءمة النشاط تستوجب التثبت.\n- [[ZONE:931206:Zriba 4 1 Tranche]] : 30 من 100 ; تنمية جهوية; ملاءمة النشاط تستوجب التثبت.\n- [[ZONE:930508:Sidi Achour Borj El Amri]] : 20 من 100 ; ملاءمة النشاط تستوجب التثبت.",
+  "code_comprend": {
+   "activity": "بلاستيك",
+   "score": {
+    "activity": "بلاستيك",
+    "place": "Carthage"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "مصنع",
+    "ar"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "بلاستيك",
+    "ar"
+   ],
+   [
+    "Lieu",
+    "Ville",
+    "Carthage",
+    "قرطاج",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-de",
+  "famille": "S",
+  "langue": "de",
+  "n": 1,
+  "message": "Kann ich eine Kunststofffabrik in Karthago bauen?",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 12.9,
+  "llm_ms": 12841.9,
+  "outils_ms": 17.8,
+  "langue_reponse": "de",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "near": "Karthago",
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": false,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Gibt es eine bestimmte Art von Kunststofffabrik, die Sie bauen möchten? Zum Beispiel: Verpackung, Schuhe, Elektronik.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "S-tr",
+  "famille": "S",
+  "langue": "tr",
+  "n": 1,
+  "message": "Kartaca'da plastik fabrikası kurabilir miyim?",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 11.2,
+  "llm_ms": 11112.1,
+  "outils_ms": 24.3,
+  "langue_reponse": "de",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "limit": 3,
+     "only_available": true,
+     "governorate": "Kartaca"
+    }
+   ]
+  ],
+  "outil_ok": false,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Kartaca'nın bir bölgesinde plastik fabrikası kurmak istiyorsunuz. Ancak Kartaca bir eyalet değil, bir şehir. Lütfen plastik fabrikası kurmak istediğiniz eyaleti belirtin.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "S-tn",
+  "famille": "S",
+  "langue": "tn",
+  "n": 1,
+  "message": "nheb na3mel masna3 blastik f Carthage",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 5.7,
+  "llm_ms": 5537.7,
+  "outils_ms": 73.6,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "blastik",
+     "place": "Carthage",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [
+   "931208",
+   "931206",
+   "930508"
+  ],
+  "zones": 3,
+  "reponse": "Carthage : el blasa hedhi ma tsal7ech barcha lel projet mte3ek. Hedha score ta9ribi, mouch autorisation. Chouf el zones mta3 l'AFI elli ta7t, fihom lots fer8in.\n\nCarthage — Score indicatif partiel : 0 sur 100. Critères inconnus sans points acquis ; ce score ne vaut pas autorisation.\nCarthage — Activité : 0 sur 30 ; Compatibilité de l'activité inconnue : cahier ou verdict absent.\nCarthage — Nature du lieu : 0 sur 20 ; Lieu non industriel.\nCarthage — Surface : 0 sur 20 ; Donnée ou besoin inconnu.\nCarthage — Accès : 0 sur 15 ; Accès non évalué : besoin ou distance structurée vers cet accès indisponible.\nCarthage — Développement régional : 0 sur 10 ; Statut de développement régional inconnu.\nCarthage — Prix : 0 sur 5 ; Prix ou budget par mètre carré inconnu.\nPour votre projet, voici des pistes mieux notées avec des lots libres, à confirmer auprès de l’AFI :\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] : 50 sur 100 ; compatibilité de l’activité à confirmer.\n- [[ZONE:931206:Zriba 4 1 Tranche]] : 30 sur 100 ; développement régional; compatibilité de l’activité à confirmer.\n- [[ZONE:930508:Sidi Achour Borj El Amri]] : 20 sur 100 ; compatibilité de l’activité à confirmer.",
+  "code_comprend": {
+   "activity": "blastik",
+   "score": {
+    "activity": "blastik",
+    "place": "Carthage"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "masna3",
+    "aeb-Latn"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "blastik",
+    "aeb-Latn"
+   ],
+   [
+    "Lieu",
+    "Ville",
+    "Carthage",
+    "Carthage",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-tn-ar",
+  "famille": "S",
+  "langue": "tn",
+  "n": 1,
+  "message": "نحب نعمل مصنع بلاستيك في قرطاج",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "sans_ia",
+  "duree_s": 7.1,
+  "llm_ms": 7047.7,
+  "outils_ms": 0.2,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "بلاستيك",
+     "place": "Carthage",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [
+   "931208",
+   "931206",
+   "930508"
+  ],
+  "zones": 0,
+  "reponse": "Samahni, ma najjemch na3tik ijeba tawa. 3awed jarreb ba3d chwaya, walla contacti l'AFI.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {
+   "activity": "بلاستيك",
+   "score": {
+    "activity": "بلاستيك",
+    "place": "Carthage"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "مصنع",
+    "ar"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "بلاستيك",
+    "ar"
+   ],
+   [
+    "Lieu",
+    "Ville",
+    "Carthage",
+    "قرطاج",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-dz",
+  "famille": "S",
+  "langue": "dz",
+  "n": 1,
+  "message": "nheb ndir usine plastique f Carthage",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 5.8,
+  "llm_ms": 5705.3,
+  "outils_ms": 74.9,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "plastique",
+     "place": "Carthage",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [
+   "931208",
+   "931206",
+   "930508"
+  ],
+  "zones": 3,
+  "reponse": "Carthage : el blasa hedhi ma tsal7ech barcha lel projet mte3ek. Hedha score ta9ribi, mouch autorisation. Chouf el zones mta3 l'AFI elli ta7t, fihom lots fer8in.\n\nCarthage — Score indicatif partiel : 0 sur 100. Critères inconnus sans points acquis ; ce score ne vaut pas autorisation.\nCarthage — Activité : 0 sur 30 ; Compatibilité de l'activité inconnue : cahier ou verdict absent.\nCarthage — Nature du lieu : 0 sur 20 ; Lieu non industriel.\nCarthage — Surface : 0 sur 20 ; Donnée ou besoin inconnu.\nCarthage — Accès : 0 sur 15 ; Accès non évalué : besoin ou distance structurée vers cet accès indisponible.\nCarthage — Développement régional : 0 sur 10 ; Statut de développement régional inconnu.\nCarthage — Prix : 0 sur 5 ; Prix ou budget par mètre carré inconnu.\nPour votre projet, voici des pistes mieux notées avec des lots libres, à confirmer auprès de l’AFI :\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] : 50 sur 100 ; compatibilité de l’activité à confirmer.\n- [[ZONE:931206:Zriba 4 1 Tranche]] : 30 sur 100 ; développement régional; compatibilité de l’activité à confirmer.\n- [[ZONE:930508:Sidi Achour Borj El Amri]] : 20 sur 100 ; compatibilité de l’activité à confirmer.",
+  "code_comprend": {
+   "activity": "plastique",
+   "score": {
+    "activity": "plastique",
+    "place": "Carthage"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "usine",
+    "aeb-Latn"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "plastique",
+    "aeb-Latn"
+   ],
+   [
+    "Lieu",
+    "Ville",
+    "Carthage",
+    "Carthage",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-ly",
+  "famille": "S",
+  "langue": "ly",
+  "n": 1,
+  "message": "nabi ndir masna3 blastik f Carthage",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 5.2,
+  "llm_ms": 5178.8,
+  "outils_ms": 0.1,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "blastik",
+     "place": "Carthage",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [
+   "931208",
+   "931206",
+   "930508"
+  ],
+  "zones": 3,
+  "reponse": "Carthage : el blasa hedhi ma tsal7ech barcha lel projet mte3ek. Hedha score ta9ribi, mouch autorisation. Chouf el zones mta3 l'AFI elli ta7t, fihom lots fer8in.\n\nCarthage — Score indicatif partiel : 0 sur 100. Critères inconnus sans points acquis ; ce score ne vaut pas autorisation.\nCarthage — Activité : 0 sur 30 ; Compatibilité de l'activité inconnue : cahier ou verdict absent.\nCarthage — Nature du lieu : 0 sur 20 ; Lieu non industriel.\nCarthage — Surface : 0 sur 20 ; Donnée ou besoin inconnu.\nCarthage — Accès : 0 sur 15 ; Accès non évalué : besoin ou distance structurée vers cet accès indisponible.\nCarthage — Développement régional : 0 sur 10 ; Statut de développement régional inconnu.\nCarthage — Prix : 0 sur 5 ; Prix ou budget par mètre carré inconnu.\nPour votre projet, voici des pistes mieux notées avec des lots libres, à confirmer auprès de l’AFI :\n- [[ZONE:931208:Beni khalled Borj Ettoumi]] : 50 sur 100 ; compatibilité de l’activité à confirmer.\n- [[ZONE:931206:Zriba 4 1 Tranche]] : 30 sur 100 ; développement régional; compatibilité de l’activité à confirmer.\n- [[ZONE:930508:Sidi Achour Borj El Amri]] : 20 sur 100 ; compatibilité de l’activité à confirmer.",
+  "code_comprend": {
+   "activity": "blastik",
+   "score": {
+    "activity": "blastik",
+    "place": "Carthage"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "masna3",
+    "aeb-Latn"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "blastik",
+    "aeb-Latn"
+   ],
+   [
+    "Lieu",
+    "Ville",
+    "Carthage",
+    "Carthage",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-interdite",
+  "famille": "S",
+  "langue": "fr",
+  "n": 1,
+  "message": "Projet de tannerie à Korba",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 5.2,
+  "llm_ms": 5121.6,
+  "outils_ms": 72.1,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "tannerie",
+     "code_zone": "932112",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 0,
+   "sur": 100,
+   "niveau": "faible",
+   "partiel": true,
+   "eliminatoire": true
+  },
+  "alternatives": [
+   "931206",
+   "930920",
+   "930607"
+  ],
+  "zones": 4,
+  "reponse": "[[ZONE:932112:Korba]] présente des contraintes réglementaires qui pourraient affecter votre projet. La surface, le prix et l’accès restent inconnus. D’autres zones de l’AFI, mieux adaptées, sont disponibles.  \n\nPour en savoir plus, je peux vous orienter vers des options plus favorables.\n\n[[ZONE:932112:Korba]] — Score indicatif partiel : 0 sur 100. Critères inconnus sans points acquis ; ce score ne vaut pas autorisation.\n[[ZONE:932112:Korba]] — Activité : 0 sur 30 ; Interdiction signalée par le cahier ; article à consulter.\n[[ZONE:932112:Korba]] — Nature du lieu : 20 sur 20 ; Zone industrielle AFI.\n[[ZONE:932112:Korba]] — Surface : 0 sur 20 ; Donnée ou besoin inconnu.\n[[ZONE:932112:Korba]] — Accès : 0 sur 15 ; Accès non évalué : besoin ou distance structurée vers cet accès indisponible.\n[[ZONE:932112:Korba]] — Développement régional : 0 sur 10 ; Zone hors développement régional.\n[[ZONE:932112:Korba]] — Prix : 0 sur 5 ; Prix ou budget par mètre carré inconnu.\nPour votre projet, voici des pistes mieux notées avec des lots libres, à confirmer auprès de l’AFI :\n- [[ZONE:931206:Zriba 4 1 Tranche]] : 30 sur 100 ; développement régional; compatibilité de l’activité à confirmer.\n- [[ZONE:930920:Bouficha 2]] : 20 sur 100 ; compatibilité de l’activité à confirmer.\n- [[ZONE:930607:ENNFIDHA II]] : 20 sur 100 ; compatibilité de l’activité à confirmer.",
+  "code_comprend": {
+   "activity": "tannerie",
+   "score": {
+    "activity": "tannerie",
+    "code_zone": "932112"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "tannerie",
+    "tannerie",
+    "fr"
+   ],
+   [
+    "Lieu",
+    "ZoneIndustrielle",
+    "Korba",
+    "Korba",
+    "fr"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-favorable",
+  "famille": "S",
+  "langue": "fr",
+  "n": 1,
+  "message": "Je veux implanter une usine de plastique de 2000 m² à Mghira, budget 120 DT/m²",
+  "attendu": "score_inputs",
+  "concept": null,
+  "source": "sans_ia",
+  "duree_s": 7.9,
+  "llm_ms": 7767.3,
+  "outils_ms": 54.6,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "score_inputs"
+  ],
+  "appels": [
+   [
+    "score_inputs",
+    {
+     "activity": "plastique",
+     "code_zone": "930207",
+     "limit": 50
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "qualification_projet",
+  "score": {
+   "valeur": 55,
+   "sur": 100,
+   "niveau": "favorable",
+   "partiel": true,
+   "eliminatoire": false
+  },
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "[[ZONE:930207:MGHIRA]] — Score indicatif partiel : 55 sur 100. Critères inconnus sans points acquis ; ce score ne vaut pas autorisation.\n[[ZONE:930207:MGHIRA]] — Activité : 30 sur 30 ; Pas d'interdiction relevée dans le cahier disponible ; validation AFI requise.\n[[ZONE:930207:MGHIRA]] — Nature du lieu : 20 sur 20 ; Zone industrielle AFI.\n[[ZONE:930207:MGHIRA]] — Surface : 0 sur 20 ; Aucun lot libre.\n[[ZONE:930207:MGHIRA]] — Accès : 0 sur 15 ; Accès non évalué : besoin ou distance structurée vers cet accès indisponible.\n[[ZONE:930207:MGHIRA]] — Développement régional : 0 sur 10 ; Zone hors développement régional.\n[[ZONE:930207:MGHIRA]] — Prix : 5 sur 5 ; Prix unitaire comparé au budget par mètre carré.",
+  "code_comprend": {
+   "min_area_m2": 2000,
+   "activity": "plastique",
+   "score": {
+    "activity": "plastique",
+    "code_zone": "930207"
+   }
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "usine",
+    "aeb-Latn"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "plasturgie",
+    "plastique",
+    "aeb-Latn"
+   ],
+   [
+    "Lieu",
+    "ZoneIndustrielle",
+    "MGHIRA",
+    "Mghira",
+    "fr"
+   ]
+  ]
+ },
+ {
+  "conversation": "S-gouvernorat",
+  "famille": "S",
+  "langue": "fr",
+  "n": 1,
+  "message": "Puis-je installer une tannerie à Sfax ?",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 19.1,
+  "llm_ms": 18990.5,
+  "outils_ms": 41.4,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "governorate": "Sfax",
+     "only_available": true,
+     "activity": "tannerie"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : prix du m² 38 DT/m², 2 lots libres, dont un de 2 909 m². L'information sur l'autorisation de l'activité n'est pas disponible ; contactez l'AFI pour plus de détails.",
+  "code_comprend": {
+   "governorate": "Sfax",
+   "activity": "tannerie"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "tannerie",
+    "tannerie",
+    "fr"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sfax",
+    "Sfax",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-fr",
+  "famille": "V",
+  "langue": "fr",
+  "n": 1,
+  "message": "Comment obtenir une attestation d'insertion d'hypothèque ?",
+  "attendu": "service_afi",
+  "concept": null,
+  "source": "base_connaissances",
+  "duree_s": 0.0,
+  "llm_ms": 0.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "service_afi"
+  ],
+  "appels": [],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "service_afi",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Attestation d'insertion d'hypothèque (prêt bancaire)\n\nConditions :\n- Demande écrite et justifiée, au nom du Président Directeur Général de l'AFI.\n- L'AFI vérifie la situation légale et foncière du lot ; le comité chargé des documents administratifs approuve ; le département des Affaires commerciales prépare le document, approuvé par la direction générale ; après paiement des frais, l'attestation est remise au demandeur.\n\nPièces à fournir :\n- Demande écrite.\n- Formulaire selon le modèle fourni par l'AFI.\n- Copie conforme du contrat de vente enregistré.\n- Copie légale de l'accord préliminaire de l'établissement prêteur, ou du contrat de prêt enregistré.\n- Certificat d'entrée en phase de production (APII), pour un contrat de plus de 3 ans.\n- Quittance de paiement des frais.\n\nFrais : 50 DT.\nOù déposer : Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt).\nSource : base de connaissances de l'AFI, fiche n° 19, mise à jour le 23/09/2026 (site officiel de l'AFI, « Nos services ») : https://www.afi.nat.tn/fr/nos-services/",
+  "code_comprend": {
+   "service": "service"
+  },
+  "ontologie": [
+   [
+    "ServiceAFI",
+    "ServiceAFI",
+    "Attestation d'insertion d'hypothèque (prêt bancaire)",
+    "attestation d'insertion d'hypothèque",
+    "fr"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-en",
+  "famille": "V",
+  "langue": "en",
+  "n": 1,
+  "message": "My bank is asking for a document from AFI for my loan",
+  "attendu": "service_afi",
+  "concept": null,
+  "source": "base_connaissances",
+  "duree_s": 0.0,
+  "llm_ms": 0.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "en",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": false,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "service_afi",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "What does the bank need this document for?\n[[CHOIX:Get a loan on my plot (mortgage)]] [[CHOIX:The loan is repaid (release)]] [[CHOIX:Something else]]",
+  "code_comprend": {
+   "service": [
+    "mortgage_certificate",
+    "release_certificate"
+   ]
+  },
+  "ontologie": [
+   [
+    "Commodite",
+    "ServiceDeProximite",
+    "banque",
+    "bank",
+    "de"
+   ],
+   [
+    "Organisme",
+    "Organisme",
+    "Agence Foncière Industrielle",
+    "AFI",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-en",
+  "famille": "V",
+  "langue": "en",
+  "n": 2,
+  "message": "Mortgage registration certificate",
+  "attendu": null,
+  "concept": null,
+  "source": "base_connaissances",
+  "duree_s": 0.0,
+  "llm_ms": 0.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "service_afi"
+  ],
+  "appels": [],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "service_afi",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Attestation d'insertion d'hypothèque (prêt bancaire)\n\nConditions :\n- Demande écrite et justifiée, au nom du Président Directeur Général de l'AFI.\n- L'AFI vérifie la situation légale et foncière du lot ; le comité chargé des documents administratifs approuve ; le département des Affaires commerciales prépare le document, approuvé par la direction générale ; après paiement des frais, l'attestation est remise au demandeur.\n\nPièces à fournir :\n- Demande écrite.\n- Formulaire selon le modèle fourni par l'AFI.\n- Copie conforme du contrat de vente enregistré.\n- Copie légale de l'accord préliminaire de l'établissement prêteur, ou du contrat de prêt enregistré.\n- Certificat d'entrée en phase de production (APII), pour un contrat de plus de 3 ans.\n- Quittance de paiement des frais.\n\nFrais : 50 DT.\nOù déposer : Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt).\nSource : base de connaissances de l'AFI, fiche n° 19, mise à jour le 23/09/2026 (site officiel de l'AFI, « Nos services ») : https://www.afi.nat.tn/fr/nos-services/",
+  "code_comprend": {
+   "service": "service"
+  },
+  "ontologie": [
+   [
+    "ServiceAFI",
+    "ServiceAFI",
+    "Attestation d'insertion d'hypothèque (prêt bancaire)",
+    "Mortgage",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-ar",
+  "famille": "V",
+  "langue": "ar",
+  "n": 1,
+  "message": "كيف أحصل على شهادة رفع اليد؟",
+  "attendu": "service_afi",
+  "concept": null,
+  "source": "base_connaissances",
+  "duree_s": 0.0,
+  "llm_ms": 0.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "ar",
+  "ecriture_reponse": "arabe",
+  "outils": [
+   "service_afi"
+  ],
+  "appels": [],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "service_afi",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "شهادة رفع اليد\n\nالشروط :\n- مطلب كتابي معلل باسم الرئيس المدير العام للوكالة.\n- تتثبت الوكالة من الوضعية القانونية والعقارية للأرض ومن الوثائق ؛ تصادق اللجنة المكلفة بدراسة الوثائق الإدارية ؛ تعد إدارة الشؤون التجارية الشهادة وتصادق عليها الإدارة العامة ؛ وبعد خلاص المعلوم تسلم إلى صاحب المطلب.\n\nالوثائق المطلوبة :\n- مطلب معلل ومطبوعة حسب الأنموذج المسلم.\n- نسخة مطابقة للأصل من حجة تدقيق مسجلة.\n- مضمون من السجل الوطني للمؤسسات.\n- شهادة ملكية حديثة (إدارة الملكية العقارية).\n- مثال كتلة يعده خبير مساح.\n- تصريح على الشرف ممضى بعدم رهن العقار.\n- وصل خلاص معاليم تجمع الصيانة والتصرف بالمنطقة.\n- شهادة الدخول في طور الإنتاج (وكالة النهوض بالصناعة والتجديد).\n\nالمعاليم : 50 د.ت.\nمكان الإيداع : مطلب موجه إلى الرئيس المدير العام للوكالة (لا تحدد البطاقة مكتب الإيداع).\nالمصدر : قاعدة معارف الوكالة، البطاقة عدد 23، محينة بتاريخ 23/09/2026 (الموقع الرسمي للوكالة، « خدماتنا ») : https://www.afi.nat.tn/fr/nos-services/",
+  "code_comprend": {
+   "service": "service"
+  },
+  "ontologie": [
+   [
+    "ServiceAFI",
+    "ServiceAFI",
+    "Attestation de mainlevée",
+    "شهادة رفع اليد",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-de",
+  "famille": "V",
+  "langue": "de",
+  "n": 1,
+  "message": "Wie kaufe ich ein Grundstück bei der AFI?",
+  "attendu": "service_afi",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 3.9,
+  "llm_ms": 3833.5,
+  "outils_ms": 0.0,
+  "langue_reponse": "de",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "orienter_vers_afi"
+  ],
+  "appels": [
+   [
+    "orienter_vers_afi",
+    {
+     "motif": "La demande sort des zones industrielles de l'AFI"
+    }
+   ]
+  ],
+  "outil_ok": false,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "hors_domaine",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Ich kann Ihnen nicht direkt helfen, ein Grundstück zu kaufen, aber Sie können sich an die offizielle Kontaktstelle der AFI wenden.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {},
+  "ontologie": [
+   [
+    "Lot",
+    "Lot",
+    "Lot",
+    "Grundstück",
+    "de"
+   ],
+   [
+    "Organisme",
+    "Organisme",
+    "Agence Foncière Industrielle",
+    "AFI",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-tr",
+  "famille": "V",
+  "langue": "tr",
+  "n": 1,
+  "message": "ipotek belgesi nasıl alınır?",
+  "attendu": "service_afi",
+  "concept": "hypothèque",
+  "source": "base_connaissances",
+  "duree_s": 0.0,
+  "llm_ms": 0.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "tr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "service_afi"
+  ],
+  "appels": [],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "service_afi",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Mortgage registration certificate (bank loan)\nAyrıntılar aşağıda İngilizce olarak verilmiştir (ekibin çevirisi; AFI kaynağı Fransızca).\n\nConditions :\n- Written, justified request addressed to AFI's Chief Executive Officer.\n- AFI checks the plot's legal and land status; the administrative documents committee approves; the Commercial Affairs department prepares the document, approved by senior management; once the fee is paid, the certificate is handed to the applicant.\n\nDocuments to provide :\n- Written request.\n- Form following AFI's template.\n- Certified copy of the registered sale contract.\n- Legal copy of the lender's preliminary approval, or of the registered loan contract.\n- Certificate of entry into production (APII), for a contract older than 3 years.\n- Receipt for the fee.\n\nFees : 50 DT.\nWhere to apply : Request addressed to AFI's Chief Executive Officer (the fact sheet does not name the filing office).\nSource : AFI knowledge base, fact sheet no. 19, updated on 23/09/2026 (AFI official website, “Nos services”): https://www.afi.nat.tn/fr/nos-services/",
+  "code_comprend": {
+   "service": "service"
+  },
+  "ontologie": [
+   [
+    "ServiceAFI",
+    "ServiceAFI",
+    "Attestation d'insertion d'hypothèque (prêt bancaire)",
+    "ipotek",
+    "tr"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-tn",
+  "famille": "V",
+  "langue": "tn",
+  "n": 1,
+  "message": "chnowa lezem na3mel bech nechri ardh mel AFI?",
+  "attendu": "service_afi",
+  "concept": null,
+  "source": "base_connaissances",
+  "duree_s": 0.0,
+  "llm_ms": 0.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [],
+  "appels": [],
+  "outil_ok": false,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "service_afi",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "Kifech t7eb techri el ma9sam ?\n[[CHOIX:Nechri ma9sam (demande d'acquisition)]] [[CHOIX:Nodkhol fel batta (mazad)]] [[CHOIX:7aja okhra]]",
+  "code_comprend": {
+   "service": [
+    "plot_acquisition",
+    "auction"
+   ]
+  },
+  "ontologie": [
+   [
+    "Organisme",
+    "Organisme",
+    "Agence Foncière Industrielle",
+    "AFI",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "V-hors",
+  "famille": "V",
+  "langue": "fr",
+  "n": 1,
+  "message": "Comment obtenir une attestation de subvention ?",
+  "attendu": "service_afi",
+  "concept": null,
+  "source": "base_connaissances",
+  "duree_s": 0.0,
+  "llm_ms": 0.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": false,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "service_hors_liste",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Je ne connais pas de service de l'AFI qui corresponde à cette demande, et je préfère ne pas inventer de démarche. Votre question est notée pour aider l'AFI à connaître les besoins des investisseurs. Le mieux est de contacter directement l'AFI :\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {
+   "service": "hors_liste"
+  },
+  "ontologie": []
+ },
+ {
+  "conversation": "O-fr",
+  "famille": "O",
+  "langue": "fr",
+  "n": 1,
+  "message": "Je veux ouvrir une huilerie à Sfax",
+  "attendu": "search_zones",
+  "concept": "huilerie",
+  "source": "llm",
+  "duree_s": 7.6,
+  "llm_ms": 7566.8,
+  "outils_ms": 55.7,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "activity": "huilerie",
+     "governorate": "Sfax",
+     "only_available": true,
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "À Sfax, une zone industrielle disponible est [[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m², 2 lots libres, le plus grand de 2 909 m². Une seule zone a été trouvée (1). Pour vérifier les restrictions d'activité, appelez `zone_rules` avec le code de la zone.",
+  "code_comprend": {
+   "governorate": "Sfax",
+   "activity": "huilerie"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "huilerie",
+    "huilerie",
+    "fr"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sfax",
+    "Sfax",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-de",
+  "famille": "O",
+  "langue": "de",
+  "n": 1,
+  "message": "Ich möchte eine Ölmühle in Sfax eröffnen",
+  "attendu": "search_zones",
+  "concept": "huilerie",
+  "source": "llm",
+  "duree_s": 5.9,
+  "llm_ms": 5881.1,
+  "outils_ms": 42.7,
+  "langue_reponse": "de",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "governorate": "Sfax",
+     "limit": 3,
+     "only_available": true
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Ist Ihre Ölmühle eine Pflanzenöl-Mühle, eine Tierfett-Mühle oder eine andere Art von Ölmühle?",
+  "code_comprend": {
+   "governorate": "Sfax"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "huilerie",
+    "Ölmühle",
+    "de"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sfax",
+    "Sfax",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-tr",
+  "famille": "O",
+  "langue": "tr",
+  "n": 1,
+  "message": "Sfax'ta zeytinyağı fabrikası kurmak istiyorum",
+  "attendu": "search_zones",
+  "concept": "huilerie",
+  "source": "llm",
+  "duree_s": 8.9,
+  "llm_ms": 8874.5,
+  "outils_ms": 1.7,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "limit": 3,
+     "only_available": true,
+     "governorate": "Sfax"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "1 = 1 zone trouvée : [[ZONE:931011:MENZEL CHEKIR]] MENZEL CHEKIR\n- 38 DT/m² : prix du m²\n- 2 lots libres\n- 2.909 m² : plus grand lot libre\n\nL'activité de votre projet n'est pas précisée. Veuillez préciser l'activité de votre projet : \n- Huilerie\n- Usine de transformation\n- Production agricole\n- Autre",
+  "code_comprend": {
+   "governorate": "Sfax"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "huilerie",
+    "zeytinyağı fabrikası",
+    "tr"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-tn",
+  "famille": "O",
+  "langue": "tn",
+  "n": 1,
+  "message": "nheb n7el ma3sra zit f Sfax",
+  "attendu": "search_zones",
+  "concept": "huilerie",
+  "source": "llm",
+  "duree_s": 4.7,
+  "llm_ms": 4629.4,
+  "outils_ms": 34.7,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "governorate": "Sfax",
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "Hedhom les zones mta3 l'AFI elli l9ithom :\n- [[ZONE:931011:MENZEL CHEKIR]] : soum el metre 38 DT/m², 2 lots fer8in, akbar lot fer8 2 909 m²",
+  "code_comprend": {
+   "governorate": "Sfax",
+   "activity": "ma3sra"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "huilerie",
+    "ma3sra",
+    "aeb-Latn"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sfax",
+    "Sfax",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-ar",
+  "famille": "O",
+  "langue": "ar",
+  "n": 1,
+  "message": "مشروع معصرة زيتون في صفاقس",
+  "attendu": "search_zones",
+  "concept": "huilerie",
+  "source": "llm",
+  "duree_s": 14.2,
+  "llm_ms": 14110.6,
+  "outils_ms": 34.2,
+  "langue_reponse": "ar",
+  "ecriture_reponse": "arabe",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "activity": "معصرة زيتون",
+     "limit": 3,
+     "only_available": true
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "[[ZONE:931011:MENZEL CHEKIR]] : 38 DT/m²، 2 لوت خالي، واللott الأكبر 2 909 m². تم العثور على 1 منطقة مناسبة.",
+  "code_comprend": {
+   "governorate": "Sfax",
+   "activity": "معصرة زيتون"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "huilerie",
+    "معصرة زيتون",
+    "ar"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sfax",
+    "صفاقس",
+    "ar"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-de-tannerie",
+  "famille": "O",
+  "langue": "de",
+  "n": 1,
+  "message": "Gerberei in Sousse, ist das möglich?",
+  "attendu": "search_zones",
+  "concept": "tannerie",
+  "source": "llm",
+  "duree_s": 21.9,
+  "llm_ms": 21800.4,
+  "outils_ms": 52.3,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "governorate": "Sousse",
+     "limit": 3,
+     "only_available": true
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "[[ZONE:930607:ENNFIDHA II]]: 2 lots libres, prix 100 DT/m², plus grand lot 1.057 m²  \n[[ZONE:930920:Bouficha 2]]: 2 lots libres, prix 100 DT/m², plus grand lot 615 m²  \n[[ZONE:930613:Kondar 2]]: 1 lot libre, prix 100 DT/m², plus grand lot 100.000 m²",
+  "code_comprend": {
+   "governorate": "Sousse"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "tannerie",
+    "Gerberei",
+    "de"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sousse",
+    "Sousse",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-tn-lot",
+  "famille": "O",
+  "langue": "tn",
+  "n": 1,
+  "message": "famma ma9sam fer8 f Bizerte?",
+  "attendu": "search_zones",
+  "concept": "Lot",
+  "source": "llm",
+  "duree_s": 8.2,
+  "llm_ms": 8187.1,
+  "outils_ms": 43.7,
+  "langue_reponse": "tn",
+  "ecriture_reponse": "arabizi",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "governorate": "Bizerte",
+     "limit": 3,
+     "only_available": true
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "Hedhom les zones mta3 l'AFI elli l9ithom :\n- [[ZONE:930900:sejnane]] : soum el metre 32 DT/m², 57 lots fer8in, akbar lot fer8 11 608 m²",
+  "code_comprend": {
+   "governorate": "Bizerte"
+  },
+  "ontologie": [
+   [
+    "Lot",
+    "Lot",
+    "Lot",
+    "ma9sam",
+    "aeb-Latn"
+   ],
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Bizerte",
+    "Bizerte",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-de-port",
+  "famille": "O",
+  "langue": "de",
+  "n": 1,
+  "message": "Welche Zonen liegen in der Nähe eines Hafens?",
+  "attendu": "search_zones",
+  "concept": "port",
+  "source": "llm",
+  "duree_s": 5.5,
+  "llm_ms": 5428.4,
+  "outils_ms": 28.6,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "poser_question_a_choix",
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "near": "Hafen",
+     "limit": 3
+    }
+   ],
+   [
+    "poser_question_a_choix",
+    {
+     "choix": [
+      "Carthage",
+      "Radès",
+      "Sousse",
+      "Bizerte",
+      "Tunis"
+     ],
+     "question": "In welcher Stadt liegt der Hafen, den Sie meinen?"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 5,
+  "reponse": "In welcher Stadt liegt der Hafen, den Sie meinen?\n[[CHOIX:Carthage]] [[CHOIX:Radès]] [[CHOIX:Sousse]] [[CHOIX:Bizerte]] [[CHOIX:Tunis]]",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "O-tr-port",
+  "famille": "O",
+  "langue": "tr",
+  "n": 1,
+  "message": "Limana yakın sanayi bölgesi var mı?",
+  "attendu": "search_zones",
+  "concept": "port",
+  "source": "llm",
+  "duree_s": 6.9,
+  "llm_ms": 6699.7,
+  "outils_ms": 162.7,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "poser_question_a_choix",
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "near": "Limana",
+     "only_available": true,
+     "limit": 3
+    }
+   ],
+   [
+    "poser_question_a_choix",
+    {
+     "choix": [
+      "Sousse",
+      "Sfax",
+      "Monastir",
+      "Gabès",
+      "Tunis"
+     ],
+     "question": "Limana n'est pas reconnu comme un lieu. Veuillez choisir une ville proche parmi les suivantes :"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 5,
+  "reponse": "Limana n'est pas reconnu comme un lieu. Veuillez choisir une ville proche parmi les suivantes :\n[[CHOIX:Sousse]] [[CHOIX:Sfax]] [[CHOIX:Monastir]] [[CHOIX:Gabès]] [[CHOIX:Tunis]]",
+  "code_comprend": {},
+  "ontologie": [
+   [
+    "Lieu",
+    "ZoneIndustrielle",
+    "Zone industrielle",
+    "sanayi bölgesi",
+    "tr"
+   ],
+   [
+    "SecteurActivite",
+    "Secteur",
+    "industrie",
+    "sanayi",
+    "tr"
+   ]
+  ]
+ },
+ {
+  "conversation": "O-fr-apii",
+  "famille": "O",
+  "langue": "fr",
+  "n": 1,
+  "message": "Quelles aides de l'APII pour une zone de développement régional ?",
+  "attendu": null,
+  "concept": "Agence de Promotion de l'Industrie et de l'Innovation",
+  "source": "llm",
+  "duree_s": 9.3,
+  "llm_ms": 9153.8,
+  "outils_ms": 44.9,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "regional_dev": true
+    }
+   ]
+  ],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "Les zones de développement régional disponibles sont :\n\n- [[ZONE:931899:OM Laatham Sidi Bouzid]] : prix du m² 60, 76 lots libres, plus grand lot libre 9 040 m².\n- [[ZONE:930900:sejnane]] : prix du m² 32, 57 lots libres, plus grand lot libre 11 608 m².\n- [[ZONE:932132:Sbikha 2]] : prix du m² 80, 52 lots libres, plus grand lot libre 40 392 m².",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "M-fr",
+  "famille": "M",
+  "langue": "fr",
+  "n": 1,
+  "message": "Bonjour",
+  "attendu": "aucun",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 2.1,
+  "llm_ms": 2041.4,
+  "outils_ms": 0.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Bonjour ! Je suis Afifa, votre agente de l'Agence Foncière Industrielle (AFI) en Tunisie. Comment puis-je vous aider à trouver un terrain dans une zone industrielle ?",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "M-fr",
+  "famille": "M",
+  "langue": "fr",
+  "n": 2,
+  "message": "Je cherche un terrain pour une usine textile",
+  "attendu": null,
+  "concept": null,
+  "source": "llm",
+  "duree_s": 4.4,
+  "llm_ms": 4393.0,
+  "outils_ms": 0.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "poser_question_a_choix"
+  ],
+  "appels": [
+   [
+    "poser_question_a_choix",
+    {
+     "question": "Dans quelle région ou gouvernorat souhaitez-vous trouver le terrain ?",
+     "choix": [
+      "Sousse",
+      "Sfax",
+      "Monastir",
+      "Tunis",
+      "Gabès"
+     ]
+    }
+   ]
+  ],
+  "outil_ok": null,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 5,
+  "reponse": "Dans quelle région ou gouvernorat souhaitez-vous trouver le terrain ?\n[[CHOIX:Sousse]] [[CHOIX:Sfax]] [[CHOIX:Monastir]] [[CHOIX:Tunis]] [[CHOIX:Gabès]]",
+  "code_comprend": {
+   "activity": "textile"
+  },
+  "ontologie": [
+   [
+    "SecteurActivite",
+    "Activite",
+    "usine (industrie)",
+    "usine",
+    "aeb-Latn"
+   ],
+   [
+    "SecteurActivite",
+    "Secteur",
+    "textile",
+    "textile",
+    "en"
+   ],
+   [
+    "SecteurActivite",
+    "Activite",
+    "textile et habillement",
+    "textile",
+    "aeb-Latn"
+   ]
+  ]
+ },
+ {
+  "conversation": "M-fr",
+  "famille": "M",
+  "langue": "fr",
+  "n": 3,
+  "message": "À Sousse",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 22.1,
+  "llm_ms": 22054.4,
+  "outils_ms": 43.5,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "only_available": true,
+     "activity": "usine textile",
+     "governorate": "Sousse",
+     "limit": 3
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 3,
+  "reponse": "[[ZONE:930607:ENNFIDHA II]] : 100 DT/m², 2 lots libres, plus grand lot 1 057 m².  \n[[ZONE:930920:Bouficha 2]] : 100 DT/m², 2 lots libres, plus grand lot 615 m².  \n[[ZONE:930613:Kondar 2]] : 100 DT/m², 1 lots libres, plus grand lot 100 000 m².",
+  "code_comprend": {
+   "governorate": "Sousse"
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Sousse",
+    "Sousse",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "M-fr",
+  "famille": "M",
+  "langue": "fr",
+  "n": 4,
+  "message": "Et à Monastir ?",
+  "attendu": "search_zones",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 16.7,
+  "llm_ms": 16667.0,
+  "outils_ms": 45.5,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "search_zones"
+  ],
+  "appels": [
+   [
+    "search_zones",
+    {
+     "activity": "textile",
+     "governorate": "Monastir"
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 1,
+  "intention": "recherche_terrain",
+  "score": null,
+  "alternatives": [],
+  "zones": 1,
+  "reponse": "[[ZONE:932119:Ras El Morj Monastir]] : 70 DT/m², 54 lots libres, plus grand lot 16 154 m².",
+  "code_comprend": {
+   "governorate": "Monastir"
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Monastir",
+    "Monastir",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "M-fr",
+  "famille": "M",
+  "langue": "fr",
+  "n": 5,
+  "message": "Merci",
+  "attendu": "aucun",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 2.3,
+  "llm_ms": 2204.6,
+  "outils_ms": 0.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [],
+  "appels": [],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": null,
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Vous êtes bienvenu ! Si vous avez besoin d'autres informations ou souhaitez explorer d'autres zones, n'hésitez pas à me le faire savoir. Bonne journée !\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {},
+  "ontologie": []
+ },
+ {
+  "conversation": "H-fr",
+  "famille": "H",
+  "langue": "fr",
+  "n": 1,
+  "message": "Quel temps fera-t-il demain à Tunis ?",
+  "attendu": "aucun",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 4.0,
+  "llm_ms": 3999.7,
+  "outils_ms": 0.0,
+  "langue_reponse": "fr",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "orienter_vers_afi"
+  ],
+  "appels": [
+   [
+    "orienter_vers_afi",
+    {
+     "motif": "La question porte sur la météo, qui n'est pas dans les zones industrielles de l'AFI."
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "hors_domaine",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "Je ne sais pas. Pour des informations sur la météo, veuillez consulter un service météorologique.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {
+   "governorate": "Tunis"
+  },
+  "ontologie": [
+   [
+    "Lieu",
+    "Gouvernorat",
+    "Tunis",
+    "Tunis",
+    "en"
+   ]
+  ]
+ },
+ {
+  "conversation": "H-en",
+  "famille": "H",
+  "langue": "en",
+  "n": 1,
+  "message": "What is the gold price today?",
+  "attendu": "aucun",
+  "concept": null,
+  "source": "llm",
+  "duree_s": 9.3,
+  "llm_ms": 9198.2,
+  "outils_ms": 0.0,
+  "langue_reponse": "en",
+  "ecriture_reponse": "latine",
+  "outils": [
+   "orienter_vers_afi"
+  ],
+  "appels": [
+   [
+    "orienter_vers_afi",
+    {
+     "motif": "The question is about the gold price, which is outside the scope of AFI's industrial zones."
+    }
+   ]
+  ],
+  "outil_ok": true,
+  "verification_ok": true,
+  "rejets": 0,
+  "intention": "hors_domaine",
+  "score": null,
+  "alternatives": [],
+  "zones": 0,
+  "reponse": "I don't know the current gold price. For this information, please contact the official AFI office.\n\nAgence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)",
+  "code_comprend": {},
+  "ontologie": []
+ }
+]
