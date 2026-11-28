@@ -26,19 +26,23 @@ def arabizi(message: str) -> bool:
 MARQUEURS = {
     "tn": {"n7eb", "nheb", "famma", "barcha", "chnowa", "9adech", "3andi", "fama", "mel", "9rib", "behi", "chkoun"},
     "de": {"ich", "und", "ein", "eine", "grundstück", "suche", "nicht", "wie", "viel", "kostet", "der", "die", "das",
-           "ist", "es", "gibt", "mit", "für", "von", "im", "sind", "preis", "zone", "zonen", "kann", "welche"},
+           "ist", "es", "gibt", "mit", "für", "von", "im", "sind", "preis", "zone", "zonen", "kann", "welche",
+           "zeig", "sie", "mir", "einer", "tabelle", "nein", "lieber", "diagramm", "preise", "verlangt"},
     # Campagne du 28/11 : « En ucuzu hangisi? » (sans lettre turque) était lu comme du français
     "tr": {"hangisi", "ucuzu", "istiyorum", "arıyorum", "nedir", "nasıl", "yakın", "var", "mı", "mi", "için", "bir",
            "ve", "kaç", "fiyatı", "fiyat", "arsa", "sanayi", "bölgesi", "bölge", "alınır", "kurmak", "boş", "büyük",
-           "alan", "ile", "da", "de", "en"},
+           "alan", "ile", "da", "de", "en",
+           # campagne multilingue du 28/11 : relances courtes
+           "hayır", "olsun", "bunları", "göster", "tablo", "halinde", "grafiğini", "fiyatların", "belge", "istiyor"},
     # Algérien et libyen en lettres latines (campagne du 28/11 : lus comme du français). Mots propres à chaque
     # dialecte, absents du tunisien courant ; à compléter avec les relectures #17 (dz) et #18 (ly)
     "dz": {"wesh", "wech", "kayen", "kayn", "chhal", "bezzaf", "dorka", "wach", "kifach", "ndir", "rahi"},
-    "ly": {"shni", "nabi", "nabbi", "hala", "shen", "gaddesh", "gadesh"},
+    "ly": {"shni", "nabi", "nabbi", "hala", "shen", "gaddesh", "gadesh", "yebi", "tebi", "masraf", "arkhas"},
     "en": {"the", "i", "need", "want", "land", "plot", "near", "looking", "for", "how", "much", "is", "what", "hi",
            "hello", "thanks", "thank", "you", "please", "price", "available", "plots", "largest", "are", "here",
            "welcome", "which", "there", "any", "can", "help", "my", "mortgage", "certificate", "registration",
-           "document", "bank", "loan", "industrial", "build", "factory", "get", "do", "does"},
+           "document", "bank", "loan", "industrial", "build", "factory", "get", "do", "does",
+           "them", "table", "rather", "show", "chart", "bar", "put", "cheapest", "one", "no", "prices", "asking"},
     "fr": {"je", "un", "une", "le", "la", "de", "terrain", "cherche", "près", "pour", "bonjour", "quel", "est"},
 }
 
@@ -52,6 +56,10 @@ def detecter(message: str, choisie: str = "auto", historique: list | None = None
     precedents = [m.get("content", "") if isinstance(m, dict) else getattr(m, "content", "")
                   for m in historique if (m.get("role") if isinstance(m, dict) else getattr(m, "role", "")) == "user"]
     conversation = _langue_de_la_conversation(precedents) if precedents else None
+    mots_fr = set(re.findall(r"[^\W\d_]+", message.lower())) & MARQUEURS["fr"]
+    if conversation in ("en", "de", "tr") and lue.code == "fr" and len(mots_fr) < 2:
+        # Campagne multilingue du 28/11 : « Nein, lieber in Gabès », « No, rather in Gabes » étaient lus en français
+        return LangueDetectee(code=conversation, ecriture="latine", rtl=False, confiance=0.6)
     if conversation in ("dz", "ly") and lue.code in ("tn", "fr") and lue.ecriture != "arabe":
         # Campagne du 28/11 : « kam se3r el metr? » dans une conversation libyenne était lu comme du tunisien
         mots = set(re.findall(r"[^\W\d_]+", message.lower()))

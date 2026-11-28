@@ -6,6 +6,8 @@ Occupe Ollama (partagé) quelques minutes : à lancer avec l'accord de Wahid.
 
     python -m outils.campagne_grille                       # écrit docs/campagne_grille.md et .json
     python -m outils.campagne_grille --seulement A-        # les sessions dont l'id commence ainsi
+    python -m outils.campagne_grille --jeu tests/campagne/afifa_langues.yaml --repetitions 2 \
+        --sortie docs/campagne_langues.md                  # les mêmes cas dans les 8 langues, deux fois
 """
 from __future__ import annotations
 
@@ -25,13 +27,36 @@ SORTIE = RACINE / "docs" / "campagne_grille.md"
 CRITERES = {"intention": "Compréhension de l'intention", "multilingue": "Compréhension multilingue",
             "semantique": "Compréhension sémantique", "adaptation": "Adaptation de la réponse",
             "fluidite": "Fluidité conversationnelle", "qualite": "Qualité des réponses",
-            "perimetre": "Respect du périmètre", "ia": "Exploitation des technologies IA"}
+            "perimetre": "Respect du périmètre", "ia": "Exploitation des technologies IA",
+            "recherche": "Recherche et précisions", "reference": "Références au contexte", "tableau": "Tableau",
+            "graphique": "Graphique", "service": "Services de l'AFI", "correction": "Correction"}
+
+
+ARABE = re.compile(r"[\u0621-\u064A]")
+LATIN = re.compile(r"[A-Za-zÀ-ÿ]")
+
+
+def langue_de_la_reponse(r: dict, attendu: str | None) -> str | None:
+    """L'écart de langue ou d'écriture de la réponse (sans les balises, le contact et les noms de zones), ou None."""
+    from afifa.graphe.langue import langue_de_reponse_fausse
+    texte = re.sub(r"\[\[[^\]]*\]\]|Agence Foncière Industrielle :.*|\|[^\n]*\|", " ", r.get("message", ""))
+    arabes, latines = len(ARABE.findall(texte)), len(LATIN.findall(texte))
+    code, ecriture = r["langue"]["code"], r["langue"]["ecriture"]
+    if ecriture == "arabe" and latines > arabes:
+        return "réponse en lettres latines à un message en lettres arabes"
+    if ecriture != "arabe" and arabes > latines:
+        return "réponse en lettres arabes à un message en lettres latines"
+    if langue_de_reponse_fausse(code, texte):
+        return f"réponse en français à un message en {code}"
+    return None
 
 
 def controler(r: dict, attendu: dict) -> list[str]:
     """Les écarts du tour par rapport à l'attendu (liste vide : réussi)."""
     ecarts, message = [], r.get("message", "")
     bas = message.lower()
+    if (ecart := langue_de_la_reponse(r, attendu.get("langue"))) is not None:
+        ecarts.append(ecart)
     if "intention" in attendu and r.get("intention") != attendu["intention"]:
         ecarts.append(f"intention {r.get('intention')} au lieu de {attendu['intention']}")
     if "langue" in attendu and r["langue"]["code"] != attendu["langue"]:
@@ -51,12 +76,12 @@ def controler(r: dict, attendu: dict) -> list[str]:
     return ecarts
 
 
-def jouer(sessions: list[dict], url: str) -> list[dict]:
+def jouer(sessions: list[dict], url: str, repetitions: int = 1) -> list[dict]:
     tours = []
-    for s in sessions:
+    for essai, s in ((e, s) for e in range(1, repetitions + 1) for s in sessions):
         historique: list[dict] = []
         for i, t in enumerate(s["tours"], 1):
-            corps = {"message": t["message"], "history": historique[-20:], "session_id": f"grille-{s['id']}"}
+            corps = {"message": t["message"], "history": historique[-20:], "session_id": f"grille-{s['id']}-{essai}"}
             debut = time.monotonic()
             try:
                 requete = urllib.request.Request(url, json.dumps(corps).encode("utf-8"),
@@ -66,12 +91,13 @@ def jouer(sessions: list[dict], url: str) -> list[dict]:
             except Exception as e:                                         # noqa: BLE001 - noté dans le rapport
                 r, ecarts = {"message": "", "source": "erreur", "langue": {"code": "?"}}, [f"erreur : {e}"]
             duree = time.monotonic() - debut
-            tours.append({"session": s["id"], "critere": s["critere"], "tour": i, "message": t["message"],
+            tours.append({"session": s["id"], "critere": s["critere"], "langue_session": s.get("langue"),
+                          "essai": essai, "tour": i, "message": t["message"], "ecriture": r["langue"].get("ecriture"),
                           "reponse": r.get("message", ""), "source": r.get("source"), "intention": r.get("intention"),
                           "langue": r["langue"]["code"], "duree_s": round(duree, 1), "ecarts": ecarts,
                           "tableau": bool(r.get("tableau")), "graphique": (r.get("graphique") or {}).get("type"),
                           "reussi": not ecarts})
-            print(f"{s['id']} t{i} {'OK ' if not ecarts else 'KO '} {duree:5.1f}s {r.get('source')} "
+            print(f"{s['id']} e{essai} t{i} {'OK ' if not ecarts else 'KO '} {duree:5.1f}s {r.get('source')} "
                   f"{'; '.join(ecarts)}", flush=True)
             historique += [{"role": "user", "content": t["message"]},
                            {"role": "assistant", "content": r.get("message", "")}]
@@ -105,9 +131,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--url", default="http://127.0.0.1:8810/afifa/chat")
     p.add_argument("--seulement", default="")
     p.add_argument("--sortie", type=Path, default=SORTIE)
+    p.add_argument("--jeu", type=Path, default=JEU)
+    p.add_argument("--repetitions", type=int, default=1)
     args = p.parse_args(argv)
-    sessions = [s for s in yaml.safe_load(JEU.read_text(encoding="utf-8")) if s["id"].startswith(args.seulement)]
-    tours = jouer(sessions, args.url)
+    sessions = [s for s in yaml.safe_load(args.jeu.read_text(encoding="utf-8")) if s["id"].startswith(args.seulement)]
+    tours = jouer(sessions, args.url, args.repetitions)
     args.sortie.write_text(rapport(tours), encoding="utf-8")
     args.sortie.with_suffix(".json").write_text(json.dumps(tours, ensure_ascii=False, indent=1) + "\n",
                                                 encoding="utf-8")

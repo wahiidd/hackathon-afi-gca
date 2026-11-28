@@ -8,7 +8,10 @@ from __future__ import annotations
 import threading
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from afifa.communication.admin import Chemins, routes_admin
@@ -43,6 +46,11 @@ def creer_app(afifa: Afifa | None = None, chemins_backoffice: Chemins | None = N
 
     app.post("/carte/chatbot", response_model=ReponseChat, summary="Contrat de Dalila (D-BNF11)")(discuter)
     app.post("/afifa/chat", response_model=ReponseChat, summary="Même contrat")(discuter)
+
+    @app.get("/afifa/demo", response_class=HTMLResponse, include_in_schema=False)
+    def demo() -> str:
+        """Page de test : discuter avec Afifa dans un navigateur, sans front (tableaux, graphiques, boutons)."""
+        return (Path(__file__).parent / "communication" / "demo.html").read_text(encoding="utf-8")
 
     @app.get("/sante")
     def sante() -> dict:

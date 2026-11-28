@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lancer Afifa</title>
+<style>
+  :root {
+    --ink: #191919; --ink-2: #555b63; --ink-3: #80868e; --line: #d6d9de; --line-2: #e9ebee;
+    --surface: #ffffff; --panel: #f5f7fa;
+    --code: #257de0; --code-soft: #e8f1fc; --llm: #6a4ce2; --llm-soft: #efebfc;
+    --data: #00806a; --data-soft: #e3f4f0; --warn: #a86200; --warn-soft: #fdf1df;
+    --bad: #c62828; --bad-soft: #fbe9e9; --good: #00751a;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px 30px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 26px 0 10px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); } .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  pre { background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px;
+        font: 8.8pt/1.45 "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; margin: 6px 0 12px; }
+  h2, h3 { break-after: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  .svgwrap { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 560px; }
+  .tw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  .ok { color: var(--good); font-weight: 600; } .ko { color: var(--bad); font-weight: 600; } .wa { color: var(--warn); font-weight: 600; }
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note.good { border-left-color: var(--good); background: #e7f4ea; }
+  .verb { display: inline-block; font: 600 8pt "SF Mono", Menlo, monospace; padding: 1px 5px; border-radius: 3px; color: #fff; }
+  .verb.get { background: var(--data); } .verb.post { background: var(--code); }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  .bx { stroke-width: 1.5; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); } .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); } .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .t { font: 600 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .s { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .m { font: 10px "SF Mono", Menlo, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-3); stroke-width: 1.5; fill: none; marker-end: url(#fl); }
+  .ar.c { stroke: var(--code); } .ar.d { stroke: var(--data); } .ar.l { stroke: var(--llm); }
+  @media (max-width: 640px) { h1 { font-size: 20pt; } .cover { padding-top: 8mm; } }
+</style>
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Afifa · guide de lancement · 28/11/2026</div>
+  <h1>Lancer Afifa et commencer à l'utiliser</h1>
+  <p class="lead">Les commandes, dans l'ordre, pour faire tourner Afifa sur un poste de l'équipe, la tester dans un navigateur,
+  puis brancher le front. Mac et Windows.</p>
+  <p class="meta">Pour toute l'équipe. Version de <code>main</code> après la PR de la campagne multilingue. Comptez 5 minutes si l'installation
+  (<code>gca-agents/INSTALL.md</code>) est déjà faite.</p>
+</header>
+
+<h2><span class="num">1</span>Ce qui doit tourner</h2>
+<figure class="svgwrap">
+<svg viewBox="0 0 760 170" role="img" aria-label="Navigateur, Afifa 8810, plateforme 8800, Ollama 11434">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#80868e"/></marker></defs>
+  <rect class="bx g" x="10" y="50" width="170" height="70" rx="10"/><text class="t" x="24" y="76">Navigateur</text><text class="s" x="24" y="94">/afifa/demo (test)</text><text class="s" x="24" y="109">ou le front de Walid</text>
+  <rect class="bx c" x="250" y="50" width="200" height="70" rx="10"/><text class="t" x="264" y="76">3. Afifa · 8810</text><text class="s" x="264" y="94">python -m afifa.api</text><text class="s" x="264" y="109">/docs, /afifa/demo</text>
+  <rect class="bx d" x="530" y="10" width="220" height="64" rx="10"/><text class="t" x="544" y="36">1. Plateforme · 8800</text><text class="s" x="544" y="54">docker compose up -d db scheduler</text>
+  <rect class="bx l" x="530" y="96" width="220" height="64" rx="10"/><text class="t" x="544" y="122">2. Ollama · 11434</text><text class="s" x="544" y="140">ollama serve (qwen3:14b)</text>
+  <path class="ar c" d="M180 85 H250"/><path class="ar d" d="M450 75 L530 45"/><path class="ar l" d="M450 95 L530 125"/>
+</svg>
+<figcaption>Trois services, dans cet ordre. Afifa démarre sans Ollama (réponses écrites par le code, « sans IA ») mais pas sans la plateforme.</figcaption>
+</figure>
+
+<h2><span class="num">2</span>Démarrer, pas à pas</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Étape</th><th>Mac</th><th>Windows (PowerShell)</th><th>Vérifier</th></tr>
+<tr><td>0</td><td>Dernière version</td><td colspan="2"><code>git switch main &amp;&amp; git pull</code></td><td>—</td></tr>
+<tr><td>1</td><td>Plateforme (dans <code>afi-data-platform/</code>)</td><td colspan="2"><code>docker compose up -d db scheduler</code></td><td><code>curl http://127.0.0.1:8800/tools</code> répond une liste d'outils</td></tr>
+<tr><td>2</td><td>Ollama</td><td><code>ollama serve</code> (ou l'application)</td><td>application Ollama, ou <code>OLLAMA_URL</code> du Mac dans <code>.env</code></td><td><code>ollama list</code> montre <code>qwen3:14b</code> et <code>qwen3:4b-instruct</code></td></tr>
+<tr><td>3</td><td><code>.env</code> (dans <code>gca-agents/</code>, une fois)</td><td colspan="2"><code>AFIFA_RO_PASSWORD</code> (copié de la plateforme) et <code>AFIFA_ADMIN_PASSWORD</code> (au choix, pour le back-office)</td><td>—</td></tr>
+<tr><td>4</td><td>Ontologie (une fois, puis quand la base change)</td><td><code>.venv/bin/python -m afifa.ontologie generer</code></td><td><code>.venv\Scripts\python -m afifa.ontologie generer</code></td><td><code>var/ontologie/afi.ttl</code> existe</td></tr>
+<tr><td>5</td><td>Afifa</td><td><code>.venv/bin/python -m afifa.api</code></td><td><code>.venv\Scripts\python -m afifa.api</code></td><td><code>http://127.0.0.1:8810/sante</code> → <code>"pret": true</code></td></tr>
+<tr><td>5 bis</td><td>Afifa en développement (se recharge à chaque modification du code)</td><td colspan="2"><code>python -m uvicorn afifa.api:creer_app --factory --port 8810 --reload --reload-dir afifa --reload-dir commun</code></td><td>idem</td></tr>
+</table></div>
+<div class="note">Le premier message prend quelques secondes de plus : le modèle se charge en mémoire au démarrage d'Afifa (préchargement en arrière-plan),
+puis reste chargé 30 minutes (<code>keep_alive</code>).</div>
+
+<h2><span class="num">3</span>L'utiliser tout de suite : la page de test</h2>
+<p>Ouvrir <b><code>http://127.0.0.1:8810/afifa/demo</code></b>. C'est une page servie par Afifa elle-même, sans installation, sans internet :</p>
+<ul>
+  <li>une zone de saisie, un choix de langue (<code>auto</code> par défaut) et un bouton « Nouvelle conversation » ;</li>
+  <li>des exemples en un clic, tirés de la grille du jury (Sousse, tableau, histogramme, camembert, 2x + 5, pêche, tunisien, arabe, anglais) ;</li>
+  <li>les zones en bleu, les boutons de choix cliquables, les tableaux, les graphiques (barres, camembert, courbe) ;</li>
+  <li>sous chaque réponse : la langue détectée, la source (<code>llm</code>, <code>sans_ia</code>, <code>base_connaissances</code>), l'intention, le temps, la vérification,
+  et dans « Sources et notes » les sources datées.</li>
+</ul>
+<p class="small muted">Cette page sert aux essais de l'équipe et du jury. Ce n'est pas le front de la carte : elle n'a ni carte ni étapes de visite.</p>
+
+<h2><span class="num">4</span>Les autres portes d'entrée</h2>
+<div class="tw"><table>
+<tr><th>Adresse</th><th>À quoi elle sert</th></tr>
+<tr><td><code>http://127.0.0.1:8810/docs</code></td><td>Toutes les routes, leur contrat JSON, et un bouton « Try it out » pour les appeler</td></tr>
+<tr><td><code>POST /afifa/chat</code> (ou <code>/carte/chatbot</code>)</td><td>La conversation, pour un front ou un script</td></tr>
+<tr><td><code>/afifa/admin/sources</code>, <code>/questions</code>, <code>/apprentissage</code></td><td>Le back-office (en-tête <code>Authorization: Bearer &lt;AFIFA_ADMIN_PASSWORD&gt;</code>)</td></tr>
+<tr><td><code>/afifa/graphe/conseil?mot=pêche</code></td><td>Le raisonnement sur le graphe, sans passer par le chat</td></tr>
+</table></div>
+<pre>curl -s http://127.0.0.1:8810/afifa/chat -H "Content-Type: application/json" \
+     -d '{"message": "Je cherche un terrain industriel à Sfax", "history": [], "lang": "auto"}'</pre>
+
+<h2><span class="num">5</span>Brancher le front</h2>
+<ul>
+  <li><b>Front de la carte (Walid)</b> : tout est dans <code>Notes explicatives/Guide_Walid_backend.html</code> (routes, JSON réels, balises, étapes de carte,
+  tableau et graphique prêts pour Chart.js, back-office). Le CORS accepte déjà <code>localhost:5173</code> (Vite) et <code>localhost:8000</code> (Laravel) ;
+  un autre port s'ajoute dans <code>config/services.yaml</code> (<code>afifa.origines_front</code>).</li>
+  <li><b>Widget de la PR #59</b> (ouverte, non fusionnée) : il appelle <code>POST /chat</code> et attend <code>mapActions</code> et <code>choices</code>.
+  Ce n'est pas le contrat d'Afifa (<code>POST /afifa/chat</code>, balises dans <code>message</code>, <code>etapes</code>) : il faut un adaptateur avant de le brancher.
+  À voir avec son auteur.</li>
+</ul>
+
+<h2><span class="num">6</span>Si quelque chose ne va pas</h2>
+<div class="tw"><table>
+<tr><th>Symptôme</th><th>Cause</th><th>Que faire</th></tr>
+<tr><td><code>address already in use</code> au lancement</td><td>Une autre Afifa tourne déjà sur 8810</td><td>Mac : <code>lsof -ti tcp:8810 | xargs kill</code> ; Windows : fermer l'autre fenêtre</td></tr>
+<tr><td>Toutes les réponses disent « Je ne peux pas rédiger de réponse détaillée »</td><td>Ollama arrêté ou modèle absent</td><td><code>ollama list</code> ; <code>ollama pull qwen3:14b</code> ; vérifier <code>OLLAMA_URL</code></td></tr>
+<tr><td>Réponses « sans_ia » fréquentes mais justes</td><td>Le modèle a été refusé deux fois par le contrôle : le code a écrit la réponse</td><td>Normal et voulu (D-BNF4) ; voir les statistiques de la campagne</td></tr>
+<tr><td>« La plateforme ne répond pas »</td><td>Docker arrêté</td><td><code>docker compose up -d db scheduler</code> dans <code>afi-data-platform/</code></td></tr>
+<tr><td>Back-office : <code>503</code></td><td><code>AFIFA_ADMIN_PASSWORD</code> vide</td><td>Le définir dans <code>.env</code>, relancer Afifa</td></tr>
+<tr><td>Pas de raisonnement pour « pêche »</td><td>Ontologie non générée</td><td>Étape 4</td></tr>
+<tr><td>Le navigateur refuse la réponse (CORS)</td><td>Port du front non déclaré</td><td>Ajouter l'origine dans <code>config/services.yaml</code></td></tr>
+<tr><td>Dans Claude Code : « Background command … failed with exit code 143 »</td><td>143 = 128 + 15 : le serveur lancé en arrière-plan a reçu SIGTERM (<code>kill</code>) parce qu'on l'a arrêté pour le relancer</td><td>Rien : ce n'est pas une panne. Le mode <code>--reload</code> (étape 5 bis) évite ces arrêts</td></tr>
+</table></div>
+
+<h2><span class="num">7</span>Vérifier que tout marche</h2>
+<pre>.venv/bin/python -m pytest                                     # 1300 tests, environ 1 minute, sans Ollama
+.venv/bin/python -m outils.campagne_grille                     # la grille du jury en réel, environ 5 minutes d'Ollama
+.venv/bin/python -m outils.campagne_grille --jeu tests/campagne/afifa_langues.yaml --repetitions 2 \
+       --sortie docs/campagne_langues.md                      # les 9 variantes de langue, deux essais</pre>
+<p class="small muted">Les campagnes occupent Ollama, qui est partagé : les lancer avec l'accord de Wahid.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afifa — page de test</title>
+<!-- Page de test d'Afifa (servie par GET /afifa/demo) : discuter avec l'API réelle, sans front ni carte.
+     Aucune bibliothèque externe (tourne hors ligne). Le vrai front reste celui de la carte (Walid). -->
+<style>
+  :root { --ink:#191919; --ink2:#555b63; --line:#d6d9de; --panel:#f5f7fa; --bleu:#257de0; --vert:#00806a; --violet:#6a4ce2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .etat { font-size: 13px; color: var(--ink2); }
+  main { max-width: 900px; margin: 0 auto; padding: 12px 16px 120px; }
+  .exemples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+  .exemples button, .choix button { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  .bulle { margin: 10px 0; padding: 10px 12px; border-radius: 10px; max-width: 100%; overflow-x: auto; }
+  .moi { background: #e8f1fc; margin-left: 15%; }
+  .afifa { background: var(--panel); margin-right: 5%; }
+  .texte { white-space: pre-wrap; }
+  .zone { color: var(--bleu); font-weight: 600; cursor: help; border-bottom: 1px dotted var(--bleu); }
+  .meta { font-size: 12px; color: var(--ink2); margin-top: 6px; }
+  .choix { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  table { border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  th { background: #fff; }
+  form { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; display: flex; gap: 8px; }
+  form input { flex: 1; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  form button, select { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bleu); color: #fff; }
+  select { background: #fff; color: var(--ink); }
+  svg { max-width: 100%; height: auto; display: block; margin-top: 8px; }
+  details { font-size: 12px; color: var(--ink2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Afifa — page de test</h1>
+  <label>Langue <select id="langue">
+    <option value="auto">auto</option><option>fr</option><option>en</option><option>ar</option><option>tn</option>
+    <option>dz</option><option>ly</option><option>de</option><option>tr</option></select></label>
+  <button id="nouvelle" type="button" style="background:#fff;color:#191919">Nouvelle conversation</button>
+  <span class="etat" id="etat">…</span>
+</header>
+<main>
+  <div class="exemples" id="exemples"></div>
+  <div id="fil"></div>
+</main>
+<form id="formulaire"><input id="message" maxlength="500" placeholder="Votre question (500 caractères au plus)" autocomplete="off">
+  <button type="submit">Envoyer</button></form>
+<script>
+const EXEMPLES = ["Je cherche un terrain pour installer une usine dans la région de Sousse", "Laquelle est la moins chère ?",
+  "Résume-moi ça sous forme de tableau.", "Fais-moi un histogramme des prix", "Et un camembert des lots libres",
+  "Peux-tu résoudre 2x + 5 = 15 ?", "J'ai un projet de pêche", "La banque me demande un papier pour mon prêt",
+  "n7eb terrain industriel f Sfax", "أبحث عن أرض صناعية في صفاقس", "I'm looking for industrial land in Sousse"];
+let historique = [], session = Math.random().toString(16).slice(2, 10);
+const $ = (id) => document.getElementById(id);
+const echapper = (t) => t.replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+function balises(texte, choix) {
+  return echapper(texte).replace(/\[\[(ZONE|LOT|CHOIX|PDF):([^\]]*)\]\]/g, (_, sorte, corps) => {
+    const [id, ...reste] = corps.split(":");
+    if (sorte === "CHOIX") { choix.push(corps); return ""; }
+    if (sorte === "PDF") return `<a href="${corps}" target="_blank" rel="noopener">document</a>`;
+    return `<span class="zone" title="${sorte.toLowerCase()} ${id}">${reste.join(":") || id}</span>`;
+  });
+}
+
+function tableau(t) {
+  const tete = t.colonnes.map((c) => `<th>${echapper(c)}</th>`).join("");
+  const corps = t.lignes.map((l) => "<tr>" + l.map((c) => `<td>${balises(c, [])}</td>`).join("") + "</tr>").join("");
+  return `<table><thead><tr>${tete}</tr></thead><tbody>${corps}</tbody></table>`;
+}
+
+function graphique(g) {             // barres, courbe ou camembert en SVG (le vrai front utilisera Chart.js : g.chartjs)
+  const v = g.valeurs, n = v.length, max = Math.max(...v, 1), couleurs = ["#257de0", "#00806a", "#6a4ce2", "#a86200", "#c62828"];
+  let svg = `<svg viewBox="0 0 560 260" role="img" aria-label="${echapper(g.titre)}"><text x="10" y="18" font-size="14" font-weight="600">${echapper(g.titre)}</text>`;
+  if (g.type === "camembert") {
+    const total = v.reduce((a, b) => a + b, 0) || 1; let angle = -Math.PI / 2;
+    v.forEach((x, i) => {
+      const a2 = angle + 2 * Math.PI * x / total, grand = a2 - angle > Math.PI ? 1 : 0;
+      const p = (a) => [140 + 100 * Math.cos(a), 140 + 100 * Math.sin(a)];
+      const [x1, y1] = p(angle), [x2, y2] = p(a2);
+      svg += n === 1 ? `<circle cx="140" cy="140" r="100" fill="${couleurs[i % 5]}"/>`
+        : `<path d="M140,140 L${x1},${y1} A100,100 0 ${grand} 1 ${x2},${y2} Z" fill="${couleurs[i % 5]}"/>`;
+      svg += `<rect x="280" y="${50 + i * 24}" width="12" height="12" fill="${couleurs[i % 5]}"/><text x="300" y="${61 + i * 24}" font-size="12">${echapper(g.labels[i])} : ${x}</text>`;
+      angle = a2;
+    });
+  } else {
+    const l = 500 / n, pts = [];
+    v.forEach((x, i) => {
+      const h = 180 * x / max, xg = 40 + i * l;
+      if (g.type === "courbe") pts.push(`${xg + l / 2},${220 - h}`);
+      else svg += `<rect x="${xg + 8}" y="${220 - h}" width="${l - 16}" height="${h}" fill="${couleurs[0]}"/>`;
+      svg += `<text x="${xg + l / 2}" y="${214 - h}" font-size="11" text-anchor="middle">${x}</text>`;
+      svg += `<text x="${xg + l / 2}" y="238" font-size="11" text-anchor="middle">${echapper(g.labels[i]).slice(0, 18)}</text>`;
+    });
+    if (pts.length) svg += `<polyline points="${pts.join(" ")}" fill="none" stroke="${couleurs[0]}" stroke-width="2"/>`;
+    svg += `<line x1="40" y1="220" x2="540" y2="220" stroke="#80868e"/>`;
+  }
+  svg += `</svg><div class="meta">${echapper(g.unite)} · source : ${echapper(g.source || "")}${g.date_donnees ? " du " + g.date_donnees : ""}${g.note ? " · " + echapper(g.note) : ""}</div>`;
+  return svg;
+}
+
+function ajouter(classe, html, rtl) {
+  const d = document.createElement("div");
+  d.className = "bulle " + classe; if (rtl) d.dir = "rtl"; d.innerHTML = html;
+  $("fil").appendChild(d); d.scrollIntoView({behavior: "smooth", block: "end"}); return d;
+}
+
+async function envoyer(message) {
+  if (!message.trim()) return;
+  ajouter("moi", `<div class="texte">${echapper(message)}</div>`, /[؀-ۿ]/.test(message));
+  const attente = ajouter("afifa", "<em>Afifa réfléchit…</em>");
+  const debut = performance.now();
+  try {
+    const r = await fetch("/afifa/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message, history: historique.slice(-20), lang: $("langue").value, session_id: session})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(JSON.stringify(d.detail || d));
+    const choix = [];
+    // le tableau est aussi dans le message en Markdown : on l'enlève du texte quand on le dessine
+    let texte = d.tableau ? d.message.replace(/\n?\|.*\|(\n\|.*\|)*/g, "") : d.message;
+    let html = `<div class="texte">${balises(texte.trim(), choix)}</div>`;
+    if (d.graphique) html += graphique(d.graphique);
+    if (d.tableau) html += tableau(d.tableau);
+    if (choix.length) html += `<div class="choix">${choix.map((c) => `<button type="button">${echapper(c)}</button>`).join("")}</div>`;
+    const sources = (d.sources || []).map((s) => `${echapper(s.citation || s.source_id || "")}${s.date ? " (" + String(s.date).slice(0, 10) + ")" : ""}`);
+    html += `<div class="meta">langue ${d.langue.code} · ${d.source} · ${d.intention || "—"} · ${(d.durees_ms.total / 1000).toFixed(1)} s` +
+            ` (réseau compris ${((performance.now() - debut) / 1000).toFixed(1)} s) · vérification ${d.verification.ok ? "ok" : "refusée"}</div>`;
+    if (sources.length || (d.notes || []).length)
+      html += `<details><summary>Sources et notes</summary>${sources.join("<br>")}${(d.notes || []).map((n) => "<br>Note : " + echapper(n)).join("")}</details>`;
+    if (d.raisonnement) html += `<details><summary>Raisonnement sur le graphe</summary>${d.raisonnement.chemin.map((l) => echapper(`${l.de} → ${l.relation} → ${l.vers}`)).join("<br>")}</details>`;
+    attente.innerHTML = html; if (d.langue.rtl) attente.dir = "rtl";
+    attente.querySelectorAll(".choix button").forEach((b) => b.onclick = () => envoyer(b.textContent));
+    historique.push({role: "user", content: message}, {role: "assistant", content: d.message});
+  } catch (e) {
+    attente.innerHTML = `<span style="color:#c62828">Erreur : ${echapper(String(e.message || e))}</span>`;
+  }
+}
+
+$("formulaire").onsubmit = (e) => { e.preventDefault(); const m = $("message").value; $("message").value = ""; envoyer(m); };
+$("nouvelle").onclick = () => { historique = []; session = Math.random().toString(16).slice(2, 10); $("fil").innerHTML = ""; };
+EXEMPLES.forEach((x) => { const b = document.createElement("button"); b.type = "button"; b.textContent = x; b.onclick = () => envoyer(x); $("exemples").appendChild(b); });
+fetch("/sante").then((r) => r.json()).then((s) => $("etat").textContent = s.pret ? "Afifa est prête" : "Afifa démarre…")
+  .catch(() => $("etat").textContent = "API injoignable");
+</script>
+</body>
+</html>
