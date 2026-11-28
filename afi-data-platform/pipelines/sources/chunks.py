@@ -80,7 +80,7 @@ class Src(Source):
 
         # 1. legal articles (zone specs, laws, decree, AFI rules)
         cur.execute("""SELECT a.id, a.number, a.title, a.body, a.lang, a.subzone, a.verified, a.page, t.id AS text_id,
-                              t.title AS ttitle, t.scope, t.kind AS tkind, t.location,
+                              t.title AS ttitle, t.scope, t.kind AS tkind, t.location, t.url AS turl,
                               coalesce(t.in_force_from::timestamptz, t.fetched_at) AS as_of
                        FROM legal.articles a JOIN legal.texts t ON t.id=a.text_id
                        WHERE a.valid_to IS NULL AND (t.scope IS DISTINCT FROM 'jort' OR a.verified)""")
@@ -95,12 +95,12 @@ class Src(Source):
             zone = a["scope"][5:] if a["scope"].startswith("zone:") else None
             for part in split(body):
                 add(kind="legal_article", ref=str(a["id"]), category="legal", agents=agents, lang=a["lang"],
-                    text=f"{head}\n{part}", title=a["ttitle"], citation=cite, url=a["location"], as_of=a["as_of"],
+                    text=f"{head}\n{part}", title=a["ttitle"], citation=cite, url=a["turl"] or a["location"], as_of=a["as_of"],
                     verified=a["verified"], code_zone=zone, page=a["page"],
                     tool=f"zone_rules?code_zone={zone}" if zone else None)
 
         # 2. legal rules: the machine values in words, so "seuil appel d'offres" or "délai clôture Kef" finds them
-        cur.execute("""SELECT r.id, r.kind, r.scope, r.params, r.summary, r.verified, t.title AS ttitle, t.location,
+        cur.execute("""SELECT r.id, r.kind, r.scope, r.params, r.summary, r.verified, t.title AS ttitle, t.location, t.url AS turl,
                               coalesce(t.in_force_from::timestamptz, t.fetched_at, r.fetched_at) AS as_of, a.number, a.page,
                               z.name_fr, z.name_ar
                        FROM legal.rules r LEFT JOIN legal.texts t ON t.id=r.text_id
@@ -119,7 +119,7 @@ class Src(Source):
                        if tool else ""))
             add(kind="legal_rule", ref=r["id"], category="legal",
                 agents=["afifa"] if r["scope"].startswith("zone:") else ["afif", "afifa"], lang="fr", text=text,
-                title=r["ttitle"], citation=cite + (f", p. {r['page']}" if r["page"] else ""), url=r["location"],
+                title=r["ttitle"], citation=cite + (f", p. {r['page']}" if r["page"] else ""), url=r["turl"] or r["location"],
                 as_of=r["as_of"], verified=r["verified"], code_zone=code, page=r["page"], tool=tool)
 
         # 3. official pages (as_of = when the text was read on the site)

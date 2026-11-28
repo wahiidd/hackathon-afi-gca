@@ -24,7 +24,8 @@ AVAILABLE_NOTE = ("available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's 
 
 # A-BF02 / Q15: every cited article carries its version fields. legal_version and in_force_from are the law's own
 # (NULL = unknown); stored_* only describe the platform's copy and must never be quoted as a legal version.
-VERSION_COLS = """t.legal_version, t.in_force_from, a.version AS stored_revision, a.valid_from AS stored_from,
+VERSION_COLS = """t.legal_version, t.in_force_from, t.version_source, t.url AS text_url,
+                  a.version AS stored_revision, a.valid_from AS stored_from,
                   a.valid_to AS stored_to"""
 VERSION_NOTE = ("legal_version null = the text's version is unknown: say so; stored_revision/stored_from/stored_to "
                 "only count our own copies of the text, never quote them as the law's version or date")

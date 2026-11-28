@@ -347,12 +347,41 @@ def test_legal_tools_expose_version_fields(call):
 
 
 def test_unknown_legal_version_is_none_and_said(cur):
-    cur.execute("SELECT legal_version FROM legal.texts t JOIN legal.rules r ON r.text_id = t.id WHERE r.id = 'art50-works'")
-    if cur.fetchone()["legal_version"] is not None:
-        pytest.skip("a real legal version was entered for the decree")
-    r = T.procedure_for_amount("works", 300_000)
-    assert r["data"]["rule"]["legal_version"] is None          # never the stored copy counter
+    # the late-penalty rule's text (AFI's contract rule) has no known legal version (the decree has one since A-BF02)
+    r = T.late_penalty(100000, 100000, 0.001, 10)
+    if r["data"]["rule"]["legal_version"] is not None:
+        pytest.skip("a real legal version was entered for the penalty rule's text")
+    assert r["data"]["rule"]["stored_revision"] >= 1           # never the stored copy counter as the version
     assert T.VERSION_NOTE in r["notes"]
+
+
+def test_decree_version_and_entry_into_force_come_from_the_jort(cur):
+    """[A-BF02] decree 2014-1039 as amended by 2018-416: version, entry into force (art. 193) and the official
+    original, each with where it was read. The article bodies stay summaries: verified stays false."""
+    cur.execute("SELECT legal_version, in_force_from, version_source, url FROM legal.texts WHERE id = 'decree-2014-1039'")
+    t = cur.fetchone()
+    assert "2018-416" in t["legal_version"] and "JORT n° 22 du 18 mars 2014" in t["legal_version"]
+    assert str(t["in_force_from"]) == "2014-06-01" and "art. 193" in t["version_source"]
+    assert t["url"].startswith("https://www.marchespublics.gov.tn/fr/legislations/")
+    r = T.procedure_for_amount("works", 300_000)
+    rule = r["data"]["rule"]
+    assert rule["legal_version"] == t["legal_version"] and rule["text_url"] == t["url"] and rule["verified"] is False
+    assert T.VERSION_NOTE not in r["notes"] and any("summary" in n for n in r["notes"])
+
+
+def test_decree_passages_link_to_the_official_original():
+    r = search("article 72 avis commission de contrôle", agent="afif", kinds=["legal_article"], limit=3)
+    assert r and r[0]["url"].startswith("https://www.marchespublics.gov.tn/") and r[0]["verified"] is False
+    assert r[0]["version_source"]
+
+
+@pytest.mark.parametrize("q, number", [("Que dit l'article 72 ?", "72"), ("art. 50 seuils", "50"),
+                                       ("ما ينص عليه الفصل 104", "104")])
+def test_search_names_an_article_puts_it_first(q, number):
+    """[A-BF17] a question naming an article number gets that decree article first, not ONMP pages."""
+    r = search(q, agent="afif", limit=5)
+    assert r[0]["doc_kind"] == "legal_article" and r[0]["citation"].endswith(f"— {number}")
+    assert f"article:{number}" in r[0]["concepts"]
 
 
 def test_search_legal_passages_carry_version_fields():
