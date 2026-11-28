@@ -278,7 +278,7 @@ class Afif:
             if (c := redaction_delais.citation_delai(d.get("rule") or {}, enveloppe, fiche, d.get("verified"))):
                 tour.citations.append(c)
             gabarit, etat = redaction_delais.gabarit_calcul(enveloppe, faits, fiche, a_la_date,
-                                                            self.config.afif.alertes.rappel_jours_avant)
+                                                            self.config.afif.alertes.rappel_jours_avant, tour.langue)
             details.update({"calcul": {
                 "regle": d["rule_id"], "categorie": fiche.categorie, "libelle_categorie":
                     LIBELLES_CATEGORIE[fiche.categorie], "phase": fiche.phase, "declencheur": fiche.declencheur,
@@ -309,6 +309,8 @@ class Afif:
                                                          demander_date=demande.declencheur is None)
             else:
                 gabarit = redaction_delais.gabarit_choix(enveloppe, faits, indices, fiches)
+        if (reserve := redaction_delais.reserve_suspension(tour.requete.message, tour.langue)):
+            gabarit += "\n" + reserve
         texte = (avant + "\n" if avant else "") + remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
             tour.citations, tour.enveloppes, tour.langue)
         return self._reponse(tour, debut, texte, "sans_ia", "delai", projet=True, details=details)

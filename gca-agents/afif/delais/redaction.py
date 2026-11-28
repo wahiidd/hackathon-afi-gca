@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from typing import Literal
 
 from afif.delais.referentiel import LIBELLES_CATEGORIE, RANG, FicheDelai
+from afif.garde import normaliser
 from commun.contrats import Citation, EnveloppeOutil, Fait
 
 VERSION = re.compile(r"^(?P<texte>.*?)\s*\((?P<version>modifi[ée].*)\)\s*$")
@@ -85,7 +86,7 @@ def _statut(statut: str | None, article: str | None, categorie: str) -> list[str
 
 
 def gabarit_calcul(enveloppe: EnveloppeOutil, faits: list[Fait], fiche: FicheDelai, a_la_date: date | None,
-                   rappel_jours: int) -> tuple[str, Situation | None]:
+                   rappel_jours: int, langue: str = "fr") -> tuple[str, Situation | None]:
     """Le résultat de `deadline`, avec le détail du calcul ; rend aussi la situation à la date demandée."""
     d = enveloppe.data
     regle = d.get("rule") or {}
@@ -126,6 +127,8 @@ def gabarit_calcul(enveloppe: EnveloppeOutil, faits: list[Fait], fiche: FicheDel
         lignes.append(f"Lecture demandée en {unite} ; la règle elle-même est en "
                       f"{UNITES.get(d['rule_unit'], d['rule_unit'])}.")
     lignes += _statut(d.get("status"), regle.get("article"), fiche.categorie)
+    if fiche.categorie == "reglementaire" and regle.get("document") and d.get("trigger_date"):
+        lignes.append(_version_applicable(regle, d["trigger_date"], langue))
     for i, c in enumerate(d.get("conflicts") or []):
         autre = UNITES.get(c.get("other_unit"), c.get("other_unit") or "autre lecture")
         lignes.append(f"Conflit ouvert, non tranché : {propre(c.get('subject'))} D'un côté : {propre(c.get('side_a'))}. "
@@ -137,6 +140,36 @@ def gabarit_calcul(enveloppe: EnveloppeOutil, faits: list[Fait], fiche: FicheDel
         etat = situation(date.fromisoformat(d["due_date"]), a_la_date, rappel_jours)
         lignes.append(f"Situation à la date de consultation : {SITUATIONS[etat]}.")
     return "\n".join(lignes), etat
+
+
+SUSPENSION = re.compile(r"suspen|prorog")
+
+
+def reserve_suspension(message: str, langue: str = "fr") -> str:
+    """Une suspension ou une prorogation citée par l'utilisateur n'est pas calculée : on le dit, sans date décalée.
+
+    Les règles de suspension ne sont pas dans nos données (l'AFI ne les a pas fournies) ; le code ne décale donc
+    rien et renvoie la personne à l'AFI. Aucun chiffre écrit. L'arabe est à faire relire (docs/a_faire.md)."""
+    if not SUSPENSION.search(normaliser(message)):
+        return ""
+    if langue == "ar":
+        return ("تعليق أو تمديد مذكور: لم يؤخذ في الاعتبار، لأن الوكالة لم تقدم قواعد احتسابه. التاريخ أعلاه لا يتضمن "
+                "هذا التعليق؛ يجب التحقق لدى الشخص المختص.")
+    return ("Suspension ou prorogation citée : non prise en compte, car l'AFI n'a pas fourni ses règles de calcul. "
+            "L'échéance ci-dessus ne tient pas compte de cette suspension ; à vérifier auprès de la personne habilitée.")
+
+
+def _version_applicable(regle: dict, declencheur: str, langue: str = "fr") -> str:
+    """La version du texte au jour du déclencheur : écrite seulement si la plateforme donne sa date d'effet (Q15)."""
+    jour = date.fromisoformat(declencheur)
+    entree = regle.get("in_force_from")
+    if entree and date.fromisoformat(str(entree)[:10]) <= jour:
+        if langue == "ar":
+            return f"نص مذكور، النسخة المطبقة بتاريخ {jour:%d/%m/%Y}: سارية منذ {str(entree)[:10]}."
+        return f"Texte cité, version applicable au {jour:%d/%m/%Y} : en vigueur depuis le {str(entree)[:10]}."
+    if langue == "ar":
+        return f"نص مذكور، النسخة المطبقة بتاريخ {jour:%d/%m/%Y}: غير معروفة، يجب التحقق من النص الأصلي."
+    return f"Texte cité, version applicable au {jour:%d/%m/%Y} : inconnue, à vérifier sur l'original."
 
 
 def _raison(raison: str) -> str:
