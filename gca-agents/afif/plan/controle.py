@@ -24,6 +24,7 @@ from pydantic import BaseModel
 
 from afif.garde import normaliser
 from afif.plan.lecture import LignePlan
+from afif.plan.rapprochement import Rapprochement
 from commun.contrats import EnveloppeOutil
 from commun.verificateur.sources import ETIQUETTES_RANG
 
@@ -67,6 +68,8 @@ LECTURE_HT_A_CONFIRMER = ("Montant HT : TTC à confirmer. Si le coût est HT, le
                           "changer la procédure exigée.")
 CORRECTION_DATES = ("PROJET À VALIDER : revoir le calendrier prévu de cette ligne (ordre des étapes du fichier du "
                     f"plan {ETIQUETTES_RANG[3]} ; aucun article cité).")
+CORRECTION_REELLES = ("PROJET À VALIDER : confirmer le rapprochement, puis mettre à jour le calendrier prévu de cette "
+                      f"ligne d'après les dates du tableau de suivi {ETIQUETTES_RANG[5]}.")
 CORRECTION_PASSEES = ("PROJET À VALIDER : confirmer la réalisation de ces étapes ou les reprogrammer "
                       f"{ETIQUETTES_RANG[5]}.")
 
@@ -93,6 +96,7 @@ class ControleLigne(BaseModel):
     corrections: list[str] = []                # chacune commence par « PROJET À VALIDER »
     article: str | None = None
     appel_id: str | None = None                # l'appel de procedure_for_amount qui donne les chiffres
+    rapprochement: Rapprochement | None = None # avec le tableau de suivi des appels d'offres (rapprochement.py)
 
 
 def ref_ligne(ligne: LignePlan) -> str:

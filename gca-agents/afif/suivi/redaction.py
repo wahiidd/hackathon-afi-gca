@@ -15,7 +15,14 @@ STATUTS_ETAPE = {"fait": "fait", "en_cours": "en cours", "a_venir": "à venir", 
 NIVEAUX = {"rappel": "RAPPEL", "alerte": "ALERTE", "depassement": "DÉPASSEMENT", "information": "INFORMATION"}
 LIBELLES_DATES = {"j0": "J0", "echeance_calendaires": "échéance en jours calendaires (tableau AFI)",
                   "echeance_ouvrables": "échéance en jours ouvrables (note DG)", "limite_validite":
-                  "avant la fin de validité des offres, J120", "j60": "J60", "j90": "J90", "j120": "J120"}
+                  "avant la fin de validité des offres, J120", "j60": "J60", "j90": "J90", "j120": "J120",
+                  "publication_tuneps": "publication TUNEPS", "publication_prevue": "date prévue au tableau de suivi",
+                  "ouverture_plis": "ouverture des plis", "envoi_evaluation": "envoi à l'évaluation",
+                  "rapport": "rapport d'évaluation", "commission": "réunion de la commission",
+                  "conseil": "conseil d'administration", "signature": "signature",
+                  "enregistrement": "enregistrement du contrat"}
+ECHEANCES_EVAL = ("echeance_calendaires", "echeance_ouvrables")
+REFERENCES = {"j0": "J0", "sent_eval_date": "envoi à l'évaluation"}
 
 
 class Etiquettes:
@@ -42,11 +49,19 @@ def _avance(e: Etiquettes) -> str:
     return e.regle("tracker-bid-validity", "params.alert_before_j120") or "(paramètre non lu)"
 
 
-def ligne_etape(etape: Etape, e: Etiquettes, art72: str | None) -> str:
+def _date_nommee(cle: str, d: Date, e: Etiquettes) -> str:
+    return f"{LIBELLES_DATES.get(cle, cle)} le {e.date(d)}"
+
+
+def ligne_etape(etape: Etape, e: Etiquettes, art72: str | None, avis: str | None = None) -> str:
     morceaux = [f"- {etape.libelle} : {STATUTS_ETAPE[etape.statut]}"]
-    if etape.code == "publication" and (jours := e.champ("publication_days")):
-        morceaux.append(f"durée de publicité : {jours} jours")
-    if etape.code == "validite" and etape.dates:
+    if etape.code == "publication":
+        morceaux += [_date_nommee(c, d, e) for c, d in etape.dates.items()]
+        if jours := e.champ("publication_days"):
+            morceaux.append(f"durée de publicité : {jours} jours")
+        if etape.note:
+            morceaux.append(etape.note)
+    elif etape.code == "validite" and etape.dates:
         jalons = []
         for cle, d in etape.dates.items():
             nom = f"alerte J120 − {_avance(e)}" if cle == "j120_alert" else LIBELLES_DATES.get(cle, cle)
@@ -54,14 +69,18 @@ def ligne_etape(etape: Etape, e: Etiquettes, art72: str | None) -> str:
         morceaux.append(", ".join(jalons))
     elif etape.code == "evaluation" and etape.dates:
         quinze = e.regle("spec-eval-15-working", "n")
-        morceaux.append(" ou ".join(f"{LIBELLES_DATES[c]} le {e.date(d)}" for c, d in etape.dates.items()))
+        if echeances := [_date_nommee(c, d, e) for c, d in etape.dates.items() if c in ECHEANCES_EVAL]:
+            morceaux.append(" ou ".join(echeances))
+        morceaux += [_date_nommee(c, d, e) for c, d in etape.dates.items() if c not in ECHEANCES_EVAL]
         if (duree := e.champ("eval_days")) and etape.statut == "en_cours":
             morceaux.append(f"durée d'évaluation à ce jour : {duree} jours")
         morceaux.append(f"conflit ouvert des {quinze} jours, non tranché")
     else:
-        for cle, d in etape.dates.items():
-            morceaux.append(f"{LIBELLES_DATES.get(cle, cle)} le {e.date(d)}")
+        morceaux += [_date_nommee(c, d, e) for c, d in etape.dates.items()]
     if etape.code == "controle":
+        # avis tel que saisi dans le tableau ; un texte avec des chiffres n'est pas recopié
+        if avis and "commission" in etape.dates and not any(c.isdigit() for c in avis):
+            morceaux.append(f"avis saisi : {avis}")
         duree = e.regle("deadline-art72-opinion", "n")
         article = e.regle("deadline-art72-opinion", "article")
         morceaux.append(f"délai de {duree} jours (article {article})" if duree and article else "délai de l'art. 72")
@@ -78,7 +97,8 @@ def ligne_alerte(alerte: Alerte, e: Etiquettes) -> str:
         libelle = libelle.replace("15 jours", f"{quinze} jours")
     morceaux = [f"- [{NIVEAUX[alerte.niveau]}] {libelle}", f"origine : {alerte.origine}"]
     if alerte.reference:
-        morceaux.append(f"date de référence : J0 le {e.date(alerte.reference)}")
+        nom = REFERENCES.get(alerte.reference.chemin, alerte.reference.chemin)
+        morceaux.append(f"date de référence : {nom} le {e.date(alerte.reference)}")
     if alerte.echeance:
         morceaux.append(f"échéance : le {e.date(alerte.echeance)}")
     if alerte.regle:
@@ -89,8 +109,8 @@ def ligne_alerte(alerte: Alerte, e: Etiquettes) -> str:
 def gabarit_ao(ao: dict, etapes: list[Etape], alertes: list[Alerte], e: Etiquettes, art72: str | None) -> str:
     statut = LIBELLES_STATUT.get(ao.get("status"), ao.get("status"))
     lignes = [f"Appel d'offres {ao.get('ref') or '(sans référence)'} — {ao.get('subject') or ''} : {statut}.",
-              "Chronologie (statut de la plateforme, dates du tableau de suivi recalculées par la plateforme) :"]
-    lignes += [ligne_etape(x, e, art72) for x in etapes]
+              "Chronologie (statut de la plateforme, dates saisies au tableau de suivi et échéances recalculées) :"]
+    lignes += [ligne_etape(x, e, art72, ao.get("committee_note")) for x in etapes]
     if alertes:
         lignes.append("Alertes à la date de consultation (calculées à la lecture, rien n'est envoyé) :")
         lignes += [ligne_alerte(a, e) for a in alertes]

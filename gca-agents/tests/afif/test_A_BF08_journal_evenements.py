@@ -6,8 +6,8 @@ Trois appels d'offres du tableau de suivi (données de la plateforme enregistré
 - 12/2026 (ligne 30), en évaluation : alerte J120 − 45 atteinte le 05/11/2026, évaluation en retard ;
 - 15/2026 (lignes 34 et 35) : lot 1 attribué, contrat en attente ; lot 2 infructueux ;
 - 16/2026 (ligne 36), publié le mois dernier : aucune alerte encore.
-Limite connue : la vue `tender_deadlines` n'expose pas les dates brutes (publication, envoi à l'évaluation, commission,
-signature) : le journal montre les étapes par le statut et les échéances recalculées (docs/a_faire.md).
+La plateforme (PR #65) rend les dates brutes (publication TUNEPS, ouverture des plis, envoi à l'évaluation, rapport,
+commission, conseil, signature, enregistrement) : le journal les montre et les alertes les prennent comme référence.
 """
 from datetime import date
 
@@ -76,6 +76,64 @@ def test_ao_inconnu(client):
     rep = c.post("/afif/chat", json={"message": "où en est l'appel d'offres 77/2026 ?"}).json()
     assert "Aucun appel d'offres suivi ne porte la référence 77/2026" in rep["message"]
     assert rep["projet_a_valider"] is False
+
+
+# ---------------------------------------------------------------- dates brutes du tableau de suivi
+
+def test_dates_brutes_dans_la_chronologie_avec_leur_source(client):
+    c, _ = client
+    rep = c.get("/afif/suivi/ao/30").json()
+    m = rep["message"]
+    assert "publication TUNEPS le 10/07/2026" in m
+    assert "date prévue au tableau de suivi le 03/03/2026" in m
+    assert "ouverture des plis le 21/08/2026" in m
+    assert "envoi à l'évaluation le 02/09/2026" in m
+    assert "date de publication non rendue" not in m
+    assert "tender_tracker" in {s["source_id"] for s in rep["sources"]} and rep["verification"]["ok"]
+    etapes_ = {e["code"]: e for e in rep["details"]["appels_d_offres"][0]["etapes"]}
+    assert etapes_["publication"]["dates"]["publication_tuneps"]["valeur"] == "2026-07-10"
+    assert etapes_["evaluation"]["dates"]["envoi_evaluation"]["chemin"] == "sent_eval_date"
+
+
+def test_commission_conseil_et_rapport_dans_la_chronologie(client):
+    c, _ = client
+    rep = c.get("/afif/suivi/ao/34").json()
+    m = rep["message"]
+    assert "rapport d'évaluation le 24/09/2026" in m
+    assert "réunion de la commission le 24/09/2026" in m and "avis saisi : Approuvé" in m
+    assert "conseil d'administration le 24/09/2026" in m
+    assert "date de signature non saisie" in m and rep["verification"]["ok"]
+
+
+def test_l_alerte_d_evaluation_part_de_la_date_d_envoi(client):
+    c, _ = client
+    rep = c.get("/afif/suivi/ao/30").json()
+    alerte = next(a for a in rep["details"]["appels_d_offres"][0]["alertes"] if a["type"] == "evaluation_depassee")
+    assert alerte["reference"] == {"valeur": "2026-09-02", "chemin": "sent_eval_date"}
+    assert "date de référence : envoi à l'évaluation le 02/09/2026" in rep["message"]
+
+
+def test_rapport_rendu_a_temps_pas_d_alerte_d_evaluation(plateforme_enregistree):
+    ao = {**_ligne(plateforme_enregistree, "tender_deadlines_30"), "report_date": "2026-09-10",
+          "needs_dg_authorisation": False}
+    types = [a.type for a in alertes(ao, AUJOURD_HUI, 5)]
+    assert "evaluation_depassee" not in types and "autorisation_dg" not in types
+    tard = [a for a in alertes({**ao, "report_date": "2026-10-30"}, AUJOURD_HUI, 5) if a.type == "evaluation_depassee"]
+    assert tard and all("rapport rendu après l'échéance" in a.libelle for a in tard)
+
+
+def test_pas_d_autorisation_dg_avant_l_envoi_a_l_evaluation(plateforme_enregistree):
+    ao = _ligne(plateforme_enregistree, "tender_deadlines_30")
+    assert "autorisation_dg" not in [a.type for a in alertes(ao, date(2026, 9, 1), 5)]
+
+
+def test_ancienne_plateforme_sans_dates_brutes(plateforme_enregistree):
+    """Une plateforme pas encore redémarrée ne rend pas les dates brutes : la chronologie le dit, sans planter."""
+    ao = {k: v for k, v in _ligne(plateforme_enregistree, "tender_deadlines_30").items()
+          if k not in ("tuneps_date", "plan_date", "opening_at", "sent_eval_date", "report_date")}
+    publication = etapes(ao, AUJOURD_HUI)[0]
+    assert publication.dates == {} and "non rendue par la plateforme" in publication.note
+    assert any(a.type == "evaluation_depassee" and a.reference is None for a in alertes(ao, AUJOURD_HUI, 5))
 
 
 # ---------------------------------------------------------------- alertes : origine, date de référence, règle

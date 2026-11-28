@@ -59,6 +59,11 @@ def _date(ao: dict, cle: str) -> Date | None:
     return Date(valeur=date.fromisoformat(valeur[:10]), chemin=cle) if valeur else None
 
 
+def _dates(ao: dict, **cles: str) -> dict[str, Date]:
+    """Les dates brutes saisies dans la ligne : {nom affiché: colonne rendue par la plateforme}."""
+    return {nom: d for nom, cle in cles.items() if (d := _date(ao, cle))}
+
+
 def _franchi(statut: str, etape: str) -> bool:
     """L'appel d'offres a-t-il dépassé cette étape (selon le statut de la plateforme) ?"""
     if statut not in ORDRE_STATUTS or etape not in ORDRE_STATUTS:
@@ -80,13 +85,19 @@ def etapes(ao: dict, a_la_date: date) -> list[Etape]:
             return "fait"
         return "en_cours" if statut == etape else "a_venir"
 
+    note_publication = None
+    if "tuneps_date" not in ao:             # plateforme pas encore redémarrée avec les dates brutes
+        note_publication = "date de publication non rendue par la plateforme"
+    elif statut != "not_started" and not ao["tuneps_date"]:
+        note_publication = "date de publication non saisie dans le tableau de suivi"
     liste.append(Etape(code="publication", libelle="Publication sur TUNEPS et réception des offres",
                        statut="fait" if statut != "not_started" else "a_venir",
-                       note="date de publication non exposée par la plateforme ; durée de publicité lue dans le "
-                            "tableau de suivi" if ao.get("publication_days") is not None else None))
+                       dates=_dates(ao, publication_tuneps="tuneps_date", publication_prevue="plan_date"),
+                       note=note_publication))
     liste.append(Etape(code="ouverture", libelle="Ouverture des plis (J0 = lendemain de l'ouverture)",
                        statut=("fait" if j0 and j0.valeur <= a_la_date else "a_venir") if j0 else "non_saisi",
-                       dates={"j0": j0} if j0 else {}, regle="tracker-bid-validity"))
+                       dates=({"j0": j0} if j0 else {}) | _dates(ao, ouverture_plis="opening_at"),
+                       regle="tracker-bid-validity"))
     eval_cal, eval_ouv = _date(ao, "eval_due_calendar"), _date(ao, "eval_due_working")
     if infructueux:
         statut_eval: Statut = "sans_objet"
@@ -96,18 +107,24 @@ def etapes(ao: dict, a_la_date: date) -> list[Etape]:
         statut_eval = "en_cours" if statut == "under_evaluation" else "a_venir"
     liste.append(Etape(code="evaluation", libelle="Évaluation des offres et rapport", statut=statut_eval,
                        dates={k: v for k, v in (("echeance_calendaires", eval_cal), ("echeance_ouvrables", eval_ouv))
-                              if v},
+                              if v} | _dates(ao, envoi_evaluation="sent_eval_date", rapport="report_date"),
                        regle="spec-eval-15-working",
                        note="conflit ouvert des 15 jours (calendaires ou ouvrables) : les deux échéances sont "
                             "montrées" if eval_cal else None))
     liste.append(Etape(code="controle", libelle="Avis de la commission de contrôle (art. 72)",
                        statut=suivant("before_committee"), regle="deadline-art72-opinion",
+                       dates=_dates(ao, commission="committee_date"),
                        note="déclencheur à saisir : date de réception du dossier complet par la commission "
                             "(complétude constatée par un agent habilité)"))
     liste.append(Etape(code="attribution", libelle="Proposition d'attribution et décision (par l'organe habilité)",
                        statut="sans_objet" if infructueux else (
-                           "fait" if statut in ("awarded_awaiting_contract", "signed") else "a_venir")))
+                           "fait" if statut in ("awarded_awaiting_contract", "signed") else "a_venir"),
+                       dates=_dates(ao, conseil="board_date")))
     signe = statut == "signed"
+    dates_signature = _dates(ao, signature="signed_date", enregistrement="registered_date")
+    if j120 and not signe:
+        dates_signature["limite_validite"] = j120
+    signature_absente = statut == "awarded_awaiting_contract" and "signed_date" in ao and not ao["signed_date"]
     for code, libelle in (("approbation", "Approbation du marché"), ("signature", "Signature du marché"),
                           ("notification", "Notification au titulaire"),
                           ("garanties", "Garantie définitive (constitution) et restitution du cautionnement "
@@ -116,10 +133,12 @@ def etapes(ao: dict, a_la_date: date) -> list[Etape]:
                            statut="sans_objet" if infructueux else ("fait" if signe and code in (
                                "approbation", "signature") else ("a_venir" if code in ("approbation", "signature")
                                                                  else "non_saisi")),
-                           dates={"limite_validite": j120} if j120 and code == "signature" and not signe else {},
+                           dates=dates_signature if code == "signature" else {},
                            regle="tracker-bid-validity" if code == "signature" else None,
                            note="pièce justificative non saisie dans nos données (rapprochement à faire)"
-                           if code in ("notification", "garanties") and not infructueux else None))
+                           if code in ("notification", "garanties") and not infructueux else (
+                               "date de signature non saisie dans le tableau de suivi"
+                               if code == "signature" and signature_absente else None)))
     jalons = {k: d for k in ("j60", "j90", "j120_alert", "j120") if (d := _date(ao, k))}
     liste.append(Etape(code="validite", libelle="Validité des offres (J60, J90, alerte J120 − 45, J120)",
                        statut="sans_objet" if infructueux or signe else (
@@ -154,20 +173,25 @@ def alertes(ao: dict, a_la_date: date, rappel_jours: int) -> list[Alerte]:
                 libelle="Rappel : l'alerte J120 − 45 approche", origine=origine_validite, reference=j0,
                 echeance=alerte))
     if statut == "under_evaluation":
+        envoi, rapport = _date(ao, "sent_eval_date"), _date(ao, "report_date")
+        if rapport and rapport.valeur > a_la_date:           # rapport pas encore rendu à la date de consultation
+            rapport = None
+        fin = rapport.valeur if rapport else a_la_date
         for cle, origine in (("eval_due_calendar", "tableau de suivi AFI, jours calendaires"),
                              ("eval_due_working", "cahier des charges de l'assistant et note DG, jours ouvrables")):
             echeance = _date(ao, cle)
-            if echeance and a_la_date > echeance.valeur:
+            if echeance and fin > echeance.valeur:
+                retard = "Évaluation : rapport rendu après l'échéance" if rapport else "Évaluation en retard"
                 sortie.append(Alerte(
                     type="evaluation_depassee", niveau="depassement",
                     regle="tracker-eval-15-calendar" if cle == "eval_due_calendar" else "spec-eval-15-working",
-                    libelle=f"Évaluation en retard selon le {origine.split(',')[0]} (conflit des 15 jours non tranché)",
-                    origine=origine, reference=None, echeance=echeance))
-        if ao.get("needs_dg_authorisation"):
+                    libelle=f"{retard} selon le {origine.split(',')[0]} (conflit des 15 jours non tranché)",
+                    origine=origine, reference=envoi, echeance=echeance))
+        if ao.get("needs_dg_authorisation") and not (envoi and envoi.valeur > a_la_date):
             sortie.append(Alerte(
                 type="autorisation_dg", niveau="alerte", regle="tracker-eval-15-calendar",
                 libelle="Évaluation de plus de 15 jours : autorisation de la Direction générale requise selon le "
-                        "tableau de suivi", origine="tableau de suivi AFI", reference=None, echeance=None))
+                        "tableau de suivi", origine="tableau de suivi AFI", reference=envoi, echeance=None))
     return sortie
 
 

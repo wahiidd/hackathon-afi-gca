@@ -18,9 +18,9 @@ from typing import TYPE_CHECKING
 
 from afif.garde import normaliser
 from afif.graphe import redaction
-from afif.plan import fractionnement
-from afif.plan.controle import (NOMS_CATEGORIES, NOMS_OUTIL, NOMS_PLAN, ControleLigne, controler_ligne,
-                                resumer)
+from afif.plan import fractionnement, rapprochement
+from afif.plan.controle import (CORRECTION_REELLES, NOMS_CATEGORIES, NOMS_ETAPES, NOMS_OUTIL, NOMS_PLAN,
+                                ControleLigne, controler_ligne, resumer)
 from afif.plan.lecture import SOURCE_ID, PlanLu
 from commun.contrats import Citation, EnveloppeOutil, SourceOutil
 from commun.llm.sans_ia import message_indisponible
@@ -35,6 +35,13 @@ TITRE_DU_PLAN = "plan annuel 2026"       # la table de la plateforme s'appelle p
 NOTE_LECTURE = ("Plan annuel lu en lecture seule dans la base de la plateforme (rôle afif_ro) : la plateforme "
                 "n'a pas encore d'outil pour le plan. Les montants cités sont ceux rendus par l'outil des "
                 "seuils (procedure_for_amount).")
+NOTE_RAPPROCHEMENT = ("Rapprochement du plan avec le tableau de suivi : aucune clé commune ; proposé seulement quand "
+                      "la zone, la nature et l'objet désignent une seule ligne et un seul appel d'offres, à confirmer "
+                      "par une personne.")
+SUIVI_ILLISIBLE = ("Rapprochement avec le suivi des appels d'offres impossible : l'outil de suivi ne répond pas.")
+# colonne du tableau de suivi -> (mois prévu déclaré sur l'enveloppe du plan, libellés)
+ETAPES_RAPPROCHEES = {"announcement": ("mois_annonce", "annonce", "publication TUNEPS"),
+                      "opening": ("mois_ouverture", "ouverture des plis", "ouverture des plis au suivi")}
 DEMANDE_PLAN = re.compile(
     r"\bplan\b.{0,20}(2026|annuel|previsionnel|des achats|de passation)|\bplan annuel\b|"
     r"programme (annuel|previsionnel) des (achats|marches)|"
@@ -54,12 +61,18 @@ def demande_plan(message: str) -> bool:
     return DEMANDE_PLAN.search(normaliser(message)) is not None
 
 
+def _mois_prevus(c: ControleLigne) -> dict:
+    """Les mois prévus comparés au suivi, écrits « MM/AAAA » (le plan ne donne que le mois)."""
+    return {champ: f"{mois[5:7]}/{mois[:4]}" for etape, (champ, _, _) in ETAPES_RAPPROCHEES.items()
+            if (mois := c.mois_prevus.get(etape))}
+
+
 def enveloppe_plan(plan: PlanLu, controles: list[ControleLigne], as_of: date | None = None) -> EnveloppeOutil:
     """La lecture SQL du plan, sous la forme d'une enveloppe : sa source, sa date d'import, sa note."""
     return EnveloppeOutil(
         tool="plan_2026", notes=[NOTE_LECTURE], appel_id=uuid.uuid4().hex[:12],
         sources=[SourceOutil(source_id=SOURCE_ID, last_success=plan.lu_le, data_as_of=plan.lu_le, state="ok")],
-        data={"title": TITRE_DU_PLAN, **({"as_of": as_of.isoformat()} if as_of else {}), "lignes": [{"ref": c.ref, "subject": c.sujet} for c in controles]})
+        data={"title": TITRE_DU_PLAN, **({"as_of": as_of.isoformat()} if as_of else {}), "lignes": [{"ref": c.ref, "subject": c.sujet, **_mois_prevus(c)} for c in controles]})
 
 
 def _citations_uniques(citations: list[Citation]) -> list[Citation]:
@@ -117,8 +130,67 @@ def controler(afif: Afif, tour: Tour,
     return controles, env
 
 
+def rapprocher_suivi(afif: Afif, tour: Tour, controles: list[ControleLigne],
+                     as_of: date) -> EnveloppeOutil | None:
+    """Rapproche chaque ligne du tableau de suivi (tender_deadlines) ; None si l'outil ne répond pas."""
+    avant = len(tour.enveloppes)
+    afif._executer("tender_deadlines", {}, tour)
+    if len(tour.enveloppes) == avant:
+        return None
+    env = tour.enveloppes[-1]
+    resultats = rapprochement.rapprocher(afif.lire_plan().lignes, env.data, as_of)
+    for c in controles:
+        c.rapprochement = resultats.get(c.id)
+        if c.rapprochement and (c.rapprochement.ecarts or c.rapprochement.sans_date_reelle):
+            c.corrections.append(CORRECTION_REELLES)
+    return env
+
+
+def resumer_rapprochement(controles: list[ControleLigne]) -> dict:
+    faits = [c.rapprochement for c in controles if c.rapprochement]
+    return {"rapprochees": sum(r.statut == "rapproche" for r in faits),
+            "non_rapprochees": sum(r.statut == "non_rapproche" for r in faits),
+            "avec_ecarts": sum(bool(r.ecarts or r.sans_date_reelle) for r in faits)}
+
+
+def _rapprochement(c: ControleLigne, tour: Tour, plan_env: EnveloppeOutil, suivi: EnveloppeOutil,
+                   rang_plan: int) -> str:
+    r = c.rapprochement
+    if r.statut == "non_rapproche":
+        return f" Suivi des appels d'offres : non rapproché ({r.motif})."
+    rangs = {ao["row_no"]: i for i, ao in enumerate(suivi.data)}
+
+    def fait(row_no: int, colonne: str) -> str | None:
+        return next((f"{{{f.id}}}" for f in tour.table.faits
+                     if f.appel_id == suivi.appel_id and f.chemin == f"[{rangs[row_no]}].{colonne}"), None)
+
+    def mois(etape: str) -> str:
+        champ = ETAPES_RAPPROCHEES[etape][0]
+        return "{" + tour.table.ajouter(plan_env, f"lignes[{rang_plan}].{champ}", "mois prévu au plan").id + "}"
+
+    ref = fait(r.lignes_ao[0], "ref")
+    nom = f"du n° {ref}" if ref else "d'une ligne sans référence"
+    lots = " (plusieurs lots)" if len(r.lignes_ao) > 1 else ""
+    sujet = "{" + tour.table.ajouter(suivi, f"[{rangs[r.lignes_ao[0]]}].subject", "objet au tableau de suivi").id + "}"
+    texte = f" Suivi des appels d'offres : rapproché {nom}{lots} « {sujet} » (à confirmer par une personne)"
+    morceaux = []
+    for e in r.ecarts:
+        _, prevu, reel = ETAPES_RAPPROCHEES[e.etape]
+        sens = "après" if e.sens == "apres" else "avant"
+        morceaux.append(f"{prevu} prévue en {mois(e.etape)}, {reel} le {fait(e.row_no, e.colonne)} "
+                        f"({sens} le mois prévu)")
+    for etape in r.sans_date_reelle:
+        morceaux.append(f"{NOMS_ETAPES[etape]} prévu(e) en {mois(etape)}, aucune date saisie au tableau de suivi")
+    if not r.dates_rendues:
+        morceaux.append("dates non rendues par la plateforme : non comparées")
+    elif not morceaux:
+        morceaux.append("aucun écart relevé sur l'annonce et l'ouverture des plis")
+    return texte + " : " + " ; ".join(morceaux) + "."
+
+
 def gabarit(controles: list[ControleLigne], env: EnveloppeOutil, tour: Tour,
-            signaux: list[fractionnement.SignalFractionnement] | None = None) -> str:
+            signaux: list[fractionnement.SignalFractionnement] | None = None,
+            suivi: EnveloppeOutil | None = None) -> str:
     """Le texte de la réponse, avec les étiquettes {Fn} (aucun chiffre en clair)."""
     table = tour.table
     resume = resumer(controles)
@@ -143,12 +215,22 @@ def gabarit(controles: list[ControleLigne], env: EnveloppeOutil, tour: Tour,
     reference = next((f for f in table.faits if f.appel_id == env.appel_id and f.chemin == "as_of"), None)
     if reference:
         lignes.append(f"Étapes prévues avant le mois du {{{reference.id}}} : "
-                      f"{compte(resume.lignes_etapes_passees, 'lignes aux étapes passées')} lignes ; les dates "
-                      "réelles ne sont pas rapprochées, je ne dis pas qu'elles sont en retard.")
+                      f"{compte(resume.lignes_etapes_passees, 'lignes aux étapes passées')} lignes ; seules "
+                      "l'annonce et l'ouverture des plis des lignes rapprochées sont comparées aux dates réelles, "
+                      "je ne dis pas que les autres étapes sont en retard.")
+    if suivi is None:
+        lignes.append(SUIVI_ILLISIBLE)
+    else:
+        r = resumer_rapprochement(controles)
+        lignes.append(f"{NOTE_RAPPROCHEMENT} {compte(r['rapprochees'], 'lignes rapprochées')} lignes rapprochées, "
+                      f"{compte(r['non_rapprochees'], 'lignes non rapprochées')} non rapprochées ; "
+                      f"{compte(r['avec_ecarts'], 'lignes aux dates différentes ou absentes')} lignes "
+                      "rapprochées ont des dates du suivi différentes du calendrier prévu, ou absentes après le mois prévu.")
     for s in signaux or []:
         lignes.append(_signal(s, tour))
-    for c in controles:
-        lignes.append(_ligne(c, tour))
+    for i, c in enumerate(controles):
+        suite = _rapprochement(c, tour, env, suivi, i) if suivi and c.rapprochement else ""
+        lignes.append(_ligne(c, tour, suite))
     return "\n".join(lignes)
 
 
@@ -162,7 +244,7 @@ def _signal(s: fractionnement.SignalFractionnement, tour: Tour) -> str:
             f"besoins distincts peuvent justifier des lignes séparées : à une personne de juger. {s.correction}")
 
 
-def _ligne(c: ControleLigne, tour: Tour) -> str:
+def _ligne(c: ControleLigne, tour: Tour, suivi: str = "") -> str:
     texte = f"- {c.ref} « {c.sujet} » : "
     faits = [f for f in tour.table.faits if c.appel_id and f.appel_id == c.appel_id]
 
@@ -184,6 +266,7 @@ def _ligne(c: ControleLigne, tour: Tour) -> str:
         texte += f" Dates prévues : {' ; '.join(c.anomalies_dates)}."
     if c.etapes_passees:
         texte += f" Étapes prévues passées, jusqu'à « {c.etapes_passees[-1]} » : réalisation à confirmer."
+    texte += suivi
     for correction in c.corrections:
         texte += f" {correction}"
     return texte
@@ -196,11 +279,13 @@ def chemin_plan(afif: Afif, tour: Tour, debut: float, as_of: date | None = None)
                              projet=False)
     controles, env = resultat
     signaux = chercher_fractionnement(afif, tour, controles)
-    texte_gabarit = gabarit(controles, env, tour, signaux) + "\n" + redaction.bloc_sources(tour.citations, tour.enveloppes,
+    suivi = rapprocher_suivi(afif, tour, controles, as_of or date.today())
+    texte_gabarit = gabarit(controles, env, tour, signaux, suivi) + "\n" + redaction.bloc_sources(tour.citations, tour.enveloppes,
                                                                                    "fr")
     texte = remplir(texte_gabarit, tour.table, "fr")
     details = {"resume": resumer(controles, len(signaux)).model_dump(), "lignes": [c.model_dump() for c in controles],
                "fractionnements": [s.model_dump() for s in signaux],
+               "rapprochement": resumer_rapprochement(controles) if suivi else None,
                "lu_le": env.sources[0].data_as_of.isoformat() if env.sources[0].data_as_of else None}
     return afif._reponse(tour, debut, texte, "sans_ia", "controle_plan", projet=True, gabarit=texte_gabarit,
                          details=details)
