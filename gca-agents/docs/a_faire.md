@@ -136,3 +136,6 @@
 | 28/11/2026 | B32 | Suivi des appels d'offres en français seulement (gabarits arabes avec B38) ; saisie d'un événement daté par une personne (`POST /events/tender_step`) à brancher dans l'écran | A-BF01, A-BF08 |
 | 28/11/2026 | B39 | Le texte des art. 83 à 87 (avenants) manque dans `legal.rules` : l'avis préalable requis est une donnée fictive à confirmer par le juriste ; à signaler à Aziz pour l'ajouter | A-BF13 |
 | 28/11/2026 | B39 | Suivi d'exécution en français seulement (gabarits arabes avec B38) ; garanties (cautionnement, retenue de garantie) et avancement physique non couverts par les données fictives | A-BF11, A-BF12 |
+| 28/11/2026 | B20 | Demander à Aziz le type de chaque commodité (`com_id` : aéroport, port, gare, autoroute) et la distance en km dans `zone_details.amenities` : Afifa pourrait alors donner la distance au port, vérifiée comme un fait | D-BF20, D-PRD3 |
+| 28/11/2026 | B20 | Faire relire les liens et les libellés des secteurs-conseils (`secteurs_conseil`, `secteurs_organismes`, `proximite_km` de `complements.yaml`) et les textes allemands et turcs du conseil ; en ajouter d'autres, chacun avec sa source | D-BF20, D-BF3 |
+| 28/11/2026 | B20 | Le front (Walid) : afficher `raisonnement.chemin` (graphe) et les routes `/afifa/graphe/*` | D-BF20, D-PRD1 |
