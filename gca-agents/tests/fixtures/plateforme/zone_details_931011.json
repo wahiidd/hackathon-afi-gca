@@ -1,0 +1,319 @@
+{
+ "chemin": "/tools/zone_details",
+ "params": {
+  "code_zone": "931011"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "zone_details",
+  "data": {
+   "zone": {
+    "code_zone": "931011",
+    "name_fr": "MENZEL CHEKIR",
+    "name_ar": "منزل شاكر",
+    "governorate_fr": "Sfax",
+    "governorate_ar": "صفاقس",
+    "area_total_m2": 157909,
+    "area_developed_m2": 139553,
+    "regional_dev": true,
+    "price_m2": 38,
+    "lot_count": 21,
+    "lots_available": 2,
+    "largest_available_m2": 2909,
+    "has_zone_spec": false,
+    "lat": 34.9616855025,
+    "lon": 10.385851878,
+    "location_ok": true,
+    "gouv_id": 20,
+    "extent": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        10.382154205,
+        34.959072279
+       ],
+       [
+        10.382154205,
+        34.963699573
+       ],
+       [
+        10.3899354,
+        34.963699573
+       ],
+       [
+        10.3899354,
+        34.959072279
+       ],
+       [
+        10.382154205,
+        34.959072279
+       ]
+      ]
+     ]
+    }
+   },
+   "available_lots": [
+    {
+     "lot_id": 5112,
+     "lot_num": "15",
+     "area_lotted_m2": 2909,
+     "project_sector": null
+    },
+    {
+     "lot_id": 5111,
+     "lot_num": "12",
+     "area_lotted_m2": 2398,
+     "project_sector": null
+    }
+   ],
+   "amenities": [
+    {
+     "label_fr": "A1",
+     "label_ar": "A1",
+     "value_text": "37 km"
+    },
+    {
+     "label_fr": "RN 1",
+     "label_ar": "RN 1",
+     "value_text": "30 km"
+    },
+    {
+     "label_fr": "Sfax ",
+     "label_ar": "Sfax ",
+     "value_text": "42 km"
+    },
+    {
+     "label_fr": "Thyna",
+     "label_ar": "Thyna",
+     "value_text": "41 km"
+    },
+    {
+     "label_fr": "Sfax ",
+     "label_ar": "Sfax ",
+     "value_text": "44 km"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": " bar"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "100 Kva/Hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "40 m3/j/hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "7 paires"
+    },
+    {
+     "label_fr": "GMG",
+     "label_ar": "GMG",
+     "value_text": " actif "
+    },
+    {
+     "label_fr": "OTC",
+     "label_ar": "OTC",
+     "value_text": "Zone non Assainie"
+    }
+   ],
+   "nearest_services": [
+    {
+     "category": "bank",
+     "name": "BNA Agareb",
+     "distance_km": 27.76,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "clinique",
+     "name": "Clinique Omar",
+     "distance_km": 32.69,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "college",
+     "name": "Collège Ibn Sina",
+     "distance_km": 0.42,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "ecole",
+     "name": "École Primaire Menzel Chaker",
+     "distance_km": 2.17,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "faculte",
+     "name": "Institut Supérieur de Gestion Industrielle de Sfax",
+     "distance_km": 36.25,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hospital",
+     "name": "Hôpital Local de Agareb",
+     "distance_km": 27.62,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hotel",
+     "name": "حوش سناء",
+     "distance_km": 40.46,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "lycee",
+     "name": "Lycée Menzel Chaker",
+     "distance_km": 1.61,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "parking",
+     "name": null,
+     "distance_km": 32.0,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "poste",
+     "name": "Bureau de Poste Bouthadi (3014)",
+     "distance_km": 18.58,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "restaurant",
+     "name": "Espace Yasmine Parc",
+     "distance_km": 30.67,
+     "origin": "osm",
+     "source_id": "osm_services"
+    }
+   ],
+   "region_indicators": [
+    {
+     "code": "active_population",
+     "label": "Population active",
+     "period": "2016",
+     "value": 357,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "employed_population",
+     "label": "Population occupée",
+     "period": "2016",
+     "value": 322,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "population",
+     "label": "Population au 1er janvier",
+     "period": "2026",
+     "value": 1049763,
+     "unit": "persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "unemployment_rate",
+     "label": "Taux de chômage (calculé)",
+     "period": "2016",
+     "value": 9.8,
+     "unit": "%",
+     "derived": true,
+     "note": "(population active - population occupée) / population active x 100, INS C_NSO, même année"
+    }
+   ],
+   "rules": [],
+   "regional_dev_procedure": [
+    {
+     "id": "land-apii-aid-deduction",
+     "summary": "Aide APII déduite du prix du terrain en zone de développement régional",
+     "params": {
+      "aid": "APII",
+      "zones": "regional_dev",
+      "applies_to": "land_price"
+     },
+     "source": "Présentation DALILA — procédure en zone de développement régional"
+    },
+    {
+     "id": "land-regional-4-months",
+     "summary": "Zone de développement régional : 4 mois après la lettre d'affectation",
+     "params": {
+      "from": "allocation_letter",
+      "steps": [
+       "documents",
+       "payment",
+       "staking_out",
+       "contract"
+      ],
+      "zones": "regional_dev",
+      "months": 4
+     },
+     "source": "Présentation DALILA — procédure en zone de développement régional"
+    }
+   ]
+  },
+  "sources": [
+   {
+    "source_id": "afi_dump",
+    "last_success": "2026-11-26T22:18:13.542272+00:00",
+    "data_as_of": "2026-11-13T07:10:00+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "afi_map",
+    "last_success": "2026-11-27T11:00:03.328784+00:00",
+    "data_as_of": "2026-11-27T11:00:03.328784+00:00",
+    "state": "ok (last run failed)"
+   },
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-26T22:18:17.230142+00:00",
+    "data_as_of": "2026-11-26T22:18:17.230142+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "osm_services",
+    "last_success": "2026-11-26T22:26:59.028575+00:00",
+    "data_as_of": "2026-11-26T22:26:59.028575+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "regional_indicators",
+    "last_success": "2026-11-26T22:21:39.744200+00:00",
+    "data_as_of": "2026-11-26T22:21:39.744200+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-26T22:18:17.563660+00:00",
+    "data_as_of": "2026-11-26T22:18:17.563660+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, awaiting AFI's confirmation",
+   "neighbours are shown by sector only (project_sector); owners are never available",
+   "region_indicators: unemployment_rate is derived by us from INS active/employed population (2016)",
+   "no zone spec on hand: activity bans and deadlines unknown"
+  ]
+ }
+}

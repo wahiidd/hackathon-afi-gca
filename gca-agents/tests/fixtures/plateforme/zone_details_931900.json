@@ -1,0 +1,355 @@
+{
+ "chemin": "/tools/zone_details",
+ "params": {
+  "code_zone": "931900"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "zone_details",
+  "data": {
+   "zone": {
+    "code_zone": "931900",
+    "name_fr": "LASSOUDA",
+    "name_ar": "لسودة القسط الأول",
+    "governorate_fr": "Sidi Bouzid",
+    "governorate_ar": "سيدي بوزيد",
+    "area_total_m2": 201000,
+    "area_developed_m2": 70172,
+    "regional_dev": true,
+    "price_m2": 32,
+    "lot_count": 79,
+    "lots_available": 1,
+    "largest_available_m2": 825,
+    "has_zone_spec": true,
+    "lat": 35.105758,
+    "lon": 9.543495,
+    "location_ok": true,
+    "gouv_id": 18,
+    "extent": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        9.540042484,
+        35.10354726
+       ],
+       [
+        9.540042484,
+        35.109482147
+       ],
+       [
+        9.546444698,
+        35.109482147
+       ],
+       [
+        9.546444698,
+        35.10354726
+       ],
+       [
+        9.540042484,
+        35.10354726
+       ]
+      ]
+     ]
+    }
+   },
+   "available_lots": [
+    {
+     "lot_id": 5383,
+     "lot_num": "27",
+     "area_lotted_m2": 825,
+     "project_sector": "وحدة إنتاج بروتينات حيوانية"
+    }
+   ],
+   "amenities": [
+    {
+     "label_fr": "A1",
+     "label_ar": "A1",
+     "value_text": "109 km"
+    },
+    {
+     "label_fr": "RN13",
+     "label_ar": "RN13",
+     "value_text": "0 km"
+    },
+    {
+     "label_fr": "Maknassy",
+     "label_ar": "Maknassy",
+     "value_text": "64 km"
+    },
+    {
+     "label_fr": "Thyna",
+     "label_ar": "Thyna",
+     "value_text": "129 km"
+    },
+    {
+     "label_fr": "Sfax ",
+     "label_ar": "Sfax ",
+     "value_text": "133 km"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": " bar"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "100 Kva/Hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "40 m3/j/hec"
+    },
+    {
+     "label_fr": "",
+     "label_ar": "",
+     "value_text": "7 paires"
+    },
+    {
+     "label_fr": "GMG",
+     "label_ar": "GMG",
+     "value_text": "non actif "
+    },
+    {
+     "label_fr": "OTC",
+     "label_ar": "OTC",
+     "value_text": "Zone non Assainie"
+    }
+   ],
+   "nearest_services": [
+    {
+     "category": "bank",
+     "name": "BIAT",
+     "distance_km": 8.85,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "clinique",
+     "name": "مركز الصحة الأساسية الطويلة بئر بوزيد",
+     "distance_km": 15.22,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "college",
+     "name": "Collège Lessouda",
+     "distance_km": 0.48,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "ecole",
+     "name": "École Primaire Ouled Baya",
+     "distance_km": 1.23,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "faculte",
+     "name": "المعهد الثانوي بسيدي بوزيد",
+     "distance_km": 9.97,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hospital",
+     "name": "Hôpital Régional de Sidi Bouzid",
+     "distance_km": 11.49,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "hotel",
+     "name": "Hôtel Ben Mahmoud",
+     "distance_km": 8.64,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "lycee",
+     "name": "Lycée Secondaire Lessouda",
+     "distance_km": 0.58,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "parking",
+     "name": null,
+     "distance_km": 11.46,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "poste",
+     "name": "مركز بريد سيدي بوزيد",
+     "distance_km": 9.13,
+     "origin": "osm",
+     "source_id": "osm_services"
+    },
+    {
+     "category": "restaurant",
+     "name": "Jet Set",
+     "distance_km": 8.62,
+     "origin": "osm",
+     "source_id": "osm_services"
+    }
+   ],
+   "region_indicators": [
+    {
+     "code": "active_population",
+     "label": "Population active",
+     "period": "2016",
+     "value": 117,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "employed_population",
+     "label": "Population occupée",
+     "period": "2016",
+     "value": 99,
+     "unit": "thousand persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "population",
+     "label": "Population au 1er janvier",
+     "period": "2026",
+     "value": 491358,
+     "unit": "persons",
+     "derived": false,
+     "note": null
+    },
+    {
+     "code": "unemployment_rate",
+     "label": "Taux de chômage (calculé)",
+     "period": "2016",
+     "value": 15.4,
+     "unit": "%",
+     "derived": true,
+     "note": "(population active - population occupée) / population active x 100, INS C_NSO, même année"
+    }
+   ],
+   "rules": [
+    {
+     "id": "zone-931900-ban-concrete_plant",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : concrete_plant",
+     "verified": false
+    },
+    {
+     "id": "zone-931900-ban-housing",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : housing",
+     "verified": false
+    },
+    {
+     "id": "zone-931900-ban-quarry",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : quarry",
+     "verified": false
+    },
+    {
+     "id": "zone-931900-ban-scrap_waste",
+     "kind": "zone_ban",
+     "summary": "Activité interdite : scrap_waste",
+     "verified": false
+    },
+    {
+     "id": "zone-931900-build",
+     "kind": "zone_obligation",
+     "summary": "Construction dans 18 mois",
+     "verified": false
+    },
+    {
+     "id": "zone-931900-fence",
+     "kind": "zone_obligation",
+     "summary": "Clôture dans 6 mois",
+     "verified": false
+    },
+    {
+     "id": "zone-931900-urbanism",
+     "kind": "zone_urbanism",
+     "summary": "COS 0.40–0.50 (min 0.30) · hauteur 15–19 m (R+2/R+3) · CUF 1.5",
+     "verified": false
+    }
+   ],
+   "regional_dev_procedure": [
+    {
+     "id": "land-apii-aid-deduction",
+     "summary": "Aide APII déduite du prix du terrain en zone de développement régional",
+     "params": {
+      "aid": "APII",
+      "zones": "regional_dev",
+      "applies_to": "land_price"
+     },
+     "source": "Présentation DALILA — procédure en zone de développement régional"
+    },
+    {
+     "id": "land-regional-4-months",
+     "summary": "Zone de développement régional : 4 mois après la lettre d'affectation",
+     "params": {
+      "from": "allocation_letter",
+      "steps": [
+       "documents",
+       "payment",
+       "staking_out",
+       "contract"
+      ],
+      "zones": "regional_dev",
+      "months": 4
+     },
+     "source": "Présentation DALILA — procédure en zone de développement régional"
+    }
+   ]
+  },
+  "sources": [
+   {
+    "source_id": "afi_dump",
+    "last_success": "2026-11-26T22:18:13.542272+00:00",
+    "data_as_of": "2026-11-13T07:10:00+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "afi_map",
+    "last_success": "2026-11-27T11:00:03.328784+00:00",
+    "data_as_of": "2026-11-27T11:00:03.328784+00:00",
+    "state": "ok (last run failed)"
+   },
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-26T22:18:17.230142+00:00",
+    "data_as_of": "2026-11-26T22:18:17.230142+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "osm_services",
+    "last_success": "2026-11-26T22:26:59.028575+00:00",
+    "data_as_of": "2026-11-26T22:26:59.028575+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "regional_indicators",
+    "last_success": "2026-11-26T22:21:39.744200+00:00",
+    "data_as_of": "2026-11-26T22:21:39.744200+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-26T22:18:17.563660+00:00",
+    "data_as_of": "2026-11-26T22:18:17.563660+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, awaiting AFI's confirmation",
+   "neighbours are shown by sector only (project_sector); owners are never available",
+   "region_indicators: unemployment_rate is derived by us from INS active/employed population (2016)"
+  ]
+ }
+}

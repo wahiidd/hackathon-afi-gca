@@ -1,0 +1,72 @@
+{
+ "chemin": "/tools/deadline",
+ "params": {
+  "rule_id": "land-regional-4-months",
+  "trigger_date": "2026-12-01"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "deadline",
+  "data": {
+   "rule_id": "land-regional-4-months",
+   "trigger_date": "2026-12-01",
+   "trigger_event": "allocation_letter",
+   "direction": "after",
+   "duration": 4,
+   "unit": "months",
+   "rule_unit": "months",
+   "due_date": "2027-04-01",
+   "special_case_due_date": null,
+   "milestones": null,
+   "calculation": {
+    "unit": "months",
+    "months": 4,
+    "rule": "same day n months later, clamped to the month's last day",
+    "due_day_kind": null
+   },
+   "status": "to_confirm",
+   "verified": false,
+   "conflicts": [
+    {
+     "conflict": "four-months-vs-zone-deadlines",
+     "subject": "4 mois (présentation) vs délais de clôture/construction des cahiers des charges de zone",
+     "side_a": "Présentation DALILA : 4 mois de la lettre d'affectation au contrat (zones de développement régional)",
+     "side_b": "Cahiers des charges de zone : clôture 6/12 mois, construction 18/36 mois à compter du contrat",
+     "other_rule": null
+    }
+   ],
+   "rule": {
+    "summary": "Zone de développement régional : 4 mois après la lettre d'affectation",
+    "article": "slide 10",
+    "document": "Présentation DALILA — procédure en zone de développement régional",
+    "document_kind": "internal_note",
+    "location": "Chatbot Dalila/Dalila use case 1/DALILA.pptx (slide 10)",
+    "scope": "land",
+    "params": {
+     "from": "allocation_letter",
+     "steps": [
+      "documents",
+      "payment",
+      "staking_out",
+      "contract"
+     ],
+     "zones": "regional_dev",
+     "months": 4
+    }
+   }
+  },
+  "sources": [
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-26T22:18:17.230142+00:00",
+    "data_as_of": "2026-11-26T22:18:17.230142+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "open conflict, not decided: 4 mois (présentation) vs délais de clôture/construction des cahiers des charges de zone",
+   "not verified on the original document: check it",
+   "computed date for a person to check; the agent never notifies or decides"
+  ]
+ }
+}

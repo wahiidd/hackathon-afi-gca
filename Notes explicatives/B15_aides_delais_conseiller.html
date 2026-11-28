@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aides, délais et conseiller</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B15 · Afifa</div>
+  <h1>Aides, délais et relais vers un conseiller</h1>
+  <p class="lead">« Et combien de temps faut-il ? Quelles aides ? » Afifa répond zone par zone : l'activité est-elle
+    interdite par le cahier de la zone, l'aide APII s'applique-t-elle, quels délais ? Elle montre côte à côte deux
+    délais qui ne disent pas la même chose, sans trancher, et propose de parler à un conseiller de l'AFI.</p>
+  <div class="tiles">
+    <div class="tile"><b>3</b><span>verdicts pour Sami : interdite (Kairouan II), non interdite (Lassouda), inconnue (Menzel Chekir)</span></div>
+    <div class="tile"><b>2</b><span>délais montrés côte à côte, chacun avec sa source et son point de départ</span></div>
+    <div class="tile"><b>≈ 0,1 s</b><span>réponse réelle : écrite par le code, sans LLM, même modèle coupé</span></div>
+    <div class="tile"><b>0</b><span>montant ou taux d'aide inventé : seuls les chiffres des outils passent</span></div>
+  </div>
+  <div class="meta">Branche <code>feat/D-PRD5-D-PRD7-aides-demarches-relais</code> · exigences D-PRD5, D-PRD7 ·
+    décision Q73 · code : <code>gca-agents/afifa/demarches/</code> et <code>donnees/afifa/aides_demarches.yaml</code>
+    · feuille de route de Codex (étape 3), faite par Claude Code le 28/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Ce que demande le cahier</h2>
+  <p><b>D-PRD5</b> (présentation de l'AFI, piliers 2 et 3) : les aides (APII, APIA, TIA), les démarches et les
+    délais. Scénario de recette : <b>Sami</b> veut une unité de transformation d'huile d'olive près de Sfax. Afifa doit
+    vérifier l'interdiction dans le cahier de chaque zone (15 cahiers sur 23 interdisent les huileries), citer les
+    zones en développement régional, et <b>distinguer</b> les 4 mois après la lettre d'affectation des délais de
+    clôture et de construction de la zone. <b>D-PRD7</b> : un bouton « parler à un conseiller » avec le contact sourcé.</p>
+  <div class="note warn">Les deux délais viennent de deux sources qui ne se recoupent pas : la présentation de l'AFI
+    (4 mois, depuis la lettre d'affectation) et les cahiers des charges des zones (clôture et construction, depuis le
+    contrat). La plateforme les note comme un <b>conflit ouvert</b>. Afifa les montre ensemble, dit le conflit et
+    renvoie vers un conseiller : <b>elle ne choisit pas</b>.</div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Le fil d'une question</h2>
+  <div class="legend"><span><i class="c"></i>le code d'Afifa</span><span><i class="d"></i>la plateforme de
+    données</span></div>
+  <div class="steps">
+    <div class="step"><div class="dot">1</div><div class="body"><h4>Le code reconnaît la question (<code>lecture.py</code>)</h4>
+      <pre>aides : aides, subvention, APII, incentives, Förderung, teşvik, منحة, man7a…
+délais : délai, combien de temps, how long, wie lange, كم من الوقت, 9adeh men wa9t…
+conseiller : « un conseiller », « an advisor », مستشار, ou le libellé du bouton
+Pas pris : « j'ai besoin d'aide pour… », « me conseiller une zone »,
+« des lots avec des aides à Kasserine ? » (une recherche de terrain).</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">2</div><div class="body"><h4>Le code choisit les zones</h4>
+      <pre>celles que le visiteur nomme ; sinon celles de la réponse précédente ;
+avec un gouvernorat dans la conversation, complétées (3 au plus) par les zones
+de développement régional proches avec lots libres (c'est là que s'appliquent
+l'aide APII et la règle des 4 mois).</pre></div></div>
+    <div class="down"></div>
+    <div class="step data"><div class="dot">3</div><div class="body"><h4>La plateforme répond (outils)</h4>
+      <pre>search_zones(near, regional_dev, only_available, activity)
+zone_details      → développement régional, regional_dev_procedure (aide APII)
+zone_rules        → verdict du cahier sur l'activité ; clôture et construction
+deadline_rules    → la règle des 4 mois (scope = land), statut « à confirmer »
+deadline          → l'échéance, si le visiteur écrit la date de sa lettre</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">4</div><div class="body"><h4>Le code écrit la réponse et la fait vérifier</h4>
+      <pre>chaque mois, article, page, sanction et date est un fait {F…} de la table ;
+les mêmes contrôles qu'une réponse du LLM : chiffres, rattachement à la zone,
+« interdite / pas interdite » seulement avec un verdict d'outil.
+Un refus ou une panne : Afifa répond comme avant (jamais de chiffre non contrôlé).</pre></div></div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="num">3</span>Deux délais, deux points de départ</h2>
+  <figure>
+    <svg viewBox="0 0 700 250" role="img" aria-label="Deux délais côte à côte : 4 mois depuis la lettre d'affectation selon la présentation ; clôture et construction depuis le contrat selon le cahier de la zone">
+      <text class="t3" x="20" y="24">SOURCE A · PRÉSENTATION DE L'AFI (DIAPO 10) · RÈGLE « À CONFIRMER »</text>
+      <rect class="bx w" x="20" y="36" width="150" height="46"/>
+      <text class="t1" x="95" y="56" text-anchor="middle">Lettre</text>
+      <text class="t2" x="95" y="72" text-anchor="middle">d'affectation</text>
+      <path class="ar w" d="M170 59 H 410" marker-end="url(#fw)"/>
+      <text class="lab w" x="290" y="52" text-anchor="middle">4 mois</text>
+      <text class="lab" x="290" y="76" text-anchor="middle">pièces, paiement, piquetage, contrat</text>
+      <rect class="bx w" x="412" y="36" width="140" height="46"/>
+      <text class="t1" x="482" y="64" text-anchor="middle">Contrat</text>
+
+      <text class="t3" x="20" y="124">SOURCE B · CAHIER DES CHARGES DE CHAQUE ZONE (EX. LASSOUDA, ART. 24)</text>
+      <rect class="bx d" x="20" y="136" width="150" height="46"/>
+      <text class="t1" x="95" y="164" text-anchor="middle">Contrat</text>
+      <path class="ar" d="M170 150 H 300" marker-end="url(#fa)"/>
+      <text class="lab" x="235" y="143" text-anchor="middle">6 mois</text>
+      <rect class="bx d" x="302" y="134" width="110" height="30"/>
+      <text class="t2" x="357" y="154" text-anchor="middle">clôture</text>
+      <path class="ar" d="M170 170 H 520" marker-end="url(#fa)"/>
+      <text class="lab" x="345" y="186" text-anchor="middle">18 mois</text>
+      <rect class="bx d" x="522" y="156" width="130" height="30"/>
+      <text class="t2" x="587" y="176" text-anchor="middle">construction</text>
+
+      <rect class="bx g" x="20" y="206" width="660" height="34"/>
+      <text class="t2" x="350" y="228" text-anchor="middle">Conflit ouvert, non confirmé par l'AFI : Afifa montre les deux règles, ne tranche pas, propose un conseiller.</text>
+      <defs>
+        <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker>
+        <marker id="fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a86200"/></marker>
+      </defs>
+    </svg>
+    <figcaption>Les deux règles sont dessinées sur deux lignes séparées, comme Afifa les écrit : les mettre bout à bout
+      sur une seule ligne serait déjà trancher. Les durées affichées viennent des outils (Lassouda : clôture 6 mois,
+      construction 18 mois) ; une zone sans cahier reçoit « inconnus ».</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Le scénario de Sami en réel (plateforme, 28/11)</h2>
+  <p>Deuxième tour, après une première réponse qui citait Menzel Chekir : « Oui. Et combien de temps faut-il ?
+    Quelles aides ? ». 8 appels d'outils, 20 chiffres contrôlés, 0,2 s.</p>
+  <table>
+    <tr><th>Zone</th><th>Activité (huilerie)</th><th>Aide</th><th>Délais du cahier (depuis le contrat)</th></tr>
+    <tr><td>Menzel Chekir (Sfax)</td><td>« on ne sait pas » : pas de cahier de zone</td><td>APII déduite du prix du terrain</td><td>inconnus</td></tr>
+    <tr><td>Lassouda (Sidi Bouzid)</td><td class="ok">pas interdite (à vérifier sur l'original)</td><td>APII déduite du prix du terrain</td><td>clôture 6 mois, construction 18 mois (Titre IV art. 24, p. 14 ; déchéance)</td></tr>
+    <tr><td>Kairouan II</td><td class="ko">interdite (Titre V art. 42, p. 20) : déconseillée</td><td>APII déduite du prix du terrain</td><td>clôture 6 mois, construction 18 mois</td></tr>
+  </table>
+  <pre class="mono small">Ne confondez pas ces délais (conflit ouvert entre les sources, que je ne tranche pas) :
+- Présentation de l'AFI (slide 10) : en zone de développement régional, 4 mois à compter de la
+  lettre d'affectation pour pièces du dossier, paiement, piquetage, contrat.
+- Cahiers des charges des zones : délais de clôture et de construction comptés à partir du
+  contrat (chiffres de chaque zone ci-dessus).
+Ces sources ne parlent pas du même point de départ et l'AFI n'a pas confirmé laquelle
+s'applique à votre dossier : demandez-le à un conseiller.
+
+Pour les aides, selon votre projet, adressez-vous à (sites officiels suivis chaque semaine…) :
+- APII (Agence de Promotion de l'Industrie et de l'Innovation) : …, https://www.tunisieindustrie.nat.tn
+- APIA (Agence de Promotion des Investissements Agricoles) : …, https://www.apia.com.tn
+- TIA (Instance Tunisienne de l'Investissement) : …, https://tia.gov.tn
+Le montant et le taux des aides ne sont pas dans nos données : l'organisme concerné vous les confirmera.
+[[CHOIX:Parler à un conseiller]]</pre>
+  <h3>Autres exemples réels</h3>
+  <ul>
+    <li><b>Anglais</b> : « What incentives and how long for an olive oil mill near Sfax? » → les mêmes 3 zones en
+      anglais, bouton « Talk to an advisor » (0,1 s).</li>
+    <li><b>Date donnée</b> : « J'ai reçu la lettre d'affectation le 15/01/2027, quel est le délai ? » → l'outil
+      <code>deadline</code> donne le 15/05/2027, avec « règle à confirmer par l'AFI ».</li>
+    <li><b>Question des études</b> : « Quel est le délai pour construire après l'attribution d'un lot ? » → la règle
+      générale, les deux points de départ, et « Dites-moi la zone… ».</li>
+    <li><b>Bouton cliqué</b> : « Parler à un conseiller » → le contact officiel de l'AFI et sa source (fiche
+      <code>kb_qa</code> n° 26), aussi dans <code>action.conseiller</code> pour le front.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Pourquoi le code écrit, et pas le modèle</h2>
+  <div class="cols">
+    <div class="card yes"><h3>Choisi : le code (Q73)</h3><ul>
+      <li>les deux délais restent toujours côte à côte, avec leur source ;</li>
+      <li>aucun chiffre recopié ou fusionné par un modèle ;</li>
+      <li>même réponse LLM coupé, en 0,1 s, sans charger Ollama (partagé) ;</li>
+      <li>même choix que les services (B14) et les délais d'Afif.</li></ul></div>
+    <div class="card no"><h3>Écarté</h3><ul>
+      <li>laisser le LLM rédiger : il peut fusionner les deux délais ou en choisir un ;</li>
+      <li>donner <code>deadline</code> au LLM : la garde ne contrôle pas encore la date (date inventée possible) ;</li>
+      <li>présenter la « résolution » de la plateforme (« deux horloges ») comme la réponse : ce serait trancher.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">6</span>Tests</h2>
+  <table>
+    <tr><th>Preuve</th><th class="n">Résultat</th></tr>
+    <tr><td>Sami (faux LLM, plateforme enregistrée) : 3 verdicts, aide APII, 6 et 18 mois, 4 mois, conflit, bouton</td><td class="n ok">oui</td></tr>
+    <tr><td>Chaque nombre de la réponse est un fait d'outil (années de documents comprises)</td><td class="n ok">oui</td></tr>
+    <tr><td>Anglais et arabe vérifiés ; date de lettre → échéance par <code>deadline</code></td><td class="n ok">oui</td></tr>
+    <tr><td>Messages non détournés (recherche, salutation, « me conseiller », services B14, score B13)</td><td class="n ok">9 / 9</td></tr>
+    <tr><td>Messages des études et du banc pris par B15</td><td class="n">1 / 333 (une vraie question de délai)</td></tr>
+    <tr><td>Relais : bouton et demande dans 6 langues → contact et source, sans LLM</td><td class="n ok">oui</td></tr>
+    <tr><td>Tests B15 (<code>test_D_PRD5_sami.py</code>, <code>test_D_PRD7_relais.py</code>)</td><td class="n ok">33 réussis</td></tr>
+    <tr><td>Suite sans LLM (vraie plateforme et vraie base comprises)</td><td class="n ok">962 réussis</td></tr>
+  </table>
+  <p class="small muted">Les tests du vrai LLM n'ont pas été lancés : Ollama était occupé par la campagne de l'autre
+    session. B15 n'appelle pas le LLM.</p>
+</section>
+
+<section>
+  <h2><span class="num">7</span>Ce qui reste</h2>
+  <ul>
+    <li>Le front (B12) doit afficher <code>action.conseiller</code> quand le bouton est cliqué.</li>
+    <li>Contrôler la date de <code>deadline</code> dans la garde, puis donner l'outil au LLM.</li>
+    <li>Échéances depuis la date du contrat (clôture, construction) : l'outil existe, pas encore branché.</li>
+    <li>Rôles des organismes à faire relire ; textes en allemand, turc et dialectes à écrire (contenu en anglais,
+      français ou arabe aujourd'hui, et dit comme tel).</li>
+    <li>Les notes des outils, en anglais, s'accumulent sous une réponse à 3 zones : les regrouper et les traduire.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

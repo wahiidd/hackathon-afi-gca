@@ -37,7 +37,7 @@ from afifa.graphe.etapes import construire_etapes
 from afifa.graphe.langue import NOMS_LANGUES, detecter, ecriture_parasite, langue_de_reponse_fausse
 from afifa.graphe.outils_internes import SCHEMAS as OUTILS_INTERNES
 from afifa.graphe.sans_ia import gabarit_sans_ia, zones_des_enveloppes
-from afifa import services
+from afifa import demarches, services
 from afifa.traitement.qualification import (arguments_score, assembler, contexte_score, intro_tunisienne,
                                             preparer)
 from commun.config import Config, charger_config
@@ -60,7 +60,7 @@ NOM_D_OUTIL = re.compile(r"\b(?:search_zones|zone_details|zone_rules|score_input
                          r"orienter_vers_afi|poser_question_a_choix)\b")
 BALISE_ZONE = re.compile(r"\[\[ZONE:[^\]]+\]\]")
 CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
-OUTILS_PLATEFORME = ["search_zones", "zone_details", "zone_rules", "exchange_rate", "score_inputs"]
+OUTILS_PLATEFORME = ["search_zones", "zone_details", "zone_rules", "exchange_rate", "score_inputs", "deadline_rules"]
 # B11a : zones citées dans une réponse d'Afifa ([[ZONE:code:nom]]) et faits rappelés au tour suivant
 ZONE_DE_L_HISTORIQUE = re.compile(r"\[\[ZONE:(\w+):")
 MEMOIRE_MAX = 3                       # zones rappelées au plus : au-delà, la consigne s'allonge et le modèle ralentit
@@ -80,7 +80,7 @@ GARANTIE = re.compile(r"\b(s[uû]r|garanti\w*|certain\w*|assur\w*|guarante\w*|su
 OUI_NON = re.compile(r"^\W*(oui|non|yes|no|نعم|لا|ey|la)\b", re.IGNORECASE)
 INTENTIONS = {"score_inputs": "qualification_projet", "search_zones": "recherche_terrain", "zone_details": "recherche_terrain",
               "zone_rules": "qualification_projet", "exchange_rate": "recherche_terrain",
-              "orienter_vers_afi": "hors_domaine", "poser_question_a_choix": "recherche_terrain"}
+              "deadline_rules": "procedure", "orienter_vers_afi": "hors_domaine", "poser_question_a_choix": "recherche_terrain"}
 CRITERES = {"min_area_m2": "surface_m2", "governorate": "gouvernorat", "activity": "activite", "near": "pres_de"}
 # Campagne du 28/11 : Qwen n'écrit ni le tunisien, ni l'algérien, ni le libyen ; les trois reçoivent les phrases
 # relues du lexique tunisien (darija la plus proche disponible ; décision Q63)
@@ -170,6 +170,8 @@ class Afifa:
 
     def _repondre(self, tour: Tour, debut: float) -> ReponseChat:
         if (reponse := self._service_afi(tour, debut)) is not None:      # B14 : services de l'AFI, sans LLM
+            return reponse
+        if (reponse := demarches.repondre(self, tour, debut)) is not None:   # B15 : aides, délais, conseiller
             return reponse
         conversation = self._conversation(tour)
         self._charger_memoire(tour, conversation)
