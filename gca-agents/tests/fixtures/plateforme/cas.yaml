@@ -130,3 +130,11 @@
 - {nom: deadline_art72_20261116, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-16"}}
 - {nom: deadline_art72_20261005, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-10-05"}}
 - {nom: deadline_art72_20261201, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-01"}}
+
+# Veille quotidienne d'Afif (B37), relevé du 28/11/2026 : ONMP sans nouveauté, JORT en échec (numéro du jour sans textes)
+- {nom: onmp_watch_20261127, chemin: /tools/onmp_watch, params: {since: "2026-11-27", limit: "20"}}
+- {nom: jort_watch_marches_20, chemin: /tools/jort_watch, params: {topic: procurement, limit: "20"}}
+# Comparaison au référentiel des intitulés FICTIFS de tests/fixtures/veille/ (réponses réelles de /search)
+- {nom: recherche_veille_circulaire_fictive, chemin: /search, params: {q: "Circulaire relative aux délais d'évaluation des offres (fictif)", agent: afif, limit: "3"}}
+- {nom: recherche_veille_faq_fictive, chemin: /search, params: {q: "FAQ : délai de l'avis de la commission de contrôle (fictif)", agent: afif, limit: "3"}}
+- {nom: recherche_veille_jort_fictif, chemin: /search, params: {q: "Décret modifiant le décret portant réglementation des marchés publics (fictif)", agent: afif, limit: "3"}}

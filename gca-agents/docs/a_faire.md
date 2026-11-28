@@ -109,3 +109,7 @@
 | 28/11/2026 | B35 | AFI : fournir les seuils de compétence des commissions de contrôle et les décisions de création et de composition des commissions (annexe 1, D ; Q16), puis proposer la commission selon le montant | A-BF05 |
 | 28/11/2026 | B35 | Le registre des commissions (`var/afif/commissions.jsonl`) rejoindra le journal d'audit d'Afif (B38, `var/afif.db`) ; profils pour limiter la saisie aux personnes habilitées (A-SEC) | A-BF10, A-SEC |
 | 28/11/2026 | B35 | Plateforme (Aziz) : `tender_deadlines` n'expose pas `committee_no`, `committee_date`, `committee_note` de `procurement.tenders` ; les exposer permettrait de relier le suivi des commissions aux AO réels | A-BF10 |
+| 28/11/2026 | B37 | Plateforme (Aziz) : la source `jort` est en échec et n'a jamais été chargée (`/freshness`, dernier échec le 27/11/2026) ; tant qu'elle l'est, le relevé de veille dit « source en échec » pour le JORT | A-ANX1 |
+| 28/11/2026 | B37 | Plateforme (Aziz) : `onmp_watch` ne rend que l'intitulé, le lien et les dates ; exposer un extrait du contenu (ou le passage indexé) permettrait un résumé sourcé au lieu de « résumé non rédigé » | A-ANX1 |
+| 28/11/2026 | B37 | Le relevé de veille est en français seulement ; texte arabe et tunisien avec la réponse trilingue (B38) | A-ANX1, A-BF01 |
+| 28/11/2026 | B37 | Lancer le relevé chaque jour ouvrable (tâche planifiée locale) et l'envoyer à l'administrateur juridique ; le registre `var/afif/veille.jsonl` rejoindra le journal d'audit (B38) ; limiter `POST /afif/veille/validations` aux juristes (A-SEC) | A-ANX1, A-SEC |

@@ -18,6 +18,7 @@ from afif.communication import chat
 from afif.delais import routes as delais_routes
 from afif.graphe.pipeline import Afif
 from afif.plan import routes as plan_routes
+from afif.veille import routes as veille
 from afif.penalites import routes as penalites_routes
 
 # ---------------------------------------------------------------- routeurs d'Afif : une ligne par branche
@@ -27,6 +28,7 @@ ROUTEURS: list[APIRouter] = [
     delais_routes.routeur,        # B30 : GET /afif/delais/regles, /afif/delais/calcul
     penalites_routes.routeur,     # B33 : POST /afif/penalites
     commissions.routeur,          # B35 : /afif/commissions (référentiel, dossiers, événements)
+    veille.routeur,               # B37 : /afif/veille (relevé du jour, validations du juriste)
 ]
 # ----------------------------------------------------------------
 
