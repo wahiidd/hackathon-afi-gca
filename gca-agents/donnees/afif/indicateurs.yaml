@@ -82,6 +82,19 @@ indicateurs:
       fr: "Moyenne arithmétique du champ plan_slip_days (calculé par la plateforme pour chaque ligne) sur les lignes où il n'est pas vide, arrondie à 0,1 ; le détail donne le maximum et le nombre de lignes."
       ar: "المعدّل الحسابي للحقل plan_slip_days (تحسبه المنصّة لكل سطر) على الأسطر غير الفارغة، مع التقريب إلى 0,1؛ التفصيل يعطي الأقصى وعدد الأسطر."
 
+  - id: glissement_ecarts
+    nature: fait
+    unite: jours
+    fictif: false
+    outil: tender_deadlines
+    libelle: {fr: "Glissement des appels d'offres : dates prévues et dates réelles (A-CBF2)", ar: "انزلاق طلبات العروض: التواريخ المبرمجة والتواريخ الفعلية (A-CBF2)"}
+    definition:
+      fr: "Écart, en jours, entre la date prévue au plan et la date réelle de chaque appel d'offres suivi ; nombre d'appels d'offres en retard et médiane du glissement. Un appel d'offres sans date réelle est compté « date réelle absente », jamais « à temps »."
+      ar: "الفارق بالأيام بين التاريخ المبرمج في المخطّط والتاريخ الفعلي لكل طلب عروض متابَع؛ عدد طلبات العروض المتأخّرة ووسيط الانزلاق. طلب العروض دون تاريخ فعلي يُحسب « تاريخ فعلي غائب »، لا « في الوقت »."
+    calcul:
+      fr: "Écart plan_slip_days rendu par tender_deadlines pour chaque ligne (date réelle − date prévue ; la plateforme le calcule à partir du tableau de suivi). En retard : écart > 0. À temps : écart ≤ 0. Date réelle absente : écart vide. Médiane des écarts renseignés, arrondie à 0,1 ; numérateur = nombre en retard, dénominateur = nombre d'appels d'offres avec les deux dates."
+      ar: "الفارق plan_slip_days الذي تُرجعه tender_deadlines لكل سطر (التاريخ الفعلي − التاريخ المبرمج؛ تحسبه المنصّة من جدول المتابعة). متأخّر: الفارق > 0. في الوقت: الفارق ≤ 0. تاريخ فعلي غائب: الفارق فارغ. وسيط الفوارق المعروفة، مع التقريب إلى 0,1؛ البسط = عدد المتأخّرة، المقام = عدد طلبات العروض ذات التاريخين."
+
   - id: plan_lignes
     nature: fait
     unite: nombre
