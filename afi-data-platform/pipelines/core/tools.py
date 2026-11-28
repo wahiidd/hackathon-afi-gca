@@ -80,7 +80,10 @@ def search_zones(governorate=None, activity=None, min_area_m2=None, regional_dev
     near: a place name ('Carthage', 'قرطاج') -> sorted by distance from it."""
     with connect() as conn, conn.cursor() as cur:
         gid = _gouv_id(cur, governorate)
-        act = _activity(cur, activity)
+        try:
+            act, unknown_activity = _activity(cur, activity), None
+        except LookupError:                              # D-BF6: say it, never answer silently without the check
+            act, unknown_activity = None, activity
         lon = lat = None
         if near:
             p = resolve(cur, "place", near)
@@ -115,11 +118,17 @@ def search_zones(governorate=None, activity=None, min_area_m2=None, regional_dev
             if act and act["ban_category"]:
                 r["activity_check"] = ("banned" if r["ban_rule"] else
                                        "not banned in the zone spec" if r["has_zone_spec"] else "unknown: no zone spec")
+            elif unknown_activity:
+                r["activity_check"] = "unknown: activity not recognised"
             rows.append(r)
-        return _out(cur, "search_zones", {"activity": act, "zones": rows}, ["afi_dump", "zone_specs", "vocabulary"],
+        activity_out = {"query": unknown_activity, "recognised": False} if unknown_activity else act
+        return _out(cur, "search_zones", {"activity": activity_out, "zones": rows}, ["afi_dump", "zone_specs", "vocabulary"],
                     [AVAILABLE_NOTE, "price_m2 null = no price in AFI's data: say you don't know, never estimate",
                      "activity_check 'banned' comes from the zone spec; call zone_rules for the article and page"
-                     if act else None])
+                     if act else None,
+                     f"activité non reconnue / activity not recognised: '{unknown_activity}' is not in the platform's "
+                     "vocabulary (FR/AR/EN/arabizi); zones are listed without the activity check: ask the visitor to "
+                     "describe the activity in other words" if unknown_activity else None])
 
 
 def zone_details(code_zone):

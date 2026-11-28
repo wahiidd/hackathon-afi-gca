@@ -327,6 +327,30 @@ def test_procedure_ttc_ignores_vat_rate_and_bad_values_fail():
         T.procedure_for_amount("works", 450_000, tax="HTVA")
 
 
+def test_kb_phone_corrected_from_a_sourced_seed(cur):
+    """[D-BF24] kb_qa n° 3 gave AFI's phone with its digit groups reversed; the fix is sourced and only applies
+    while AFI's text still has the error."""
+    from pipelines.sources.afi_dump import correct_kb, kb_corrections
+    fixes = kb_corrections()
+    assert all(f["source"] and f["reason"] for f in fixes)
+    assert correct_kb(3, "tél. +216 260 124 71", fixes) == "tél. +216 71 124 260"
+    assert correct_kb(4, "tél. +216 260 124 71", fixes) == "tél. +216 260 124 71"     # other entries untouched
+    cur.execute("SELECT answer FROM knowledge.kb_qa WHERE id = 3")
+    answer = cur.fetchone()["answer"]
+    assert "+216 71 124 260" in answer and "260 124 71" not in answer
+
+
+def test_search_zones_unknown_activity_says_so():
+    """[D-BF6] an activity outside the vocabulary is said, not silently dropped: zones still listed, no ban verdict."""
+    r = T.search_zones(activity="Ölmühle", limit=3)
+    d = _sourced(r)
+    assert d["activity"] == {"query": "Ölmühle", "recognised": False}
+    assert d["zones"] and {z["activity_check"] for z in d["zones"]} == {"unknown: activity not recognised"}
+    assert any("activité non reconnue" in n and "Ölmühle" in n for n in r["notes"])
+    known = T.search_zones(activity="huilerie", limit=3)
+    assert known["data"]["activity"]["code"] == "oil_mill" and not any("non reconnue" in n for n in known["notes"])
+
+
 def test_tool_late_penalty_capped_at_5pct():
     d = _sourced(T.late_penalty(100000, 100000, "1/1000", 80))
     assert (float(d["penalty_tnd"]), d["capped"]) == (5000.0, True)
