@@ -43,6 +43,11 @@ marches:
     reglement_definitif:
       dossier_soumis_le: null
       dossier_complet_recu_le: null
+    penalite_retard:                      # B36 : entrées FICTIVES d'un projet de pénalité (montant : outil late_penalty)
+      montant_ht_tnd: 1250000
+      montant_definitif_ht_tnd: 1250000
+      taux_journalier: "1/1000"
+      jours_retard: 40
     avenants:
       - numero: 1
         objet: "Prolongation du délai et travaux supplémentaires de voirie"
@@ -81,6 +86,11 @@ marches:
     reglement_definitif:
       dossier_soumis_le: null
       dossier_complet_recu_le: null
+    penalite_retard:                      # B36 : entrées FICTIVES ; le plafond de 5 % s'applique (outil late_penalty)
+      montant_ht_tnd: 86000
+      montant_definitif_ht_tnd: 86000
+      taux_journalier: "1/1000"
+      jours_retard: 70
     avenants: []
 
   - ref: FICTIF-ETU-03

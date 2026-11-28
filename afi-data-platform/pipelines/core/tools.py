@@ -8,7 +8,7 @@ a few typed arguments (no free SQL from the model), and returns JSON-ready dicts
 so the answer can always say where a figure comes from and how fresh it is.
 
 Afifa:  search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs
-Afif:   procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, onmp_watch
+Afif:   procedure_for_amount, procurement_plan, tender_deadlines, late_penalty, tuneps_notices, onmp_watch
 Both:   deadline, deadline_rules (deadline engine, A-ANX2), jort_watch
 Exposed on the API as GET /tools/<name>?... (see scheduler.py) and callable from Python.
 """
@@ -25,7 +25,8 @@ AVAILABLE_NOTE = ("available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's 
 
 # A-BF02 / Q15: every cited article carries its version fields. legal_version and in_force_from are the law's own
 # (NULL = unknown); stored_* only describe the platform's copy and must never be quoted as a legal version.
-VERSION_COLS = """t.legal_version, t.in_force_from, a.version AS stored_revision, a.valid_from AS stored_from,
+VERSION_COLS = """t.legal_version, t.in_force_from, t.version_source, t.url AS text_url,
+                  a.version AS stored_revision, a.valid_from AS stored_from,
                   a.valid_to AS stored_to"""
 VERSION_NOTE = ("legal_version null = the text's version is unknown: say so; stored_revision/stored_from/stored_to "
                 "only count our own copies of the text, never quote them as the law's version or date")
@@ -81,7 +82,10 @@ def search_zones(governorate=None, activity=None, min_area_m2=None, regional_dev
     near: a place name ('Carthage', 'قرطاج') -> sorted by distance from it."""
     with connect() as conn, conn.cursor() as cur:
         gid = _gouv_id(cur, governorate)
-        act = _activity(cur, activity)
+        try:
+            act, unknown_activity = _activity(cur, activity), None
+        except LookupError:                              # D-BF6: say it, never answer silently without the check
+            act, unknown_activity = None, activity
         lon = lat = None
         if near:
             p = resolve(cur, "place", near)
@@ -116,11 +120,17 @@ def search_zones(governorate=None, activity=None, min_area_m2=None, regional_dev
             if act and act["ban_category"]:
                 r["activity_check"] = ("banned" if r["ban_rule"] else
                                        "not banned in the zone spec" if r["has_zone_spec"] else "unknown: no zone spec")
+            elif unknown_activity:
+                r["activity_check"] = "unknown: activity not recognised"
             rows.append(r)
-        return _out(cur, "search_zones", {"activity": act, "zones": rows}, ["afi_dump", "zone_specs", "vocabulary"],
+        activity_out = {"query": unknown_activity, "recognised": False} if unknown_activity else act
+        return _out(cur, "search_zones", {"activity": activity_out, "zones": rows}, ["afi_dump", "zone_specs", "vocabulary"],
                     [AVAILABLE_NOTE, "price_m2 null = no price in AFI's data: say you don't know, never estimate",
                      "activity_check 'banned' comes from the zone spec; call zone_rules for the article and page"
-                     if act else None])
+                     if act else None,
+                     f"activité non reconnue / activity not recognised: '{unknown_activity}' is not in the platform's "
+                     "vocabulary (FR/AR/EN/arabizi); zones are listed without the activity check: ask the visitor to "
+                     "describe the activity in other words" if unknown_activity else None])
 
 
 def zone_details(code_zone):
@@ -358,6 +368,47 @@ def procedure_for_amount(category, amount_tnd, tax="TTC", vat_rate=None):
 TENDER_RAW = """t.contract_days, t.plan_date, t.tuneps_date, t.opening_at, t.sent_eval_date, t.report_date,
                 t.committee_no, t.committee_date, t.committee_note, t.board_no, t.board_date, t.board_note,
                 t.signed_date, t.registered_date, t.unsuccessful"""
+
+
+PLAN_SHEETS = {"ao": "call_for_tenders", "consultation": "consultation"}
+
+
+def procurement_plan(sheet=None, row_no=None, code_zone=None, procedure=None, limit=50):
+    """The 2026 annual procurement plan as imported from AFI's file (A-CBF1): per row the subject (Arabic, as is),
+    estimated cost, duration, planned method/procedure and funding, planned months in step order, matched zone,
+    and the anomalies found on import. sheet: ao (calls for tenders) | consultation. Read-only: Afif proposes,
+    a person decides."""
+    from ..sources.procurement_files import PLAN_STEPS_AO, PLAN_STEPS_CS
+    if sheet is not None and sheet not in PLAN_SHEETS:
+        raise LookupError(f"sheet must be one of {sorted(PLAN_SHEETS)}")
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT id, sheet, row_no, subject, cost_kdt, cost_kdt * 1000 AS cost_tnd, duration_days, method,
+                              procedure, funding, planned, code_zone, issues
+                       FROM procurement.plan_2026
+                       WHERE (%(sheet)s::text IS NULL OR sheet = %(sheet)s)
+                         AND (%(row)s::int IS NULL OR row_no = %(row)s)
+                         AND (%(zone)s::text IS NULL OR code_zone = %(zone)s)
+                         AND (%(proc)s::text IS NULL OR procedure = %(proc)s)
+                       ORDER BY sheet, row_no LIMIT %(limit)s""",
+                    {"sheet": sheet, "row": row_no, "zone": code_zone, "proc": procedure, "limit": max(1, min(limit, 200))})
+        rows = cur.fetchall()
+        for r in rows:
+            steps = PLAN_STEPS_AO if r["sheet"] == "ao" else PLAN_STEPS_CS
+            planned = r["planned"] or {}
+            r["planned"] = [{"step": s, **planned.get(s, {"text": None, "month": None})} for s in steps]
+            r["cost_tax"] = None                               # not stated in AFI's file (open conflict plan-cost-tax)
+        cur.execute("SELECT subject, side_a, side_b FROM legal.conflicts WHERE id = 'plan-cost-tax'")
+        conflict = cur.fetchone()
+        flagged = [r["id"] for r in rows if any(i != "cost: excl./incl. tax not stated" for i in r["issues"] or [])]
+        return _out(cur, "procurement_plan", rows, ["annual_plan"],
+                    [None if rows else "no plan row matches these filters",
+                     "cost_kdt is in thousands of TND as written in AFI's plan; HT or TTC is not stated "
+                     f"({conflict['subject']}): the art. 50 thresholds are TTC, so compare only once the tax basis is known"
+                     if conflict else "cost: HT or TTC not stated in AFI's plan",
+                     f"import anomalies on {', '.join(flagged)}: see issues, check the original file" if flagged else None,
+                     "planned months are AFI's forecast, not deadlines; subjects are in Arabic as written",
+                     "a draft for a person: Afif never decides, approves or launches a procurement"])
+
 
 
 def tender_deadlines(ref=None, row_no=None, code_zone=None, status=None, with_alerts=True, as_of=None):
@@ -606,11 +657,12 @@ def _rule_status(rule, conflicts):
 
 
 def deadline_rules(scope=None):
-    """The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, status.
+    """The deadline rules the `deadline` tool knows: rule_id, duration, unit, trigger event, article, document and
+    document_kind (decree | internal_note | zone_spec | contract_rule...), status.
     scope: procurement | zone:<code_zone> | land (default: all)."""
     with connect() as conn, conn.cursor() as cur:
         cur.execute("""SELECT r.id AS rule_id, r.kind, r.scope, r.params, r.summary, r.verified, a.number AS article,
-                              t.title AS document
+                              t.id AS text_id, t.title AS document, t.kind AS document_kind, r.source_id
                        FROM legal.rules r LEFT JOIN legal.articles a ON a.id = r.article_id
                        LEFT JOIN legal.texts t ON t.id = r.text_id
                        WHERE """ + DEADLINE_SQL + """ AND (%s::text IS NULL OR r.scope = %s)
@@ -623,8 +675,15 @@ def deadline_rules(scope=None):
             r.update(unit=_rule_unit(p), n=_rule_n(p), event=p.get("event") or p.get("from"),
                      direction=p.get("direction", "after"),
                      status="to_confirm" if r["rule_id"] in in_conflict or r["article"] is None else "active")
-        return _out(cur, "deadline_rules", rows, ["legal_seed", "zone_specs"],
-                    ["status to_confirm: the rule is in an open conflict or has no article; show it as such"])
+            if r["text_id"] is None:                     # e.g. the DG note: named in the spec, not provided
+                r["basis"] = p.get("basis")
+        # cite only the sources the listed rules come from (procurement rules are not in the zone specs)
+        source_ids = sorted({r.pop("source_id") for r in rows if r.get("source_id")}) or ["legal_seed"]
+        return _out(cur, "deadline_rules", rows, source_ids,
+                    ["status to_confirm: the rule is in an open conflict or has no article; show it as such",
+                     "document_kind null: no source text in our data for "
+                     + ", ".join(r["rule_id"] for r in rows if r["text_id"] is None) + " (see basis)"
+                     if any(r["text_id"] is None for r in rows) else None])
 
 
 def deadline(rule_id, trigger_date, unit_override=None):
@@ -789,9 +848,9 @@ def parse_args(name, items):
 
 
 TOOLS = {f.__name__: f for f in (search_zones, zone_details, zone_rules, exchange_rate, lot_shapes, score_inputs,
-                                 procedure_for_amount, tender_deadlines, late_penalty, tuneps_notices, jort_watch,
-                                 onmp_watch, deadline, deadline_rules)}
+                                 procedure_for_amount, procurement_plan, tender_deadlines, late_penalty, tuneps_notices,
+                                 jort_watch, onmp_watch, deadline, deadline_rules)}
 AGENT_TOOLS = {"afifa": ["search_zones", "zone_details", "zone_rules", "exchange_rate", "lot_shapes", "score_inputs",
                          "jort_watch", "deadline", "deadline_rules"],
-               "afif": ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch",
-                        "onmp_watch", "deadline", "deadline_rules"]}
+               "afif": ["procedure_for_amount", "procurement_plan", "tender_deadlines", "late_penalty", "tuneps_notices",
+                        "jort_watch", "onmp_watch", "deadline", "deadline_rules"]}

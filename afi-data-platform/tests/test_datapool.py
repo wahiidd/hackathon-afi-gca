@@ -301,6 +301,26 @@ def test_tool_procedure_for_amount(cat, amount, proc):
     assert _sourced(T.procedure_for_amount(cat, amount))["procedure"] == proc
 
 
+def test_tool_procurement_plan_rows_sourced():
+    """[A-CBF1] the 2026 plan: 26 calls for tenders + 5 consultations, cost, procedure, planned months in step
+    order, import anomalies, and a dated source (annual_plan)."""
+    r = T.procurement_plan(limit=200)
+    rows = _sourced(r)
+    assert len(rows) == 31 and {x["sheet"] for x in rows} == {"ao", "consultation"}
+    assert r["sources"][0]["source_id"] == "annual_plan" and r["sources"][0]["data_as_of"]
+    ao1 = T.procurement_plan(sheet="ao", row_no=1)["data"][0]
+    assert ao1["cost_kdt"] > 0 and ao1["cost_tnd"] == ao1["cost_kdt"] * 1000 and ao1["cost_tax"] is None
+    assert [s["step"] for s in ao1["planned"]][:3] == ["specs", "announcement", "opening"]
+    assert all({"step", "text", "month"} <= set(s) for s in ao1["planned"])
+    assert "cost: excl./incl. tax not stated" in ao1["issues"]
+    assert any("HT or TTC" in n for n in r["notes"])
+
+
+def test_tool_procurement_plan_filters_and_bad_sheet():
+    assert all(x["sheet"] == "consultation" for x in T.procurement_plan(sheet="consultation")["data"])
+    assert T.procurement_plan(sheet="ao", row_no=999)["data"] == []
+    with pytest.raises(LookupError, match="sheet must be"):
+        T.procurement_plan(sheet="plan")
 def test_procedure_ht_without_vat_rate_gives_no_procedure():
     """[A-BF04] an HT amount is never compared to the TTC thresholds as is."""
     r = T.procedure_for_amount("works", 450_000, tax="HT")
@@ -350,6 +370,29 @@ def test_tool_tender_deadlines_as_of():
     r = T.tender_deadlines(row_no=27, as_of=dt.date(2026, 9, 10))
     assert any("2026-09-10" in n for n in r["notes"]) and str(r["data"][0]["as_of"]) == "2026-09-10"
 
+def test_kb_phone_corrected_from_a_sourced_seed(cur):
+    """[D-BF24] kb_qa n° 3 gave AFI's phone with its digit groups reversed; the fix is sourced and only applies
+    while AFI's text still has the error."""
+    from pipelines.sources.afi_dump import correct_kb, kb_corrections
+    fixes = kb_corrections()
+    assert all(f["source"] and f["reason"] for f in fixes)
+    assert correct_kb(3, "tél. +216 260 124 71", fixes) == "tél. +216 71 124 260"
+    assert correct_kb(4, "tél. +216 260 124 71", fixes) == "tél. +216 260 124 71"     # other entries untouched
+    cur.execute("SELECT answer FROM knowledge.kb_qa WHERE id = 3")
+    answer = cur.fetchone()["answer"]
+    assert "+216 71 124 260" in answer and "260 124 71" not in answer
+
+
+def test_search_zones_unknown_activity_says_so():
+    """[D-BF6] an activity outside the vocabulary is said, not silently dropped: zones still listed, no ban verdict."""
+    r = T.search_zones(activity="Ölmühle", limit=3)
+    d = _sourced(r)
+    assert d["activity"] == {"query": "Ölmühle", "recognised": False}
+    assert d["zones"] and {z["activity_check"] for z in d["zones"]} == {"unknown: activity not recognised"}
+    assert any("activité non reconnue" in n and "Ölmühle" in n for n in r["notes"])
+    known = T.search_zones(activity="huilerie", limit=3)
+    assert known["data"]["activity"]["code"] == "oil_mill" and not any("non reconnue" in n for n in known["notes"])
+
 
 def test_tool_late_penalty_capped_at_5pct():
     d = _sourced(T.late_penalty(100000, 100000, "1/1000", 80))
@@ -371,12 +414,41 @@ def test_legal_tools_expose_version_fields(call):
 
 
 def test_unknown_legal_version_is_none_and_said(cur):
-    cur.execute("SELECT legal_version FROM legal.texts t JOIN legal.rules r ON r.text_id = t.id WHERE r.id = 'art50-works'")
-    if cur.fetchone()["legal_version"] is not None:
-        pytest.skip("a real legal version was entered for the decree")
-    r = T.procedure_for_amount("works", 300_000)
-    assert r["data"]["rule"]["legal_version"] is None          # never the stored copy counter
+    # the late-penalty rule's text (AFI's contract rule) has no known legal version (the decree has one since A-BF02)
+    r = T.late_penalty(100000, 100000, 0.001, 10)
+    if r["data"]["rule"]["legal_version"] is not None:
+        pytest.skip("a real legal version was entered for the penalty rule's text")
+    assert r["data"]["rule"]["stored_revision"] >= 1           # never the stored copy counter as the version
     assert T.VERSION_NOTE in r["notes"]
+
+
+def test_decree_version_and_entry_into_force_come_from_the_jort(cur):
+    """[A-BF02] decree 2014-1039 as amended by 2018-416: version, entry into force (art. 193) and the official
+    original, each with where it was read. The article bodies stay summaries: verified stays false."""
+    cur.execute("SELECT legal_version, in_force_from, version_source, url FROM legal.texts WHERE id = 'decree-2014-1039'")
+    t = cur.fetchone()
+    assert "2018-416" in t["legal_version"] and "JORT n° 22 du 18 mars 2014" in t["legal_version"]
+    assert str(t["in_force_from"]) == "2014-06-01" and "art. 193" in t["version_source"]
+    assert t["url"].startswith("https://www.marchespublics.gov.tn/fr/legislations/")
+    r = T.procedure_for_amount("works", 300_000)
+    rule = r["data"]["rule"]
+    assert rule["legal_version"] == t["legal_version"] and rule["text_url"] == t["url"] and rule["verified"] is False
+    assert T.VERSION_NOTE not in r["notes"] and any("summary" in n for n in r["notes"])
+
+
+def test_decree_passages_link_to_the_official_original():
+    r = search("article 72 avis commission de contrôle", agent="afif", kinds=["legal_article"], limit=3)
+    assert r and r[0]["url"].startswith("https://www.marchespublics.gov.tn/") and r[0]["verified"] is False
+    assert r[0]["version_source"]
+
+
+@pytest.mark.parametrize("q, number", [("Que dit l'article 72 ?", "72"), ("art. 50 seuils", "50"),
+                                       ("ما ينص عليه الفصل 104", "104")])
+def test_search_names_an_article_puts_it_first(q, number):
+    """[A-BF17] a question naming an article number gets that decree article first, not ONMP pages."""
+    r = search(q, agent="afif", limit=5)
+    assert r[0]["doc_kind"] == "legal_article" and r[0]["citation"].endswith(f"— {number}")
+    assert f"article:{number}" in r[0]["concepts"]
 
 
 def test_search_legal_passages_carry_version_fields():

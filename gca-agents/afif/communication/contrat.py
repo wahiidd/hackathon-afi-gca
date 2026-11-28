@@ -37,6 +37,8 @@ class RequeteAfif(BaseModel):
     history: list[MessageHistorique] = Field(default_factory=list, max_length=_CONVERSATION.historique_max)
     lang: Literal["auto"] | LangueAfif = "auto"
     session_id: str | None = Field(None, max_length=64)
+    # Profil de démonstration (A-SEC, config/afif.yaml) : la seule donnée sur la personne gardée au journal d'audit (B38)
+    profil: Literal["agent_marches", "direction_generale"] | None = None
 
 
 class SourceReponse(BaseModel):

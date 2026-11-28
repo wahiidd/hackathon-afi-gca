@@ -149,7 +149,7 @@ Done when: **100 tests pass** and http://127.0.0.1:8800/tools answers (some test
 | `GET /tools/<name>?...` | **Every number**: zones, plots, prices, bans, deadlines, thresholds, penalties. A missing, unknown or badly typed parameter, or an unknown zone/rule, gives HTTP 400 with the reason in `detail` |
 | `GET /search?q=...&agent=afifa\|afif&code_zone=...&kinds=...&limit=8` | Text passages to explain and cite (RAG) |
 | `GET /freshness` | When each source was last refreshed, and its state |
-| `GET /checks?failed_only=true` | The 46 data checks (for the checker agent) |
+| `GET /checks?failed_only=true` | The 47 data checks (for the checker agent) |
 | `POST /events/lot_status`, `POST /events/tender_step` | A plot is sold, a tender changes step |
 
 **Tools** (`pipelines/core/tools.py`). Each returns `{tool, data, sources[{source_id, last_success, data_as_of, state}], notes[]}`.
@@ -157,17 +157,18 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 
 | Agent | Tool | Gives |
 |---|---|---|
-| Afifa | `search_zones(governorate, activity, min_area_m2, regional_dev, only_available, near, limit)` | Matching zones: available plots, price, aid status, distance from a place, activity banned or not |
+| Afifa | `search_zones(governorate, activity, min_area_m2, regional_dev, only_available, near, limit)` | Matching zones: available plots, price, aid status, distance from a place, activity banned or not. An activity outside the vocabulary gives `activity.recognised = false`, `activity_check` « unknown: activity not recognised » and an « activité non reconnue » note |
 | Afifa | `zone_details(code_zone)` | Zone figures, map extent (GeoJSON), available plots (no owners), amenities, nearest services (OSM), governorate indicators (INS), rules, land procedure |
 | Afifa | `zone_rules(code_zone, activity)` | Bans, deadlines, urbanism with article, page, PDF, `verified`; verdict `banned` / `not banned in the zone spec` / `unknown: no zone spec` |
 | Afifa | `exchange_rate(currency, amount_tnd, kind)` | BCT average rate of the latest day; optional conversion (informative only) |
 | Afifa | `lot_shapes(code_zone, only_available)` | Plot polygons as GeoJSON (no owner or contract field), available or not, sector only |
 | Afifa | `score_inputs(activity, place \| code_zone, limit)` | Score inputs per nearby zone (ban, regional dev, price, distance, available plots); no formula |
 | Afif | `procedure_for_amount(category, amount_tnd, tax, vat_rate)` | Art. 50: `call_for_tenders` / `simplified` / `below_simplified_range`. Thresholds are TTC: an HT amount needs `vat_rate` (percent, from the caller), else `procedure` is null and `status` = `needs_ttc_amount` |
+| Afif | `procurement_plan(sheet, row_no, code_zone, procedure, limit)` | 2026 plan rows: subject, cost (kDT, HT/TTC unknown), duration, planned method/procedure/funding, planned months in step order, matched zone, import anomalies (`issues`) |
 | Afif | `tender_deadlines(ref, row_no, code_zone, status, with_alerts, as_of)` | J0–J120, J120 − 45 alert, evaluation due (calendar and working days), open alerts, the tracker's raw dates (`tuneps_date`, `opening_at`, `sent_eval_date`, `report_date`, `committee_date`, `board_date`…) and `committee_no` / `committee_note`; `eval_days` and `needs_dg_authorisation` for the `as_of` day (default today); never the awardee or contract amount |
 | Afif | `late_penalty(amount_ht, final_amount_ht, daily_rate, days_late)` | Capped penalty, as a draft |
 | Both | `deadline(rule_id, trigger_date, unit_override)` | Due date from a trigger date, calculation detail (skipped weekends/holidays), article, status, open conflict with the other reading |
-| Both | `deadline_rules(scope)` | Rule ids for `deadline` (procurement, zone fence/build, 4-month land rule) |
+| Both | `deadline_rules(scope)` | Rule ids for `deadline` (procurement, zone fence/build, 4-month land rule), with `document` and `document_kind` (decree, internal_note, zone_spec…); `sources` lists only the sources of the rules returned |
 | Afif | `tuneps_notices(kind, ref, limit)` | AFI public tenders and consultations; no staff names |
 | Afif | `onmp_watch(since, kind, limit)` | New or changed ONMP/HAICOP publications (link, date, title, status), or an explicit "no new publication detected" |
 | Both | `jort_watch(topic, limit)` | JORT issue entries and extraction status; keyword-based watch, not an exhaustive legal search |
@@ -176,15 +177,17 @@ The `notes` say what the agent must tell the user (unknown price, unverified OCR
 If `verified` is false, say "check the original". If `tool` is set, call that tool for the figures.
 
 **Text versions (A-BF02, Q15).** Every legal rule a tool returns (`zone_rules`, `procedure_for_amount`, `late_penalty`)
-and every legal passage from `/search` carries five fields. Only the first two describe the law:
+and every legal passage from `/search` carries six fields. Only the first three describe the law:
 
 | Field | Means | Today |
 |---|---|---|
-| `legal_version` | The text's version as published (original wording, or consolidated on a date) | `null` everywhere = **unknown**: say so |
-| `in_force_from` | The text's entry into force | `null` for all 34 texts |
+| `legal_version` | The text's version as published (original wording, or consolidated on a date) | Decree 2014-1039 as amended by 2018-416 (read in the JORT originals); `null` elsewhere = **unknown**: say so |
+| `in_force_from` | The text's entry into force | Decree 2014-1039: 2014-06-01 (art. 193); `null` for the other texts |
+| `version_source` | Where the two fields above were read (JORT issue, article, official link) | with them |
 | `stored_revision` | Our copy counter: +1 each time the stored body changes | `1` everywhere |
 | `stored_from` / `stored_to` | Day we loaded / replaced that copy | load day / `null` |
 
+Tools also return `text_url` (official original, e.g. the JORT PDF on the HAICOP portal); decree passages in `/search` link to it. A question naming an article (« article 72 », « الفصل 104 ») gets that article first.
 Never quote `stored_*` as the law's version or date. When `legal_version` is `null`, the tool adds a note saying so.
 `legal_version` is filled by hand in `legal.texts` only from the original (JORT), never guessed.
 
@@ -217,8 +220,9 @@ Nobody can read `territory.lots_private` (owners, contracts) through an agent ro
 - **Availability rule awaits AFI's confirmation.** `LOT_ETAPE = 1 AND LOT_NATURE = 1` matches AFI's public map on 14 zones (894 plots). 75 such plots already have a sold area; zone 88888 seems to duplicate Gabès 931101/931102/931104.
 - **Zone rules come from OCR.** Checked on the PDFs only for the 10 demo zones (deadlines and bans): Kef extension, Kef Oued Rmal, Ras El Marj, Staftimi, Kasserine, Kastilia, Béni Khalled, Mghira 1/2/3. COS, height and CUF are unverified everywhere.
 - **Only 23 of 185 zones have a zone spec.** Elsewhere, bans are unknown (`has_zone_spec = false`).
+- **AFI's knowledge base** (`kb_qa`) is kept as is, except sourced fixes in `seed/kb_corrections.yaml` (entry 3: phone digit groups reversed), applied by `afi_dump` while the error is still in AFI's text.
 - **Prices**: up to 75 zones have no price, so the agent must say it doesn't know. 37 zones have no coordinates.
-- **Decree texts** in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text, and **no text has a known legal version** (`legal_version` and `in_force_from` are null, Q15). Legal answers that require a version stay in fallback until someone fills them from the original.
+- **Decree texts** in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text (`verified = false`). Decree 2014-1039 now has its version and entry into force, read in the JORT originals on the HAICOP portal (`version_source`); amendments after 2018-416 are not checked. The other texts have no known legal version (Q15).
 - **Open conflicts** (in `legal.conflicts`): evaluation in 15 calendar days (AFI's sheet) vs working days (DG note); plan costs HT or TTC; the 4-month rule vs the zone deadlines.
 - **ONMP** (marchespublics.gov.tn) is fetched without certificate verification because its certificate expired on 16 Nov 2026. This applies to that host only (`NO_TLS_CHECK` in `pipelines/core/fetch.py`); remove it once the certificate is renewed. Never add other hosts without the team's approval.
 - **Dump pages** were crawled by AFI on 23 Oct 2026; live sources refresh the sites they cover (not FIPA yet).

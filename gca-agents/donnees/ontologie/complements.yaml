@@ -137,3 +137,46 @@ etapes:
 services_demarches:
   plot_acquisition: acquisition
   auction: enchere
+
+# B20 (28/11, D-BF20) : raisonner pour conseiller. Chaque lien porte sa source ; à faire relire.
+# Distance au-dessous de laquelle une zone est « proche » d'une commodité (lue dans territory.amenities, km).
+# Le sens des codes est confirmé par les libellés des données : 1 aéroports (Tunis Carthage, Enfidha, Monastir…),
+# 2 ports (La Goulette, Sousse, Sfax, Bizerte, Gabès, Zarzis), 3 gares, 4 autoroutes (A1, A3, A4).
+proximite_km: {port: 30, aeroport: 30, gare: 10, autoroute: 10}
+
+# Secteurs absents des activités de la plateforme (on ne peut pas y chercher une zone par activité)
+secteurs_conseil:
+  peche:
+    noms: {fr: "pêche et aquaculture", ar: "الصيد البحري وتربية الأحياء المائية", en: "fishing and aquaculture", de: "Fischerei und Aquakultur", tr: "balıkçılık ve su ürünleri", aeb-Latn: "sayd", aeb-Arab: "الصيد", arq-Latn: "sayd", ayl-Latn: "sayd"}
+    synonymes:
+      fr: ["pêche", "poisson", "poissons", "aquaculture", "pisciculture", "conserverie de poisson", "produits de la mer"]
+      en: ["fishing", "fish", "fishery", "seafood", "aquaculture"]
+      de: ["Fischerei", "Fisch", "Fischzucht", "Aquakultur"]
+      tr: ["balık", "balıkçılık", "su ürünleri"]
+      ar: ["صيد", "سمك", "أسماك", "الصيد البحري", "تربية الأسماك"]
+      aeb-Latn: ["7out", "hout"]
+      aeb-Arab: ["حوت"]
+    organismes: [APIA]
+    besoins: [port]
+    sources:
+      APIA: "Page officielle de l'APIA (lue par la plateforme, apia_pages) : « mission principale la promotion de l'investissement privé dans les domaines de l'agriculture, de la pêche et des services associés » — https://www.apia.com.tn/presentation.html"
+      port: "Cahier des charges [01], BF20 : « un projet de pêche oriente vers l'APIA et des zones proches d'un port »"
+  agriculture:
+    noms: {fr: "agriculture", ar: "الفلاحة", en: "agriculture", de: "Landwirtschaft", tr: "tarım", aeb-Latn: "fla7a", aeb-Arab: "الفلاحة", arq-Latn: "fla7a", ayl-Latn: "zra3a"}
+    synonymes:
+      fr: ["agricole", "ferme", "élevage", "culture"]
+      en: ["farming", "farm", "agricultural"]
+      de: ["landwirtschaftlich", "Bauernhof"]
+      tr: ["tarımsal", "çiftlik"]
+      ar: ["فلاحي", "زراعة", "فلاحة"]
+      aeb-Latn: ["fle7a"]
+    organismes: [APIA]
+    besoins: []
+    sources:
+      APIA: "Page officielle de l'APIA (apia_pages) : promotion de l'investissement privé dans l'agriculture — https://www.apia.com.tn/presentation.html"
+
+# Secteurs des activités de la plateforme (territory.activities.sector) et l'organisme qui en suit l'investissement
+secteurs_organismes:
+  APII:
+    secteurs: ["agri-food", "leather", "construction materials", "chemicals & plastics", "textile", "wood", "IME", "recycling"]
+    source: "Agence de Promotion de l'Industrie et de l'Innovation (nom officiel, portail tunisieindustrie.nat.tn lu par la plateforme, apii_pages) ; l'aide « APII » figure dans les données des zones de l'AFI (territory.labels, apii_deduction)"

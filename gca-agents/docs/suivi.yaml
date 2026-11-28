@@ -1,17 +1,16 @@
 # Ce que outils/suivi_exigences.py ne peut pas lire ailleurs (à tenir à jour à la main, dans la même PR) :
 # étapes en cours, attentes extérieures, ordre des étapes, étapes ajoutées depuis plan.md.
 
-encours: []
+encours: ["B36", "B38"]
 
 ext:
   - ["PR-P1", "Embeddings bge-m3 dans la plateforme", "À refaire dans le dépôt unique depuis la branche feat/embeddings-bge-m3 (ancienne PR AzizGh69#1)"]
-  - ["JORT", "Source jort en échec depuis le 27/11 : le numéro du jour (n°114) ne liste pas encore ses textes", "Correctif plateforme (Aziz) : sauter un numéro vide et le reprendre plus tard"]
-  - ["Q47", "procedure_for_amount?tax=HT compare le montant HT aux seuils TTC sans conversion", "Correctif plateforme (Aziz) ; en attendant, Afif demande le montant TTC"]
-  - ["#16 à #19", "Relecture des textes tn, dz, ly, tr par un locuteur", "PR ouvertes, locuteurs à trouver"]
+  - ["#16 à #19", "Relecture des textes tn, dz, ly, tr par un locuteur", "Textes fusionnés (#16 à #19) ; relecture par un locuteur encore à trouver"]
   - ["Q15", "Texte consolidé des décrets 2014-1039 et 2018-416", "La version est exposée (PR #12, fusionnée) ; le texte du JORT reste à télécharger"]
   - ["Q22", "Règle « lot libre », HT ou TTC, 15 jours calendaires ou ouvrables", "Questions à l'AFI samedi 14 h"]
   - ["Q21", "Heure de fin du hackathon", "À confirmer auprès des organisateurs"]
   - ["B14", "/search ne remonte pas la fiche kb_qa n° 19 pour « attestation d'insertion d'hypothèque »", "Aziz : vérifier le déploiement de la PR #10 ; B14 ne dépend pas de /search (fiches relues, Q58)"]
+  - ["Plateforme", "Version et lien du décret 2014-1039, article en tête de /search, outil procurement_plan, dates brutes de tender_deadlines, petites corrections", "Session plateforme en cours (après #60 JORT et #61 HT, fusionnées le 28/11) ; PR à relire par Aziz"]
 
 ordre:
   - ["Cerveau d'Afifa (priorité actuelle)", ["B13", "B15", "B14", "B10", "B11", "B16", "B17", "B19"]]

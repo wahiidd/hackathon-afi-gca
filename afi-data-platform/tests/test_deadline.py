@@ -105,3 +105,17 @@ def test_rule_list_and_errors():
         deadline("deadline-art104-file", "not a date")
     with pytest.raises(ValueError):
         deadline("deadline-art104-file", "2026-11-27", unit_override="weeks")
+
+
+def test_rule_list_gives_document_kind_and_only_its_own_sources():
+    """[A-ANX2] each rule says what kind of document it comes from; procurement rules do not cite the zone specs."""
+    r = deadline_rules(scope="procurement")
+    rules = {x["rule_id"]: x for x in r["data"]}
+    assert rules["deadline-art72-opinion"]["document_kind"] == "decree"
+    assert rules["tracker-eval-15-calendar"]["document_kind"] == "internal_note"
+    assert rules["spec-eval-15-working"]["document_kind"] is None and rules["spec-eval-15-working"]["basis"]
+    assert any("spec-eval-15-working" in n for n in r["notes"])
+    assert [s["source_id"] for s in r["sources"]] == ["legal_seed"]
+    zone = deadline_rules(scope="zone:931803")
+    assert {x["document_kind"] for x in zone["data"]} == {"zone_spec"}
+    assert [s["source_id"] for s in zone["sources"]] == ["zone_specs"]

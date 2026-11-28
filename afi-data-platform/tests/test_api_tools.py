@@ -47,6 +47,8 @@ def get(app, path, **params):
      "final_amount_ht must be a finite number"),
     ("/tools/zone_details", {"code_zone": "000000"}, "unknown zone"),
     ("/tools/tender_deadlines", {"as_of": "10/09/2026"}, "as_of must be a date YYYY-MM-DD"),
+
+    ("/tools/procurement_plan", {"row_no": "un"}, "row_no must be a whole number"),
     ("/tools/procedure_for_amount", {"category": "works", "amount_tnd": "1", "tax": "HT", "vat_rate": "0.19"},
      "vat_rate is a percentage"),
 ])
@@ -78,3 +80,7 @@ def test_parse_args_types_and_empty_values():
 def test_tender_deadlines_as_of_on_the_api(app):
     status, body = get(app, "/tools/tender_deadlines", row_no="27", as_of="2026-09-10")
     assert status == 200 and body["data"][0]["eval_days"] == 22 and body["data"][0]["needs_dg_authorisation"] is True
+
+def test_procurement_plan_on_the_api(app):
+    status, body = get(app, "/tools/procurement_plan", sheet="consultation")
+    assert status == 200 and body["data"] and body["sources"][0]["source_id"] == "annual_plan"
