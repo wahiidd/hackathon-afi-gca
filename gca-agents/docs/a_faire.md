@@ -113,3 +113,4 @@
 | 28/11/2026 | B37 | Plateforme (Aziz) : `onmp_watch` ne rend que l'intitulé, le lien et les dates ; exposer un extrait du contenu (ou le passage indexé) permettrait un résumé sourcé au lieu de « résumé non rédigé » | A-ANX1 |
 | 28/11/2026 | B37 | Le relevé de veille est en français seulement ; texte arabe et tunisien avec la réponse trilingue (B38) | A-ANX1, A-BF01 |
 | 28/11/2026 | B37 | Lancer le relevé chaque jour ouvrable (tâche planifiée locale) et l'envoyer à l'administrateur juridique ; le registre `var/afif/veille.jsonl` rejoindra le journal d'audit (B38) ; limiter `POST /afif/veille/validations` aux juristes (A-SEC) | A-ANX1, A-SEC |
+| 28/11/2026 | corrections campagne | Demander à Aziz de séparer, dans les `notes` des outils, ce qui est pour le visiteur et ce qui est une consigne pour l'agent (« call zone_rules… ») ; en attendant, `commun/verificateur/notes.py` les reconnaît à la forme « call outil_x » | D-BNF1, règle 2 |

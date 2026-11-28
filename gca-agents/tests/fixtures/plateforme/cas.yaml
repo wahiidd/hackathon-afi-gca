@@ -138,3 +138,6 @@
 - {nom: recherche_veille_circulaire_fictive, chemin: /search, params: {q: "Circulaire relative aux délais d'évaluation des offres (fictif)", agent: afif, limit: "3"}}
 - {nom: recherche_veille_faq_fictive, chemin: /search, params: {q: "FAQ : délai de l'avis de la commission de contrôle (fictif)", agent: afif, limit: "3"}}
 - {nom: recherche_veille_jort_fictif, chemin: /search, params: {q: "Décret modifiant le décret portant réglementation des marchés publics (fictif)", agent: afif, limit: "3"}}
+# Campagne du 28/11 : zone sans lot libre (Mghira) et activité interdite par le cahier (tannerie à Korba)
+- {nom: score_inputs_mghira, chemin: /tools/score_inputs, params: {activity: plastique, code_zone: "930207", limit: "50"}}
+- {nom: score_inputs_korba_tannerie, chemin: /tools/score_inputs, params: {activity: tannerie, code_zone: "932112", limit: "50"}}
