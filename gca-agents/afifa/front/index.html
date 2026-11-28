@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Afifa · Carte des zones industrielles</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="map-demo" id="map-demo" aria-label="Carte de démonstration" data-i18n-aria="demoMapLabel">
+    <div class="map-topbar">
+      <a class="brand" href="#" aria-label="AFI">
+        <span class="brand-mark">AFI</span>
+        <span data-i18n="mapTitle">Carte des zones industrielles</span>
+      </a>
+      <div class="language-switch" role="group" aria-label="Langue" data-i18n-aria="languageLabel">
+        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="ar" aria-pressed="false">ع</button>
+      </div>
+    </div>
+
+    <section class="map-scene" id="map-scene" aria-label="Carte" data-i18n-aria="mapLabel">
+      <div class="sea-label sea-label-north" data-i18n="mediterranean">Méditerranée</div>
+      <div class="country-shape" aria-hidden="true"></div>
+      <div class="map-road road-one" aria-hidden="true"></div>
+      <div class="map-road road-two" aria-hidden="true"></div>
+      <span class="map-city city-tunis">Tunis</span>
+      <span class="map-city city-sfax">Sfax</span>
+      <span class="map-city city-kef">Le Kef</span>
+      <button class="map-pin" data-zone-id="930207" style="--x: 43%; --y: 45%" aria-label="Mghira 1" data-i18n-aria="mghiraPin"></button>
+      <button class="map-pin" data-zone-id="931804" style="--x: 29%; --y: 39%" aria-label="Extension du Kef" data-i18n-aria="kefPin"></button>
+      <button class="map-pin" data-zone-id="931402" style="--x: 49%; --y: 63%" aria-label="Kairouan 2" data-i18n-aria="kairouanPin"></button>
+      <div class="map-caption" data-i18n="demoMap">Aperçu de démonstration · les actions carte sont prêtes à être reliées à la carte AFI</div>
+      <aside class="guide-note" id="guide-note" hidden aria-live="polite">
+        <span class="guide-note-icon" aria-hidden="true">✦</span>
+        <span id="guide-note-text"></span>
+      </aside>
+    </section>
+
+    <button class="afifa-fab" id="afifa-fab" type="button" aria-expanded="false" aria-controls="chat-panel">
+      <img src="./assets/afifa-avatar.svg" alt="">
+      <span class="fab-label" data-i18n="askAfifa">Parler à Afifa</span>
+      <span class="notification-dot" id="notification-dot" aria-label="Nouveau message" data-i18n-aria="newMessage"></span>
+    </button>
+
+    <section class="chat-panel" id="chat-panel" aria-label="Dialogue avec Afifa" data-i18n-aria="dialogueLabel" hidden>
+      <header class="chat-header">
+        <img src="./assets/afifa-avatar.svg" alt="">
+        <div class="agent-heading">
+          <strong>Afifa</strong>
+          <span data-i18n="agentRole">Conseillère de l’AFI</span>
+        </div>
+        <button class="icon-button close-button" id="close-chat" type="button" data-i18n-title="close" aria-label="Fermer">×</button>
+      </header>
+
+      <div class="conversation" id="conversation" aria-live="polite" aria-relevant="additions text"></div>
+      <div class="typing-line" id="typing-line" hidden></div>
+      <div class="choice-list" id="choice-list"></div>
+
+      <div class="chat-status" id="chat-status" role="status" hidden></div>
+      <form class="composer" id="chat-form">
+        <button class="icon-button voice-button" id="microphone" type="button" data-i18n-title="microphone" aria-label="Activer le micro">⌁</button>
+        <input id="chat-input" name="message" maxlength="500" autocomplete="off" data-i18n-placeholder="messagePlaceholder" placeholder="Décrivez votre projet…">
+        <button class="icon-button speak-button" id="speak" type="button" data-i18n-title="readAnswer" aria-label="Lire la réponse">♫</button>
+        <button class="send-button" type="submit" data-i18n="send">Envoyer</button>
+      </form>
+
+      <footer class="dialogue-footer">
+        <span class="privacy-note" data-i18n="localVoice">Micro utilisé uniquement après votre accord.</span>
+        <button class="next-button" id="next-button" type="button" disabled>
+          <span data-i18n="next">Suivant</span><span aria-hidden="true">➜</span>
+        </button>
+      </footer>
+    </section>
+
+    <dialog class="consent-dialog" id="voice-consent">
+      <form method="dialog">
+        <h2 data-i18n="consentTitle">Autoriser le micro ?</h2>
+        <p data-i18n="consentText">Votre navigateur peut écouter votre question. L’audio n’est pas enregistré par cette démonstration.</p>
+        <div class="consent-actions">
+          <button class="secondary-button" value="cancel" data-i18n="cancel">Annuler</button>
+          <button class="primary-button" id="consent-accept" value="accept" data-i18n="allow">Autoriser</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

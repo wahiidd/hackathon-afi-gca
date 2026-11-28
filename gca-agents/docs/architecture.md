@@ -107,7 +107,7 @@ gca-agents/
 │   ├── apprentissage/        reperage, candidats, controles, publication, journal (§8)
 │   ├── administration/       back-office : journal, annulation, état des URL, besoins (D-BF12, D-BF15, D-BF21)
 │   ├── consignes/            textes des consignes du LLM, un fichier par tâche
-│   └── front/                index.html, css/, js/, vendor/ (§6)
+│   └── front/                widget HTML/CSS/JS sans compilation, adaptateur carte et réponses de démo
 ├── afif/                     assistant des marchés publics (§9)
 │   ├── api.py                FastAPI, port 8820
 │   ├── graphe/               même forme que celui d'Afifa, avec ses propres nœuds

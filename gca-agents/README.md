@@ -27,13 +27,21 @@ Lancer Afifa (plateforme et Ollama démarrés) puis lui poser une question :
 curl -s -X POST 127.0.0.1:8810/carte/chatbot -H 'Content-Type: application/json' -d '{"message": "terrain 3000 m² à Sfax"}'
 ```
 
+Lancer l’interface de démonstration autonome d’Afifa (réponses et carte fictives) :
+
+```powershell
+python afifa/front/serve_demo.py
+```
+
+Ouvrir ensuite `http://127.0.0.1:8000`. Les détails de branchement au service `/chat` et à la carte AFI sont dans [afifa/front/README.md](afifa/front/README.md).
+
 ## Où sont les choses
 
 | Dossier | Contenu |
 |---|---|
 | `config/` | **Tous les réglages** : moteurs, langues, score, adresses. On change un modèle ici, jamais dans le code (D-BNF10) |
 | `commun/` | Socle partagé par les deux agents : configuration, client de la plateforme, passerelle LLM avec repli, garde des arguments, vérificateur des chiffres, vocabulaire des activités |
-| `afifa/` | Afifa : API (`api.py`), contrat JSON, graphe (`graphe/pipeline.py`), consignes du LLM |
+| `afifa/` | Afifa : API (`api.py`), contrat JSON, graphe (`graphe/pipeline.py`), consignes du LLM, widget web autonome (`front/`) |
 | `afif/` | Afif (à venir) |
 | `outils/` | Scripts : `verifier_machine.py` (bilan du poste), `verifier_depot.py` (aucune clé ni fichier interdit dans Git) |
 | `tests/` | Tests nommés d'après les exigences : `test_D_BNF9_…` prouve D-BNF9 |
