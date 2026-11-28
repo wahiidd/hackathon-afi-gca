@@ -307,6 +307,36 @@ def test_tool_late_penalty_capped_at_5pct():
     assert float(_sourced(T.late_penalty(100000, 100000, 0.001, 10))["penalty_tnd"]) == 1000.0
 
 
+# --- A-BF02 / Q15: every cited article says its version, and an unknown version stays unknown ----------------
+VERSION_KEYS = {"legal_version", "in_force_from", "stored_revision", "stored_from", "stored_to"}
+
+
+@pytest.mark.parametrize("call", [lambda: T.procedure_for_amount("works", 300_000)["data"]["rule"],
+                                  lambda: T.late_penalty(100000, 100000, 0.001, 10)["data"]["rule"],
+                                  lambda: T.zone_rules("931804", "tannerie")["data"]["activity_rule"]])
+def test_legal_tools_expose_version_fields(call):
+    rule = call()
+    assert VERSION_KEYS <= set(rule)
+    assert rule["stored_revision"] >= 1
+
+
+def test_unknown_legal_version_is_none_and_said(cur):
+    cur.execute("SELECT legal_version FROM legal.texts t JOIN legal.rules r ON r.text_id = t.id WHERE r.id = 'art50-works'")
+    if cur.fetchone()["legal_version"] is not None:
+        pytest.skip("a real legal version was entered for the decree")
+    r = T.procedure_for_amount("works", 300_000)
+    assert r["data"]["rule"]["legal_version"] is None          # never the stored copy counter
+    assert T.VERSION_NOTE in r["notes"]
+
+
+def test_search_legal_passages_carry_version_fields():
+    r = search("seuil appel d'offres travaux", agent="afif", kinds=["legal_article", "legal_rule"], limit=5)
+    assert r and all(VERSION_KEYS <= set(x) for x in r)
+    assert any(x["stored_revision"] for x in r)
+    other = search("autorisation de bâtir", agent="afifa", kinds=["kb_qa", "official_page"], limit=3)
+    assert all(not (VERSION_KEYS & set(x)) for x in other)
+
+
 def test_tool_tender_deadlines_with_alerts():
     d = _sourced(T.tender_deadlines(row_no=8))
     assert d[0]["j120"] == dt.date(2026, 9, 17) and d[0]["alerts"]

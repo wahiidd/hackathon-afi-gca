@@ -35,10 +35,11 @@ def test_une_question_hors_donnees_donne_le_contact_de_l_afi(fabriquer):
 
 
 def test_sans_aucun_resultat_le_contact_est_donne(fabriquer):
-    afifa, _ = fabriquer({PRINCIPAL: [outils([("search_zones", {"governorate": "Sfax", "min_area_m2": 3000,
-                                                                "limit": 5})]),
+    # Une recherche à un seul critère, vide : rien à élargir (depuis B09, une recherche vide à plusieurs critères
+    # est élargie par le code et trouve des zones ; voir test_D_BF10_D_BNF4_b09.py).
+    afifa, _ = fabriquer({PRINCIPAL: [outils([("search_zones", {"min_area_m2": 1000000, "limit": 5})]),
                                       texte("Je n'ai trouvé aucune zone qui convient.")]})
-    reponse = afifa.repondre(_requete("Je cherche un terrain de 3000 m² à Sfax"))
+    reponse = afifa.repondre(_requete("Je cherche un terrain de 1000000 m²"))
     assert reponse.verification.ok and CONTACT.texte in reponse.message
 
 

@@ -65,6 +65,15 @@ class JortWatch(_Parametres):
 
 # ---------------------------------------------------------------- Afif
 
+class OnmpWatch(_Parametres):
+    """Veille du portail ONMP/HAICOP (A-ANX1) : ce qui est apparu ou a changé depuis une date."""
+    since: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$",
+                              description="Depuis cette date, AAAA-MM-JJ (par défaut : il y a 7 jours)")
+    kind: Literal["announcement", "tender", "award", "annual_plan_project", "legal_texts", "opinion",
+                  "exclusion_list", "guide", "faq", "page"] | None = Field(None, description="Rubrique du portail")
+    limit: int | None = Field(None, ge=1, le=100, description="Nombre de publications au plus")
+
+
 class ProcedureForAmount(_Parametres):
     """Article 50 : quelle procédure pour cet achat, selon la catégorie et le montant (règle fixe)."""
     category: Literal["works", "it_studies_supplies", "supplies_other", "studies_other"] = Field(
@@ -98,6 +107,22 @@ class TunepsNotices(_Parametres):
     limit: int | None = Field(None, ge=1, le=100, description="Nombre d'avis au plus")
 
 
+class Deadline(_Parametres):
+    """Échéance d'un délai (légal, interne ou de zone) depuis la date de son événement déclencheur, calcul détaillé."""
+    rule_id: str = Field(pattern=r"^[a-z0-9][a-z0-9:\-]{2,80}$",
+                         description="Identifiant de la règle, tiré de deadline_rules (ex. deadline-art104-file)")
+    trigger_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$",
+                              description="Date de l'événement déclencheur, AAAA-MM-JJ")
+    unit_override: Literal["calendar", "working"] | None = Field(
+        None, description="Autre lecture d'une règle contestée : jours calendaires ou ouvrables")
+
+
+class DeadlineRules(_Parametres):
+    """Les règles de délais connues : identifiant, durée, unité, événement déclencheur, article, statut."""
+    scope: str | None = Field(None, pattern=r"^(procurement|land|zone:\d{5,7})$",
+                              description="procurement (marchés), land (foncier) ou zone:<code_zone>")
+
+
 PARAMETRES: dict[str, type[_Parametres]] = {
     "search_zones": SearchZones,
     "zone_details": ZoneDetails,
@@ -105,7 +130,10 @@ PARAMETRES: dict[str, type[_Parametres]] = {
     "exchange_rate": ExchangeRate,
     "jort_watch": JortWatch,
     "procedure_for_amount": ProcedureForAmount,
+    "onmp_watch": OnmpWatch,              # PR-P3 (A-ANX1), Afif
     "tender_deadlines": TenderDeadlines,
     "late_penalty": LatePenalty,
     "tuneps_notices": TunepsNotices,
+    "deadline": Deadline,                 # PR-P5 (A-ANX2), partagé par Afif et Afifa
+    "deadline_rules": DeadlineRules,
 }

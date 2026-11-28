@@ -11,6 +11,8 @@
 - {nom: search_zones_sfax_3000, chemin: /tools/search_zones, params: {governorate: Sfax, min_area_m2: "3000", limit: "5"}}
 - {nom: search_zones_sfax, chemin: /tools/search_zones, params: {governorate: Sfax, limit: "5"}}
 - {nom: search_zones_3000, chemin: /tools/search_zones, params: {min_area_m2: "3000", limit: "5"}}
+# B09 : une recherche à un seul critère qui ne donne rien (aucune zone n'a un lot libre de 100 ha) : rien à élargir
+- {nom: search_zones_1000000, chemin: /tools/search_zones, params: {min_area_m2: "1000000", limit: "5"}}
 - {nom: erreur_lieu_inconnu, chemin: /tools/search_zones, params: {near: port, limit: "5"}}
 
 # Les 5 outils d'Afifa
@@ -28,6 +30,10 @@
 
 # Les 5 outils d'Afif (jort_watch est partagé)
 - {nom: procedure_for_amount, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500000", tax: TTC}}
+
+# Fil simple d'Afif (B05) : « travaux de 450 000 DT TTC » ; le même montant en HT, pour le doute HT/TTC (Q18)
+- {nom: procedure_for_amount_450000_ttc, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "450000", tax: TTC}}
+- {nom: procedure_for_amount_450000_ht, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "450000", tax: HT}}
 - {nom: tender_deadlines, chemin: /tools/tender_deadlines, params: {row_no: "8"}}
 - {nom: late_penalty, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "80"}}
 - {nom: tuneps_notices, chemin: /tools/tuneps_notices, params: {limit: "2"}}
@@ -38,3 +44,11 @@
 
 # Erreur rendue par la plateforme (HTTP 400)
 - {nom: erreur_zone_inconnue, chemin: /tools/zone_details, params: {code_zone: "000000"}}
+
+# Fil d'Afifa sans IA (cas graves de l'étude) : cours seul ; règles d'une zone sans cahier de zone
+- {nom: exchange_rate_eur, chemin: /tools/exchange_rate, params: {currency: EUR}}
+- {nom: zone_rules_sans_cahier, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: usine plastique}}
+
+# Moteur de délais (PR-P5, A-ANX2) : les règles des marchés ; l'art. 104 (90 j) depuis une réception définitive
+- {nom: deadline_rules_procurement, chemin: /tools/deadline_rules, params: {scope: procurement}}
+- {nom: deadline_art104_file, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-11-02"}}

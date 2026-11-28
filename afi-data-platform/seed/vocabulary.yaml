@@ -139,6 +139,48 @@ labels:
     contract:          {fr: contrat de cession, ar: عقد البيع, en: sale contract}
     fence:             {fr: clôture, ar: التسييج, en: fence}
     build:             {fr: construction, ar: البناء, en: construction}
+  # AFI's services to investors (D-BF22, D-BF23): a question naming one is answered first from AFI's own Q&A
+  # (knowledge.kb_qa), see pipelines/core/search.py. Index terms only, not translations of the data.
+  service:
+    land_status_certificate:
+      fr: [attestation de situation foncière, certificat de situation foncière, situation foncière]
+      en: [land status certificate, land situation certificate]
+      ar: [شهادة في الوضعية العقارية, الوضعية العقارية]
+      arabizi: [chahadet wadh3iya 3a9ariya]
+    mortgage_certificate:
+      fr: [hypothèque, attestation d'insertion d'hypothèque, prêt bancaire, prêt, banque]
+      en: [mortgage, mortgage certificate, bank loan, loan]
+      ar: [رهن, قرض بنكي, قرض, البنك]
+      arabizi: [rahn, 9ardh, kredi]
+    final_deed:
+      fr: [acte de précision, contrat final, acte définitif, titre foncier]
+      en: [final deed, final contract, land title]
+      ar: [عقد نهائي, حجة تدقيق, رسم عقاري]
+      arabizi: [3a9d nihe2i]
+    leasing_sale_authorisation:
+      fr: [autorisation de vente, leasing, crédit-bail]
+      en: [sale authorisation, sale authorization, leasing]
+      ar: [ترخيص في البيع, الإيجار المالي]
+    certified_copy:
+      fr: [copie conforme, copie du contrat, duplicata]
+      en: [certified copy, copy of the contract, copy of my contract, copy of my sale contract]
+      ar: [نسخة مطابقة للأصل, نسخة من العقد]
+      arabizi: [nos5a mtab9a]
+    release_certificate:
+      fr: [mainlevée, main levée, levée d'hypothèque, attestation de mainlevée]
+      en: [mortgage release, release of mortgage, lien release]
+      ar: [رفع اليد, رفع الرهن]
+      arabizi: [raf3 el yed]
+    auction:
+      fr: [vente aux enchères, enchères, enchère publique]
+      en: [auction, public auction]
+      ar: [بتة عمومية, المزاد العلني, البتة]
+      arabizi: [mazad, batta]
+    plot_acquisition:
+      fr: [demande d'acquisition, acquérir un lot, acheter un lot, acquisition d'un lot]
+      en: [buy a plot, acquire a plot, apply for a plot, plot application]
+      ar: [اقتناء قطعة أرض, مطلب اقتناء, إجراءات الاقتناء]
+      arabizi: [nechri ma9sam, nechri ard]
   # search topics: what investors and staff ask about, in every language. A query term found here pulls the
   # French/Arabic wording of the documents (index only, not a translation of the data).
   topic:
