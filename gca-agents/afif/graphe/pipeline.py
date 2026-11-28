@@ -52,6 +52,7 @@ from afif.graphe.regles import lire_seuil
 from afif.plan import chemin as plan_2026
 from afif.plan.lecture import PlanLu, lire_plan_sql
 from afif.penalites.chemin import chemin_penalite
+from afif.pieces import chemin as pieces
 from afif.penalites.regles import DemandePenalite, lire_penalite
 from afif.veille import releve as veille_releve
 from afif.veille import routes as veille_routes
@@ -152,6 +153,9 @@ class Afif:
             if plan_2026.demande_plan(requete.message):                    # B31 : contrôle du plan, sans LLM
                 tour.route = "chemin_type:plan"
                 return plan_2026.chemin_plan(self, tour, debut)
+            if pieces.demande_pieces(requete.message):                    # A-BF06 : pièces d'un dossier, sans LLM
+                tour.route = "chemin_type:pieces"
+                return pieces.chemin_pieces(self, tour, debut)
             if (penalite := lire_penalite(requete.message)) is not None:   # B33 : pénalité, sans LLM
                 tour.route = "chemin_type:penalite"
                 return chemin_penalite(self, tour, debut, penalite)
@@ -194,13 +198,13 @@ class Afif:
 
     # -------------------------------------------------- route typée du plan 2026 (B31 : A-BF04, A-CBF1)
 
-    def controler_plan(self, langue: str = "fr") -> ReponseAfif:
+    def controler_plan(self, langue: str = "fr", as_of: date | None = None) -> ReponseAfif:
         """Les lignes du plan 2026 contrôlées une à une (GET /afif/plan-2026/controle), sans LLM."""
         debut = self._horloge()
         requete = RequeteAfif(message="contrôle du plan 2026", lang=langue)
         tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
         try:
-            return plan_2026.chemin_plan(self, tour, debut)
+            return plan_2026.chemin_plan(self, tour, debut, as_of)
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le contrôle du plan")
             return self._reponse(tour, debut, message_indisponible(langue), "sans_ia", "controle_plan",
@@ -284,7 +288,7 @@ class Afif:
             if (c := redaction_delais.citation_delai(d.get("rule") or {}, enveloppe, fiche, d.get("verified"))):
                 tour.citations.append(c)
             gabarit, etat = redaction_delais.gabarit_calcul(enveloppe, faits, fiche, a_la_date,
-                                                            self.config.afif.alertes.rappel_jours_avant)
+                                                            self.config.afif.alertes.rappel_jours_avant, tour.langue)
             if a_la_date != self.aujourd_hui():                                # A-ANX2 : reconstitution (Q5)
                 gabarit += "\n" + moteur_delais.ligne_reconstitution(fiche, d, faits, a_la_date)
             details.update({"calcul": {
@@ -322,6 +326,8 @@ class Afif:
                                                          demander_date=demande.declencheur is None)
             else:
                 gabarit = redaction_delais.gabarit_choix(enveloppe, faits, indices, fiches)
+        if (reserve := redaction_delais.reserve_suspension(tour.requete.message, tour.langue)):
+            gabarit += "\n" + reserve
         texte = (avant + "\n" if avant else "") + remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
             tour.citations, tour.enveloppes, tour.langue)
         return self._reponse(tour, debut, texte, "sans_ia", "delai", projet=True, details=details)

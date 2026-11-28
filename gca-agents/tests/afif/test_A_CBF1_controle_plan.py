@@ -100,7 +100,8 @@ def test_message_source_date_article_et_projet_a_valider(afif_plan):
     assert {s.source_id for s in rep.sources} == {"annual_plan", "legal_seed"}
     assert all(s.date for s in rep.sources)
     assert "11500000 DT lu TTC" in _chiffres(m)                                # AO-1, montant rendu par l'outil
-    assert len(rep.citations) == 1                                             # une seule citation, pas 31
+    # une citation par article (50, et 6 pour le fractionnement), pas une par ligne
+    assert [c.article for c in rep.citations] == ["50", "6"]
 
 
 def test_dates_prevues_dans_le_desordre_signalees_en_projet(afif_plan):
@@ -160,7 +161,7 @@ def test_simplifiee_au_dessus_de_la_fourchette_est_non_conforme_avec_correction_
     c = controler_ligne(_ligne("أشغال تهيئة", 500.001), _enveloppe("paf_borne_works_500001"))
     assert c.verdict == "non_conforme"
     assert c.corrections[0] == ("PROJET À VALIDER : prévoir « appel d'offres » au lieu de « appel d'offres en "
-                                "procédure simplifiée » (article 50).")
+                                "procédure simplifiée » (article 50 [Réglementaire]).")
     assert not c.depend_ht_ttc                                                 # déjà au plus haut : HT ne change rien
 
 
