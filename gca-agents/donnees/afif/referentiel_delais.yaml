@@ -124,8 +124,8 @@ regles:
     responsable: service des marchés (à confirmer)
     mots: [[validite des offres], [j120], [j 120], [صلوحيه العروض]]
   land-regional-4-months:
-    categorie: reglementaire
-    phase: Foncier (zones de développement régional)
+    categorie: indicatif   # source : présentation (slide 10), sans article : à valider (A-BF03)
+    phase: Foncier (zones de développement régional), présentation à valider
     declencheur: dépôt de la demande
     piece: accusé de dépôt
     responsable: AFI (à confirmer)
