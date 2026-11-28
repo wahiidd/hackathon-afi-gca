@@ -130,3 +130,6 @@
 - {nom: deadline_art72_20261116, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-16"}}
 - {nom: deadline_art72_20261005, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-10-05"}}
 - {nom: deadline_art72_20261201, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-01"}}
+# Campagne du 28/11 : zone sans lot libre (Mghira) et activité interdite par le cahier (tannerie à Korba)
+- {nom: score_inputs_mghira, chemin: /tools/score_inputs, params: {activity: plastique, code_zone: "930207", limit: "50"}}
+- {nom: score_inputs_korba_tannerie, chemin: /tools/score_inputs, params: {activity: tannerie, code_zone: "932112", limit: "50"}}
