@@ -31,6 +31,7 @@ from pathlib import Path
 from afif.delais import redaction as redaction_delais
 from afif.delais.lecture import DemandeDelai
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
+from afif.commissions import chemin as commissions
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
 from afif.garde import action_reservee, refus
 from afif.graphe import aiguillage, redaction
@@ -83,6 +84,7 @@ class Tour:
     outils_appeles: list[str] = field(default_factory=list)
     rejets: list[list[str]] = field(default_factory=list)
     panne_plateforme: bool = False
+    saisies: str = ""                     # données saisies par une personne (B35) : permises comme son message
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
     def notes(self) -> list[str]:
@@ -137,6 +139,12 @@ class Afif:
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
             # 3 bis. délai (B30) ou réponse juridique (B34) ? règles fixes, puis LLM aiguilleur, sinon question (Q70)
+            if (evident := aiguillage.cas_evident(self, tour)) is not None:
+                return aiguillage.repondre(self, tour, debut, evident)
+            if commissions.est_question_suivi(requete.message):                        # B35 : A-BF10, A-BF09
+                return commissions.repondre_suivi(self, tour, debut)
+            if commissions.est_question_referentiel(requete.message):                  # B35 : A-BF05
+                return commissions.repondre_referentiel(self, tour, debut)
             choix = aiguillage.choisir(self, tour)
             if (reponse := aiguillage.repondre(self, tour, debut, choix)) is not None:
                 return reponse
@@ -377,8 +385,8 @@ class Afif:
     def _verifier(self, texte: str, tour: Tour, gabarit: str | None):
         reponse = ReponseAgent(texte=texte, faits=self._faits_cites(tour, gabarit, texte), citations=tour.citations,
                                notes=tour.notes(), source="llm")
-        return verifier(reponse, enveloppes=tour.enveloppes, message_visiteur=tour.requete.message,
-                        langue=tour.langue)
+        return verifier(reponse, enveloppes=tour.enveloppes,
+                        message_visiteur=f"{tour.requete.message} {tour.saisies}".strip(), langue=tour.langue)
 
     def _reponse(self, tour: Tour, debut: float, texte: str, source: str, type_demande: str, *, projet: bool,
                  action: str | None = None, gabarit: str | None = None, details: dict | None = None) -> ReponseAfif:

@@ -1,0 +1,38 @@
+# DONNÉES FICTIVES (Q17) pour la démonstration du suivi des commissions (B35). Aucun vrai marché, aucune personne :
+# les auteurs sont des rôles. L'écran et chaque réponse le disent (« données fictives »).
+# Une personne habilitée saisit les vrais événements par POST /afif/commissions/evenements (registre en ajout seul).
+
+dossiers:
+  - ref: "FICTIF-AO-01/2026"
+    objet: "Travaux d'aménagement d'une zone industrielle (fictif)"
+    commission: controle
+    evenements:
+      - {type: transmis, date: 2026-11-02, auteur: "service des marchés", piece: "dossier d'attribution"}
+      - {type: complement_demande, date: 2026-11-05, auteur: "secrétariat de la commission", piece: "rapport d'évaluation signé"}
+      - {type: complet, date: 2026-11-16, auteur: "secrétariat de la commission", note: "complétude constatée par une personne"}
+
+  - ref: "FICTIF-AO-02/2026"
+    objet: "Études géotechniques (fictif)"
+    commission: controle
+    evenements:
+      - {type: transmis, date: 2026-10-01, auteur: "service des marchés", piece: "dossier d'attribution"}
+      - {type: complet, date: 2026-10-05, auteur: "secrétariat de la commission"}
+      - {type: reserve, date: 2026-10-20, auteur: "commission de contrôle", piece: "caution provisoire", note: "pièce à régulariser"}
+      - {type: avis, date: 2026-10-22, auteur: "commission de contrôle", note: "avis favorable sous réserve"}
+
+  - ref: "FICTIF-AO-03/2026"
+    objet: "Fournitures de bureau (fictif)"
+    commission: controle
+    evenements:
+      - {type: transmis, date: 2026-11-20, auteur: "service des marchés", piece: "dossier d'attribution"}
+
+  - ref: "FICTIF-CS-04/2026"
+    objet: "Consultation, procédure simplifiée (fictif)"
+    commission: evaluation
+    date_limite_offres: 2026-10-10
+    criteres:
+      - {nom: "prix", publie: true, date: 2026-09-01}
+      - {nom: "délai d'exécution", publie: true, date: 2026-09-01}
+      - {nom: "références similaires", publie: false, date: 2026-10-15}
+    evenements:
+      - {type: transmis, date: 2026-10-12, auteur: "service des marchés", piece: "offres ouvertes"}
