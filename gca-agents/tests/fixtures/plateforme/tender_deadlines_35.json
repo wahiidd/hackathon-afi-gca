@@ -25,14 +25,30 @@
     "status": "unsuccessful",
     "code_zone": null,
     "procedure": "simplified",
+    "contract_days": null,
+    "plan_date": null,
+    "tuneps_date": null,
+    "opening_at": null,
+    "sent_eval_date": null,
+    "report_date": null,
+    "committee_no": null,
+    "committee_date": "2026-09-24",
+    "committee_note": "Approuvé",
+    "board_no": null,
+    "board_date": null,
+    "board_note": null,
+    "signed_date": null,
+    "registered_date": null,
+    "unsuccessful": true,
+    "as_of": "2026-11-28",
     "alerts": []
    }
   ],
   "sources": [
    {
     "source_id": "legal_seed",
-    "last_success": "2026-11-27T18:15:11.529755+00:00",
-    "data_as_of": "2026-11-27T18:15:11.529755+00:00",
+    "last_success": "2026-11-28T14:27:19.934902+00:00",
+    "data_as_of": "2026-11-28T14:27:19.934902+00:00",
     "state": "ok"
    },
    {

@@ -19,7 +19,9 @@ from afif.plan import chemin
 from afif.plan.controle import (LECTURE_HT_A_CONFIRMER, LECTURE_HT_STABLE, anomalies_dates, controler_ligne,
                                 proposer_categorie)
 from afif.plan.lecture import LignePlan, lire_plan_fichier
+from afif.plan.rapprochement import rapprocher
 from commun.contrats import EnveloppeOutil
+from commun.plateforme import PlateformeIndisponible
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 PLAN = FIXTURES / "plan_2026" / "lignes.json"
@@ -97,7 +99,7 @@ def test_message_source_date_article_et_projet_a_valider(afif_plan):
     assert "« annual_plan » (données du 27/11/2026)" in m and "« legal_seed »" in m
     assert "PROJET À VALIDER" in m and "à vérifier sur l'original" in m
     assert chemin.NOTE_LECTURE in rep.notes                                    # lecture SQL dite à l'utilisateur
-    assert {s.source_id for s in rep.sources} == {"annual_plan", "legal_seed"}
+    assert {s.source_id for s in rep.sources} == {"annual_plan", "legal_seed", "tender_tracker"}
     assert all(s.date for s in rep.sources)
     assert "11500000 DT lu TTC" in _chiffres(m)                                # AO-1, montant rendu par l'outil
     # une citation par article (50, et 6 pour le fractionnement), pas une par ligne
@@ -121,6 +123,80 @@ def test_le_controle_du_plan_repond_vite(afif_plan):
     debut = time.perf_counter()
     afif.controler_plan()
     assert time.perf_counter() - debut < 2.0
+
+
+# ---------------------------------------------------------------- rapprochement avec le suivi des appels d'offres
+
+def test_rapprochement_seulement_sans_ambiguite(afif_plan):
+    afif, faux = afif_plan()
+    rep = afif.controler_plan()
+    lignes = {ligne["ref"]: ligne for ligne in rep.details["lignes"]}
+    attendus = {"AO-1": "01/2025", "AO-2": "05/2026", "AO-3": "07/2026", "AO-7": "08/2026", "AO-10": "02/2026",
+                "AO-11": "03/2026", "AO-18": "16/2026", "AO-19": "17/2026", "AO-20": "19/2026",
+                "AO-22": "18/2026"}
+    for ref, ao in attendus.items():
+        assert lignes[ref]["rapprochement"]["statut"] == "rapproche", ref
+        assert lignes[ref]["rapprochement"]["refs_ao"] == [ao], ref
+    # AO-14 : zone non reconnue ; AO-17 : autre objet dans la même zone ; consultations : pas suivies
+    for ref in ("AO-14", "AO-17", "AO-25", "CS-1", "CS-3"):
+        assert lignes[ref]["rapprochement"]["statut"] == "non_rapproche", ref
+        assert lignes[ref]["rapprochement"]["motif"] and lignes[ref]["rapprochement"]["lignes_ao"] == []
+    assert faux.requetes == [] and rep.verification.ok, rep.verification
+    resume = rep.details["rapprochement"]
+    assert resume["rapprochees"] + resume["non_rapprochees"] == 31
+    assert "non rapproché" in rep.message and "à confirmer par une personne" in rep.message
+
+
+def test_dates_reelles_qui_contredisent_le_plan(afif_plan):
+    afif, _ = afif_plan()
+    rep = afif.controler_plan()
+    lignes = {ligne["ref"]: ligne for ligne in rep.details["lignes"]}
+    ecarts = {e["etape"]: e for e in lignes["AO-1"]["rapprochement"]["ecarts"]}
+    assert ecarts["announcement"]["sens"] == "apres" and str(ecarts["announcement"]["date_reelle"]) == "2026-04-17"
+    assert any(c.startswith("PROJET À VALIDER") and "dates du tableau de suivi" in c
+               for c in lignes["AO-1"]["corrections"])
+    assert lignes["AO-18"]["rapprochement"]["ecarts"] == []            # annonce et ouverture dans le mois prévu
+    assert "annonce prévue en 03/2026, publication TUNEPS le 17/04/2026 (après le mois prévu)" in rep.message
+    assert "« tender_tracker »" in rep.message
+
+
+def test_suivi_indisponible_le_controle_continue(afif_plan):
+    afif, _ = afif_plan()
+    outil = afif.plateforme.outil
+
+    def sans_suivi(nom, **kw):
+        if nom == "tender_deadlines":
+            raise PlateformeIndisponible("coupée")
+        return outil(nom, **kw)
+    afif.plateforme.outil = sans_suivi
+    rep = afif.controler_plan()
+    assert len(rep.details["lignes"]) == 31 and rep.details["rapprochement"] is None
+    assert "Rapprochement avec le suivi des appels d'offres impossible" in rep.message
+    assert rep.verification.ok
+
+
+def _ao(row_no, ref, sujet, zone="930613"):
+    return {"row_no": row_no, "ref": ref, "subject": sujet, "code_zone": zone, "tuneps_date": "2026-06-10",
+            "opening_at": None}
+
+
+def _travaux(ident="ao-99"):
+    return LignePlan(id=ident, sheet="ao", row_no=int(ident[3:]), subject="أشغال تهيئة المنطقة", code_zone="930613",
+                     planned={"announcement": {"month": "2026-06-01"}})
+
+
+def test_deux_candidats_ne_sont_jamais_devines():
+    deux_ao = [_ao(1, "01/2026", "أشغال تهيئة المنطقة"), _ao(2, "02/2026", "أشغال تهيئة المنطقة قسط ثان")]
+    r = rapprocher([_travaux()], deux_ao)["ao-99"]
+    assert r.statut == "non_rapproche" and "plusieurs appels d'offres" in r.motif
+    r = rapprocher([_travaux(), _travaux("ao-98")], deux_ao[:1])
+    assert {x.statut for x in r.values()} == {"non_rapproche"} and "plusieurs lignes du plan" in r["ao-99"].motif
+
+
+def test_les_lots_d_une_meme_reference_comptent_pour_un_appel_d_offres():
+    lots = [_ao(1, "القسط 1 04/2026", "أشغال تهيئة المنطقة"), _ao(2, "القسط 2 04/2026", "أشغال تهيئة المنطقة")]
+    r = rapprocher([_travaux()], lots)["ao-99"]
+    assert r.statut == "rapproche" and r.lignes_ao == [1, 2] and r.ecarts == []
 
 
 # ---------------------------------------------------------------- par le chat

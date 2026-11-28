@@ -26,9 +26,10 @@ def test_signature_avant_la_fin_de_validite(client):
     rep = c.get("/afif/suivi/ao/34").json()
     m = rep["message"]
     assert "attribué, contrat en attente de signature" in m
-    assert "Proposition d'attribution et décision (par l'organe habilité) : fait." in m
+    assert "Proposition d'attribution et décision (par l'organe habilité) : fait ; conseil d'administration le 24/09/2026." in m
     assert "Approbation du marché : à venir." in m
-    assert "Signature du marché : à venir ; avant la fin de validité des offres, J120 le 27/12/2026." in m
+    assert ("Signature du marché : à venir ; avant la fin de validité des offres, J120 le 27/12/2026 ; date de "
+            "signature non saisie dans le tableau de suivi.") in m
     etapes = {e["code"]: e for e in rep["details"]["appels_d_offres"][0]["etapes"]}
     assert etapes["signature"]["dates"]["limite_validite"]["valeur"] == "2026-12-27"
 
