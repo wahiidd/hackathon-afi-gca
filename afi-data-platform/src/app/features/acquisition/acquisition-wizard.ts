@@ -29,13 +29,13 @@ import { RequestConfirmation } from './components/request-confirmation';
               <h2>{{ i18n.tr('Demande d’acquisition d’un terrain industriel') }}</h2>
             </div>
             <div class="acq-head-actions">
-              <button class="pill" type="button" (click)="askAssistant()">💬 {{ i18n.tr('Me faire aider par Dalila') }}</button>
+              <button class="pill" type="button" (click)="askAssistant()">{{ i18n.tr('Me faire aider par Afifa') }}</button>
               @if (acq.started()) { <button class="pill" type="button" (click)="restart()">{{ i18n.tr('Recommencer') }}</button> }
             </div>
           </header>
 
           @if (acq.draft().lot; as l) {
-            <p class="acq-banner">📍 {{ i18n.tr('Lot {n}', { n: l.lotNum }) }} · {{ l.zoneName }} ({{ l.governorate }})
+            <p class="acq-banner">{{ i18n.tr('Lot {n}', { n: l.lotNum }) }} · {{ l.zoneName }} ({{ l.governorate }})
               @if (l.areaM2) { · {{ l.areaM2 | number:'1.0-0' }} m² }
               <button type="button" class="link-btn" (click)="acq.goTo(1)">{{ i18n.tr('Modifier') }}</button></p>
           }
@@ -77,6 +77,7 @@ import { RequestConfirmation } from './components/request-confirmation';
             } @else {
               <button class="pill primary" type="button" [disabled]="acq.submitting()" (click)="acq.submit()">
                 {{ i18n.tr(acq.submitting() ? 'Envoi en cours…' : 'Confirmer et envoyer ma demande') }}</button>
+              @if (acq.submitError()) { <p class="acq-err" role="alert">{{ i18n.tr(acq.submitError()) }}</p> }
             }
           </nav>
         }
@@ -108,7 +109,7 @@ export class AcquisitionWizard {
 
   protected askAssistant(): void {
     this.ui.assistantRequest.update((n) => n + 1);
-    this.ui.tab.set('dalila');
+    this.ui.tab.set('afifa');
   }
 
   protected restart(): void {

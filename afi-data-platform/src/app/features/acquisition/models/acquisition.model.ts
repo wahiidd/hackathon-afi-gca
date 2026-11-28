@@ -1,6 +1,6 @@
 /**
  * Modèle de données unique de la demande d'acquisition.
- * Le formulaire en étapes ET l'assistant conversationnel (Dalila / Afifa) lisent et écrivent ce même dossier.
+ * Le formulaire en étapes ET l'assistant conversationnel (Afifa / Afifa) lisent et écrivent ce même dossier.
  */
 export type ApplicantType = 'physique' | 'morale';
 
@@ -124,7 +124,8 @@ export interface AcquisitionRequest {
   projectName: string;
   acquisitionType: AcquisitionType;
   documents: Array<{ type: DocType; fileName: string }>;
-  demo: true;
+  /** Motif communiqué par l’AFI (refus, compléments). */
+  motif?: string | null;
 }
 
 export const STEPS = [

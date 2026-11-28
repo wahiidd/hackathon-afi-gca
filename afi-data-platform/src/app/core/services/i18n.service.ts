@@ -1,12 +1,13 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { DICTIONARY, I18nKey, Lang } from '../i18n/dictionary';
-import { TRANSLATIONS } from '../i18n/translations';
 
 const LANG_KEY = 'afi-carte-lang';
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   readonly lang = signal<Lang>(this.load());
+  /** Traductions EN/AR, chargées à part au premier passage en anglais ou en arabe (le français n'en a pas besoin). */
+  private readonly table = signal<Record<'en' | 'ar', Record<string, string>> | null>(null);
 
   constructor() {
     effect(() => {
@@ -14,6 +15,7 @@ export class I18nService {
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       try { localStorage.setItem(LANG_KEY, lang); } catch { /* ignoré */ }
+      if (lang !== 'fr' && !this.table()) void import('../i18n/translations').then((m) => this.table.set(m.TRANSLATIONS));
     });
   }
 
@@ -28,7 +30,7 @@ export class I18nService {
   tr(fr: string | null | undefined, params?: Record<string, string | number | null | undefined>): string {
     if (fr == null) return '';
     const lang = this.lang();
-    let out = lang === 'fr' ? fr : (TRANSLATIONS[lang][fr] ?? fr);
+    let out = lang === 'fr' ? fr : (this.table()?.[lang][fr] ?? fr);
     if (params) for (const [k, v] of Object.entries(params)) out = out.split(`{${k}}`).join(String(v ?? ''));
     return out;
   }

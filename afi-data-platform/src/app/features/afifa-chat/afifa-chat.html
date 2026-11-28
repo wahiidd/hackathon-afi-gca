@@ -1,0 +1,193 @@
+<div class="dchat" [class.open]="open()">
+  @if (open()) {
+    <header class="dchat-head">
+      <img src="images/afifa-chat.webp" alt="" class="dchat-head-avatar" width="34" height="34" />
+      <div class="dchat-head-title">
+        <strong>Afifa</strong>
+        <small class="afifa-status" [class.on]="afifa.online()" [class.off]="afifa.online() === false"><i></i>
+          @if (afifa.online()) { {{ i18n.tr('Réponses sourcées AFI') }} }
+          @else if (afifa.online() === false) { {{ i18n.tr('Réponses par défaut') }} <button type="button" class="link-btn" (click)="afifa.check(true)">{{ i18n.tr('Réessayer') }}</button> }
+          @else { {{ i18n.tr('Connexion à Afifa…') }} }
+        </small>
+      </div>
+      <button type="button" class="dchat-head-btn" [class.on]="showHistory()" (click)="showHistory.set(!showHistory())" [attr.aria-expanded]="showHistory()">{{ i18n.tr('Conversations') }}</button>
+      <button type="button" class="dchat-head-btn" (click)="startNewConversation()">{{ i18n.tr('Nouvelle conversation') }}</button>
+      <button type="button" class="dchat-close" (click)="goToMap()" [attr.aria-label]="i18n.tr('Fermer')">✕</button>
+    </header>
+    @if (showHistory()) {
+      <ul class="conv-list dchat-history">
+        @for (c of history$.list(); track c.id) {
+          <li>
+            <button type="button" class="conv-item" [class.on]="c.id === history$.currentId()" (click)="loadConversation(c.id); showHistory.set(false)" [attr.title]="c.title">
+              <span>{{ c.title }}</span><small>{{ c.updatedAt | date:'d MMM, HH:mm' }}</small>
+            </button>
+            <button type="button" class="conv-del" (click)="deleteConversation(c.id, $event)" [attr.aria-label]="i18n.tr('Supprimer la conversation')">×</button>
+          </li>
+        } @empty {
+          <li class="conv-empty">{{ i18n.tr('Vos conversations apparaîtront ici (gardées dans ce navigateur).') }}</li>
+        }
+      </ul>
+    }
+    <div class="dchat-stream afifa-messages-stream">
+      @if (messages().length === 0) {
+        <div class="chat-row afifa-row">
+          <div class="afifa-msg-avatar"><img src="images/afifa-chat.webp" alt="Afifa" class="avatar-tiny" /></div>
+          <div class="afifa-bubbles-group">
+            <p class="bubble-text">{{ i18n.tr('Bonjour ! Décrivez-moi votre projet : activité, surface souhaitée, région, et ce qui compte pour vous (port, autoroute, budget, aides).') }}</p>
+            <div class="afifa-chips-row">
+              <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('acquisition')">{{ i18n.tr('Je souhaite acquérir un terrain industriel') }}</button>
+              <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('zones')">{{ i18n.tr('Zones disponibles') }}</button>
+              <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('lots')">{{ i18n.tr('Lots disponibles') }}</button>
+              <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('procedure')">{{ i18n.tr('Procédure d'acquisition') }}</button>
+              <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('prix')">{{ i18n.tr('Prix des lots') }}</button>
+            </div>
+          </div>
+        </div>
+      }
+          @for (msg of messages(); track msg.id) {
+        <!-- User Message -->
+        @if (msg.sender === 'user') {
+          <div class="chat-row user-row">
+            <div class="user-text">
+              {{ i18n.tr(msg.text) }}
+            </div>
+            <img class="user-avatar" src="images/user-avatar.svg" alt="" width="36" height="36" />
+          </div>
+        }
+
+        <!-- Afifa Message -->
+        @if (msg.sender === 'afifa') {
+          <div class="chat-row afifa-row">
+            <div class="afifa-msg-avatar">
+              <img src="images/afifa-chat.webp" alt="Afifa" class="avatar-tiny" />
+            </div>
+
+            <div class="afifa-bubbles-group">
+              @if (msg.afifa) {
+                <app-afifa-answer [reply]="msg.afifa" (choose)="sendToAfifa($event)" (zone)="openZone($event)" (tour)="playTour(msg.afifa)" />
+              }
+              @for (t of msg.texts; track $index) {
+                <div class="afifa-bubble">
+                  <p class="bubble-text">{{ i18n.tr(t) }}</p>
+                </div>
+              }
+
+              <!-- Choice Chips (Screenshots 4, 5, 7) -->
+              @if (msg.chips && msg.chips.length) {
+                <div class="afifa-chips-row">
+                  @for (chip of msg.chips; track chip) {
+                    <button class="choice-chip-btn" type="button" (click)="selectChip(chip)">
+                      {{ i18n.tr(chip) }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <!-- Helpful feedback rating & Voice playback -->
+              <div class="afifa-feedback-row">
+                <span class="feedback-caption">{{ i18n.tr('Cette réponse vous a-t-elle aidé ?') }}</span>
+                <button
+                  class="btn-rating"
+                  [class.is-active]="msg.feedback === 'like'"
+                  type="button"
+                  [attr.aria-label]="i18n.tr('Utile')"
+                  (click)="setFeedback(msg, 'like')"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4V10zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg>                </button>
+                <button
+                  class="btn-rating"
+                  [class.is-active]="msg.feedback === 'dislike'"
+                  type="button"
+                  [attr.aria-label]="i18n.tr('Pas utile')"
+                  (click)="setFeedback(msg, 'dislike')"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M7 10v11H4V10zM7 10l4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg>                </button>
+                <button
+                  class="btn-speak-msg"
+                  [class.is-speaking]="voice.speakingId() === msg.id"
+                  type="button"
+                  [attr.aria-label]="i18n.tr('Lire la réponse')"
+                  [attr.title]="i18n.tr('Lire la réponse')"
+                  [attr.aria-pressed]="voice.speakingId() === msg.id"
+                  (click)="speakMessage(msg)"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+
+      @if (isTyping()) {
+        <div class="chat-row afifa-row typing-row">
+          <div class="afifa-msg-avatar">
+            <img src="images/afifa-chat.webp" alt="Afifa" class="avatar-tiny" />
+          </div>
+          <div class="afifa-bubble typing-bubble">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      }
+
+      <div #chatEnd></div>
+    </div>
+  }
+  <footer class="dchat-foot">
+    @if (voice.statusMessage()) {
+      <div class="voice-status-banner" role="status">{{ i18n.tr(voice.statusMessage()) }}</div>
+    }
+        <form class="chat-input-form" (ngSubmit)="onSubmit()">
+          <input
+            type="text"
+            class="chat-text-input"
+            [attr.placeholder]="i18n.tr('Discuter avec Afifa')"
+            [ngModel]="userInput()"
+            (ngModelChange)="userInput.set($event)"
+            name="userQuestion"
+            autocomplete="off"
+            (focus)="openChat()"
+          />
+
+          <button
+            class="btn-input-mic"
+            [class.is-recording]="voice.isRecording()"
+            type="button"
+            [attr.aria-label]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
+            [attr.title]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
+            [attr.aria-pressed]="voice.isRecording()"
+            [disabled]="voice.isProcessing()"
+            (click)="onMicClick()"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+
+          <button class="btn-input-send" type="submit" [attr.aria-label]="i18n.tr('Envoyer')" [disabled]="!userInput().trim()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="19" x2="12" y2="5"/>
+              <polyline points="5 12 12 5 19 12"/>
+            </svg>
+          </button>
+        </form>
+
+    @if (open()) {
+      <p class="chat-disclaimer">{{ i18n.tr("Afifa peut se tromper : vérifiez les informations importantes auprès de l'AFI.") }}</p>
+    }
+  </footer>
+</div>
+
+@if (voice.consentModalOpen()) {
+  <div class="voice-consent-backdrop" role="dialog" aria-modal="true" aria-labelledby="voice-consent-title">
+    <div class="voice-consent-dialog">
+      <h2 id="voice-consent-title">{{ i18n.tr('Autoriser le micro ?') }}</h2>
+      <p>{{ i18n.tr("Après votre accord, l’audio est envoyé uniquement à l’application locale pour transcription, puis supprimé. Aucun service externe n’est utilisé.") }}</p>
+      <div class="voice-consent-actions">
+        <button class="btn-consent-cancel" type="button" (click)="voice.cancelConsent()">{{ i18n.tr('Annuler') }}</button>
+        <button class="btn-consent-accept" type="button" (click)="voice.acceptConsent()">{{ i18n.tr('Autoriser') }}</button>
+      </div>
+    </div>
+  </div>
+}

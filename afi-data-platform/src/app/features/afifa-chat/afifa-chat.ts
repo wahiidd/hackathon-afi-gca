@@ -1,5 +1,7 @@
 import { I18nService } from '../../core/services/i18n.service';
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { VoiceService } from '../../core/services/voice.service';
+import { Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChatHistoryService } from '../../core/services/chat-history.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UiStateService } from '../../core/services/ui-state.service';
@@ -14,12 +16,12 @@ import { MapActionsService } from '../../core/services/map-actions.service';
 
 const ACQUIRE_CHIP = 'Je souhaite acquérir un terrain industriel';
 const OPEN_FORM_CHIP = 'Ouvrir le formulaire';
-/** Dernière demande « aide de Dalila » venue du formulaire déjà traitée. */
+/** Dernière demande « aide d’Afifa » venue du formulaire déjà traitée. */
 let handledAssistantRequest = 0;
 
 export interface ChatMessage {
   id: string;
-  sender: 'user' | 'dalila';
+  sender: 'user' | 'afifa';
   text?: string;
   texts?: string[];
   chips?: string[];
@@ -31,12 +33,13 @@ export interface ChatMessage {
 }
 
 @Component({
-  selector: 'app-dalila-chat',
+  selector: 'app-afifa-chat',
   imports: [CommonModule, FormsModule, AfifaAnswer],
-  templateUrl: './dalila-chat.html',
+  templateUrl: './afifa-chat.html',
 })
-export class DalilaChat {
+export class AfifaChat {
   protected readonly i18n = inject(I18nService);
+  protected readonly voice = inject(VoiceService);
   protected readonly ui = inject(UiStateService);
   protected readonly filters = inject(ZoneFilterService);
   protected readonly inventory = inject(InventoryService);
@@ -47,7 +50,7 @@ export class DalilaChat {
   private readonly mapActions = inject(MapActionsService);
   private sessionId = crypto.randomUUID().replace(/-/g, '').slice(0, 24);
 
-  /** Questions rapides envoyées à Afifa quand elle est en ligne (sinon : réponses par défaut de Dalila). */
+  /** Questions rapides envoyées à Afifa quand elle est en ligne (sinon : réponses par défaut d’Afifa). */
   private static readonly QUICK: Record<string, string> = {
     zones: 'Quelles zones industrielles ont des lots disponibles ?',
     lots: 'Quels lots sont disponibles en ce moment ?',
@@ -56,14 +59,38 @@ export class DalilaChat {
   };
 
   protected readonly messages = signal<ChatMessage[]>([]);
+  protected readonly history$ = inject(ChatHistoryService);
+  private convId = this.history$.newId();
+  /** Vrai juste après l'ouverture d'une conversation : on ne la remonte pas en tête sans nouveau message. */
+  private justLoaded = false;
   protected readonly userInput = signal('');
   protected readonly isTyping = signal(false);
+  /** Le chat est déplié sur l'onglet Afifa ; sur la carte il ne reste que la barre de saisie. */
+  protected readonly open = computed(() => this.ui.tab() === 'afifa');
+  protected readonly showHistory = signal(false);
+
+  protected openChat(): void {
+    if (!this.open()) this.ui.tab.set('afifa');
+  }
 
   private readonly chatEnd = viewChild<ElementRef<HTMLElement>>('chatEnd');
 
   constructor() {
+    // Reprend la dernière conversation ouverte, puis enregistre chaque changement dans l'historique.
+    const cur = this.history$.currentId() ? this.history$.get(this.history$.currentId()!) : undefined;
+    if (cur) this.loadConversation(cur.id);
+    effect(() => {
+      const msgs = this.messages();
+      untracked(() => {
+        if (!msgs.length || this.justLoaded) { this.justLoaded = false; return; }
+        const first = msgs.find((m) => m.sender === 'user')?.text ?? '';
+        this.history$.save({ id: this.convId, sessionId: this.sessionId, updatedAt: new Date().toISOString(),
+          title: first.length > 48 ? first.slice(0, 47) + '…' : first || this.i18n.tr('Nouvelle conversation'),
+          messages: msgs.map(({ feedback, ...m }) => m) });
+      });
+    });
     void this.afifa.check();
-    // Ouvert depuis le formulaire (« Me faire aider par Dalila ») : on reprend le dossier en cours.
+    // Ouvert depuis le formulaire (« Me faire aider par Afifa ») : on reprend le dossier en cours.
     const req = this.ui.assistantRequest();
     if (req > handledAssistantRequest) {
       handledAssistantRequest = req;
@@ -94,7 +121,7 @@ export class DalilaChat {
 
   private pushAssistant(r: AssistantReply): void {
     this.isTyping.set(false);
-    this.messages.update((list) => [...list, { id: `dalila-${Date.now()}-${list.length}`, sender: 'dalila', texts: r.texts, chips: r.chips, timestamp: new Date() }]);
+    this.messages.update((list) => [...list, { id: `afifa-${Date.now()}-${list.length}`, sender: 'afifa', texts: r.texts, chips: r.chips, timestamp: new Date() }]);
     this.scrollToBottom();
   }
 
@@ -103,7 +130,7 @@ export class DalilaChat {
   }
 
   // ------------------------------------------------------------------ back d'Afifa
-  /** Envoie au back d'Afifa ; si elle ne répond pas, on garde les réponses par défaut de Dalila. */
+  /** Envoie au back d'Afifa ; si elle ne répond pas, on garde les réponses par défaut d’Afifa. */
   protected async sendToAfifa(text: string, fallback?: () => void): Promise<void> {
     const history = this.history();
     this.pushUser(text);
@@ -116,7 +143,7 @@ export class DalilaChat {
         langue_interface: this.i18n.lang(),
       });
       this.isTyping.set(false);
-      this.messages.update((list) => [...list, { id: `afifa-${reply.log_id}-${list.length}`, sender: 'dalila', afifa: reply, timestamp: new Date() }]);
+      this.messages.update((list) => [...list, { id: `afifa-${reply.log_id}-${list.length}`, sender: 'afifa', afifa: reply, timestamp: new Date() }]);
       this.scrollToBottom();
     } catch {
       this.isTyping.set(false);
@@ -137,7 +164,27 @@ export class DalilaChat {
   protected openZone(code: string): void { void this.tour.openZone(code); }
   protected playTour(r: AfifaReply): void { void this.tour.play(r.etapes); }
 
+  protected loadConversation(id: string): void {
+    const c = this.history$.get(id);
+    if (!c) return;
+    this.assistant.stop();
+    this.convId = c.id;
+    this.sessionId = c.sessionId;
+    this.history$.currentId.set(c.id);
+    this.justLoaded = true;
+    this.messages.set((c.messages as ChatMessage[]).map((m) => ({ ...m, timestamp: new Date(m.timestamp) })));
+    this.scrollToBottom();
+  }
+
+  protected deleteConversation(id: string, e: Event): void {
+    e.stopPropagation();
+    this.history$.remove(id);
+    if (id === this.convId) this.startNewConversation();
+  }
+
   protected startNewConversation(): void {
+    this.convId = this.history$.newId();
+    this.history$.currentId.set(null);
     this.sessionId = crypto.randomUUID().replace(/-/g, '').slice(0, 24);
     this.assistant.stop();
     this.messages.set([]);
@@ -151,20 +198,20 @@ export class DalilaChat {
   protected sendQuickPrompt(promptKey: 'zones' | 'lots' | 'procedure' | 'prix' | 'acquisition'): void {
     if (promptKey === 'acquisition') { void this.startAcquisition(); return; }
     if (this.afifa.online()) {
-      void this.sendToAfifa(DalilaChat.QUICK[promptKey], () => this.sendQuickPrompt(promptKey));
+      void this.sendToAfifa(AfifaChat.QUICK[promptKey], () => this.sendQuickPrompt(promptKey));
       return;
     }
     switch (promptKey) {
       case 'zones':
         this.askQuestion('Zones disponibles ?', [
-          "Bonjour, je suis Dalila, l'assistante de l'AFI. Pour vous orienter vers la zone qui correspond le mieux à votre projet, j'ai besoin de préciser votre recherche.",
+          "Bonjour, je suis Afifa, l'assistante de l'AFI. Pour vous orienter vers la zone qui correspond le mieux à votre projet, j'ai besoin de préciser votre recherche.",
           'Quel est le gouvernorat ou la région qui vous intéresse en priorité ?',
         ], ['Grand Tunis', 'Sfax', 'Kairouan', 'Bizerte', 'Autres régions']);
         break;
 
       case 'lots':
         this.askQuestion('Lots disponibles ?', [
-          "Bonjour, je suis Dalila, l'assistante de l'AFI. Pour vous orienter vers les zones industrielles qui correspondent le mieux à votre projet, j'ai besoin de préciser un peu votre recherche.",
+          "Bonjour, je suis Afifa, l'assistante de l'AFI. Pour vous orienter vers les zones industrielles qui correspondent le mieux à votre projet, j'ai besoin de préciser un peu votre recherche.",
           'Dans quelle région ou gouvernorat souhaiteriez-vous implanter votre projet ?',
         ], ['Grand Tunis', 'Cote Centrale', 'Cote Littorale', 'Peu importe']);
         break;
@@ -200,6 +247,7 @@ export class DalilaChat {
   protected onSubmit(): void {
     const text = this.userInput().trim();
     if (!text) return;
+    this.openChat();
     this.userInput.set('');
     if (this.assistant.active()) { void this.toAssistant(text); return; }
     if (this.assistant.wantsToAcquire(text)) { this.pushUser(text); this.isTyping.set(true); void this.assistant.start().then((r) => this.pushAssistant(r)); return; }
@@ -211,7 +259,26 @@ export class DalilaChat {
     msg.feedback = type;
   }
 
-  private askQuestion(questionText: string, dalilaReplies: string[], chips?: string[], highlight?: string): void {
+  protected speakMessage(msg: ChatMessage): void {
+    // Réponse d'Afifa : on lit le texte sans les balises ni le tableau Markdown (les noms de zones restent).
+    const afifaText = msg.afifa?.message
+      .split(String.fromCharCode(10)).filter((l) => !/^\s*\|/.test(l)).join(' ')
+      .replace(/\[\[(?:ZONE|LOT|PDF):[^:\]]*:?([^\]]*)\]\]/g, '$1').replace(/\[\[CHOIX:[^\]]*\]\]/g, '');
+    const text = afifaText ?? (msg.texts ?? []).map((t) => this.i18n.tr(t)).join(' ');
+    // Afifa peut répondre dans une autre langue que l'interface : on lit avec la voix de la langue détectée.
+    const l = msg.afifa?.langue;
+    const lang = !l ? this.i18n.lang() : l.ecriture === 'arabe' || l.code === 'ar' ? 'ar' : l.code === 'en' ? 'en' : 'fr';
+    void this.voice.toggleSpeak(msg.id, text, lang);
+  }
+
+  protected onMicClick(): void {
+    void this.voice.toggleRecording(this.i18n.lang(), (transcript) => {
+      this.userInput.set(transcript);
+      this.onSubmit();
+    });
+  }
+
+  private askQuestion(questionText: string, afifaReplies: string[], chips?: string[], highlight?: string): void {
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       sender: 'user',
@@ -219,16 +286,16 @@ export class DalilaChat {
       timestamp: new Date(),
     };
 
-    const dalilaMsg: ChatMessage = {
-      id: `dalila-${Date.now() + 1}`,
-      sender: 'dalila',
-      texts: dalilaReplies,
+    const afifaMsg: ChatMessage = {
+      id: `afifa-${Date.now() + 1}`,
+      sender: 'afifa',
+      texts: afifaReplies,
       chips: chips,
       highlight: highlight,
       timestamp: new Date(),
     };
 
-    this.messages.update((list) => [...list, userMsg, dalilaMsg]);
+    this.messages.update((list) => [...list, userMsg, afifaMsg]);
     this.scrollToBottom();
   }
 
@@ -290,15 +357,15 @@ export class DalilaChat {
         break;
     }
 
-    const dalilaMsg: ChatMessage = {
-      id: `dalila-${Date.now() + 1}`,
-      sender: 'dalila',
+    const afifaMsg: ChatMessage = {
+      id: `afifa-${Date.now() + 1}`,
+      sender: 'afifa',
       texts: replyTexts,
       chips: nextChips,
       timestamp: new Date(),
     };
 
-    this.messages.update((list) => [...list, userMsg, dalilaMsg]);
+    this.messages.update((list) => [...list, userMsg, afifaMsg]);
     this.scrollToBottom();
   }
 
@@ -350,16 +417,16 @@ export class DalilaChat {
         chips = ['Zones disponibles', 'Prix des lots', 'Procédure d\'acquisition'];
       }
 
-      const dalilaMsg: ChatMessage = {
-        id: `dalila-${Date.now() + 1}`,
-        sender: 'dalila',
+      const afifaMsg: ChatMessage = {
+        id: `afifa-${Date.now() + 1}`,
+        sender: 'afifa',
         texts: reply,
         chips: chips,
         timestamp: new Date(),
       };
 
       this.isTyping.set(false);
-      this.messages.update((list) => [...list, dalilaMsg]);
+      this.messages.update((list) => [...list, afifaMsg]);
       this.scrollToBottom();
     }, 400);
   }

@@ -83,7 +83,7 @@ export class AfifaAdminError extends Error {
 export class AfifaService {
   private readonly http = inject(HttpClient);
 
-  /** null = pas encore vérifié ; false = injoignable (on garde alors les réponses par défaut de Dalila). */
+  /** null = pas encore vérifié ; false = injoignable (on garde alors les réponses par défaut d’Afifa). */
   readonly online = signal<boolean | null>(null);
   private lastCheck = 0;
 

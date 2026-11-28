@@ -52,6 +52,7 @@ export class AcquisitionService {
   /** Fichiers joints : en mémoire seulement, jamais écrits sur le disque du navigateur. */
   readonly files = new Map<DocType, File>();
   readonly submitting = signal(false);
+  readonly submitError = signal('');
   readonly submitted = signal<AcquisitionRequest | null>(null);
   readonly requests = signal<AcquisitionRequest[]>(this.backend.list());
   /** Étapes où l'utilisateur a tenté d'avancer : on y affiche les erreurs. */
@@ -80,6 +81,8 @@ export class AcquisitionService {
     });
     // Les pièces ne survivent pas à un rechargement : on retire leur trace pour ne rien laisser croire.
     if (this.draft().documents.length) this.draft.update((d) => ({ ...d, documents: [] }));
+    // Statuts à jour : l'agent AFI a peut-être accepté ou refusé une demande depuis la dernière visite.
+    void this.backend.refresh().then((l) => this.requests.set(l));
   }
 
   // ------------------------------------------------------------------ navigation
@@ -243,6 +246,7 @@ export class AcquisitionService {
       if (this.errors(s).length) { this.attempted.update((x) => new Set(x).add(s)); this.goTo(s); return null; }
     }
     this.submitting.set(true);
+    this.submitError.set('');
     try {
       const req = await this.backend.submit(this.draft());
       this.requests.set(this.backend.list());
@@ -252,6 +256,9 @@ export class AcquisitionService {
       this.draft.set(emptyDraft());
       this.submitted.set(req);
       return req;
+    } catch (e) {
+      this.submitError.set(e instanceof Error ? e.message : 'Envoi impossible.');
+      return null;
     } finally {
       this.submitting.set(false);
     }

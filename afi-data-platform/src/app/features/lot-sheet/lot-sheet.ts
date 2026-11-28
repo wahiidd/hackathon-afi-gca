@@ -110,7 +110,7 @@ const ACTIVITIES: Record<string, string> = {
               {{ i18n.tr(account.hasRequested(code(), lotNum()) ? 'Demande déposée (démonstration)' : '📝 Demander l’acquisition de ce lot') }}
             </button>
           }
-          <button class="pill" type="button" (click)="walk.emit()">{{ i18n.tr('🎮 Visite à pied ici') }}</button>
+          <button class="pill" type="button" (click)="walk.emit()">{{ i18n.tr('Visite à pied ici') }}</button>
         </div>
 
         <p class="fine">

@@ -1,5 +1,5 @@
 <aside class="sidebar" [attr.aria-label]="i18n.tr('Filtres et navigation')">
-  @if (ui.tab() === 'zones') {
+  @if (ui.tab() === 'zones' || ui.tab() === 'afifa') {
     @if (filters.selected(); as zone) {
       <app-zone-details [record]="zone" />
     } @else {

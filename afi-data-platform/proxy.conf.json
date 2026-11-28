@@ -1,4 +1,16 @@
 {
+  "/api/voice": {
+    "target": "http://127.0.0.1:8830",
+    "secure": false,
+    "changeOrigin": true,
+    "timeout": 120000,
+    "proxyTimeout": 120000
+  },
+  "/api/portail": {
+    "target": "http://127.0.0.1:8840",
+    "secure": false,
+    "changeOrigin": true
+  },
   "/api": {
     "target": "http://127.0.0.1:8800",
     "secure": false,

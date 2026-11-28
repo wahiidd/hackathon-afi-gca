@@ -125,6 +125,13 @@
             <li><span class="legend-color-dot dot-zone-1"></span> {{ i18n.tr('Zone 1 (65%)') }}</li>
             <li><span class="legend-color-dot dot-zone-2"></span> {{ i18n.tr('Zone 2 (85%)') }}</li>
           </ul>
+          @if (filters.selected()) {
+            <h4 class="legend-popover-title">{{ i18n.tr('Lots') }}</h4>
+            <ul class="legend-list">
+              <li><span class="legend-color-dot" style="background:#0f9f6e"></span> {{ i18n.tr('Disponible') }}</li>
+              <li><span class="legend-color-dot" style="background:#d64541"></span> {{ i18n.tr('Occupé') }}</li>
+            </ul>
+          }
         </div>
       }
     </div>
@@ -145,26 +152,33 @@
     }
 
     <!-- ===== 3D (vue de haut + visite à pied) ===== -->
+    @if (lotInfo() && (activeMode() === '3d' || actions.immersive())) {
+      @if (infoLot(); as il) {
+        <app-lot-info-hud [code]="il.code" [lot]="il.lot" [hovered]="actions.hoveredLot() === il" (closed)="lotInfo.set(false)" />
+      } @else {
+        <div class="lot-hud glass"><p class="card-hint">{{ i18n.tr('Survolez ou cliquez un lot pour voir ses détails.') }}</p></div>
+      }
+    }
     @if (activeMode() === '3d' && actions.lotsShown()) {
       <div class="map-3d-card glass">
         <span class="eyebrow">{{ i18n.tr('Zone en 3D') }}</span>
         <ul class="swatches">
           <li><span class="sw sw-free"></span>{{ i18n.tr('Lot disponible') }}</li>
-          <li><span class="sw sw-taken"></span>{{ i18n.tr('Lot attribué') }}</li>
+          <li><span class="sw sw-taken"></span>{{ i18n.tr('Lot occupé') }}</li>
           <li><span class="sw sw-sel"></span>{{ i18n.tr('Lot sélectionné') }}</li>
           <li><span class="sw sw-gabarit"></span>{{ i18n.tr('Gabarit max du cahier') }}</li>
-          <li><span class="sw sw-building"></span>{{ i18n.tr('Bâtiment indicatif') }}</li>
         </ul>
+        <button class="pill" type="button" [class.on]="lotInfo()" (click)="lotInfo.set(!lotInfo())">ℹ {{ i18n.tr('Détails du lot') }} <kbd>I</kbd></button>
         <div class="card-actions">
           @if (!actions.immersive()) {
-            <button class="pill" type="button" (click)="actions.enterImmersive()">{{ i18n.tr('🛰 Survol satellite') }}</button>
+            <button class="pill" type="button" (click)="actions.enterImmersive()">{{ i18n.tr('Survol satellite') }}</button>
           }
           <button class="pill" type="button" [class.on]="actions.servicesShown()" (click)="actions.toggleServices()">
             {{ i18n.tr(actions.servicesShown() ? 'Masquer les services' : 'Services proches') }}
           </button>
-          <button class="pill primary" type="button" (click)="openExplorer()">{{ i18n.tr('🎮 Visite à pied') }}</button>
+          <button class="pill primary" type="button" (click)="openExplorer()">{{ i18n.tr('Visite à pied') }}</button>
         </div>
-        <p class="card-hint">{{ i18n.tr('Cliquez sur un lot pour y poser un bâtiment.') }}</p>
+        <p class="card-hint">{{ i18n.tr('Cliquez sur un lot pour le sélectionner.') }}</p>
       </div>
     }
 
@@ -183,7 +197,7 @@
         <input type="range" min="3" [max]="p.maxHeight" step="0.5" [value]="p.height" (input)="heightInput($event)" [attr.aria-label]="i18n.tr('Hauteur du bâtiment')">
         <div class="row">
           <button class="pill" type="button" [class.on]="actions.rotating()" (click)="actions.toggleRotation()">{{ i18n.tr(actions.rotating() ? '⏸ Pause' : '⟳ Tourner') }}</button>
-          <button class="pill" type="button" (click)="openExplorer()">{{ i18n.tr('🎮 Y entrer') }}</button>
+          <button class="pill" type="button" (click)="openExplorer()">{{ i18n.tr('Y entrer') }}</button>
           <button class="pill" type="button" (click)="actions.clear()">✕</button>
         </div>
         <p class="fine">{{ i18n.tr('Règles issues de l’OCR, non vérifiées. Hangar 3D indicatif.') }}</p>
@@ -203,12 +217,15 @@
       </div>
     }
 
-    <!-- Assistant Dalila Floating Avatar (bottom right, matching screenshot) -->
-    <div class="map-assistant-bubble" (click)="openDalila()" [attr.title]="i18n.tr('Discuter avec Dalila, conseillère AFI')">
-      <div class="assistant-bubble-ring">
-        <img src="images/dalila-avatar.webp" [attr.alt]="i18n.tr('Assistante virtuelle Dalila')" class="assistant-img">
+    <!-- Assistant Afifa Floating Avatar (bottom right, matching screenshot) -->
+    @if (!baseReady()) {
+      <div class="map-boot" role="status">
+        <img src="images/afi-logo-full.webp" alt="AFI — Agence Foncière Industrielle" width="160" height="152">
+        <p>{{ i18n.tr('Chargement de la carte de la Tunisie…') }}</p>
+        <div class="map-boot-bar"><i [style.width.%]="preload().total ? (100 * preload().done / preload().total) : 4"></i></div>
       </div>
-    </div>
+    }
+    <app-landing-guide />
   </div>
   @if (actions.selectedLot(); as sel) {
     <app-lot-sheet [code]="sel.code" [lotNum]="sel.lot"

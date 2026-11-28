@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { MAPTILER_STYLE as MAP_STYLE, OSM_STYLE } from '../../core/map/base-style';
-import { Component, ElementRef, OnDestroy, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { MAPTILER_STYLE as MAP_STYLE, OSM_STYLE, addTunisiaFocus } from '../../core/map/base-style';
+import { Component, ElementRef, HostListener, OnDestroy, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { LotInfoHud } from '../lot-info-hud/lot-info-hud';
+import { preloadProgress, preloadTunisia } from '../../core/map/tile-preload';
 import * as maplibregl from 'maplibre-gl';
 import { ZoneRecord } from '../../core/models/inventory.model';
 import { I18nService } from '../../core/services/i18n.service';
@@ -13,6 +15,7 @@ import { MapActionsService } from '../../core/services/map-actions.service';
 import { ZoneExplorer } from '../zone-explorer/zone-explorer';
 import { LotSheet } from '../lot-sheet/lot-sheet';
 import { ZoneIndicatorsPanel } from '../zone-indicators/zone-indicators';
+import { LandingGuide } from '../landing-guide/landing-guide';
 import { ZonePhoto, ZonePhotoService } from '../../core/services/zone-photo.service';
 import { PoiKind, RouteResult, nearestRoute } from '../../core/map/route-finder';
 import { DecimalPipe } from '@angular/common';
@@ -50,7 +53,7 @@ let rtlPluginPromise: Promise<void> | undefined;
   selector: 'app-map-view',
   templateUrl: './map-view.html',
   styles: [':host { display: contents; }'],
-  imports: [ZoneExplorer, LotSheet, ZoneIndicatorsPanel, DecimalPipe],
+  imports: [ZoneExplorer, LotSheet, ZoneIndicatorsPanel, DecimalPipe, LandingGuide, LotInfoHud],
 })
 export class MapView implements OnDestroy {
   protected readonly i18n = inject(I18nService);
@@ -68,16 +71,30 @@ export class MapView implements OnDestroy {
   private readonly mapEl = viewChild.required<ElementRef<HTMLElement>>('mapEl');
   private readonly viewReady = signal(false);
   private readonly mapReady = signal(false);
+  /** Écran de chargement tant que les tuiles de la Tunisie ne sont pas en cache (10 s au plus). */
+  protected readonly baseReady = signal(false);
+  protected readonly preload = preloadProgress;
   private map?: maplibregl.Map;
   private generation = 0;
 
   protected readonly legendOpen = signal(false);
   protected readonly assistantOpen = signal(false);
 
-  protected openDalila(): void {
-    this.ui.tab.set('dalila');
+  protected openAfifa(): void {
+    this.ui.tab.set('afifa');
   }
   protected readonly activeMode = signal<'lotissement' | 'indicateurs' | '3d'>('lotissement');
+  /** Fiche détaillée du lot en 3D, affichée ou masquée par la touche I. */
+  protected readonly lotInfo = signal(false);
+  protected readonly infoLot = computed(() => this.actions.hoveredLot() ?? this.actions.selectedLot());
+
+  @HostListener('document:keydown', ['$event'])
+  protected onKeyInfo(e: KeyboardEvent): void {
+    const t = e.target as HTMLElement | null;
+    if (e.key?.toLowerCase() !== 'i' || e.ctrlKey || e.metaKey || e.altKey || (t instanceof Element && t.closest('input, textarea, select, [contenteditable]'))) return;
+    if (this.activeMode() !== '3d' && !this.actions.immersive()) return;
+    this.lotInfo.update((v) => !v);
+  }
   protected readonly selectedPoi = signal<string | null>(null);
   private readonly photos = inject(ZonePhotoService);
   protected readonly zonePhoto = signal<ZonePhoto | null>(null);
@@ -304,7 +321,15 @@ export class MapView implements OnDestroy {
           minZoom: MIN_ZOOM,
           maxZoom: 18,
           attributionControl: false,
+          fadeDuration: 0,
+          maxTileCacheSize: 2000,
+          refreshExpiredTiles: false,
         });
+        const reveal = () => { if (generation === this.generation) this.baseReady.set(true); };
+        void Promise.race([
+          Promise.all([preloadTunisia(), new Promise<void>((r) => map.once('idle', () => r()))]),
+          new Promise((r) => setTimeout(r, 10000)),
+        ]).then(reveal);
         this.map = map;
 
         map.on('move', () => {
@@ -318,9 +343,10 @@ export class MapView implements OnDestroy {
 
         map.on('load', () => {
           if (generation !== this.generation) return;
+          addTunisiaFocus(map);
           this.addZoneLayers(map);
           this.attachZoneEvents(map);
-          this.actions.attach(map, key.trim());
+          this.actions.attach(map, key.trim(), maplibregl);
           map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
           map.resize();
           this.mapReady.set(true);
@@ -352,11 +378,11 @@ export class MapView implements OnDestroy {
         'circle-color': [
           'step',
           ['get', 'totalLots'],
-          '#10b981', // small count: green
+          '#04b4e3', // peu de lots : bleu AFI
           15,
-          '#ea580c', // medium count: orange
+          '#0b6f99', // moyen
           50,
-          '#0f4c64', // large count: dark blue
+          '#0d2f47', // beaucoup : bleu nuit
         ],
         'circle-radius': ['step', ['get', 'point_count'], 16, 5, 20, 15, 24, 30, 28],
         'circle-stroke-color': '#ffffff',
@@ -382,9 +408,10 @@ export class MapView implements OnDestroy {
       id: POINT_LAYER,
       type: 'circle',
       source: MARKER_SOURCE,
+      maxzoom: 12, // en vue 3D (lots affichés), plus de rond avec le nombre de lots
       filter: ['!', ['has', 'point_count']],
       paint: {
-        'circle-color': ['match', ['get', 'financialZone'], 1, '#ea580c', 2, '#10b981', '#0f4c64'],
+        'circle-color': ['match', ['get', 'financialZone'], 1, '#e94e1b', 2, '#04b4e3', '#0d2f47'],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 12, 10, 16, 14, 20],
         'circle-stroke-color': ['case', ['boolean', ['get', 'selected'], false], '#173448', '#ffffff'],
         'circle-stroke-width': ['case', ['boolean', ['get', 'selected'], false], 3.5, 2],
@@ -395,6 +422,7 @@ export class MapView implements OnDestroy {
       id: 'zone-point-count',
       type: 'symbol',
       source: MARKER_SOURCE,
+      maxzoom: 12,
       filter: ['!', ['has', 'point_count']],
       layout: {
         'text-field': ['to-string', ['get', 'totalLots']],
@@ -475,14 +503,14 @@ export class MapView implements OnDestroy {
       const source = map.getSource(LOTS_SOURCE) as maplibregl.GeoJSONSource | undefined;
       if (source) { source.setData(data as never); return; }
       map.addSource(LOTS_SOURCE, { type: 'geojson', data: data as never });
-      // Plan de lotissement : vert = disponible, rouge = attribué (style d'origine conservé).
+      // Plan de lotissement : vert = disponible, gris = attribué (plus de rouge sur la carte).
       map.addLayer({ id: LOTS_FILL_LAYER, type: 'fill', source: LOTS_SOURCE,
-        paint: { 'fill-color': ['case', ['==', ['get', 'available'], true], '#16a34a', '#dc2626'], 'fill-opacity': 0.72 } });
+        paint: { 'fill-color': ['case', ['==', ['get', 'available'], true], '#0f9f6e', '#d64541'], 'fill-opacity': ['case', ['==', ['get', 'available'], true], 0.78, 0.62] } });
       map.addLayer({ id: LOTS_LINE_LAYER, type: 'line', source: LOTS_SOURCE,
         paint: { 'line-color': '#ffffff', 'line-width': 1.6 } });
       map.addLayer({ id: LOTS_SELECTED_LAYER, type: 'line', source: LOTS_SOURCE,
         filter: ['==', ['to-string', ['get', 'lotNum']], this.actions.selectedLot()?.lot ?? '__none__'],
-        paint: { 'line-color': '#e94e1b', 'line-width': 4 } });
+        paint: { 'line-color': '#04b4e3', 'line-width': 4 } });
       map.addLayer({ id: LOTS_LABEL_LAYER, type: 'symbol', source: LOTS_SOURCE,
         layout: { 'text-field': ['get', 'lotNum'], 'text-size': 11, 'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'], 'text-allow-overlap': true },
         paint: { 'text-color': '#ffffff' } });

@@ -1,43 +1,56 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { PortailService } from '../../../core/services/portail.service';
 import { AcquisitionDraft, AcquisitionRequest, RequestStatus } from '../models/acquisition.model';
 
 /**
- * Point d'entrée « serveur » des demandes. Aujourd'hui : DÉMONSTRATION, tout reste dans ce navigateur.
- * Pour brancher le vrai backend AFI, remplacer ces méthodes par des appels HTTP ; le reste du module ne change pas.
- * Le statut et la référence sont fixés ici, jamais par l'interface.
+ * Point d'entrée « serveur » des demandes : le portail local (portail/app.py) les enregistre en base PostgreSQL,
+ * identité du demandeur chiffrée. L'agent AFI les traite dans l'espace agent (acceptée, refusée, compléments).
+ * Le navigateur garde la liste de SES références pour le suivi ; le statut vient toujours du portail.
  */
-const KEY = 'afi-acquisition-requests-v1';
+const KEY = 'afi-acquisition-requests-v2';
+
+interface Reponse { reference: string; submittedAt: string; status: RequestStatus; history: Array<{ status: RequestStatus; at: string }> }
+interface Suivi { reference: string; statut: RequestStatus; historique: Array<{ status: RequestStatus; at: string; motif?: string | null }>; motif: string | null }
 
 @Injectable({ providedIn: 'root' })
 export class AcquisitionApi {
+  private readonly portail = inject(PortailService);
+
   list(): AcquisitionRequest[] {
     try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; }
   }
 
   async submit(d: AcquisitionDraft): Promise<AcquisitionRequest> {
-    await new Promise((r) => setTimeout(r, 900)); // latence simulée
     if (!d.lot) throw new Error('Aucun lot sélectionné.');
-    const now = new Date();
+    // Le portail ne reçoit pas les fichiers eux-mêmes : seulement leurs noms (les pièces sont remises à l'AFI).
+    const body = { ...d, documents: d.documents.map((x) => ({ type: x.type, fileName: x.fileName })) };
+    const r = await this.portail.call<Reponse>('/demandes', 'POST', body);
     const a = d.applicant;
     const req: AcquisitionRequest = {
-      reference: `AFI-DA-${now.getFullYear()}-${String(Date.now()).slice(-6)}`,
-      submittedAt: now.toISOString(),
-      status: 'en_attente',
-      history: [
-        { status: 'soumise', at: now.toISOString() },
-        { status: 'en_attente', at: now.toISOString() },
-      ] as Array<{ status: RequestStatus; at: string }>,
+      reference: r.reference, submittedAt: r.submittedAt, status: r.status, history: r.history,
       applicantName: a.type === 'morale' ? a.companyName : `${a.firstName} ${a.lastName}`.trim(),
       applicantType: a.type === 'morale' ? 'morale' : 'physique',
-      lot: d.lot,
-      projectName: d.project.name,
-      acquisitionType: d.finance.acquisitionType,
-      // Seuls les noms de fichiers sont gardés : ni CIN, ni pièces, ni coordonnées personnelles.
+      lot: d.lot, projectName: d.project.name, acquisitionType: d.finance.acquisitionType,
       documents: d.documents.map((x) => ({ type: x.type, fileName: x.fileName })),
-      demo: true,
     };
-    const all = [req, ...this.list()];
-    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* stockage plein */ }
+    this.store([req, ...this.list()]);
     return req;
+  }
+
+  /** Relit le statut de chaque demande auprès du portail (décision de l'agent AFI, motif). */
+  async refresh(): Promise<AcquisitionRequest[]> {
+    const list = this.list();
+    const updated = await Promise.all(list.map(async (r) => {
+      try {
+        const s = await this.portail.call<Suivi>('/demandes/' + encodeURIComponent(r.reference), 'GET', undefined, null);
+        return { ...r, status: s.statut, history: s.historique, motif: s.motif } as AcquisitionRequest;
+      } catch { return r; }
+    }));
+    this.store(updated);
+    return updated;
+  }
+
+  private store(all: AcquisitionRequest[]): void {
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* stockage plein */ }
   }
 }

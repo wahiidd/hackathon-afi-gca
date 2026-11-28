@@ -318,8 +318,8 @@ export class ZoneExplorer implements OnDestroy {
     const target = this.projectLot() ?? free.slice().sort((x, y) => y.area - x.area)[0]?.num ?? null;
 
     const freeMat = new THREE.MeshStandardMaterial({ color: 0x18c25a, transparent: true, opacity: 0.32, roughness: 0.8, depthWrite: false });
-    const takenMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, transparent: true, opacity: 0.18, roughness: 0.9, depthWrite: false });
-    const selMat = new THREE.MeshStandardMaterial({ color: 0xe94e1b, transparent: true, opacity: 0.4, depthWrite: false });
+    const takenMat = new THREE.MeshStandardMaterial({ color: 0xd64541, transparent: true, opacity: 0.4, roughness: 0.9, depthWrite: false });
+    const selMat = new THREE.MeshStandardMaterial({ color: 0x04b4e3, transparent: true, opacity: 0.4, depthWrite: false });
     const curbMat = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.7 });
     let seed = 7;
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -492,7 +492,7 @@ export class ZoneExplorer implements OnDestroy {
         if (i) g.lineTo(x, y); else g.moveTo(x, y);
       });
       g.closePath();
-      g.fillStyle = lot.num === target ? '#e94e1b' : lot.available ? '#18c25a' : '#8a96a1';
+      g.fillStyle = lot.num === target ? '#04b4e3' : lot.available ? '#18c25a' : '#d64541';
       g.globalAlpha = lot.available || lot.num === target ? 0.85 : 0.6;
       g.fill();
       g.globalAlpha = 1;

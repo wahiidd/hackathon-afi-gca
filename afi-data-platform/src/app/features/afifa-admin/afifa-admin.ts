@@ -1,10 +1,11 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '../../core/services/i18n.service';
-import { AdminApprentissage, AdminQuestions, AdminSources, AfifaAdminError, AfifaService } from '../../core/services/afifa.service';
+import { AdminApprentissage, AdminQuestions, AdminSource, AdminSources, AfifaAdminError, AfifaService } from '../../core/services/afifa.service';
+import { CompteAdmin, DemandeAdmin, PortailError, PortailService } from '../../core/services/portail.service';
 
-type Tab = 'sources' | 'questions' | 'apprentissage';
+type Tab = 'sources' | 'demandes' | 'comptes' | 'questions' | 'apprentissage';
 
 /**
  * Back-office de l'agent de l'AFI (D-BF12, D-BF15, D-BF19, D-BF21) : état des sources et relance,
@@ -13,7 +14,7 @@ type Tab = 'sources' | 'questions' | 'apprentissage';
  */
 @Component({
   selector: 'app-afifa-admin',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, DecimalPipe, FormsModule],
   template: `
     <div class="adm">
       <header class="adm-head">
@@ -69,6 +70,66 @@ type Tab = 'sources' | 'questions' | 'apprentissage';
           }
         }
 
+        @if (tab() === 'demandes' && demandes(); as list) {
+          <div class="adm-summary">
+            @for (k of statutKeys(list); track k) { <span class="adm-pill" [class]="'adm-pill dm-' + k">{{ i18n.tr(statutLabel(k)) }} : <b>{{ countStatut(list, k) }}</b></span> }
+            <select [ngModel]="dFiltre()" (ngModelChange)="dFiltre.set($event)" [attr.aria-label]="i18n.tr('Filtrer par statut')">
+              <option value="">{{ i18n.tr('Toutes les demandes') }}</option>
+              @for (k of statuts; track k) { <option [value]="k">{{ i18n.tr(statutLabel(k)) }}</option> }
+            </select>
+            <small>{{ i18n.tr('Identité du demandeur chiffrée : seules les initiales sont affichées.') }}</small>
+          </div>
+          @for (d of filtrees(list); track d.reference) {
+            <article class="adm-card dm-card">
+              <header>
+                <b class="dm-ref">{{ d.reference }}</b>
+                <span class="adm-pill" [class]="'adm-pill dm-' + d.statut">{{ i18n.tr(statutLabel(d.statut)) }}</span>
+                <small>{{ d.soumise_le | date:'d MMM y, HH:mm' }}</small>
+                <span class="adm-count">{{ d.demandeur_masque }} · {{ i18n.tr(d.demandeur_type === 'morale' ? 'Personne morale' : 'Personne physique') }}@if (d.avec_compte) { · {{ i18n.tr('compte') }} }</span>
+              </header>
+              <dl class="dm-grid">
+                <dt>{{ i18n.tr('Terrain') }}</dt><dd>{{ d.zone_nom }} ({{ d.gouvernorat }}) · {{ i18n.tr('Lot {n}', { n: d.lot_num ?? '?' }) }}@if (d.surface_m2) { · {{ d.surface_m2 | number:'1.0-0' }} m² }</dd>
+                <dt>{{ i18n.tr('Projet') }}</dt><dd>{{ d.projet || '—' }}@if (d.dossier.projet['sector']) { · {{ d.dossier.projet['sector'] }} }@if (d.dossier.projet['directJobs']) { · {{ i18n.tr('{n} emplois directs', { n: $any(d.dossier.projet['directJobs']) }) }} }</dd>
+                <dt>{{ i18n.tr('Financement') }}</dt><dd>{{ i18n.tr(d.type_acquisition === 'enchere' ? 'Enchère' : 'Vente directe') }}@if (d.dossier.financement['acquisitionBudget']) { · {{ $any(d.dossier.financement['acquisitionBudget']) | number:'1.0-0' }} DT }@if (d.dossier.projet['budget']) { · {{ i18n.tr('budget projet') }} {{ $any(d.dossier.projet['budget']) | number:'1.0-0' }} DT }</dd>
+                <dt>{{ i18n.tr('Pièces') }}</dt><dd>@for (x of d.dossier.pieces; track $index) { <span class="chip">{{ x.nom }}</span> } @empty { — }</dd>
+                @if (d.motif) { <dt>{{ i18n.tr('Motif') }}</dt><dd>{{ d.motif }}</dd> }
+              </dl>
+              @if (d.statut !== 'acceptee' && d.statut !== 'refusee' && d.statut !== 'cloturee') {
+                <div class="dm-actions">
+                  <input [ngModel]="motifs()[d.reference] ?? ''" (ngModelChange)="setMotif(d.reference, $event)" [placeholder]="i18n.tr('Motif (obligatoire pour un refus ou des compléments)')" [attr.aria-label]="i18n.tr('Motif')">
+                  @if (d.statut === 'en_attente') { <button class="pill" type="button" (click)="decide(d, 'en_etude')" [disabled]="loading()">{{ i18n.tr('Mettre à l’étude') }}</button> }
+                  <button class="pill" type="button" (click)="decide(d, 'complements')" [disabled]="loading()">{{ i18n.tr('Demander des compléments') }}</button>
+                  <button class="pill dm-no" type="button" (click)="decide(d, 'refusee')" [disabled]="loading()">{{ i18n.tr('Refuser') }}</button>
+                  <button class="pill primary" type="button" (click)="decide(d, 'acceptee')" [disabled]="loading()">{{ i18n.tr('Accepter') }}</button>
+                </div>
+              }
+            </article>
+          } @empty { <p class="acq-empty">{{ i18n.tr('Aucune demande d’acquisition.') }}</p> }
+        }
+
+        @if (tab() === 'comptes' && comptes(); as list) {
+          <div class="adm-summary">
+            <span class="adm-pill st-a_jour">{{ i18n.tr('Comptes') }} : <b>{{ list.length }}</b></span>
+            <small>{{ i18n.tr('Mots de passe hachés (scrypt) et profils chiffrés : l’AFI ne voit ni les mots de passe ni les données personnelles.') }}</small>
+          </div>
+          <div class="adm-table-wrap"><table class="adm-table">
+            <thead><tr><th>{{ i18n.tr('Investisseur') }}</th><th>{{ i18n.tr('E-mail') }}</th><th>{{ i18n.tr('Créé le') }}</th><th>{{ i18n.tr('Dernière connexion') }}</th><th>{{ i18n.tr('Connexions') }}</th><th>{{ i18n.tr('Demandes') }}</th><th></th></tr></thead>
+            <tbody>
+              @for (c of list; track c.id) {
+                <tr [class.adm-off]="!c.actif">
+                  <td><b>{{ c.initiales }}</b><small>{{ c.id.slice(0, 8) }}</small></td>
+                  <td>{{ c.email_masque }}</td>
+                  <td>{{ c.cree_le | date:'d/MM/y' }}</td>
+                  <td>{{ c.derniere_connexion ? (c.derniere_connexion | date:'d/MM/y HH:mm') : '—' }}</td>
+                  <td>{{ c.nb_connexions }}</td>
+                  <td>{{ c.demandes }}</td>
+                  <td><button class="pill" type="button" (click)="toggleCompte(c)" [disabled]="loading()">{{ i18n.tr(c.actif ? 'Désactiver' : 'Réactiver') }}</button></td>
+                </tr>
+              } @empty { <tr><td colspan="7" class="acq-empty">{{ i18n.tr('Aucun compte pour l’instant.') }}</td></tr> }
+            </tbody>
+          </table></div>
+        }
+
         @if (tab() === 'questions' && questions(); as q) {
           <div class="adm-filters">
             <select [ngModel]="qLang()" (ngModelChange)="qLang.set($event); open('questions')">
@@ -116,7 +177,13 @@ type Tab = 'sources' | 'questions' | 'apprentissage';
 export class AfifaAdmin implements OnDestroy {
   protected readonly i18n = inject(I18nService);
   protected readonly afifa = inject(AfifaService);
-  protected readonly tabs: Array<[Tab, string]> = [['sources', 'État des sources'], ['questions', 'Questions mal comprises'], ['apprentissage', 'Apprentissage']];
+  protected readonly tabs: Array<[Tab, string]> = [['sources', 'État des sources'], ['demandes', 'Demandes d’acquisition'], ['comptes', 'Comptes investisseurs'], ['questions', 'Questions mal comprises'], ['apprentissage', 'Apprentissage']];
+  private readonly portail = inject(PortailService);
+  protected readonly statuts = ['en_attente', 'en_etude', 'complements', 'acceptee', 'refusee', 'cloturee'];
+  protected readonly demandes = signal<DemandeAdmin[] | null>(null);
+  protected readonly comptes = signal<CompteAdmin[] | null>(null);
+  protected readonly dFiltre = signal('');
+  protected readonly motifs = signal<Record<string, string>>({});
   protected readonly langs = ['tn', 'fr', 'en', 'ar', 'dz', 'ly', 'de', 'tr'];
   protected pw = '';
   protected readonly tab = signal<Tab>('sources');
@@ -128,7 +195,7 @@ export class AfifaAdmin implements OnDestroy {
   protected readonly cycleResult = signal<number | null>(null);
   protected readonly qLang = signal('');
   protected readonly qDialects = signal(false);
-  protected readonly hasData = computed(() => !!({ sources: this.sources, questions: this.questions, apprentissage: this.learning }[this.tab()]()));
+  protected readonly hasData = computed(() => !!({ sources: this.sources, demandes: this.demandes, comptes: this.comptes, questions: this.questions, apprentissage: this.learning }[this.tab()]()));
   private poll?: ReturnType<typeof setTimeout>;
 
   constructor() { if (this.afifa.adminPassword()) void this.open('sources'); }
@@ -141,13 +208,15 @@ export class AfifaAdmin implements OnDestroy {
 
   protected logout(): void {
     this.afifa.adminPassword.set(null);
-    this.sources.set(null); this.questions.set(null); this.learning.set(null);
+    this.sources.set(null); this.questions.set(null); this.learning.set(null); this.demandes.set(null); this.comptes.set(null);
   }
 
   protected async open(t: Tab): Promise<void> {
     this.tab.set(t);
     await this.run(async () => {
-      if (t === 'sources') this.sources.set(await this.afifa.admin<AdminSources>('sources', 'GET', { tous: true }));
+      if (t === 'sources') this.sources.set(withEvents(await this.afifa.admin<AdminSources>('sources', 'GET', { tous: true })));
+      if (t === 'demandes') this.demandes.set((await this.portail.call<{ demandes: DemandeAdmin[] }>('/admin/demandes', 'GET', undefined, this.afifa.adminPassword())).demandes);
+      if (t === 'comptes') this.comptes.set((await this.portail.call<{ comptes: CompteAdmin[] }>('/admin/comptes', 'GET', undefined, this.afifa.adminPassword())).comptes);
       if (t === 'questions') {
         const p: Record<string, string | boolean> = { dialectes: this.qDialects() };
         if (this.qLang()) p['langue'] = this.qLang();
@@ -200,14 +269,61 @@ export class AfifaAdmin implements OnDestroy {
   private async run(fn: () => Promise<unknown>): Promise<void> {
     this.loading.set(true);
     this.error.set('');
-    try { await fn(); } catch (e) { this.error.set(e instanceof AfifaAdminError ? e.message : 'Erreur inattendue.'); } finally { this.loading.set(false); }
+    try { await fn(); } catch (e) { this.error.set(e instanceof AfifaAdminError || e instanceof PortailError ? e.message : 'Erreur inattendue.'); } finally { this.loading.set(false); }
   }
 
   protected summaryKeys(r: Record<string, number>): string[] { return Object.keys(r).filter((k) => r[k] > 0); }
   protected stateLabel(k: string): string {
-    return ({ a_jour: 'À jour', perimee: 'Périmée', jamais_lue: 'Jamais lue', echec_derniere_lecture: 'En échec', desactivee: 'Désactivée' } as Record<string, string>)[k] ?? k;
+    return ({ a_jour: 'À jour', perimee: 'Périmée', jamais_lue: 'Jamais lue', echec_derniere_lecture: 'En échec', desactivee: 'Désactivée', evenement: 'Sur événement', injoignable: 'Site injoignable' } as Record<string, string>)[k] ?? k;
   }
   protected statusLabel(s: string): string { return ({ publie: 'Publié', rejete: 'Rejeté', annule: 'Annulé' } as Record<string, string>)[s] ?? s; }
 
+  // ---------------------------------------------------------------- demandes et comptes
+  protected statutLabel(k: string): string {
+    return ({ en_attente: 'En attente', en_etude: 'À l’étude', complements: 'Compléments demandés', acceptee: 'Acceptée', refusee: 'Refusée', cloturee: 'Clôturée' } as Record<string, string>)[k] ?? k;
+  }
+  protected statutKeys(list: DemandeAdmin[]): string[] { return this.statuts.filter((k) => list.some((d) => d.statut === k)); }
+  protected countStatut(list: DemandeAdmin[], k: string): number { return list.filter((d) => d.statut === k).length; }
+  protected filtrees(list: DemandeAdmin[]): DemandeAdmin[] { return this.dFiltre() ? list.filter((d) => d.statut === this.dFiltre()) : list; }
+  protected setMotif(ref: string, v: string): void { this.motifs.update((m) => ({ ...m, [ref]: v })); }
+
+  protected async decide(d: DemandeAdmin, statut: string): Promise<void> {
+    const motif = (this.motifs()[d.reference] ?? '').trim();
+    if ((statut === 'refusee' || statut === 'complements') && !motif) { this.error.set('Indiquez le motif : il est communiqué au demandeur.'); return; }
+    if (statut === 'acceptee' && !confirm(this.i18n.tr('Accepter la demande {r} ?', { r: d.reference }))) return;
+    await this.run(() => this.portail.call('/admin/demandes/' + encodeURIComponent(d.reference) + '/decision', 'POST', { statut, motif }, this.afifa.adminPassword()));
+    this.setMotif(d.reference, '');
+    if (!this.error()) await this.open('demandes');
+  }
+
+  protected async toggleCompte(c: CompteAdmin): Promise<void> {
+    await this.run(() => this.portail.call('/admin/comptes/' + c.id + '/actif', 'POST', { actif: !c.actif }, this.afifa.adminPassword()));
+    if (!this.error()) await this.open('comptes');
+  }
+
   ngOnDestroy(): void { clearTimeout(this.poll); }
+}
+
+/**
+ * Sources déclenchées par un événement (lot vendu, étape d'appel d'offres) : elles ne se « lisent » pas,
+ * elles attendent qu'on leur signale un changement. Ce n'est pas une panne : on l'affiche comme tel, sans « Relancer ».
+ * Sites publics qui ne répondent pas : on le dit clairement plutôt que d'afficher l'erreur technique brute.
+ */
+function withEvents(s: AdminSources): AdminSources {
+  const sources = s.sources.map((x): AdminSource => {
+    if (x.declencheur === 'event') {
+      return { ...x, etat: 'evenement', etat_libelle: 'attend un événement (lot vendu, étape d’appel d’offres)', erreur: null, relancable: false, relance: null };
+    }
+    if (x.etat === 'a_jour' && x.relance?.statut !== 'en_cours') {
+      // lue avec succès depuis le dernier échec : l'ancienne erreur n'a plus lieu d'être affichée
+      return { ...x, erreur: null, relance: x.relance?.statut === 'echec' ? null : x.relance };
+    }
+    if (x.etat === 'jamais_lue' && /ConnectionError: no page could be fetched/.test(x.erreur ?? '')) {
+      return { ...x, etat: 'injoignable', etat_libelle: 'site public injoignable pour l’instant', erreur: (x.erreur ?? '').replace(/^ConnectionError: no page could be fetched: /, 'Aucune réponse de ') };
+    }
+    return x;
+  });
+  const resume: Record<string, number> = {};
+  for (const x of sources) resume[x.etat] = (resume[x.etat] ?? 0) + 1;
+  return { ...s, sources, resume };
 }

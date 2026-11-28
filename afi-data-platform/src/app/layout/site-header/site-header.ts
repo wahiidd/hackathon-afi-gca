@@ -4,6 +4,7 @@ import { FavoritesService } from '../../core/services/favorites.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { UiStateService } from '../../core/services/ui-state.service';
 import { ZoneFilterService } from '../../core/services/zone-filter.service';
+import { TutorialService } from '../../core/services/tutorial.service';
 
 @Component({
   selector: 'app-site-header',
@@ -15,6 +16,7 @@ export class SiteHeader {
   protected readonly favorites = inject(FavoritesService);
   protected readonly ui = inject(UiStateService);
   protected readonly filters = inject(ZoneFilterService);
+  protected readonly tutorial = inject(TutorialService);
 
   protected readonly langOpen = signal(false);
 
@@ -47,7 +49,7 @@ export class SiteHeader {
   }
 
   protected goBack(): void {
-    if (this.ui.tab() === 'favorites' || this.ui.tab() === 'auctions' || this.ui.tab() === 'dalila' || this.ui.tab() === 'acquisition' || this.ui.tab() === 'admin') {
+    if (this.ui.tab() === 'favorites' || this.ui.tab() === 'auctions' || this.ui.tab() === 'afifa' || this.ui.tab() === 'acquisition' || this.ui.tab() === 'admin') {
       this.ui.tab.set('zones');
     } else if (this.filters.selected()) {
       this.filters.clearSelection();

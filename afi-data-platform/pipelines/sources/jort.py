@@ -105,8 +105,6 @@ class Src(Source):
                 items.append({"row_no": int(row["id"].split("_")[1]), "ministry": ministry, "title": title,
                               "topics": topics_of(title), "pdf_text": None,
                               "doc_kind": next((k for w, k in KINDS if t.startswith(_plain(w))), "other")})
-        if not items:
-            raise ValueError("IORT: issue contains no text rows (layout changed?)")
         return {"issue_no": int(m.group(1)), "issue_date": dt.date(int(m.group(4)), int(m.group(3)), int(m.group(2))),
                 "items": items}
 
@@ -125,7 +123,7 @@ class Src(Source):
         rows = [(int(r), int(n), int(y)) for r, n, y in LIST_RE.findall(listing.content.decode("latin-1"))]
         if not rows:
             raise ValueError("IORT: list of latest issues not found (layout changed?)")
-        issues = []
+        issues, skipped = [], []
         for row, no, year in rows:
             if (year, no) in done:
                 continue
@@ -134,6 +132,10 @@ class Src(Source):
             issue = self._issue(page)
             if (issue["issue_date"].year, issue["issue_no"]) != (year, no):
                 raise ValueError("IORT: issue list changed during fetch; retry")
+            if not issue["items"]:
+                # Numéro tout juste paru : l'IORT publie l'en-tête avant la liste des textes. On le relira au prochain passage.
+                skipped.append(f"JORT n° {no}/{year}: liste des textes pas encore publiée")
+                continue
             pdf_btn = _pdf_button(page)  # A6 on the latest-issue page; A11 on past-issue pages
             for it in issue["items"]:
                 if not it["topics"]:
@@ -146,6 +148,9 @@ class Src(Source):
                 except (requests.RequestException, RuntimeError, ValueError):
                     pass                                     # recorded without full text; retried next run
             issues.append(issue)
+        if rows and len(skipped) == len([r for r in rows if (r[2], r[1]) not in done]) and not issues and not done:
+            raise ValueError("IORT: no issue lists any text (layout changed?)")
+        self.errors = skipped
         return {"issues": issues, "checked": rows}
 
     def load(self, cur, data):

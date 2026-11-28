@@ -59,7 +59,7 @@ export class AfifaTourService {
 
   /** La carte est recréée quand on revient sur l'onglet : on attend qu'elle soit chargée. */
   private async ensureMap(): Promise<void> {
-    if (this.ui.tab() === 'zones' && this.actions.attachCount() > 0) return;
+    if ((this.ui.tab() === 'zones' || this.ui.tab() === 'afifa') && this.actions.attachCount() > 0) { this.ui.tab.set('zones'); return; }
     const before = this.actions.attachCount();
     this.ui.tab.set('zones');
     for (let t = 0; t < 100 && this.actions.attachCount() === before; t++) await new Promise((r) => setTimeout(r, 100));

@@ -36,9 +36,10 @@ def test_jort_pdf_button_missing_fails_closed():
         jort._pdf_button(SimpleNamespace(content=b'<a>Not a PDF</a>'))
 
 
-def test_jort_empty_issue_fails_closed():
-    with pytest.raises(ValueError, match='no text rows'):
-        jort.Src._issue(SimpleNamespace(content='JORT n°: 110 du 13/11/2026'.encode('utf-8')))
+def test_jort_issue_without_texts_yet_is_empty():
+    # numéro tout juste paru : l'en-tête existe mais pas encore la liste ; fetch() le saute et le relit au passage suivant
+    issue = jort.Src._issue(SimpleNamespace(content='JORT n°: 110 du 13/11/2026'.encode('utf-8')))
+    assert issue['issue_no'] == 110 and issue['items'] == []
 
 
 def test_tuneps_parse_omits_staff_names():

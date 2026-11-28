@@ -198,7 +198,7 @@ import { ZoneFilterService } from '../../core/services/zone-filter.service';
 
       <!-- Assistant Avatar bottom right -->
       <div class="fav-assistant-bubble" [attr.title]="i18n.tr('Assistante AFI')">
-        <img src="images/dalila-avatar.webp" [attr.alt]="i18n.tr('Assistante AFI')" class="assistant-img">
+        <img src="images/afifa-chat.webp" [attr.alt]="i18n.tr('Assistante AFI')" class="assistant-img">
       </div>
     </div>
   `,

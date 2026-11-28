@@ -24,7 +24,7 @@ export function segments(text: string): Segment[] {
 }
 
 /**
- * Réponse riche d'Afifa dans la bulle de Dalila : texte avec balises, tableau, graphique, score,
+ * Réponse riche d'Afifa dans la bulle d’Afifa : texte avec balises, tableau, graphique, score,
  * raisonnement sur le graphe, visite de la carte et sources datées.
  */
 @Component({
@@ -33,12 +33,12 @@ export function segments(text: string): Segment[] {
   template: `
     @let r = reply();
     <div class="afa" [attr.dir]="r.langue.rtl ? 'rtl' : null">
-      <div class="dalila-bubble">
+      <div class="afifa-bubble">
         @for (line of lines(); track $index) {
           <p class="bubble-text afa-line" [class.afa-li]="line.li">
             @for (s of line.segs; track $index) {
               @switch (s.kind) {
-                @case ('zone') { <a href="#" class="afa-zone" (click)="$event.preventDefault(); zone.emit(s.id!)">📍 {{ s.text }}</a> }
+                @case ('zone') { <a href="#" class="afa-zone" (click)="$event.preventDefault(); zone.emit(s.id!)"> {{ s.text }}</a> }
                 @case ('choix') { <button type="button" class="choice-chip-btn" (click)="choose.emit(s.text)">{{ s.text }}</button> }
                 @case ('pdf') { @if (isUrl(s.id)) { <a [href]="s.id" target="_blank" rel="noopener">📄 {{ s.text }}</a> } @else { 📄 {{ s.text }} } }
                 @default { {{ s.text }} }
@@ -97,7 +97,7 @@ export function segments(text: string): Segment[] {
       @if (r.alternatives?.length) {
         <div class="afa-card"><b class="afa-card-title">{{ i18n.tr('Zones mieux adaptées') }}</b>
           @for (a of r.alternatives; track a.code_zone) {
-            <button type="button" class="afa-alt" (click)="zone.emit(a.code_zone)">📍 {{ zoneName(a.code_zone) }} · {{ a.score | number:'1.0-1' }} @if (a.regional_dev) { <em>· {{ i18n.tr('dév. régional') }}</em> }</button>
+            <button type="button" class="afa-alt" (click)="zone.emit(a.code_zone)">{{ zoneName(a.code_zone) }} · {{ a.score | number:'1.0-1' }} @if (a.regional_dev) { <em>· {{ i18n.tr('dév. régional') }}</em> }</button>
           }
         </div>
       }
@@ -105,7 +105,7 @@ export function segments(text: string): Segment[] {
       @if (r.raisonnement; as g) { <app-reasoning-graph [data]="g" (zone)="zone.emit($event)" /> }
 
       <div class="afa-foot">
-        @if (tourable()) { <button type="button" class="afa-tour-btn" (click)="tour.emit()">🗺 {{ i18n.tr('Voir sur la carte') }} ({{ tourable() }})</button> }
+        @if (tourable()) { <button type="button" class="afa-tour-btn" (click)="tour.emit()">{{ i18n.tr('Voir sur la carte') }} ({{ tourable() }})</button> }
         @if (r.source === 'sans_ia') { <span class="afa-tag" [title]="i18n.tr('Rédigée sans modèle de langage, à partir des données de l’AFI.')">{{ i18n.tr('Réponse simplifiée') }}</span> }
         @if (r.verification.chiffres_controles) { <span class="afa-tag ok">✓ {{ i18n.tr('{n} chiffre(s) vérifié(s)', { n: r.verification.chiffres_controles }) }}</span> }
       </div>

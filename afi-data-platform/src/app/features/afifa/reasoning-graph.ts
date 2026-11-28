@@ -34,7 +34,7 @@ interface Node { id: string; nom: string; famille: string; x: number; y: number 
         <div class="rg-zones">
           <small>{{ i18n.tr('Zones proches de ces besoins :') }}</small>
           @for (z of data().zones.slice(0, 6); track z.code_zone) {
-            <button type="button" class="rg-zone" (click)="zone.emit(z.code_zone)">📍 {{ z.nom }}@if (z.regional_dev) { <em>· {{ i18n.tr('dév. régional') }}</em> }</button>
+            <button type="button" class="rg-zone" (click)="zone.emit(z.code_zone)">{{ z.nom }}@if (z.regional_dev) { <em>· {{ i18n.tr('dév. régional') }}</em> }</button>
           }
         </div>
       }

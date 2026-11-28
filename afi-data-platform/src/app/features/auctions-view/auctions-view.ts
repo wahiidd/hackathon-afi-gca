@@ -137,8 +137,8 @@ export class AuctionsView {
     this.ui.tab.set('zones');
   }
 
-  protected openDalila(): void {
-    this.ui.tab.set('dalila');
+  protected openAfifa(): void {
+    this.ui.tab.set('afifa');
   }
 
   protected locateLotOnMap(lot: AuctionLot, event: MouseEvent): void {
