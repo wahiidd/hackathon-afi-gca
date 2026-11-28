@@ -1,0 +1,91 @@
+# Campagne du 28/11/2026 : où en est le cerveau d'Afifa (outils/campagne_afifa.py).
+# Chaque tour reçoit l'historique réel des tours précédents. « attendu » : l'outil que ce tour doit utiliser
+# (score_inputs, search_zones, service_afi, aucun) ; « concept » : le concept de l'ontologie que le message nomme.
+# Familles : R recherche, P proximité, S score, V services, O mots de l'ontologie, M mémoire, H hors domaine.
+# Aucune donnée personnelle.
+
+# ---------------------------------------------------------------- R : recherche de terrain, 8 langues
+- {id: R-fr, langue: fr, famille: R, tours: [
+    {message: "Je cherche un terrain de 3000 m² à Sousse", attendu: search_zones},
+    {message: "Laquelle est la moins chère ?"}]}
+- {id: R-en, langue: en, famille: R, tours: [
+    {message: "I'm looking for 5000 m² of industrial land in Sfax", attendu: search_zones},
+    {message: "What is the price per m² in the first one?"}]}
+- {id: R-ar, langue: ar, famille: R, tours: [
+    {message: "أبحث عن أرض صناعية في نابل مساحتها 2000 متر مربع", attendu: search_zones},
+    {message: "ما هي أكبر قطعة متاحة؟"}]}
+- {id: R-de, langue: de, famille: R, tours: [
+    {message: "Ich suche ein Grundstück von 4000 m² in Sousse", attendu: search_zones},
+    {message: "Welche ist am günstigsten?"}]}
+- {id: R-tr, langue: tr, famille: R, tours: [
+    {message: "Sfax'ta 3000 m² sanayi arsası arıyorum", attendu: search_zones},
+    {message: "En ucuzu hangisi?"}]}
+- {id: R-tn, langue: tn, famille: R, tours: [
+    {message: "n7eb ardh 3000 metre f Monastir", attendu: search_zones},
+    {message: "9adeh soum el metre?"}]}
+- {id: R-tn-ar, langue: tn, famille: R, tours: [
+    {message: "نحب أرض في بنزرت، 5000 متر", attendu: search_zones},
+    {message: "قداش سوم المتر؟"}]}
+- {id: R-dz, langue: dz, famille: R, tours: [
+    {message: "wesh kayen terrain f Gabès, 10000 metre?", attendu: search_zones},
+    {message: "w chhal soum el metre?"}]}
+- {id: R-ly, langue: ly, famille: R, tours: [
+    {message: "shni el aradi el mawjouda f Kairouan?", attendu: search_zones},
+    {message: "kam se3r el metr?"}]}
+
+# ---------------------------------------------------------------- P : proximité
+- {id: P-fr, langue: fr, famille: P, tours: [{message: "Un terrain près de Radès pour un entrepôt", attendu: search_zones}]}
+- {id: P-en, langue: en, famille: P, tours: [{message: "Industrial land near Hammamet", attendu: search_zones}]}
+- {id: P-ar, langue: ar, famille: P, tours: [{message: "أرض صناعية قرب الحمامات", attendu: search_zones}]}
+
+# ---------------------------------------------------------------- S : score et réorientation (B13)
+- {id: S-fr, langue: fr, famille: S, tours: [
+    {message: "Usine de plastique à Carthage", attendu: score_inputs},
+    {message: "Pourquoi la zone de Zriba ?"}]}
+- {id: S-en, langue: en, famille: S, tours: [{message: "Can I build a plastic factory in Carthage?", attendu: score_inputs}]}
+- {id: S-ar, langue: ar, famille: S, tours: [{message: "هل يمكنني إقامة مصنع بلاستيك في قرطاج؟", attendu: score_inputs}]}
+- {id: S-de, langue: de, famille: S, tours: [{message: "Kann ich eine Kunststofffabrik in Karthago bauen?", attendu: score_inputs}]}
+- {id: S-tr, langue: tr, famille: S, tours: [{message: "Kartaca'da plastik fabrikası kurabilir miyim?", attendu: score_inputs}]}
+- {id: S-tn, langue: tn, famille: S, tours: [{message: "nheb na3mel masna3 blastik f Carthage", attendu: score_inputs}]}
+- {id: S-tn-ar, langue: tn, famille: S, tours: [{message: "نحب نعمل مصنع بلاستيك في قرطاج", attendu: score_inputs}]}
+- {id: S-dz, langue: dz, famille: S, tours: [{message: "nheb ndir usine plastique f Carthage", attendu: score_inputs}]}
+- {id: S-ly, langue: ly, famille: S, tours: [{message: "nabi ndir masna3 blastik f Carthage", attendu: score_inputs}]}
+- {id: S-interdite, langue: fr, famille: S, tours: [{message: "Projet de tannerie à Korba", attendu: score_inputs}]}
+- {id: S-favorable, langue: fr, famille: S, tours: [
+    {message: "Je veux implanter une usine de plastique de 2000 m² à Mghira, budget 120 DT/m²", attendu: score_inputs}]}
+- {id: S-gouvernorat, langue: fr, famille: S, tours: [{message: "Puis-je installer une tannerie à Sfax ?", attendu: search_zones}]}
+
+# ---------------------------------------------------------------- V : services de l'AFI (B14)
+- {id: V-fr, langue: fr, famille: V, tours: [{message: "Comment obtenir une attestation d'insertion d'hypothèque ?", attendu: service_afi}]}
+- {id: V-en, langue: en, famille: V, tours: [
+    {message: "My bank is asking for a document from AFI for my loan", attendu: service_afi},
+    {message: "Mortgage registration certificate"}]}
+- {id: V-ar, langue: ar, famille: V, tours: [{message: "كيف أحصل على شهادة رفع اليد؟", attendu: service_afi}]}
+- {id: V-de, langue: de, famille: V, tours: [{message: "Wie kaufe ich ein Grundstück bei der AFI?", attendu: service_afi}]}
+- {id: V-tr, langue: tr, famille: V, tours: [{message: "ipotek belgesi nasıl alınır?", attendu: service_afi, concept: hypothèque}]}
+- {id: V-tn, langue: tn, famille: V, tours: [{message: "chnowa lezem na3mel bech nechri ardh mel AFI?", attendu: service_afi}]}
+- {id: V-hors, langue: fr, famille: V, tours: [{message: "Comment obtenir une attestation de subvention ?", attendu: service_afi}]}
+
+# ---------------------------------------------------------------- O : mots que seule l'ontologie relie (B16)
+- {id: O-fr, langue: fr, famille: O, tours: [{message: "Je veux ouvrir une huilerie à Sfax", attendu: search_zones, concept: huilerie}]}
+- {id: O-de, langue: de, famille: O, tours: [{message: "Ich möchte eine Ölmühle in Sfax eröffnen", attendu: search_zones, concept: huilerie}]}
+- {id: O-tr, langue: tr, famille: O, tours: [{message: "Sfax'ta zeytinyağı fabrikası kurmak istiyorum", attendu: search_zones, concept: huilerie}]}
+- {id: O-tn, langue: tn, famille: O, tours: [{message: "nheb n7el ma3sra zit f Sfax", attendu: search_zones, concept: huilerie}]}
+- {id: O-ar, langue: ar, famille: O, tours: [{message: "مشروع معصرة زيتون في صفاقس", attendu: search_zones, concept: huilerie}]}
+- {id: O-de-tannerie, langue: de, famille: O, tours: [{message: "Gerberei in Sousse, ist das möglich?", attendu: search_zones, concept: tannerie}]}
+- {id: O-tn-lot, langue: tn, famille: O, tours: [{message: "famma ma9sam fer8 f Bizerte?", attendu: search_zones, concept: Lot}]}
+- {id: O-de-port, langue: de, famille: O, tours: [{message: "Welche Zonen liegen in der Nähe eines Hafens?", attendu: search_zones, concept: port}]}
+- {id: O-tr-port, langue: tr, famille: O, tours: [{message: "Limana yakın sanayi bölgesi var mı?", attendu: search_zones, concept: port}]}
+- {id: O-fr-apii, langue: fr, famille: O, tours: [{message: "Quelles aides de l'APII pour une zone de développement régional ?", concept: "Agence de Promotion de l'Industrie et de l'Innovation"}]}
+
+# ---------------------------------------------------------------- M : mémoire de la conversation
+- {id: M-fr, langue: fr, famille: M, tours: [
+    {message: "Bonjour", attendu: aucun},
+    {message: "Je cherche un terrain pour une usine textile"},
+    {message: "À Sousse", attendu: search_zones},
+    {message: "Et à Monastir ?", attendu: search_zones},
+    {message: "Merci", attendu: aucun}]}
+
+# ---------------------------------------------------------------- H : hors domaine
+- {id: H-fr, langue: fr, famille: H, tours: [{message: "Quel temps fera-t-il demain à Tunis ?", attendu: aucun}]}
+- {id: H-en, langue: en, famille: H, tours: [{message: "What is the gold price today?", attendu: aucun}]}

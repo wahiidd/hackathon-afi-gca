@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score et réorientation</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B13 · Afifa</div>
+  <h1>Le score de compatibilité et la réorientation</h1>
+  <p class="lead">« Une usine de plastique à Carthage ? » Afifa donne un score expliqué critère par critère, calculé
+    par le code à partir des données de l'AFI, puis propose avec bienveillance des zones mieux notées, dont une en
+    développement régional.</p>
+  <div class="tiles">
+    <div class="tile"><b>0 / 100</b><span>Carthage pour la plasturgie : site non industriel, score bas expliqué</span></div>
+    <div class="tile"><b>3</b><span>zones mieux notées avec des lots libres, dont 1 en développement régional</span></div>
+    <div class="tile"><b>4 à 8 s</b><span>réponse réelle (14B), contre 20 s ou un repli avant la reprise</span></div>
+    <div class="tile"><b>0</b><span>chiffre écrit par le modèle : le code écrit tout le détail</span></div>
+  </div>
+  <div class="meta">Branche <code>feat/D-PRD3-D-PRD4-score-reorientation</code> · exigences D-PRD3, D-PRD4 ·
+    décisions Q27 (formule) et Q61 (branchement) · code : <code>gca-agents/afifa/traitement/score.py</code> et
+    <code>qualification.py</code> · commencé par Codex, terminé par Claude Code le 28/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Ce que demande le cahier</h2>
+  <p><b>D-PRD3</b> : un score de compatibilité entre un projet et un lieu, <b>expliqué critère par critère</b>, avec
+    la source de chaque critère. <b>D-PRD4</b> : quand le score est bas, une <b>réorientation bienveillante</b> vers
+    de meilleures zones, dont des zones en développement régional. Scénario de recette : « Usine de plastique à
+    Carthage » → score bas expliqué et 3 zones mieux notées.</p>
+  <div class="note">Règle tenue : le score est un <b>calcul du code</b>, jamais du modèle (décision Q27). La formule
+    et les poids sont dans <code>config/score.yaml</code> : on les change sans toucher au code. Un score n'est
+    <b>jamais une autorisation</b> : la réponse le dit à chaque fois.</div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Le fil d'une question</h2>
+  <div class="legend"><span><i class="c"></i>le code d'Afifa</span><span><i class="d"></i>la plateforme de
+    données</span><span><i class="l"></i>le modèle de langue</span></div>
+  <div class="steps">
+    <div class="step"><div class="dot">1</div><div class="body"><h4>Le code reconnaît une qualification de projet</h4>
+      <pre>« Usine de plastique à Carthage » → activité « plastique », lieu « Carthage »
+Il faut un mot de projet (usine, projet, implanter, masna3, مصنع…), une activité
+et une ville ou une zone précise. Un gouvernorat (« une tannerie à Sfax ») garde
+la recherche de zones habituelle.</pre></div></div>
+    <div class="down"></div>
+    <div class="step data"><div class="dot">2</div><div class="body"><h4>La plateforme donne les entrées : <code>score_inputs</code></h4>
+      <pre>le lieu (Carthage : « site résidentiel et archéologique, pas de zone industrielle »),
+l'activité reconnue (plasturgie), 50 zones candidates proches avec leurs lots libres,
+leur cahier de zone, leur prix, leur statut de développement régional.</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">3</div><div class="body"><h4>Le code calcule (<code>score.py</code>, fonction pure)</h4>
+      <pre>6 critères, 100 points (config/score.yaml) ; chaque critère garde sa preuve
+(chemin et valeur dans les données) ; un critère sans donnée est « inconnu » et
+ne rapporte aucun point ; une activité interdite par le cahier de zone met le
+score à 0. Sous 50 : les 3 zones mieux notées avec des lots libres, dont une
+zone en développement régional s'il y en a une.</pre></div></div>
+    <div class="down"></div>
+    <div class="step llm"><div class="dot">4</div><div class="body"><h4>Le modèle écrit 2 ou 3 phrases, sans chiffre</h4>
+      <pre>Il reçoit le niveau en mots (faible / favorable), les raisons et les balises des
+zones. En tunisien, ces phrases viennent du lexique relu (le modèle n'écrit pas
+le tunisien, B10).</pre></div></div>
+    <div class="down"></div>
+    <div class="step"><div class="dot">5</div><div class="body"><h4>Le code ajoute la synthèse chiffrée et vérifie tout</h4>
+      <pre>score, détail des 6 critères, liste des zones : chaque nombre est un fait {F…}
+de la table, contrôlé par le vérificateur. La réponse remplit aussi les champs
+score et alternatives du contrat, et la carte vole vers les zones proposées.</pre></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Les 6 critères (config/score.yaml)</h2>
+  <table>
+    <tr><th>Critère</th><th class="n">Points</th><th>Donnée utilisée</th><th>Si la donnée manque</th></tr>
+    <tr><td>Activité permise</td><td class="n">30</td><td>cahier de zone : interdiction ou non</td><td>inconnu, 0 point ; <b>interdite = score 0</b></td></tr>
+    <tr><td>Nature du lieu</td><td class="n">20</td><td>zone industrielle de l'AFI ou non</td><td>inconnu</td></tr>
+    <tr><td>Surface</td><td class="n">20</td><td>plus grand lot libre / surface demandée</td><td>inconnu si la surface n'est pas dite</td></tr>
+    <tr><td>Accès demandé</td><td class="n">15</td><td>non évalué : la plateforme n'a pas de distance structurée au port, à l'autoroute…</td><td>toujours inconnu (à faire)</td></tr>
+    <tr><td>Aides (développement régional)</td><td class="n">10</td><td><code>regional_dev</code> de la zone</td><td>inconnu</td></tr>
+    <tr><td>Prix</td><td class="n">5</td><td>prix du m² / budget au m² dit par le visiteur</td><td>inconnu</td></tr>
+  </table>
+  <p class="small muted">On n'invente pas de points pour un critère inconnu et on ne recalcule pas le total sur les
+    seuls critères connus : le score est dit « partiel ».</p>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Exemples réels (plateforme et qwen3:14b, 28/11)</h2>
+  <h3>« Usine de plastique à Carthage » (fr, 7,8 s)</h3>
+  <pre class="mono small">Carthage n'est pas une zone industrielle de l'AFI : le lieu est résidentiel et classé UNESCO.
+Les critères comme la surface ou le prix ne sont pas connus pour ce site.
+Voici quelques zones industrielles de l'AFI mieux notées, avec des lots libres : …
+
+Carthage — Score indicatif partiel : 0 sur 100. … ce score ne vaut pas autorisation.
+Carthage — Nature du lieu : 0 sur 20 ; Lieu non industriel.   (+ 5 autres critères)
+- Beni Khalled Borj Ettoumi : 50 sur 100 ; compatibilité de l'activité à confirmer.
+- Zriba 4 1 Tranche : 30 sur 100 ; développement régional ; compatibilité à confirmer.
+- Sidi Achour Borj El Amri : 20 sur 100 ; compatibilité de l'activité à confirmer.</pre>
+  <h3>« nheb na3mel masna3 blastik f Carthage » (tunisien, 5,9 s)</h3>
+  <pre class="mono small">Carthage : el blasa hedhi ma tsal7ech barcha lel projet mte3ek. Hedha score ta9ribi,
+mouch autorisation. Chouf el zones mta3 l'AFI elli ta7t, fihom lots fer8in.
+(+ la même synthèse chiffrée)</pre>
+  <h3>« Je veux implanter une usine de plastique à Mghira » (zone de l'AFI, 4,4 s)</h3>
+  <p>Score 50/100, favorable mais partiel : activité non interdite par le cahier de la zone (30), zone industrielle
+    (20) ; surface, accès et prix inconnus ; zone hors développement régional. Pas de réorientation.</p>
+  <h3>« Projet de tannerie à Grombalia » (5,0 s)</h3>
+  <p>Score 20/100 : une seule zone proche est mieux notée avec des lots libres (Zriba, développement régional).
+    Afifa n'en invente pas d'autres.</p>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Ce que la reprise a corrigé</h2>
+  <p>Codex avait écrit le calcul, le contrat de l'outil et les premiers tests ; son travail, non commité, a été
+    sauvé tel quel dans un commit, puis terminé.</p>
+  <table>
+    <tr><th>Problème trouvé</th><th>Correction</th></tr>
+    <tr><td>« Puis-je installer une tannerie à Sfax ? » devenait un score de la ville de Sfax (5 messages des études détournés, un test en échec)</td><td>Un gouvernorat garde la recherche de zones ; seuls une ville ou une zone précise sont notées. Test : aucun des 167 messages des études n'est détourné</td></tr>
+    <tr><td>« plastic factory » était lu comme « usine en général »</td><td>L'activité précise passe avant l'activité générique</td></tr>
+    <tr><td>Le modèle recopiait tout le détail (réponse en double, 20 s), ou écrivait le score d'une zone sans sa balise et se faisait refuser</td><td>Le modèle ne reçoit plus aucun chiffre : le niveau en mots, les raisons, les balises. 4 à 8 s</td></tr>
+    <tr><td>En arabe, le modèle refaisait la liste des zones</td><td>Ses lignes de liste qui citent une zone sont retirées : la liste du code suffit</td></tr>
+    <tr><td>En tunisien, la réponse redemandait l'activité et le lieu</td><td>Phrases du lexique tunisien (arabizi et lettres arabes)</td></tr>
+    <tr><td>« Développement régional » expliqué comme connu quand il ne l'était pas</td><td>« Statut de développement régional inconnu »</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">6</span>Tests</h2>
+  <table>
+    <tr><th>Preuve</th><th class="n">Résultat</th></tr>
+    <tr><td>Fonction pure : bornes 0–100, éliminatoire, inconnus sans points, aucune donnée modifiée</td><td class="n ok">oui</td></tr>
+    <tr><td>Scénario réel enregistré de Carthage : score bas, 3 zones dont 1 en développement régional</td><td class="n ok">oui</td></tr>
+    <tr><td>Fil complet (faux LLM) : chaque nombre du détail est un fait de la table</td><td class="n ok">oui</td></tr>
+    <tr><td>Un score inventé par le modèle (« 99 sur 100 ») est refusé</td><td class="n ok">oui</td></tr>
+    <tr><td>Sans IA : la synthèse du code suffit</td><td class="n ok">oui</td></tr>
+    <tr><td>Un gouvernorat ne déclenche pas de score ; aucun message des études détourné</td><td class="n ok">0 / 167</td></tr>
+    <tr><td>Tests B13 (tests/afifa et tests/commun)</td><td class="n ok">36 réussis</td></tr>
+    <tr><td>Suite complète (vrai LLM, vraie base)</td><td class="n ok">933 réussis</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">7</span>Ce qui reste</h2>
+  <ul>
+    <li><b>Accès demandé</b> (15 points) toujours inconnu : il faut à la plateforme une distance structurée au port,
+      à l'autoroute ou à l'aéroport (à proposer à Aziz).</li>
+    <li>Le détail des critères est écrit en français, en anglais et en arabe ; les autres langues reçoivent le
+      français. Les noms allemands et turcs des villes (« Karthago », « Kartaca ») ne sont pas reconnus par le code :
+      le modèle prend alors la main.</li>
+    <li>Faire relire les phrases tunisiennes du score par un locuteur.</li>
+    <li>Suite de Codex : B15 (aides, démarches, délais, relais vers un conseiller).</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

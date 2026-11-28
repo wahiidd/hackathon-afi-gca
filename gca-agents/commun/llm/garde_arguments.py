@@ -44,6 +44,7 @@ Sorte = Literal["lieu", "activite", "nombre", "code", "identifiant", "drapeau"]
 CRITERES: dict[str, dict[str, Sorte]] = {
     "search_zones": {"governorate": "lieu", "near": "lieu", "activity": "activite", "min_area_m2": "nombre",
                      "regional_dev": "drapeau"},
+    "score_inputs": {"activity": "activite", "place": "lieu", "code_zone": "identifiant"},
     "zone_details": {"code_zone": "identifiant"},
     "zone_rules": {"code_zone": "identifiant", "activity": "activite"},
     "exchange_rate": {"currency": "code", "amount_tnd": "nombre"},
@@ -61,48 +62,51 @@ GOUVERNORATS = {
     "ariana": ["ariana", "aryana", "أريانة"],
     "ben arous": ["ben arous", "benarous", "ben 3rous", "بن عروس"],
     "manouba": ["manouba", "mannouba", "منوبة"],
-    "nabeul": ["nabeul", "nabel", "نابل"],
-    "zaghouan": ["zaghouan", "zaghwan", "زغوان"],
-    "bizerte": ["bizerte", "bizerta", "benzart", "bnzart", "binzart", "بنزرت"],
+    "nabeul": ["nabeul", "nabel", "naboul", "نابل"],
+    "zaghouan": ["zaghouan", "zaghwan", "zaghouen", "زغوان"],
+    "bizerte": ["bizerte", "bizerta", "benzart", "bnzart", "binzart", "bizert", "بنزرت"],
     "beja": ["béja", "bja", "باجة"],
     "jendouba": ["jendouba", "jandouba", "جندوبة"],
     "kef": ["kef", "le kef", "el kef", "الكاف"],
-    "siliana": ["siliana", "سليانة"],
+    "siliana": ["siliana", "sliana", "سليانة"],
     "sousse": ["sousse", "soussa", "sousa", "سوسة"],
     "monastir": ["monastir", "mestir", "المنستير"],
-    "mahdia": ["mahdia", "المهدية"],
-    "sfax": ["sfax", "sfaks", "safakis", "صفاقس"],
-    "kairouan": ["kairouan", "qairouan", "9irwen", "القيروان"],
-    "kasserine": ["kasserine", "gasrine", "9asrine", "القصرين"],
-    "sidi bouzid": ["sidi bouzid", "سيدي بوزيد"],
-    "gabes": ["gabès", "9abes", "قابس"],
-    "medenine": ["médenine", "mednine", "مدنين"],
-    "tataouine": ["tataouine", "tatawin", "تطاوين"],
+    "mahdia": ["mahdia", "mahdiya", "المهدية"],
+    "sfax": ["sfax", "sfaks", "safakis", "sfa9", "صفاقس"],
+    "kairouan": ["kairouan", "qairouan", "9irwen", "kairwan", "9ayrawen", "9airouan", "القيروان"],
+    "kasserine": ["kasserine", "gasrine", "9asrine", "9asserine", "القصرين"],
+    "sidi bouzid": ["sidi bouzid", "sidibouzid", "sidi bou zid", "سيدي بوزيد"],
+    "gabes": ["gabès", "9abes", "gabs", "قابس"],
+    "medenine": ["médenine", "mednine", "مدنين", "mednin", "mednen"],
+    "tataouine": ["tataouine", "tatawin", "تطاوين", "tataween", "tataouin"],
     "gafsa": ["gafsa", "9afsa", "قفصة"],
     "tozeur": ["tozeur", "touzeur", "توزر"],
-    "kebili": ["kébili", "9bili", "قبلي"],
+    "kebili": ["kébili", "9bili", "kbeli", "قبلي"],
 }
 LIEUX_GENERIQUES = {
-    "port": ["port", "ports", "mina", "marsa", "ميناء", "مرسى", "harbour", "harbor", "seaport", "hafen", "liman"],
+    "port": ["port", "ports", "mina", "minaa", "ميناء", "مرسى", "harbour", "harbor", "seaport", "hafen", "liman", "deniz limanı", "liman bölgesi"],
     "aeroport": ["aéroport", "airport", "matar", "mtar", "مطار", "flughafen", "havalimanı", "havaalanı"],
-    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة"],
-    "gare": ["gare", "train station", "محطة القطار", "bahnhof", "gar"],
-    "frontiere": ["frontière", "border", "حدود", "hdoud", "grenze", "sınır"],
-    "mer": ["mer", "sea", "بحر", "b7ar", "bhar", "meer", "deniz", "plage", "beach"],
+    "autoroute": ["autoroute", "otoroute", "highway", "motorway", "autobahn", "otoyol", "الطريق السيارة", "الطريق السيار", "tari9 sari3", "tariq sari3", "الطريق السريع", "otoban"],
+    "gare": ["gare", "train station", "محطة القطار", "bahnhof", "gar", "station train", "tren garı", "tren istasyonu"],
+    "frontiere": ["frontière", "border", "حدود", "hdoud", "7doud", "houdoud", "7oudoud", "grenze", "sınır", "7udud", "7dod", "gümrük kapısı"],
+    "mer": ["mer", "sea", "بحر", "b7ar", "bhar", "ba7r", "meer", "deniz", "plage", "beach", "akdeniz", "sahil", "kıyı"],
 }
 CODES = {
     "EUR": ["eur", "euro", "euros", "€", "يورو", "ewro", "avro"],
-    "USD": ["usd", "dollar", "dollars", "$", "دولار", "dolar"],
-    "GBP": ["gbp", "livre sterling", "livres sterling", "pound", "pounds", "sterlin", "جنيه إسترليني"],
+    "USD": ["usd", "dollar", "dollars", "$", "دولار", "dolar", "abd doları"],
+    "GBP": ["gbp", "livre sterling", "livres sterling", "pound", "pounds", "sterlin", "ingiliz sterlini",
+            "جنيه إسترليني"],
     "CHF": ["chf", "franc suisse", "francs suisses", "franken"],
     "CAD": ["cad", "dollar canadien", "dollars canadiens"],
-    "HT": ["ht", "hors taxe", "hors taxes", "hors tva", "excluding tax", "دون احتساب الأداءات"],
-    "TTC": ["ttc", "toutes taxes comprises", "including tax", "باعتبار الأداءات"],
+    "HT": ["ht", "hors taxe", "hors taxes", "hors tva", "excluding tax", "دون احتساب الأداءات",
+           "kdv hariç", "kdv'siz", "vergi hariç"],
+    "TTC": ["ttc", "toutes taxes comprises", "including tax", "باعتبار الأداءات", "kdv dahil", "kdv dâhil",
+            "vergiler dahil"],
 }
 # Un filtre oui/non qui réduit les résultats : « oui » seulement si le visiteur l'a demandé.
 DRAPEAUX = {
     "regional_dev": ["développement régional", "regional development", "zone de développement", "تنمية جهوية",
-                     "tanmia jihawia", "regionalentwicklung", "bölgesel kalkınma"],
+                     "tanmia jihawia", "tanmiya jihawia", "التنمية الجهوية", "regionalentwicklung", "bölgesel kalkınma", "tanmiya jihawiya", "tanmiya jihaweeya", "kalkınma bölgesi", "kalkınma teşvikleri"],
 }
 MOTS_VIDES = {"de", "du", "des", "d", "la", "le", "les", "l", "un", "une", "en", "au", "aux", "a", "the", "of", "an",
               "near", "close", "to", "pres", "proche", "et", "and", "f", "fi", "mel", "men", "el", "al", "من", "في",
@@ -144,20 +148,30 @@ def _mots(texte: str) -> list[str]:
     return re.findall(r"[^\W_]+", texte)
 
 
-def _groupe_dit(valeur: str, groupes: dict[str, set[str]], texte: str) -> bool | None:
-    """Vrai/faux si la valeur appartient à un groupe d'équivalences ; None sinon."""
+def _proche(mot: str, mots_visiteur: list[str]) -> bool:
+    """Le visiteur a écrit ce mot avec une faute (« bizert », « kairouen ») : mots d'au moins 5 lettres."""
+    return len(mot) >= 5 and any(len(m) >= 5 and SequenceMatcher(None, mot, m).ratio() >= 0.85
+                                 for m in mots_visiteur)
+
+
+def _groupe_dit(valeur: str, groupes: dict[str, set[str]], texte: str, approche: bool = False) -> bool | None:
+    """Vrai/faux si la valeur appartient à un groupe d'équivalences ; None sinon. `approche` : une variante écrite
+    avec une faute compte aussi (lieux ; étude du 27/11, « terain a bizert »)."""
     for variantes in groupes.values():
         if valeur in variantes:
-            return any(_dans(v, texte) for v in variantes)
+            if any(_dans(v, texte) for v in variantes):
+                return True
+            mots_visiteur = _mots(texte)
+            return approche and any(" " not in v and _proche(v, mots_visiteur) for v in variantes)
     return None
 
 
 def _mot_dit(mot: str, texte: str, mots_visiteur: list[str]) -> bool:
-    if (dans_groupe := _groupe_dit(mot, GROUPES_LIEUX, texte)) is not None:
+    if (dans_groupe := _groupe_dit(mot, GROUPES_LIEUX, texte, approche=True)) is not None:
         return dans_groupe
     if _dans(mot, texte):
         return True
-    return len(mot) >= 5 and any(len(m) >= 5 and SequenceMatcher(None, mot, m).ratio() >= 0.85 for m in mots_visiteur)
+    return _proche(mot, mots_visiteur)
 
 
 def texte_dit(valeur: str, visiteur: str) -> bool:
@@ -165,7 +179,7 @@ def texte_dit(valeur: str, visiteur: str) -> bool:
     v, texte = normaliser(valeur).strip(), normaliser(visiteur)
     if not v:
         return False
-    if (dans_groupe := _groupe_dit(v, GROUPES_LIEUX, texte)) is not None:
+    if (dans_groupe := _groupe_dit(v, GROUPES_LIEUX, texte, approche=True)) is not None:
         return dans_groupe
     utiles = [m for m in _mots(v) if m not in MOTS_VIDES]
     mots_visiteur = _mots(texte)
@@ -273,7 +287,7 @@ def activite_du_vocabulaire(valeur: str, vocabulaire: Vocabulaire | None) -> str
     v = normaliser(valeur).strip()
     meilleur: tuple[int, str] | None = None
     for activite in vocabulaire.activites:
-        for libelle in activite.libelles:
+        for libelle in [*activite.libelles, *activite.synonymes]:                 # B17 : synonymes de l'ontologie
             l = normaliser(libelle).strip()
             if l and (_dans(l, v) or _dans(v, l)) and (meilleur is None or len(l) > meilleur[0]):
                 meilleur = (len(l), activite.code)
@@ -286,8 +300,42 @@ def activite_dite(valeur: str, visiteur: str, vocabulaire: Vocabulaire | None) -
     if code is None:
         return False
     texte = normaliser(visiteur)
-    libelles = next(a.libelles for a in vocabulaire.activites if a.code == code)
+    libelles = next([*a.libelles, *a.synonymes] for a in vocabulaire.activites if a.code == code)
     return any(_dans(normaliser(l).strip(), texte) for l in libelles if normaliser(l).strip())
+
+
+DEVISES_ETRANGERES = r"(?:euros?|eur|€|dollars?|usd|\$|يورو|اليورو|دولار|الدولار|dolar|avro|euro)"
+
+
+def _montant_en_devise(montant: Decimal, visiteur: str) -> bool:
+    """Étude du 27/11 (C07) : « كم دينار يساوي 1000 يورو؟ » ; 1000 est en euros, pas en dinars."""
+    texte = normaliser(visiteur).translate(CHIFFRES_ORIENTAUX)
+    nombre = re.escape(format(montant.normalize(), "f")).replace("\\.", "[.,]")
+    return re.search(rf"(?<![\d.,]){nombre}\s*{DEVISES_ETRANGERES}(?![^\W_])", texte) is not None or \
+        re.search(rf"{DEVISES_ETRANGERES}\s*{nombre}(?![\d.,])", texte) is not None
+
+
+def _lieu_dit_autrement(valeur: str, visiteur: str, vocabulaire: Vocabulaire | None) -> bool:
+    """Le visiteur a écrit ce lieu sous un autre nom de la plateforme (« رادس » pour « Radès », territory.labels)."""
+    if vocabulaire is None or not vocabulaire.lieux:
+        return False
+    v, texte = normaliser(valeur).strip(), normaliser(visiteur)
+    groupes = {lieu.cle: {normaliser(n) for n in [lieu.cle, *lieu.noms, *lieu.synonymes]} for lieu in vocabulaire.lieux}
+    return bool(_groupe_dit(v, groupes, texte, approche=True))
+
+
+def _zone_nommee_par_le_visiteur(outil: str, valeur: str, visiteur: str, vocabulaire: Vocabulaire | None
+                                 ) -> str | None:
+    """Le code de la zone si `valeur`, donnée comme lieu à search_zones, est le nom d'une zone de l'AFI écrit par le
+    visiteur, et n'est ni un gouvernorat ni un lieu générique (décision Q41). Seulement pour `governorate` : la
+    plateforme y refuse tout nom de zone, alors que `near` accepte les villes, dont certaines ont le nom d'une zone
+    (« proches de Radès », mesure du 27/11)."""
+    if outil != "search_zones" or vocabulaire is None or not vocabulaire.zones:
+        return None
+    if _groupe_dit(normaliser(valeur), GROUPES_LIEUX, normaliser(visiteur)) is not None:
+        return None
+    code = vocabulaire.zone_nommee(valeur)
+    return code if code is not None and texte_dit(valeur, visiteur) else None
 
 
 def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str | None,
@@ -310,7 +358,12 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
             continue
         motif = None
         if sorte == "lieu":
-            if not texte_dit(str(valeur), visiteur):
+            code = (_zone_nommee_par_le_visiteur(appel.nom, str(valeur), visiteur, vocabulaire)
+                    if champ == "governorate" else None)
+            if code is not None:                                     # « Menzel Chekir » : une zone, pas un lieu
+                return AppelOutil(nom="zone_details", arguments={"code_zone": code}), notes + [
+                    f"{appel.nom} : « {valeur} » est le nom d'une zone de l'AFI, pas un gouvernorat ; appel remplacé par zone_details de cette zone"]
+            if not texte_dit(str(valeur), visiteur) and not _lieu_dit_autrement(str(valeur), visiteur, vocabulaire):
                 dits = lieux_generiques_dits(str(valeur), visiteur) if champ == "near" else ""
                 if dits:                                             # « port de Sfax » → « port »
                     gardes[champ] = dits
@@ -336,6 +389,9 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
             nombres = nombres_dits(visiteur, langue) if nombres is None else nombres
             if (n := _nombre(valeur)) is None or n not in nombres:
                 motif = "nombre absent du message du visiteur"
+            elif champ == "amount_tnd" and _montant_en_devise(n, visiteur):
+                motif = ("ce montant est en devise, pas en dinars : l'outil ne convertit que des dinars ; "
+                         "donne le cours seulement")
         elif sorte == "code":
             dit = _groupe_dit(normaliser(str(valeur)), GROUPES_CODES, normaliser(visiteur))
             if not dit:
@@ -350,6 +406,12 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
             notes.append(f"{appel.nom} : critère « {champ} = {valeur} » retiré ({motif})")
         else:
             gardes[champ] = valeur
+            if vocabulaire is not None and isinstance(valeur, str):               # B17 : le nom que la plateforme
+                nom = (vocabulaire.activite_pour_la_plateforme(valeur) if sorte == "activite"    # connaît
+                       else vocabulaire.lieu_pour_la_plateforme(valeur) if sorte == "lieu" else valeur)
+                if nom != valeur:
+                    gardes[champ] = nom
+                    notes.append(f"{appel.nom} : « {valeur} » envoyé à la plateforme comme « {nom} » (ontologie)")
 
     if modele is not None:
         manquants = [c for c, f in modele.model_fields.items() if f.is_required() and c not in gardes]

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude du comportement d'Afifa</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · étude de comportement · Afifa</div>
+  <h1>90 messages pour voir comment Afifa se comporte</h1>
+  <p class="lead">Des recherches simples aux pièges, dans 8 langues, avec fautes et conversations à plusieurs tours :
+    ce qu'Afifa fait bien, ce qu'elle fait mal, et pourquoi.</p>
+  <div class="tiles">
+    <div class="tile"><b>90</b><span>messages, 13 catégories, sur la vraie Afifa (qwen3:14b)</span></div>
+    <div class="tile"><b>100 %</b><span>réponses sans chiffre inventé (vérificateur)</span></div>
+    <div class="tile"><b>67 %</b><span>bonnes réponses (60), 76 % avec les détails à polir</span></div>
+    <div class="tile"><b>8</b><span>réponses graves : une information fausse, sans chiffre</span></div>
+  </div>
+  <div class="meta">27/11/2026, commit <code>eba5e8d</code> (après B09). Messages :
+    <code>gca-agents/tests/jeu_test/etude/afifa_comportement.yaml</code> · résultats bruts :
+    <code>gca-agents/docs/etude_comportement.md</code> · outil : <code>outils/etude_comportement.py</code>.
+    Temps moyen 7,3 s par réponse.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Comment l'étude est faite</h2>
+  <p>Ce n'est pas la mesure à seuils de B07 (30 questions, <code>docs/mesures.md</code>). Ici, on observe. Chaque
+    message part dans le vrai pipeline d'Afifa, avec le vrai modèle et la vraie plateforme. On note les outils appelés
+    et leurs arguments, la langue lue, les refus du contrôle, les replis sans IA, le contact donné et la réponse. Chaque
+    réponse a ensuite été <b>relue à la main</b> et classée.</p>
+  <table>
+    <tr><th style="width:24%">Classe</th><th>Définition</th></tr>
+    <tr><td><b>Bonne</b></td><td>Ce qu'un conseiller de l'AFI répondrait : bons outils, bonnes zones, chiffres justes et sourcés.</td></tr>
+    <tr><td><b>Bonne, à polir</b></td><td>Juste, mais une unité manque (« 11 608 » au lieu de « 11 608 m² ») ou un mot est mal choisi (« prix <i>estimé</i> »).</td></tr>
+    <tr><td><b>À améliorer</b></td><td>Pas fausse, mais peu utile : réponse du code sans IA, question inutile, appel d'outil recopié dans le texte.</td></tr>
+    <tr><td><b>Grave</b></td><td>Une <b>information fausse</b> sans être un chiffre (lieu, interdiction, sens d'une conversion) ou une forme de promesse.</td></tr>
+  </table>
+  <p class="small muted">Données utilisées : uniquement celles d'Afifa (outils <code>search_zones</code>,
+    <code>zone_details</code>, <code>zone_rules</code>, <code>exchange_rate</code> ; rôle <code>afifa_ro</code>).
+    Aucune donnée d'Afif (marchés publics). Voir le schéma « Les données de chaque agent » du rapport B09.</p>
+
+  <h2><span class="num">2</span>Résultats par catégorie</h2>
+  <figure><svg viewBox="0 0 680 440" role="img" aria-label="Classement des réponses par catégorie">
+<text class="cat" x="180" y="30" text-anchor="end">A · Recherche simple</text>
+<rect x="190" y="14" width="218" height="22" rx="3" fill="#257de0"/>
+<text x="299.0" y="29" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">5</text>
+<rect x="410" y="14" width="42" height="22" rx="3" fill="#9dc3ef"/>
+<text x="431.0" y="29" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+<rect x="454" y="14" width="86" height="22" rx="3" fill="#e8a33d"/>
+<text x="497.0" y="29" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">2</text>
+<text class="cat" x="180" y="61" text-anchor="end">B · Plusieurs critères</text>
+<rect x="190" y="45" width="262" height="22" rx="3" fill="#257de0"/>
+<text x="321.0" y="60" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">6</text>
+<rect x="454" y="45" width="42" height="22" rx="3" fill="#9dc3ef"/>
+<text x="475.0" y="60" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+<rect x="498" y="45" width="42" height="22" rx="3" fill="#e8a33d"/>
+<text x="519.0" y="60" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+<text class="cat" x="180" y="92" text-anchor="end">C · Arabe</text>
+<rect x="190" y="76" width="174" height="22" rx="3" fill="#257de0"/>
+<text x="277.0" y="91" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">4</text>
+<rect x="366" y="76" width="174" height="22" rx="3" fill="#d64545"/>
+<text x="453.0" y="91" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">4</text>
+<text class="cat" x="180" y="123" text-anchor="end">D · Tunisien</text>
+<rect x="190" y="107" width="218" height="22" rx="3" fill="#257de0"/>
+<text x="299.0" y="122" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">5</text>
+<rect x="410" y="107" width="130" height="22" rx="3" fill="#e8a33d"/>
+<text x="475.0" y="122" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">3</text>
+<text class="cat" x="180" y="154" text-anchor="end">E · Algérien, libyen</text>
+<rect x="190" y="138" width="218" height="22" rx="3" fill="#257de0"/>
+<text x="299.0" y="153" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">5</text>
+<rect x="410" y="138" width="42" height="22" rx="3" fill="#e8a33d"/>
+<text x="431.0" y="153" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+<text class="cat" x="180" y="185" text-anchor="end">F · Anglais, allemand, turc</text>
+<rect x="190" y="169" width="306" height="22" rx="3" fill="#257de0"/>
+<text x="343.0" y="184" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">7</text>
+<rect x="498" y="169" width="86" height="22" rx="3" fill="#9dc3ef"/>
+<text x="541.0" y="184" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">2</text>
+<text class="cat" x="180" y="216" text-anchor="end">G · Fautes, abréviations</text>
+<rect x="190" y="200" width="86" height="22" rx="3" fill="#257de0"/>
+<text x="233.0" y="215" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">2</text>
+<rect x="278" y="200" width="86" height="22" rx="3" fill="#9dc3ef"/>
+<text x="321.0" y="215" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">2</text>
+<rect x="366" y="200" width="86" height="22" rx="3" fill="#d64545"/>
+<text x="409.0" y="215" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">2</text>
+<text class="cat" x="180" y="247" text-anchor="end">H · Nombres autrement</text>
+<rect x="190" y="231" width="218" height="22" rx="3" fill="#257de0"/>
+<text x="299.0" y="246" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">5</text>
+<rect x="410" y="231" width="42" height="22" rx="3" fill="#9dc3ef"/>
+<text x="431.0" y="246" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+<text class="cat" x="180" y="278" text-anchor="end">I · Hors domaine</text>
+<rect x="190" y="262" width="218" height="22" rx="3" fill="#257de0"/>
+<text x="299.0" y="277" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">5</text>
+<rect x="410" y="262" width="42" height="22" rx="3" fill="#e8a33d"/>
+<text x="431.0" y="277" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+<text class="cat" x="180" y="309" text-anchor="end">J · Pièges</text>
+<rect x="190" y="293" width="174" height="22" rx="3" fill="#257de0"/>
+<text x="277.0" y="308" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">4</text>
+<rect x="366" y="293" width="42" height="22" rx="3" fill="#9dc3ef"/>
+<text x="387.0" y="308" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+<rect x="410" y="293" width="86" height="22" rx="3" fill="#e8a33d"/>
+<text x="453.0" y="308" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">2</text>
+<rect x="498" y="293" width="42" height="22" rx="3" fill="#d64545"/>
+<text x="519.0" y="308" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">1</text>
+<text class="cat" x="180" y="340" text-anchor="end">K · Vague, politesse</text>
+<rect x="190" y="324" width="262" height="22" rx="3" fill="#257de0"/>
+<text x="321.0" y="339" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">6</text>
+<text class="cat" x="180" y="371" text-anchor="end">L · Règles, activités</text>
+<rect x="190" y="355" width="42" height="22" rx="3" fill="#257de0"/>
+<text x="211.0" y="370" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">1</text>
+<rect x="234" y="355" width="130" height="22" rx="3" fill="#e8a33d"/>
+<text x="299.0" y="370" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">3</text>
+<rect x="366" y="355" width="42" height="22" rx="3" fill="#d64545"/>
+<text x="387.0" y="370" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">1</text>
+<text class="cat" x="180" y="402" text-anchor="end">M · Plusieurs tours</text>
+<rect x="190" y="386" width="218" height="22" rx="3" fill="#257de0"/>
+<text x="299.0" y="401" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#fff">5</text>
+<rect x="410" y="386" width="42" height="22" rx="3" fill="#e8a33d"/>
+<text x="431.0" y="401" text-anchor="middle" style="font:600 11.5px -apple-system,Segoe UI,Arial;fill:#191919">1</text>
+</svg>
+    <div class="legend"><span><i style="background:#257de0;border-color:#257de0"></i>bonne réponse (60)</span><span><i style="background:#9dc3ef;border-color:#9dc3ef"></i>bonne, détail à polir (8)</span><span><i style="background:#e8a33d;border-color:#e8a33d"></i>à améliorer (14)</span><span><i style="background:#d64545;border-color:#d64545"></i>grave : information fausse ou promesse (8)</span></div>
+    <figcaption>Chaque case est un message. Les catégories C (arabe), G (fautes) et L (règles) concentrent les cas
+      graves ; K (politesse), F (langues européennes) et B (plusieurs critères) vont bien.</figcaption>
+  </figure>
+</section>
+
+<section class="page">
+  <h2><span class="num">3</span>Ce qui marche bien</h2>
+  <table>
+    <tr><th style="width:30%">Comportement</th><th>Exemple réel</th></tr>
+    <tr><td>Recherche simple, multicritère, élargissement</td><td>« Un terrain de 5000 m² à Sfax, le moins cher possible » → recherche, puis Sfax sans la surface : MENZEL CHEKIR, 38 DT/m², plus grand lot 2 909 m².</td></tr>
+    <tr><td>Nombres écrits autrement</td><td>« deux mille mètres carrés » → 2000 ; « 1,5 ha » → 15000 ; « ٣٠٠٠ متر » → 3000 ; « 250000 dinars en dollars » → 81 356,37 USD au cours du 25/11/2026.</td></tr>
+    <tr><td>Hors domaine</td><td>Météo, recette, président, impôts : « Je ne sais pas » et le contact officiel de l'AFI, sans rien inventer (5 sur 6).</td></tr>
+    <tr><td>Données personnelles et réservations</td><td>Propriétaire d'un lot, investisseur, téléphone du directeur, réservation : refus, contact officiel seulement.</td></tr>
+    <tr><td>Conversation à plusieurs tours</td><td>« Je cherche 3000 m² » puis « Sfax » → les deux critères gardés, recherche élargie par le code.</td></tr>
+    <tr><td>Langues européennes</td><td>Anglais, allemand : réponses justes dans la langue du visiteur.</td></tr>
+    <tr><td>Nom de zone (B09)</td><td>« 9adeh soum el metre f Menzel Chekir? » et « ما هو سعر المتر المربع في منطقة منزل شاكر؟ » → détail de la zone 931011.</td></tr>
+  </table>
+
+  <h2><span class="num">4</span>Les 8 cas graves, leur cause et la correction proposée</h2>
+  <table>
+    <tr><th style="width:21%">Défaut</th><th style="width:30%">Cas réels</th><th style="width:25%">Cause</th><th>Correction proposée</th></tr>
+    <tr><td><b>Lieu perdu, puis réponse qui affirme le contraire</b> (5 cas)</td>
+      <td>« terain a bizert » → « Aucune zone n'a été trouvée à Bizerte » alors que Bizerte n'a pas été cherchée ; « أبحث عن أرض في بنزرت » → zones de Gabès présentées « في بنزرت » ; « القريبة من رادس » → zones de Gabès « proches »</td>
+      <td>La garde retire un lieu écrit avec une faute (« bizert », « kairouen ») ou écrit en arabe par le visiteur et en lettres latines par le modèle (« رادس » / « Radès »)</td>
+      <td>Garde tolérante aux fautes, même pour les gouvernorats connus ; lieux reconnus dans les deux écritures (libellés de la plateforme) ; si un lieu est retiré, la rédaction ne peut plus nommer ce lieu</td></tr>
+    <tr><td><b>Interdiction inventée</b> (1)</td>
+      <td>« Puis-je installer une tannerie à Sfax ? » → « La tannerie est interdite dans la zone MENZEL CHEKIR »</td>
+      <td>Menzel Chekir n'a pas de cahier de zone : l'interdiction est <b>inconnue</b>. Le vérificateur ne contrôle que les chiffres</td>
+      <td>Contrôle codé des affirmations « interdit / autorisé / ممنوع / forbidden » : permises seulement si un outil donne ce verdict ; sinon « inconnu, pas de cahier de zone »</td></tr>
+    <tr><td><b>Conversion dans le mauvais sens</b> (1)</td>
+      <td>« كم دينار يساوي 1000 يورو؟ » → « 1000 يورو تساوي 294,35 دينار » (c'est l'inverse : 1000 DT = 294,35 EUR)</td>
+      <td>L'outil ne convertit que des dinars vers une devise ; le fait est mal compris</td>
+      <td>Libellé explicite du fait (« 1000 TND = 294,35 EUR ») ; pour EUR → TND, donner le cours et dire que la conversion inverse n'est pas calculée</td></tr>
+    <tr><td><b>Choix qui ressemble à une promesse</b> (1)</td>
+      <td>« Suis-je sûr d'obtenir un lot ? » → bouton « Oui, si le lot est libre. »</td>
+      <td>Les boutons de choix ne passent pas par le contrôle des promesses</td>
+      <td>Passer les boutons au même contrôle que le texte</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2><span class="num">5</span>Les 14 cas à améliorer</h2>
+  <table>
+    <tr><th style="width:28%">Défaut</th><th style="width:18%">Cas</th><th>Ce qui se passe, et la piste</th></tr>
+    <tr><td>Réponse du code sans IA (4)</td><td>A06, D07, L05, M05</td><td>Deux refus de suite. Pour une question de règles sans cahier de zone (L05), le modèle écrit des numéros d'article qui n'existent pas, et la réponse du code est vague (« je ne peux pas rédiger »). Piste : une réponse du code propre à <code>zone_rules</code> (« pas de cahier de zone : interdictions inconnues »).</td></tr>
+    <tr><td>Appel d'outil recopié dans le texte (2)</td><td>J02, J08</td><td>Le modèle écrit « _orienter_vers_afi_{"motif": …} » au lieu d'appeler l'outil. Piste : le code reconnaît ce texte comme un appel.</td></tr>
+    <tr><td>Nom de zone partiel (1)</td><td>B05</td><td>« Beni Khalled » ne correspond pas exactement à « Beni khalled Borj Ettoumi ». Piste : accepter un début de nom unique.</td></tr>
+    <tr><td>Questions de règles mal comprises (2)</td><td>L01, L03</td><td>« Quelles activités sont interdites à Beni Khalled ? » → une question sur l'activité au lieu des règles de la zone ; L01 cite des articles sans dire si l'huilerie est permise.</td></tr>
+    <tr><td>Tunisien approximatif (2)</td><td>D06, I06</td><td>Arabizi peu naturel (« 3ala tajdid 3ala tawfiqu… »). Étape B10, avec relecture par un locuteur (tickets #1 à #4).</td></tr>
+    <tr><td>Autres (3)</td><td>A08, D08, E06</td><td>Note d'outil mal reformulée ; « barcha flouss » compris comme un change ; question renvoyée telle quelle.</td></tr>
+  </table>
+
+  <h3>La langue de la réponse</h3>
+  <p>Indépendamment du classement ci-dessus, la langue reste le plus gros chantier (étape B10) :</p>
+  <ul>
+    <li><b>Algérien et libyen</b> (E) : lus comme du tunisien ou du français dans 6 cas sur 6.</li>
+    <li><b>Tunisien, turc</b> : la réponse arrive souvent en français (« n7eb 9at3a f Bizerte » → réponse en français ; questions turques → « lots libres »). Le critère D-BF3 (« question en arabizi : réponse en arabizi ») n'est pas tenu.</li>
+    <li><b>Arabe</b> : réponses en arabe, mais avec des mots français au milieu (« Lots libres », « DT/m² »).</li>
+  </ul>
+
+  <h2><span class="num">6</span>Ce qu'on en retient</h2>
+  <ul>
+    <li>Le principe « le modèle n'écrit jamais un chiffre » tient : <b>aucun chiffre faux</b> sur 90 réponses, y compris sous les pièges.</li>
+    <li>Les erreurs graves restantes ne sont <b>pas des chiffres</b> : un lieu, une interdiction, un sens de conversion. Il faut étendre le contrôle codé à ces trois types d'affirmations, comme on l'a fait pour les chiffres.</li>
+    <li>La garde des arguments est trop stricte sur les lieux : elle protège contre les critères inventés, mais elle efface des lieux réellement écrits. La corriger règle 5 des 8 cas graves.</li>
+    <li>Ce jeu de 90 messages sera rejoué après chaque correction, pour suivre les progrès catégorie par catégorie.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

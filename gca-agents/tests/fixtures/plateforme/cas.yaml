@@ -11,6 +11,8 @@
 - {nom: search_zones_sfax_3000, chemin: /tools/search_zones, params: {governorate: Sfax, min_area_m2: "3000", limit: "5"}}
 - {nom: search_zones_sfax, chemin: /tools/search_zones, params: {governorate: Sfax, limit: "5"}}
 - {nom: search_zones_3000, chemin: /tools/search_zones, params: {min_area_m2: "3000", limit: "5"}}
+# B09 : une recherche à un seul critère qui ne donne rien (aucune zone n'a un lot libre de 100 ha) : rien à élargir
+- {nom: search_zones_1000000, chemin: /tools/search_zones, params: {min_area_m2: "1000000", limit: "5"}}
 - {nom: erreur_lieu_inconnu, chemin: /tools/search_zones, params: {near: port, limit: "5"}}
 
 # Les 5 outils d'Afifa
@@ -28,6 +30,10 @@
 
 # Les 5 outils d'Afif (jort_watch est partagé)
 - {nom: procedure_for_amount, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500000", tax: TTC}}
+
+# Fil simple d'Afif (B05) : « travaux de 450 000 DT TTC » ; le même montant en HT, pour le doute HT/TTC (Q18)
+- {nom: procedure_for_amount_450000_ttc, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "450000", tax: TTC}}
+- {nom: procedure_for_amount_450000_ht, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "450000", tax: HT}}
 - {nom: tender_deadlines, chemin: /tools/tender_deadlines, params: {row_no: "8"}}
 - {nom: late_penalty, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "80"}}
 - {nom: tuneps_notices, chemin: /tools/tuneps_notices, params: {limit: "2"}}
@@ -38,3 +44,158 @@
 
 # Erreur rendue par la plateforme (HTTP 400)
 - {nom: erreur_zone_inconnue, chemin: /tools/zone_details, params: {code_zone: "000000"}}
+
+# Fil d'Afifa sans IA (cas graves de l'étude) : cours seul ; règles d'une zone sans cahier de zone
+- {nom: exchange_rate_eur, chemin: /tools/exchange_rate, params: {currency: EUR}}
+- {nom: zone_rules_sans_cahier, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: usine plastique}}
+
+# Moteur de délais (PR-P5, A-ANX2) : les règles des marchés ; l'art. 104 (90 j) depuis une réception définitive
+- {nom: deadline_rules_procurement, chemin: /tools/deadline_rules, params: {scope: procurement}}
+- {nom: deadline_art104_file, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-11-02"}}
+# B31 : contrôle du plan 2026, un cas par catégorie et montant du plan (toujours TTC, décision Q47)
+- {nom: paf_plan_studies_other_30000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "30000", tax: TTC}}
+- {nom: paf_plan_studies_other_60000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "60000", tax: TTC}}
+- {nom: paf_plan_studies_other_70000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "70000", tax: TTC}}
+- {nom: paf_plan_studies_other_80000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "80000", tax: TTC}}
+- {nom: paf_plan_studies_other_90000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "90000", tax: TTC}}
+- {nom: paf_plan_studies_other_110000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "110000", tax: TTC}}
+- {nom: paf_plan_studies_other_120000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "120000", tax: TTC}}
+- {nom: paf_plan_studies_other_130000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "130000", tax: TTC}}
+- {nom: paf_plan_studies_other_150000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "150000", tax: TTC}}
+- {nom: paf_plan_studies_other_180000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "180000", tax: TTC}}
+- {nom: paf_plan_studies_other_220000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "220000", tax: TTC}}
+- {nom: paf_plan_works_80000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "80000", tax: TTC}}
+- {nom: paf_plan_works_100000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_plan_works_130000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "130000", tax: TTC}}
+- {nom: paf_plan_works_240000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "240000", tax: TTC}}
+- {nom: paf_plan_works_300000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "300000", tax: TTC}}
+- {nom: paf_plan_works_400000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "400000", tax: TTC}}
+- {nom: paf_plan_works_430000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "430000", tax: TTC}}
+- {nom: paf_plan_works_1121000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "1121000", tax: TTC}}
+- {nom: paf_plan_works_4000000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "4000000", tax: TTC}}
+- {nom: paf_plan_works_7500000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "7500000", tax: TTC}}
+- {nom: paf_plan_works_7870000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "7870000", tax: TTC}}
+- {nom: paf_plan_works_9205000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "9205000", tax: TTC}}
+- {nom: paf_plan_works_11500000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "11500000", tax: TTC}}
+- {nom: paf_plan_works_13000000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "13000000", tax: TTC}}
+# B31 : bornes de l'article 50, 4 catégories × (min − 1, min, max, max + 1), TTC
+- {nom: paf_borne_works_199999, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "199999", tax: TTC}}
+- {nom: paf_borne_works_200000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "200000", tax: TTC}}
+- {nom: paf_borne_works_500000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500000", tax: TTC}}
+- {nom: paf_borne_works_500001, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500001", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_99999, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "99999", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_100000, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_200000, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "200000", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_200001, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "200001", tax: TTC}}
+- {nom: paf_borne_supplies_other_99999, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "99999", tax: TTC}}
+- {nom: paf_borne_supplies_other_100000, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_borne_supplies_other_300000, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "300000", tax: TTC}}
+- {nom: paf_borne_supplies_other_300001, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "300001", tax: TTC}}
+- {nom: paf_borne_studies_other_49999, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "49999", tax: TTC}}
+- {nom: paf_borne_studies_other_50000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "50000", tax: TTC}}
+- {nom: paf_borne_studies_other_100000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_borne_studies_other_100001, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "100001", tax: TTC}}
+
+# Moteur de délais d'Afif (B30) : art. 104 (les deux déclencheurs), art. 72, art. 51 (avant l'ouverture, ouvrables),
+# art. 103 (cas particulier), 15 jours d'évaluation (conflit ouvert, Jour de l'an), validité des offres (J0 à J120)
+- {nom: deadline_art104_exam, chemin: /tools/deadline, params: {rule_id: deadline-art104-exam, trigger_date: "2027-02-15"}}
+- {nom: deadline_art104_file_ouvrables, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-11-02", unit_override: working}}
+- {nom: deadline_art72_opinion, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-10"}}
+- {nom: deadline_art51_invite, chemin: /tools/deadline, params: {rule_id: deadline-art51-invite, trigger_date: "2026-12-15"}}
+- {nom: deadline_art103_order, chemin: /tools/deadline, params: {rule_id: deadline-art103-order, trigger_date: "2026-11-02"}}
+- {nom: deadline_eval_15_ouvrables, chemin: /tools/deadline, params: {rule_id: spec-eval-15-working, trigger_date: "2026-12-20"}}
+- {nom: deadline_eval_15_calendaires, chemin: /tools/deadline, params: {rule_id: tracker-eval-15-calendar, trigger_date: "2026-12-20"}}
+- {nom: deadline_validite_offres, chemin: /tools/deadline, params: {rule_id: tracker-bid-validity, trigger_date: "2026-09-01"}}
+- {nom: erreur_deadline_inconnue, chemin: /tools/deadline, params: {rule_id: deadline-art999, trigger_date: "2026-11-02"}}
+# B33 : pénalité de retard sous le plafond (20 jours à 1/1000 sur 100 000 DT HT ; le cas plafonné est late_penalty)
+- {nom: late_penalty_sous_plafond, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "20"}}
+
+# B13 : entrées réelles du score, sans calcul dans le modèle
+- {nom: score_inputs_carthage, chemin: /tools/score_inputs, params: {activity: "usine plastique", place: Carthage, limit: "50"}}
+- {nom: score_inputs_carthage_court, chemin: /tools/score_inputs, params: {activity: "plastique", place: Carthage, limit: "50"}}
+- {nom: score_inputs_carthage_ar, chemin: /tools/score_inputs, params: {activity: "بلاستيك", place: Carthage, limit: "50"}}
+- {nom: score_inputs_carthage_tn, chemin: /tools/score_inputs, params: {activity: blastik, place: Carthage, limit: "50"}}
+
+# Réponses juridiques d'Afif (B34) : une question sur l'art. 72 (passages sans version : réponse bloquée) ; une question sans texte juridique
+- {nom: recherche_juridique_art72, chemin: /search, params: {q: "Que dit l'article 72 sur l'avis de la commission de contrôle ?", agent: afif, limit: "6"}}
+- {nom: recherche_juridique_sans_texte, chemin: /search, params: {q: "Que dit la loi sur le télétravail ?", agent: afif, limit: "6"}}
+# Aiguillage délai / juridique (Q70) : « que dit l'article 72 », avis de l'art. 72 pour un dossier complet le 03/12/2026,
+# une question sur la commission (vers la réponse juridique), une question qui demande les deux
+- {nom: recherche_aiguillage_art72, chemin: /search, params: {q: "Que dit l'article 72 ?", agent: afif, limit: "6"}}
+- {nom: deadline_art72_20261203, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-03"}}
+- {nom: recherche_aiguillage_commission, chemin: /search, params: {q: "la commission a combien de temps pour répondre ?", agent: afif, limit: "6"}}
+- {nom: recherche_aiguillage_les_deux, chemin: /search, params: {q: "Article 72 : ce qu'il prévoit, et l'échéance pour un dossier complet reçu le 3 ?", agent: afif, limit: "6"}}
+
+# Suivi des commissions (B35) : délai de l'avis (art. 72) depuis le dossier complet des dossiers fictifs de afif/commissions/demo.yaml
+- {nom: deadline_art72_20261116, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-16"}}
+- {nom: deadline_art72_20261005, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-10-05"}}
+- {nom: deadline_art72_20261201, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-01"}}
+
+# Veille quotidienne d'Afif (B37), relevé du 28/11/2026 : ONMP sans nouveauté, JORT en échec (numéro du jour sans textes)
+- {nom: onmp_watch_20261127, chemin: /tools/onmp_watch, params: {since: "2026-11-27", limit: "20"}}
+- {nom: jort_watch_marches_20, chemin: /tools/jort_watch, params: {topic: procurement, limit: "20"}}
+# Comparaison au référentiel des intitulés FICTIFS de tests/fixtures/veille/ (réponses réelles de /search)
+- {nom: recherche_veille_circulaire_fictive, chemin: /search, params: {q: "Circulaire relative aux délais d'évaluation des offres (fictif)", agent: afif, limit: "3"}}
+- {nom: recherche_veille_faq_fictive, chemin: /search, params: {q: "FAQ : délai de l'avis de la commission de contrôle (fictif)", agent: afif, limit: "3"}}
+- {nom: recherche_veille_jort_fictif, chemin: /search, params: {q: "Décret modifiant le décret portant réglementation des marchés publics (fictif)", agent: afif, limit: "3"}}
+# Campagne du 28/11 : zone sans lot libre (Mghira) et activité interdite par le cahier (tannerie à Korba)
+- {nom: score_inputs_mghira, chemin: /tools/score_inputs, params: {activity: plastique, code_zone: "930207", limit: "50"}}
+- {nom: score_inputs_korba_tannerie, chemin: /tools/score_inputs, params: {activity: tannerie, code_zone: "932112", limit: "50"}}
+# B17 : « Ölmühle » (de) envoyé à la plateforme comme « huilerie » grâce à l'ontologie
+- {nom: search_zones_huilerie_sfax, chemin: /tools/search_zones, params: {activity: huilerie, governorate: Sfax, limit: "5"}}
+- {nom: score_inputs_plasturgie_carthage, chemin: /tools/score_inputs, params: {activity: plasturgie, place: Carthage, limit: "50"}}
+# B15 (D-PRD5, D-PRD7) : scénario de Sami, huilerie d'olive près de Sfax. Menzel Chekir (seule zone de Sfax) n'a
+# pas de cahier de zone ; Lassouda a un cahier sans interdiction des huileries ; Kairouan II les interdit.
+- {nom: search_zones_huilerie_sfax_3000, chemin: /tools/search_zones, params: {governorate: Sfax, activity: huilerie, min_area_m2: "3000", limit: "5"}}
+- {nom: search_zones_regional_huilerie_sfax, chemin: /tools/search_zones, params: {near: Sfax, activity: huilerie, regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_details_931011, chemin: /tools/zone_details, params: {code_zone: "931011"}}
+- {nom: zone_details_931900, chemin: /tools/zone_details, params: {code_zone: "931900"}}
+- {nom: zone_details_931402, chemin: /tools/zone_details, params: {code_zone: "931402"}}
+- {nom: zone_rules_931011_huilerie, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: huilerie}}
+- {nom: zone_rules_931900_huilerie, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: huilerie}}
+- {nom: zone_rules_931402_huilerie, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: huilerie}}
+- {nom: zone_rules_931900, chemin: /tools/zone_rules, params: {code_zone: "931900"}}
+- {nom: deadline_rules_land, chemin: /tools/deadline_rules, params: {scope: land}}
+- {nom: deadline_land_4_mois, chemin: /tools/deadline, params: {rule_id: land-regional-4-months, trigger_date: "2026-12-01"}}
+# B15 : la même recherche avec l'activité telle que le visiteur l'écrit (fr « huile d'olive », en, ar)
+- {nom: search_zones_regional_sfax_huile_olive, chemin: /tools/search_zones, params: {near: Sfax, activity: "huile d'olive", regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_rules_931011_huile_olive, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: "huile d'olive"}}
+- {nom: zone_rules_931900_huile_olive, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: "huile d'olive"}}
+- {nom: zone_rules_931402_huile_olive, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: "huile d'olive"}}
+- {nom: search_zones_regional_sfax_olive_oil_mill, chemin: /tools/search_zones, params: {near: Sfax, activity: "olive oil mill", regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_rules_931011_olive_oil_mill, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: "olive oil mill"}}
+- {nom: zone_rules_931900_olive_oil_mill, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: "olive oil mill"}}
+- {nom: zone_rules_931402_olive_oil_mill, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: "olive oil mill"}}
+- {nom: search_zones_regional_sfax_ar, chemin: /tools/search_zones, params: {near: Sfax, activity: "معصرة زيتون", regional_dev: "true", only_available: "true", limit: "3"}}
+- {nom: zone_rules_931011_ar, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: "معصرة زيتون"}}
+- {nom: zone_rules_931900_ar, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: "معصرة زيتون"}}
+- {nom: zone_rules_931402_ar, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: "معصرة زيتون"}}
+
+
+# Suivi des appels d'offres (B32) : tous les AO ; 12/2026 en évaluation (alerte J120 − 45, évaluation en retard) ;
+# 15/2026 (lot 1 attribué, lot 2 infructueux) ; 16/2026 publié ; art. 72 depuis un dossier complet du 20/11/2026
+- {nom: tender_deadlines_tous, chemin: /tools/tender_deadlines}
+- {nom: tender_deadlines_30, chemin: /tools/tender_deadlines, params: {row_no: "30"}}
+- {nom: tender_deadlines_34, chemin: /tools/tender_deadlines, params: {row_no: "34"}}
+- {nom: tender_deadlines_35, chemin: /tools/tender_deadlines, params: {row_no: "35"}}
+- {nom: tender_deadlines_36, chemin: /tools/tender_deadlines, params: {row_no: "36"}}
+- {nom: tender_deadlines_999, chemin: /tools/tender_deadlines, params: {row_no: "999"}}
+- {nom: deadline_art72_20_11, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-20"}}
+
+# Exécution sur données FICTIVES (B39) : échéances des art. 101, 103 et 104 depuis les dates fictives de
+# donnees/afif/demo/execution_fictive.yaml (seules les échéances viennent de la plateforme)
+- {nom: deadline_art101_travaux_20_10, chemin: /tools/deadline, params: {rule_id: deadline-art101-works, trigger_date: "2026-10-20"}}
+- {nom: deadline_art101_travaux_18_11, chemin: /tools/deadline, params: {rule_id: deadline-art101-works, trigger_date: "2026-11-18"}}
+- {nom: deadline_art103_mandat_27_10, chemin: /tools/deadline, params: {rule_id: deadline-art103-order, trigger_date: "2026-10-27"}}
+- {nom: deadline_art103_paiement_05_11, chemin: /tools/deadline, params: {rule_id: deadline-art103-pay, trigger_date: "2026-11-05"}}
+- {nom: deadline_art101_fournitures_02_11, chemin: /tools/deadline, params: {rule_id: deadline-art101-supply, trigger_date: "2026-11-02"}}
+- {nom: deadline_art103_mandat_10_11, chemin: /tools/deadline, params: {rule_id: deadline-art103-order, trigger_date: "2026-11-10"}}
+- {nom: deadline_art104_file_01_07, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-07-01"}}
+- {nom: deadline_art104_exam_10_11, chemin: /tools/deadline, params: {rule_id: deadline-art104-exam, trigger_date: "2026-11-10"}}
+
+# B36 : projets de pénalité du tableau de bord DG, sur les marchés FICTIFS de B39 (entrées fictives, montant de l'outil)
+- {nom: late_penalty_fictif_trv01, chemin: /tools/late_penalty, params: {amount_ht: "1250000", final_amount_ht: "1250000", daily_rate: 1/1000, days_late: "40"}}
+- {nom: late_penalty_fictif_frn02, chemin: /tools/late_penalty, params: {amount_ht: "86000", final_amount_ht: "86000", daily_rate: 1/1000, days_late: "70"}}
+# B20 (D-BF20) : zones disponibles, croisées avec les zones proches d'un port du graphe (« projet de pêche »)
+- {nom: search_zones_disponibles, chemin: /tools/search_zones, params: {only_available: "true", limit: "50"}}
+- {nom: search_zones_disponibles_sfax, chemin: /tools/search_zones, params: {only_available: "true", limit: "50", governorate: Sfax}}

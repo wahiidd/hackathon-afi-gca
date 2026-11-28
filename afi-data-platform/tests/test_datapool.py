@@ -301,10 +301,162 @@ def test_tool_procedure_for_amount(cat, amount, proc):
     assert _sourced(T.procedure_for_amount(cat, amount))["procedure"] == proc
 
 
+def test_tool_procurement_plan_rows_sourced():
+    """[A-CBF1] the 2026 plan: 26 calls for tenders + 5 consultations, cost, procedure, planned months in step
+    order, import anomalies, and a dated source (annual_plan)."""
+    r = T.procurement_plan(limit=200)
+    rows = _sourced(r)
+    assert len(rows) == 31 and {x["sheet"] for x in rows} == {"ao", "consultation"}
+    assert r["sources"][0]["source_id"] == "annual_plan" and r["sources"][0]["data_as_of"]
+    ao1 = T.procurement_plan(sheet="ao", row_no=1)["data"][0]
+    assert ao1["cost_kdt"] > 0 and ao1["cost_tnd"] == ao1["cost_kdt"] * 1000 and ao1["cost_tax"] is None
+    assert [s["step"] for s in ao1["planned"]][:3] == ["specs", "announcement", "opening"]
+    assert all({"step", "text", "month"} <= set(s) for s in ao1["planned"])
+    assert "cost: excl./incl. tax not stated" in ao1["issues"]
+    assert any("HT or TTC" in n for n in r["notes"])
+
+
+def test_tool_procurement_plan_filters_and_bad_sheet():
+    assert all(x["sheet"] == "consultation" for x in T.procurement_plan(sheet="consultation")["data"])
+    assert T.procurement_plan(sheet="ao", row_no=999)["data"] == []
+    with pytest.raises(LookupError, match="sheet must be"):
+        T.procurement_plan(sheet="plan")
+def test_procedure_ht_without_vat_rate_gives_no_procedure():
+    """[A-BF04] an HT amount is never compared to the TTC thresholds as is."""
+    r = T.procedure_for_amount("works", 450_000, tax="HT")
+    d = _sourced(r)
+    assert d["procedure"] is None and d["status"] == "needs_ttc_amount" and d["compared_amount_tnd"] is None
+    assert any("vat_rate" in n and "TTC" in n for n in r["notes"])
+
+
+def test_procedure_ht_with_vat_rate_converts_then_compares():
+    """[A-BF04] 450 000 HT at 19 % = 535 500 TTC > 500 000: call for tenders (HT alone would say simplified)."""
+    r = T.procedure_for_amount("works", 450_000, tax="HT", vat_rate=19)
+    d = _sourced(r)
+    assert d["status"] == "ok" and d["procedure"] == "call_for_tenders"
+    assert float(d["calculation"]["to"]["amount_tnd"]) == 535500.0 and d["calculation"]["to"]["tax"] == "TTC"
+    assert any("535500" in n and "not checked" in n for n in r["notes"])
+
+
+def test_procedure_ttc_ignores_vat_rate_and_bad_values_fail():
+    d = _sourced(T.procedure_for_amount("works", 450_000, tax="TTC", vat_rate=19))
+    assert d["procedure"] == "simplified" and d["calculation"] is None
+    with pytest.raises(ValueError, match="percentage"):
+        T.procedure_for_amount("works", 450_000, tax="HT", vat_rate=0.19)
+    with pytest.raises(LookupError, match="tax must be"):
+        T.procedure_for_amount("works", 450_000, tax="HTVA")
+
+
+RAW_DATES = {"plan_date", "tuneps_date", "opening_at", "sent_eval_date", "report_date", "committee_no",
+             "committee_date", "committee_note", "board_no", "board_date", "signed_date", "registered_date"}
+
+
+def test_tool_tender_deadlines_exposes_raw_dates_not_awardee():
+    """[A-BF08] the tracker's own dates and committee fields come with the computed deadlines."""
+    d = _sourced(T.tender_deadlines(row_no=23))[0]
+    assert RAW_DATES <= set(d) and d["committee_no"] == "06/2026" and d["committee_note"] == "Approuvé"
+    assert str(d["sent_eval_date"]) == "2026-06-23" and "awardee" not in d and "amount_tnd" not in d
+
+
+def test_tool_tender_deadlines_as_of():
+    """[A-BF10] eval_days / needs_dg_authorisation for a given day: row 27 sent for evaluation on 19/08/2026,
+    no report yet."""
+    on = lambda day: _sourced(T.tender_deadlines(row_no=27, as_of=dt.date.fromisoformat(day)))[0]
+    assert (on("2026-08-30")["eval_days"], on("2026-08-30")["needs_dg_authorisation"]) == (11, False)
+    assert (on("2026-09-10")["eval_days"], on("2026-09-10")["needs_dg_authorisation"]) == (22, True)
+    assert on("2026-08-01")["eval_days"] is None                 # not sent yet on that day
+    row8 = lambda day: _sourced(T.tender_deadlines(row_no=8, as_of=dt.date.fromisoformat(day)))[0]["eval_days"]
+    assert row8("2026-06-01") == 10 and row8("2026-12-01") == 45   # report on 06/07: 45 days, then frozen
+    r = T.tender_deadlines(row_no=27, as_of=dt.date(2026, 9, 10))
+    assert any("2026-09-10" in n for n in r["notes"]) and str(r["data"][0]["as_of"]) == "2026-09-10"
+
+def test_kb_phone_corrected_from_a_sourced_seed(cur):
+    """[D-BF24] kb_qa n° 3 gave AFI's phone with its digit groups reversed; the fix is sourced and only applies
+    while AFI's text still has the error."""
+    from pipelines.sources.afi_dump import correct_kb, kb_corrections
+    fixes = kb_corrections()
+    assert all(f["source"] and f["reason"] for f in fixes)
+    assert correct_kb(3, "tél. +216 260 124 71", fixes) == "tél. +216 71 124 260"
+    assert correct_kb(4, "tél. +216 260 124 71", fixes) == "tél. +216 260 124 71"     # other entries untouched
+    cur.execute("SELECT answer FROM knowledge.kb_qa WHERE id = 3")
+    answer = cur.fetchone()["answer"]
+    assert "+216 71 124 260" in answer and "260 124 71" not in answer
+
+
+def test_search_zones_unknown_activity_says_so():
+    """[D-BF6] an activity outside the vocabulary is said, not silently dropped: zones still listed, no ban verdict."""
+    r = T.search_zones(activity="Ölmühle", limit=3)
+    d = _sourced(r)
+    assert d["activity"] == {"query": "Ölmühle", "recognised": False}
+    assert d["zones"] and {z["activity_check"] for z in d["zones"]} == {"unknown: activity not recognised"}
+    assert any("activité non reconnue" in n and "Ölmühle" in n for n in r["notes"])
+    known = T.search_zones(activity="huilerie", limit=3)
+    assert known["data"]["activity"]["code"] == "oil_mill" and not any("non reconnue" in n for n in known["notes"])
+
+
 def test_tool_late_penalty_capped_at_5pct():
     d = _sourced(T.late_penalty(100000, 100000, "1/1000", 80))
     assert (float(d["penalty_tnd"]), d["capped"]) == (5000.0, True)
     assert float(_sourced(T.late_penalty(100000, 100000, 0.001, 10))["penalty_tnd"]) == 1000.0
+
+
+# --- A-BF02 / Q15: every cited article says its version, and an unknown version stays unknown ----------------
+VERSION_KEYS = {"legal_version", "in_force_from", "stored_revision", "stored_from", "stored_to"}
+
+
+@pytest.mark.parametrize("call", [lambda: T.procedure_for_amount("works", 300_000)["data"]["rule"],
+                                  lambda: T.late_penalty(100000, 100000, 0.001, 10)["data"]["rule"],
+                                  lambda: T.zone_rules("931804", "tannerie")["data"]["activity_rule"]])
+def test_legal_tools_expose_version_fields(call):
+    rule = call()
+    assert VERSION_KEYS <= set(rule)
+    assert rule["stored_revision"] >= 1
+
+
+def test_unknown_legal_version_is_none_and_said(cur):
+    # the late-penalty rule's text (AFI's contract rule) has no known legal version (the decree has one since A-BF02)
+    r = T.late_penalty(100000, 100000, 0.001, 10)
+    if r["data"]["rule"]["legal_version"] is not None:
+        pytest.skip("a real legal version was entered for the penalty rule's text")
+    assert r["data"]["rule"]["stored_revision"] >= 1           # never the stored copy counter as the version
+    assert T.VERSION_NOTE in r["notes"]
+
+
+def test_decree_version_and_entry_into_force_come_from_the_jort(cur):
+    """[A-BF02] decree 2014-1039 as amended by 2018-416: version, entry into force (art. 193) and the official
+    original, each with where it was read. The article bodies stay summaries: verified stays false."""
+    cur.execute("SELECT legal_version, in_force_from, version_source, url FROM legal.texts WHERE id = 'decree-2014-1039'")
+    t = cur.fetchone()
+    assert "2018-416" in t["legal_version"] and "JORT n° 22 du 18 mars 2014" in t["legal_version"]
+    assert str(t["in_force_from"]) == "2014-06-01" and "art. 193" in t["version_source"]
+    assert t["url"].startswith("https://www.marchespublics.gov.tn/fr/legislations/")
+    r = T.procedure_for_amount("works", 300_000)
+    rule = r["data"]["rule"]
+    assert rule["legal_version"] == t["legal_version"] and rule["text_url"] == t["url"] and rule["verified"] is False
+    assert T.VERSION_NOTE not in r["notes"] and any("summary" in n for n in r["notes"])
+
+
+def test_decree_passages_link_to_the_official_original():
+    r = search("article 72 avis commission de contrôle", agent="afif", kinds=["legal_article"], limit=3)
+    assert r and r[0]["url"].startswith("https://www.marchespublics.gov.tn/") and r[0]["verified"] is False
+    assert r[0]["version_source"]
+
+
+@pytest.mark.parametrize("q, number", [("Que dit l'article 72 ?", "72"), ("art. 50 seuils", "50"),
+                                       ("ما ينص عليه الفصل 104", "104")])
+def test_search_names_an_article_puts_it_first(q, number):
+    """[A-BF17] a question naming an article number gets that decree article first, not ONMP pages."""
+    r = search(q, agent="afif", limit=5)
+    assert r[0]["doc_kind"] == "legal_article" and r[0]["citation"].endswith(f"— {number}")
+    assert f"article:{number}" in r[0]["concepts"]
+
+
+def test_search_legal_passages_carry_version_fields():
+    r = search("seuil appel d'offres travaux", agent="afif", kinds=["legal_article", "legal_rule"], limit=5)
+    assert r and all(VERSION_KEYS <= set(x) for x in r)
+    assert any(x["stored_revision"] for x in r)
+    other = search("autorisation de bâtir", agent="afifa", kinds=["kb_qa", "official_page"], limit=3)
+    assert all(not (VERSION_KEYS & set(x)) for x in other)
 
 
 def test_tool_tender_deadlines_with_alerts():

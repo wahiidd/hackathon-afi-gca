@@ -74,6 +74,8 @@ class ModeleLLM(_Strict):
     modele: str = Field(min_length=1)
     reflexion: bool = False
     temperature: float = Field(ge=0, le=2)
+    # Q41 : au nouvel essai après un refus, une température plus haute pour ne pas renvoyer le même texte
+    temperature_reessai: float | None = Field(None, ge=0, le=2)
     top_p: float = Field(gt=0, le=1)
     top_k: int = Field(ge=1)
     min_p: float = Field(ge=0, le=1)
@@ -201,6 +203,7 @@ class Conversation(_Strict):
 class Apprentissage(_Strict):
     sessions_distinctes_min: int = Field(ge=2)     # D-BNF18 : « plusieurs conversations distinctes »
     intervalle_minutes: int = Field(gt=0)
+    similarite_min: float = Field(0.85, gt=0.5, le=1)   # B19 : ressemblance d'un mot mal compris avec un nom connu
 
 
 class ContactAFI(_Strict):
@@ -219,8 +222,14 @@ class Alertes(_Strict):
     rappel_jours_avant: int = Field(ge=0)
 
 
+class ConversationAfif(_Strict):
+    message_max: int = Field(gt=0)
+    historique_max: int = Field(gt=0)
+
+
 class ConfigAfif(_Strict):
     langues: list[CodeLangue]
+    conversation: ConversationAfif
     alertes: Alertes
     profils: list[str] = Field(min_length=1)
     outils_tours_max: int = Field(ge=1, le=10)
@@ -241,6 +250,8 @@ class Plateforme(_Strict):
 class Ecoute(_Strict):
     hote: str
     port: int = Field(ge=1, le=65535)
+    # Origines du front autorisées à appeler l'API depuis le navigateur (CORS) ; locales seulement (D-BNF9)
+    origines_front: list[str] = []
 
     @field_validator("hote")
     @classmethod

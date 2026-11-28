@@ -87,9 +87,23 @@ class Src(Source):
         latest = self._click(self._click(home, "M32"), "A5")
         return self._click(latest, "A21")
 
+    def _open_issue(self, row):
+        """Fresh WinDev context, then open the issue at `row`. IORT sometimes answers a page without a form
+        when sessions are opened quickly: one retry after a pause."""
+        for attempt in (1, 2):
+            try:
+                return self._click(self._open_listing(), "A14", {"A7": str(row)})
+            except ValueError as e:
+                if attempt == 2 or "no form on the page" not in str(e):
+                    raise
+                time.sleep(5)
+
     @staticmethod
-    def _issue(page):
-        """One issue page -> number, date and every text (ministry, title, looper row)."""
+    def _issue(page, allow_empty=False):
+        """One issue page -> number, date and every text (ministry, title, looper row).
+
+        A just-published issue can show only its header and PDF button before IORT lists its texts:
+        with `allow_empty` (the newest issue only) it comes back with no items instead of failing."""
         soup = BeautifulSoup(page.content, "html.parser")
         m = ISSUE_RE.search(soup.get_text(" ", strip=True))
         if not m:
@@ -105,7 +119,7 @@ class Src(Source):
                 items.append({"row_no": int(row["id"].split("_")[1]), "ministry": ministry, "title": title,
                               "topics": topics_of(title), "pdf_text": None,
                               "doc_kind": next((k for w, k in KINDS if t.startswith(_plain(w))), "other")})
-        if not items:
+        if not items and not allow_empty:
             raise ValueError("IORT: issue contains no text rows (layout changed?)")
         return {"issue_no": int(m.group(1)), "issue_date": dt.date(int(m.group(4)), int(m.group(3)), int(m.group(2))),
                 "items": items}
@@ -125,15 +139,22 @@ class Src(Source):
         rows = [(int(r), int(n), int(y)) for r, n, y in LIST_RE.findall(listing.content.decode("latin-1"))]
         if not rows:
             raise ValueError("IORT: list of latest issues not found (layout changed?)")
+        newest = max((year, no) for _, no, year in rows)
         issues = []
         for row, no, year in rows:
             if (year, no) in done:
                 continue
-            listing = self._open_listing()                   # fresh WinDev context for each issue
-            page = self._click(listing, "A14", {"A7": str(row)})
-            issue = self._issue(page)
+            page = self._open_issue(row)
+            issue = self._issue(page, allow_empty=(year, no) == newest)
             if (issue["issue_date"].year, issue["issue_no"]) != (year, no):
                 raise ValueError("IORT: issue list changed during fetch; retry")
+            if not issue["items"]:                           # newest issue, texts not listed yet: retried next run
+                self.notes.append(f"JORT n° {no} du {issue['issue_date']:%d/%m/%Y}: no text listed yet on IORT, "
+                                  "skipped; retried at the next run")
+                older = [dt.datetime(int(y), int(m), int(d), tzinfo=dt.timezone.utc) for n, d, m, y in dates
+                         if (int(y), int(n)) != newest]
+                self.data_as_of = max(older, default=None)   # the skipped issue is not in our data
+                continue
             pdf_btn = _pdf_button(page)  # A6 on the latest-issue page; A11 on past-issue pages
             for it in issue["items"]:
                 if not it["topics"]:

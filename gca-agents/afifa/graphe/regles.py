@@ -44,6 +44,9 @@ def activite(message: str, vocabulaire: Vocabulaire | None) -> str | None:
     texte = normaliser(message)
     trouves = [l for a in vocabulaire.activites for l in a.libelles if normaliser(l).strip()
                and _dans(normaliser(l).strip(), texte)]
+    # B17 : un synonyme de l'ontologie (« Ölmühle ») donne le libellé que la plateforme connaît (« huilerie »)
+    trouves += [a.canonique for a in vocabulaire.activites if a.canonique for l in a.synonymes
+                if normaliser(l).strip() and _dans(normaliser(l).strip(), texte)]
     return max(trouves, key=len) if trouves else None
 
 
@@ -52,6 +55,12 @@ def criteres(message: str, langue: str, vocabulaire: Vocabulaire | None) -> dict
     c: dict = {}
     if (g := gouvernorat(message)) is not None:
         c["governorate"] = g
+    elif vocabulaire is not None:                                        # B17, B19 : noms appris ou de l'ontologie
+        texte = normaliser(message)
+        g = next((l.cle for l in vocabulaire.lieux if normaliser(l.cle) in GOUVERNORATS and any(
+            _dans(normaliser(n).strip(), texte) for n in l.synonymes if normaliser(n).strip())), None)
+        if g is not None:
+            c["governorate"] = g
     if (s := surface_m2(message, langue)) is not None:
         c["min_area_m2"] = s
     if (a := activite(message, vocabulaire)) is not None:

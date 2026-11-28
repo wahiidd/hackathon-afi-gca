@@ -1,0 +1,706 @@
+# Les 8 services de l'AFI (cahier [01], section IV.6) : D-BF22, D-BF23, D-BF24. Décision Q58.
+#
+# Fiches structurées, extraites À LA MAIN des fiches 12 à 25 de la base de connaissances de l'AFI
+# (knowledge.kb_qa de la plateforme, source « afi_dump », mises à jour le 23/09/2026, texte du site officiel de l'AFI,
+# rubrique « Nos services »), puis relues le 28/11/2026.
+#
+# Règles de ce fichier (contrôlées par tests/afifa/test_D_BF23_huit_services.py) :
+# - AUCUN chiffre écrit dans un texte : chaque nombre (frais, délai, pourcentage) est déclaré sous `chiffres` et
+#   écrit {nom} dans le texte ; le code en fait un fait étiqueté {F…} avec la source et la date, que le vérificateur
+#   contrôle (règle 1 de CLAUDE.md, D-BNF1). Un montant que la fiche ne donne pas est dit « non indiqué ».
+# - Chaque montant de `chiffres` doit se lire dans le texte de sa fiche kb_qa : le test de dérive
+#   (tests/afifa/test_D_BF23_fiches_source.py, marqué « plateforme ») relit la base et échoue sinon.
+# - Le contenu est en français (texte de la source), avec une traduction de l'équipe en anglais et en arabe.
+#   Les mots qui reconnaissent un besoin (`mots`) et les boutons (`choix`) couvrent les 8 langues.
+
+source:
+  table: knowledge.kb_qa
+  source_id: afi_dump
+  url: https://www.afi.nat.tn/fr/nos-services/
+  mise_a_jour: "2026-09-23"
+  relu_le: "2026-11-28"
+
+services:
+
+  # ------------------------------------------------------------------ Acquisition d'un lot (fiches 12 à 17)
+  - code: plot_acquisition
+    fiches: [12, 13, 14, 15, 16, 17]
+    chiffres:
+      delai_paiement: {valeur: 30, unite: jours, libelle: "délai pour régler le prix après la lettre d'attribution", fiche: 16}
+      delai_production: {valeur: 3, unite: ans, libelle: "délai maximum pour réaliser le projet et entrer en production", fiche: 16}
+    nom:
+      fr: Acquisition d'un lot industriel
+      en: Buying an industrial plot
+      ar: اقتناء مقسم صناعي
+    choix:
+      fr: Acheter un lot (demande d'acquisition)
+      en: Buy a plot (application)
+      ar: اقتناء مقسم صناعي (مطلب اقتناء)
+      de: Ein Grundstück kaufen (Erwerbsantrag)
+      tr: Arsa satın almak (başvuru)
+      arabizi: Nechri ma9sam (demande d'acquisition)
+    mots:
+      # avec les fautes vues dans les vraies questions (knowledge.questions, 28/11) : « acquistion », sans apostrophe
+      fr: [demande d'acquisition, dossier d'acquisition, procédure d'acquisition, conditions d'acquisition, conditions de vente des lots, demande d acquisition, procédure d acquisition, demande d'acquistion, procédure d'acquistion]
+      en: [plot application, apply for a plot, acquisition procedure]
+      ar: [مطلب اقتناء, إجراءات الاقتناء, اجراءات الاقتناء, شروط الاقتناء]
+      de: [Erwerbsantrag]
+      tr: [satın alma başvurusu]
+      arabizi: [demande d'acquisition]
+    conditions:
+      fr:
+        - "Le lot doit être disponible : l'attribution dépend des terrains industriels à vendre dans la zone."
+        - "Le dossier est examiné par le comité régional de suivi des zones industrielles du gouvernorat, puis validé par la commission d'attribution de l'AFI. Critères : documents fournis, emplois et ratio emplois/surface, qualifications du promoteur, taux d'encadrement, calendrier de réalisation, part construite du lot, innovation, orientation vers l'exportation."
+        - "Le financement du projet doit avoir reçu une approbation préliminaire."
+        - "Le projet doit entrer dans les activités prévues pour la zone industrielle et être approuvé par l'Agence Nationale de Protection de l'Environnement (ANPE)."
+        - "Après la lettre d'attribution (superficie et prix du lot), le promoteur a {delai_paiement} jours pour régler le prix ; suivent la délimitation, le contrat de vente, puis l'acte définitif."
+        - "Le promoteur doit réaliser son projet et entrer en production dans un délai maximum de {delai_production} ans."
+      en:
+        - "The plot must be available: allocation depends on the industrial land for sale in the zone."
+        - "The application is examined by the governorate's regional committee for industrial zones, then approved by AFI's allocation committee. Criteria: documents provided, jobs and jobs-to-area ratio, promoter's qualifications, management ratio, schedule, built share of the plot, innovation, export orientation."
+        - "The project's financing must have a preliminary approval."
+        - "The project must fit the activities planned for the industrial zone and be approved by the National Environmental Protection Agency (ANPE)."
+        - "After the allocation letter (plot area and price), the promoter has {delai_paiement} days to pay the price; then come the boundary survey, the sale contract and the final deed."
+        - "The promoter must build the project and start production within {delai_production} years at most."
+      ar:
+        - "يجب أن يكون المقسم متوفرا : يخضع الإسناد لتوفر الأراضي الصناعية المعروضة للبيع في المنطقة."
+        - "تدرس الملف اللجنة الجهوية لمتابعة المناطق الصناعية بالولاية، ثم تصادق عليه لجنة الإسناد بالوكالة. المقاييس : الوثائق المقدمة، طاقة التشغيل ونسبة التشغيل إلى المساحة، مؤهلات الباعث، نسبة التأطير، رزنامة الإنجاز، نسبة البناء من مساحة المقسم، التجديد، التوجه نحو التصدير."
+        - "يجب الحصول على موافقة مبدئية لتمويل المشروع."
+        - "يجب أن يندرج المشروع ضمن الأنشطة المبرمجة بالمنطقة الصناعية وأن توافق عليه الوكالة الوطنية لحماية المحيط."
+        - "بعد رسالة الإسناد (مساحة المقسم وثمنه)، للباعث {delai_paiement} يوما لخلاص الثمن، ثم يأتي التحديد وعقد البيع ثم العقد النهائي."
+        - "على الباعث إنجاز مشروعه والدخول في طور الإنتاج في أجل أقصاه {delai_production} سنوات."
+    pieces:
+      fr:
+        - "Réservation ou attribution : demande d'acquisition et confirmation d'acquisition du lot ; rapport motivé justifiant la superficie demandée ; étude économique et technique du projet ; attestation de dépôt du projet auprès de l'APII."
+        - "Dans les zones de développement régional, en plus : décision d'octroi d'avantages financiers (APII)."
+        - "Documents juridiques de l'entreprise et copie de la carte d'identité du représentant légal (ou du promoteur, personne physique) ; autorisations administratives nécessaires à l'activité."
+        - "Paiement : prix du lot ; frais de rédaction du contrat de vente ; frais de délimitation topographique ; validation de l'étude d'impact environnemental par l'ANPE."
+      en:
+        - "Reservation or allocation: plot application and confirmation; reasoned report justifying the requested area; economic and technical study of the project; certificate of project filing with APII."
+        - "In regional development zones, also: decision granting financial incentives (APII)."
+        - "Company legal documents and a copy of the legal representative's ID card (or the promoter's, for an individual); administrative authorisations required for the activity."
+        - "Payment: plot price; sale contract drafting fees; boundary survey fees; approval of the environmental impact study by ANPE."
+      ar:
+        - "الحجز أو الإسناد : مطلب اقتناء وتأكيد اقتناء المقسم ؛ تقرير معلل يبرر المساحة المطلوبة ؛ دراسة اقتصادية وفنية للمشروع ؛ شهادة إيداع المشروع لدى وكالة النهوض بالصناعة والتجديد."
+        - "في مناطق التنمية الجهوية، إضافة إلى ذلك : قرار إسناد الامتيازات المالية (وكالة النهوض بالصناعة والتجديد)."
+        - "الوثائق القانونية للشركة ونسخة من بطاقة تعريف الممثل القانوني (أو الباعث إذا كان شخصا طبيعيا) ؛ التراخيص الإدارية اللازمة للنشاط."
+        - "الخلاص : ثمن المقسم ؛ معاليم تحرير عقد البيع ؛ معاليم التحديد الطبوغرافي ؛ مصادقة الوكالة الوطنية لحماية المحيط على دراسة المؤثرات على المحيط."
+    frais:
+      fr: "Prix du lot, frais de rédaction du contrat et frais de délimitation : la fiche ne donne aucun montant. Le prix du m² de chaque zone est donné sur la carte quand l'AFI le publie."
+      en: "Plot price, contract drafting fees and boundary survey fees: the fact sheet gives no amount. The price per m² of each zone is shown on the map when AFI publishes it."
+      ar: "ثمن المقسم ومعاليم تحرير العقد ومعاليم التحديد : لا تذكر البطاقة أي مبلغ. ثمن المتر المربع لكل منطقة معروض على الخريطة عندما تنشره الوكالة."
+    depot:
+      fr: "Demande d'acquisition et confirmation au bureau d'ordre central de l'AFI ou dans ses délégations et représentations régionales ; dossier également déposé au gouvernorat compétent, à l'attention du président du comité régional de suivi des zones industrielles. Le formulaire est disponible au bureau d'accueil, sur www.afi.nat.tn ou en ligne."
+      en: "Application and confirmation at AFI's central registry office or its regional offices; the file is also filed at the competent governorate, for the attention of the chair of the regional committee for industrial zones. The form is available at the reception desk, on www.afi.nat.tn or online."
+      ar: "يودع مطلب الاقتناء والتأكيد بمكتب الضبط المركزي للوكالة أو بإحدى نياباتها أو تمثيلياتها الجهوية ؛ ويودع الملف أيضا بالولاية المختصة باسم رئيس اللجنة الجهوية لمتابعة المناطق الصناعية. المطبوعة متوفرة بمكتب الاستقبال وعلى الموقع www.afi.nat.tn أو عن بعد."
+
+  # ------------------------------------------------------------------ Vente aux enchères (fiches 24 et 25)
+  - code: auction
+    fiches: [24, 25]
+    chiffres:
+      delai_garantie: {valeur: 2, unite: jours, libelle: "retrait du cahier des charges et garantie, au plus tard avant la vente", fiche: 24}
+      part_prix: {valeur: 30, unite: "%", libelle: "part du prix total payée à la signature du procès-verbal", fiche: 24}
+      part_frais: {valeur: 10, unite: "%", libelle: "part des frais annexes payée à la signature du procès-verbal", fiche: 24}
+      delai_solde: {valeur: 60, unite: jours, libelle: "délai maximum pour régler le solde", fiche: 24}
+    nom:
+      fr: Vente aux enchères publiques de lots industriels
+      en: Public auction of industrial plots
+      ar: البتة العمومية للمقاسم الصناعية
+    choix:
+      fr: Participer à une vente aux enchères
+      en: Take part in a public auction
+      ar: المشاركة في بتة عمومية
+      de: An einer Versteigerung teilnehmen
+      tr: Açık artırmaya katılmak
+      arabizi: Nodkhol fel batta (mazad)
+    mots:
+      fr: [vente aux enchères, enchères, enchère, enchère publique, adjudication, enchers, vente aux enchers]
+      en: [auction, public auction]
+      ar: [بتة عمومية, البتة, بتة, المزاد العلني, مزاد]
+      de: [Versteigerung, Auktion]
+      tr: [açık artırma, artırma, ihale]
+      arabizi: [mazad, batta]
+    conditions:
+      fr:
+        - "Retirer le cahier des charges de la vente et régler la garantie au plus tard {delai_garantie} jours avant la date de la vente."
+        - "Le projet doit entrer dans les activités prévues pour la zone et être approuvé par l'ANPE."
+        - "Séance publique en présence d'un huissier ; à la signature du procès-verbal, l'acheteur paie {part_prix} % du prix total et {part_frais} % des frais annexes."
+        - "La vente n'est finalisée qu'après approbation du procès-verbal par le PDG de l'AFI et son enregistrement à la recette des finances ; l'acheteur règle ensuite le solde dans un délai maximum de {delai_solde} jours."
+        - "Suivent la délimitation du lot, le contrat selon la superficie finale, puis l'acte définitif une fois la régularisation foncière achevée et le projet en production."
+      en:
+        - "Collect the sale's specifications and pay the guarantee no later than {delai_garantie} days before the sale date."
+        - "The project must fit the activities planned for the zone and be approved by ANPE."
+        - "Public session in the presence of a bailiff; when the minutes are signed, the buyer pays {part_prix} % of the total price and {part_frais} % of the ancillary costs."
+        - "The sale is final only once AFI's CEO approves the minutes and they are registered at the tax office; the buyer then pays the balance within {delai_solde} days at most."
+        - "Then come the plot boundary survey, the contract based on the final area, and the final deed once land regularisation is complete and the project is in production."
+      ar:
+        - "سحب كراس شروط البتة وخلاص الضمان في أجل أقصاه {delai_garantie} يوما قبل تاريخ البتة."
+        - "يجب أن يندرج المشروع ضمن الأنشطة المبرمجة بالمنطقة وأن توافق عليه الوكالة الوطنية لحماية المحيط."
+        - "جلسة علنية بحضور عدل منفذ ؛ عند إمضاء المحضر يدفع المشتري {part_prix} % من الثمن الجملي و{part_frais} % من المصاريف الإضافية."
+        - "لا يصبح البيع نهائيا إلا بعد مصادقة الرئيس المدير العام للوكالة على المحضر وتسجيله بالقباضة المالية ؛ ثم يدفع المشتري بقية الثمن في أجل أقصاه {delai_solde} يوما."
+        - "يلي ذلك تحديد المقسم وتحرير العقد حسب المساحة النهائية، ثم العقد النهائي بعد استكمال التسوية العقارية ودخول المشروع طور الإنتاج."
+    pieces:
+      fr:
+        - "Pour participer : cahier des charges de la vente (fourni par l'AFI) ; copie de la carte d'identité du représentant légal (ou du promoteur, personne physique) ; extrait du Registre National des Entreprises ; chèque certifié au nom de l'Agence Foncière Industrielle, du montant de garantie fixé dans le cahier des charges."
+        - "Pour le contrat : paiement du solde du prix ; étude économique et technique du projet ; attestation de dépôt de déclaration du projet auprès de l'APII ; documents légaux de l'entreprise ; approbation de l'ANPE en cas de projet polluant ; frais de rédaction du contrat et de délimitation topographique."
+      en:
+        - "To take part: the sale's specifications (provided by AFI); a copy of the legal representative's ID card (or the promoter's, for an individual); an extract from the National Business Register; a certified cheque to Agence Foncière Industrielle for the guarantee amount set in the specifications."
+        - "For the contract: payment of the balance; economic and technical study of the project; certificate of project declaration with APII; company legal documents; ANPE approval for a polluting project; contract drafting and boundary survey fees."
+      ar:
+        - "للمشاركة : كراس شروط البتة (تسلمه الوكالة) ؛ نسخة من بطاقة تعريف الممثل القانوني (أو الباعث إذا كان شخصا طبيعيا) ؛ مضمون من السجل الوطني للمؤسسات ؛ صك مشهود باسم الوكالة العقارية الصناعية بمبلغ الضمان المحدد في كراس الشروط."
+        - "لإبرام العقد : خلاص بقية الثمن ؛ دراسة اقتصادية وفنية للمشروع ؛ شهادة إيداع التصريح بالمشروع لدى وكالة النهوض بالصناعة والتجديد ؛ الوثائق القانونية للشركة ؛ موافقة الوكالة الوطنية لحماية المحيط إذا كان المشروع ملوثا ؛ معاليم تحرير العقد والتحديد الطبوغرافي."
+    frais:
+      fr: "Garantie : montant fixé dans le cahier des charges de chaque vente (la fiche ne le donne pas). À la signature du procès-verbal : {part_prix} % du prix et {part_frais} % des frais annexes. Frais de rédaction et de délimitation : montant non indiqué par la fiche."
+      en: "Guarantee: amount set in each sale's specifications (not given in the fact sheet). When the minutes are signed: {part_prix} % of the price and {part_frais} % of ancillary costs. Drafting and survey fees: amount not given in the fact sheet."
+      ar: "الضمان : مبلغ يحدده كراس شروط كل بتة (لا تذكره البطاقة). عند إمضاء المحضر : {part_prix} % من الثمن و{part_frais} % من المصاريف الإضافية. معاليم التحرير والتحديد : مبلغ غير مذكور في البطاقة."
+    depot:
+      fr: "L'annonce de la vente (date et lieu) est publiée dans les quotidiens et sur le site de l'AFI ; le cahier des charges est fourni par l'AFI ; la séance est publique."
+      en: "The sale notice (date and place) is published in daily newspapers and on AFI's website; the specifications are provided by AFI; the session is public."
+      ar: "ينشر إعلان البتة (التاريخ والمكان) في الصحف اليومية وعلى موقع الوكالة ؛ تسلم الوكالة كراس الشروط ؛ والجلسة علنية."
+
+  # ------------------------------------------------------------------ Attestation de situation foncière (fiche 18)
+  - code: land_status_certificate
+    fiches: [18]
+    chiffres:
+      frais: {valeur: 50, unite: DT, libelle: "frais de l'attestation de situation foncière", fiche: 18}
+    nom:
+      fr: Attestation de situation foncière
+      en: Land status certificate
+      ar: شهادة في الوضعية العقارية
+    choix:
+      fr: Connaître la situation foncière de mon lot
+      en: Know the land status of my plot
+      ar: معرفة الوضعية العقارية لمقسمي
+      de: Den Grundstücksstatus erfahren
+      tr: Arsamın tapu durumunu öğrenmek
+      arabizi: Na3ref el wadh3iya el 3a9ariya mta3 el ma9sam
+    mots:
+      fr: [attestation de situation foncière, certificat de situation foncière, situation foncière]
+      en: [land status certificate, land situation certificate, land status]
+      ar: [شهادة في الوضعية العقارية, الوضعية العقارية, وضعية عقارية]
+      de: [Grundstücksstatus, Grundstückssituation]
+      tr: [tapu durumu, arazi durumu]
+      arabizi: [wadh3iya 3a9ariya, chahadet wadh3iya 3a9ariya]
+    conditions:
+      fr:
+        - "Demande écrite et justifiée, adressée au Président Directeur Général de l'AFI."
+        - "L'AFI vérifie la situation juridique et foncière du lot ; le comité chargé des documents administratifs approuve ; le département des Affaires foncières prépare l'attestation, validée par la direction générale, puis la remet au demandeur."
+      en:
+        - "Written, justified request addressed to AFI's Chief Executive Officer."
+        - "AFI checks the plot's legal and land status; the administrative documents committee approves; the Land Affairs department prepares the certificate, validated by senior management, then hands it to the applicant."
+      ar:
+        - "مطلب كتابي معلل موجه إلى الرئيس المدير العام للوكالة."
+        - "تتثبت الوكالة من الوضعية القانونية والعقارية للمقسم ؛ تصادق اللجنة المكلفة بدراسة الوثائق الإدارية ؛ تعد إدارة الشؤون العقارية الشهادة وتصادق عليها الإدارة العامة، ثم تسلم إلى صاحب المطلب."
+    pieces:
+      fr:
+        - "Demande écrite."
+        - "Formulaire fourni par l'AFI, rempli."
+        - "Copie conforme du contrat de vente enregistré (ou des actes explicatifs ou complémentaires si la zone est déjà régularisée sur le plan foncier)."
+        - "Reçu de paiement des frais."
+      en:
+        - "Written request."
+        - "Form provided by AFI, filled in."
+        - "Certified copy of the registered sale contract (or of the explanatory or supplementary deeds if the zone's land status is already settled)."
+        - "Receipt for the fee."
+      ar:
+        - "مطلب كتابي."
+        - "مطبوعة تسلمها الوكالة، معمرة."
+        - "نسخة مطابقة للأصل من عقد البيع المسجل (أو من الحجج التفسيرية أو التكميلية إذا تمت التسوية العقارية للمنطقة)."
+        - "وصل خلاص المعلوم."
+    frais:
+      fr: "{frais} DT."
+      en: "{frais} DT."
+      ar: "{frais} د.ت."
+    depot:
+      fr: "Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt)."
+      en: "Request addressed to AFI's Chief Executive Officer (the fact sheet does not name the filing office)."
+      ar: "مطلب موجه إلى الرئيس المدير العام للوكالة (لا تحدد البطاقة مكتب الإيداع)."
+
+  # ------------------------------------------------------------------ Attestation d'insertion d'hypothèque (fiche 19)
+  - code: mortgage_certificate
+    fiches: [19]
+    chiffres:
+      frais: {valeur: 50, unite: DT, libelle: "frais de l'attestation d'insertion d'hypothèque", fiche: 19}
+      anciennete_contrat: {valeur: 3, unite: ans, libelle: "ancienneté du contrat au-delà de laquelle le certificat d'entrée en production est demandé", fiche: 19}
+    nom:
+      fr: Attestation d'insertion d'hypothèque (prêt bancaire)
+      en: Mortgage registration certificate (bank loan)
+      ar: شهادة التزام بترسيم رهن (قرض بنكي)
+    choix:
+      fr: Obtenir un prêt sur mon lot (hypothèque)
+      en: Get a loan on my plot (mortgage)
+      ar: الحصول على قرض بضمان المقسم (رهن)
+      de: Einen Kredit auf mein Grundstück bekommen (Hypothek)
+      tr: Arsam için kredi almak (ipotek)
+      arabizi: Na5ou kredi 3al ma9sam (rahn)
+    mots:
+      fr: [hypothèque, attestation d'insertion d'hypothèque, insertion d'hypothèque]
+      en: [mortgage, mortgage certificate]
+      ar: [رهن, ترسيم رهن, إدراج رهن, شهادة رهن]
+      de: [Hypothek, Grundschuld]
+      tr: [ipotek]
+      arabizi: [rahn]
+    conditions:
+      fr:
+        - "Demande écrite et justifiée, au nom du Président Directeur Général de l'AFI."
+        - "L'AFI vérifie la situation légale et foncière du lot ; le comité chargé des documents administratifs approuve ; le département des Affaires commerciales prépare le document, approuvé par la direction générale ; après paiement des frais, l'attestation est remise au demandeur."
+      en:
+        - "Written, justified request addressed to AFI's Chief Executive Officer."
+        - "AFI checks the plot's legal and land status; the administrative documents committee approves; the Commercial Affairs department prepares the document, approved by senior management; once the fee is paid, the certificate is handed to the applicant."
+      ar:
+        - "مطلب كتابي معلل باسم الرئيس المدير العام للوكالة."
+        - "تتثبت الوكالة من الوضعية القانونية والعقارية للمقسم ؛ تصادق اللجنة المكلفة بدراسة الوثائق الإدارية ؛ تعد إدارة الشؤون التجارية الوثيقة وتصادق عليها الإدارة العامة ؛ وبعد خلاص المعلوم تسلم الشهادة إلى صاحب المطلب."
+    pieces:
+      fr:
+        - "Demande écrite."
+        - "Formulaire selon le modèle fourni par l'AFI."
+        - "Copie conforme du contrat de vente enregistré."
+        - "Copie légale de l'accord préliminaire de l'établissement prêteur, ou du contrat de prêt enregistré."
+        - "Certificat d'entrée en phase de production (APII), pour un contrat de plus de {anciennete_contrat} ans."
+        - "Quittance de paiement des frais."
+      en:
+        - "Written request."
+        - "Form following AFI's template."
+        - "Certified copy of the registered sale contract."
+        - "Legal copy of the lender's preliminary approval, or of the registered loan contract."
+        - "Certificate of entry into production (APII), for a contract older than {anciennete_contrat} years."
+        - "Receipt for the fee."
+      ar:
+        - "مطلب كتابي."
+        - "مطبوعة حسب الأنموذج الذي تسلمه الوكالة."
+        - "نسخة مطابقة للأصل من عقد البيع المسجل."
+        - "نسخة قانونية من الموافقة المبدئية للمؤسسة المقرضة أو من عقد القرض المسجل."
+        - "شهادة الدخول في طور الإنتاج (وكالة النهوض بالصناعة والتجديد) بالنسبة للعقود التي تجاوزت {anciennete_contrat} سنوات."
+        - "وصل خلاص المعلوم."
+    frais:
+      fr: "{frais} DT."
+      en: "{frais} DT."
+      ar: "{frais} د.ت."
+    depot:
+      fr: "Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt)."
+      en: "Request addressed to AFI's Chief Executive Officer (the fact sheet does not name the filing office)."
+      ar: "مطلب موجه إلى الرئيس المدير العام للوكالة (لا تحدد البطاقة مكتب الإيداع)."
+
+  # ------------------------------------------------------------------ Attestation de mainlevée (fiche 23)
+  - code: release_certificate
+    fiches: [23]
+    chiffres:
+      frais: {valeur: 50, unite: DT, libelle: "frais de l'attestation de mainlevée", fiche: 23}
+    nom:
+      fr: Attestation de mainlevée
+      en: Release certificate (mainlevée)
+      ar: شهادة رفع اليد
+    choix:
+      fr: Le prêt est remboursé (mainlevée)
+      en: The loan is repaid (release)
+      ar: سددت القرض (رفع اليد)
+      de: Der Kredit ist zurückgezahlt (Löschung)
+      tr: Kredi ödendi (ipotek kaldırma)
+      arabizi: Khallast el kredi (raf3 el yed)
+    mots:
+      fr: [mainlevée, main levée, levée d'hypothèque, attestation de mainlevée]
+      en: [mortgage release, release of mortgage, lien release, release certificate]
+      ar: [رفع اليد, رفع الرهن, شطب الرهن]
+      de: [Löschung der Hypothek, Löschungsbewilligung, Hypothekenlöschung]
+      tr: [ipotek kaldırma, ipotek fekki, ipoteğin kaldırılması]
+      arabizi: [raf3 el yed, raf3 yed]
+    conditions:
+      fr:
+        - "Demande écrite et justifiée, au nom du Président Directeur Général de l'AFI."
+        - "L'AFI vérifie le statut légal et foncier du terrain et les documents ; le comité chargé des documents administratifs approuve ; le département des Affaires commerciales prépare l'attestation, approuvée par la direction générale ; après paiement des frais, elle est remise au demandeur."
+      en:
+        - "Written, justified request addressed to AFI's Chief Executive Officer."
+        - "AFI checks the land's legal and land status and the documents; the administrative documents committee approves; the Commercial Affairs department prepares the certificate, approved by senior management; once the fee is paid, it is handed to the applicant."
+      ar:
+        - "مطلب كتابي معلل باسم الرئيس المدير العام للوكالة."
+        - "تتثبت الوكالة من الوضعية القانونية والعقارية للأرض ومن الوثائق ؛ تصادق اللجنة المكلفة بدراسة الوثائق الإدارية ؛ تعد إدارة الشؤون التجارية الشهادة وتصادق عليها الإدارة العامة ؛ وبعد خلاص المعلوم تسلم إلى صاحب المطلب."
+    pieces:
+      fr:
+        - "Demande justifiée et formulaire selon le modèle fourni."
+        - "Copie conforme d'un acte de précision enregistré."
+        - "Extrait du Registre National des Entreprises."
+        - "Certificat de propriété récent (Direction de la propriété foncière)."
+        - "Plan de masse établi par un expert géomètre."
+        - "Déclaration sur l'honneur, signée, de ne pas hypothéquer la propriété."
+        - "Quittance des frais du Groupement de Maintenance et de Gestion de la zone (GMG)."
+        - "Certificat d'entrée en phase de production (APII)."
+      en:
+        - "Justified request and form following the template provided."
+        - "Certified copy of a registered deed of specification (acte de précision)."
+        - "Extract from the National Business Register."
+        - "Recent certificate of ownership (Land Registry)."
+        - "Site plan drawn up by a chartered surveyor."
+        - "Signed sworn statement not to mortgage the property."
+        - "Receipt for the fees of the zone's Maintenance and Management Group (GMG)."
+        - "Certificate of entry into production (APII)."
+      ar:
+        - "مطلب معلل ومطبوعة حسب الأنموذج المسلم."
+        - "نسخة مطابقة للأصل من حجة تدقيق مسجلة."
+        - "مضمون من السجل الوطني للمؤسسات."
+        - "شهادة ملكية حديثة (إدارة الملكية العقارية)."
+        - "مثال كتلة يعده خبير مساح."
+        - "تصريح على الشرف ممضى بعدم رهن العقار."
+        - "وصل خلاص معاليم تجمع الصيانة والتصرف بالمنطقة."
+        - "شهادة الدخول في طور الإنتاج (وكالة النهوض بالصناعة والتجديد)."
+    frais:
+      fr: "{frais} DT."
+      en: "{frais} DT."
+      ar: "{frais} د.ت."
+    depot:
+      fr: "Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt)."
+      en: "Request addressed to AFI's Chief Executive Officer (the fact sheet does not name the filing office)."
+      ar: "مطلب موجه إلى الرئيس المدير العام للوكالة (لا تحدد البطاقة مكتب الإيداع)."
+
+  # ------------------------------------------------------------------ Acte de précision ou contrat final (fiche 20)
+  - code: final_deed
+    fiches: [20]
+    chiffres:
+      frais: {valeur: 150, unite: DT, libelle: "frais de l'acte de précision ou du contrat final", fiche: 20}
+      delai_production: {valeur: 3, unite: ans, libelle: "délai maximum pour entrer en production prévu par le contrat de vente", fiche: 20}
+    nom:
+      fr: Acte de précision ou contrat final (acte définitif)
+      en: Deed of specification or final contract (final deed)
+      ar: حجة تدقيق أو عقد نهائي
+    choix:
+      fr: Isoler mon lot sur un titre foncier (acte de précision)
+      en: Register my plot under its own land title (final deed)
+      ar: إفراد مقسمي برسم عقاري (حجة تدقيق)
+      de: Eigenes Grundbuchblatt für mein Grundstück (endgültiger Vertrag)
+      tr: Arsam için ayrı tapu (kesin sözleşme)
+      arabizi: 3a9d nihe2i lel ma9sam (titre foncier)
+    mots:
+      fr: [acte de précision, contrat final, acte définitif, titre foncier, acte explicatif]
+      en: [final deed, final contract, land title, deed of specification]
+      ar: [عقد نهائي, العقد النهائي, حجة تدقيق, رسم عقاري]
+      de: [endgültiger Vertrag, Grundbuchblatt]
+      tr: [kesin sözleşme, ayrı tapu]
+      arabizi: [3a9d nihe2i, 3a9d nihai]
+    conditions:
+      fr:
+        - "L'acte sert à isoler le lot vendu comme propriété distincte (titre foncier), une fois la régularisation foncière de la zone achevée."
+        - "Le contrat de vente prévoit l'engagement des parties à le signer, et l'obligation pour le promoteur d'entrer en production dans un délai maximum de {delai_production} ans."
+      en:
+        - "The deed registers the sold plot as a separate property (land title), once the zone's land regularisation is complete."
+        - "The sale contract commits both parties to sign it, and obliges the promoter to start production within {delai_production} years at most."
+      ar:
+        - "تمكن الحجة من إفراد المقسم المبيع كملكية مستقلة (رسم عقاري) بعد استكمال التسوية العقارية للمنطقة."
+        - "ينص عقد البيع على التزام الطرفين بإمضائها، وعلى واجب الباعث الدخول في طور الإنتاج في أجل أقصاه {delai_production} سنوات."
+    pieces:
+      fr:
+        - "Demande justifiée et formulaire selon le modèle fourni."
+        - "Copie conforme du contrat de vente enregistré."
+        - "Documents légaux à jour de la société, avec la liste des nouveaux associés ; copie de la carte d'identité."
+        - "Procès-verbal officiel de fin des travaux dressé par un huissier de justice, avec photos."
+        - "Déclaration sur l'honneur, signée, de ne pas hypothéquer la propriété."
+        - "Quittance des frais du Groupement de Maintenance et de Gestion de la zone (GMG)."
+        - "Quittance des frais de l'AFI."
+      en:
+        - "Justified request and form following the template provided."
+        - "Certified copy of the registered sale contract."
+        - "Up-to-date company legal documents, with the list of new partners; copy of the ID card."
+        - "Official end-of-works report drawn up by a bailiff, with photos."
+        - "Signed sworn statement not to mortgage the property."
+        - "Receipt for the fees of the zone's Maintenance and Management Group (GMG)."
+        - "Receipt for AFI's fee."
+      ar:
+        - "مطلب معلل ومطبوعة حسب الأنموذج المسلم."
+        - "نسخة مطابقة للأصل من عقد البيع المسجل."
+        - "الوثائق القانونية المحينة للشركة مع قائمة الشركاء الجدد ؛ نسخة من بطاقة التعريف."
+        - "محضر رسمي لانتهاء الأشغال يحرره عدل منفذ مع صور."
+        - "تصريح على الشرف ممضى بعدم رهن العقار."
+        - "وصل خلاص معاليم تجمع الصيانة والتصرف بالمنطقة."
+        - "وصل خلاص معلوم الوكالة."
+    frais:
+      fr: "{frais} DT (AFI), en plus des frais du GMG (montant non indiqué par la fiche)."
+      en: "{frais} DT (AFI), plus the GMG fees (amount not given in the fact sheet)."
+      ar: "{frais} د.ت (الوكالة)، إضافة إلى معاليم تجمع الصيانة والتصرف (مبلغ غير مذكور في البطاقة)."
+    depot:
+      fr: "Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt)."
+      en: "Request addressed to AFI's Chief Executive Officer (the fact sheet does not name the filing office)."
+      ar: "مطلب موجه إلى الرئيس المدير العام للوكالة (لا تحدد البطاقة مكتب الإيداع)."
+
+  # ------------------------------------------------------------------ Autorisation de vente (leasing) (fiche 21)
+  - code: leasing_sale_authorisation
+    fiches: [21]
+    chiffres: {}
+    nom:
+      fr: Autorisation de vente (sociétés de leasing)
+      en: Sale authorisation (leasing companies)
+      ar: ترخيص في البيع (شركات الإيجار المالي)
+    choix:
+      fr: Vendre un lot financé par leasing (autorisation de vente)
+      en: Sell a leased plot (sale authorisation)
+      ar: بيع مقسم ممول بالإيجار المالي (ترخيص في البيع)
+      de: Ein geleastes Grundstück verkaufen (Verkaufsgenehmigung)
+      tr: Finansal kiralamalı arsayı satmak (satış izni)
+      arabizi: Nbi3 ma9sam b leasing (autorisation de vente)
+    mots:
+      fr: [autorisation de vente, leasing, crédit-bail, credit-bail]
+      en: [sale authorisation, sale authorization, leasing]
+      ar: [ترخيص في البيع, الإيجار المالي, ايجار مالي, ليزينغ]
+      de: [Verkaufsgenehmigung, Leasing]
+      tr: [satış izni, finansal kiralama, leasing]
+      arabizi: [leasing, lizing]
+    conditions:
+      fr:
+        - "Autorisation réservée aux institutions de leasing."
+        - "Contrat de vente enregistré auprès du Trésor public ; projet entré en phase de production ; frais du GMG payés ; lot sans procédure de déchéance."
+        - "Demande écrite et justifiée au nom du PDG de l'AFI ; l'AFI vérifie la situation légale et foncière du lot ; la direction générale approuve l'autorisation, remise au demandeur."
+      en:
+        - "Authorisation reserved for leasing institutions."
+        - "Sale contract registered with the Public Treasury; project in production; GMG fees paid; no forfeiture procedure on the plot."
+        - "Written, justified request addressed to AFI's CEO; AFI checks the plot's legal and land status; senior management approves the authorisation, handed to the applicant."
+      ar:
+        - "ترخيص مخصص لمؤسسات الإيجار المالي."
+        - "عقد بيع مسجل بالخزينة العامة ؛ مشروع دخل طور الإنتاج ؛ خلاص معاليم تجمع الصيانة والتصرف ؛ مقسم غير موضوع إجراء إسقاط حق."
+        - "مطلب كتابي معلل باسم الرئيس المدير العام للوكالة ؛ تتثبت الوكالة من الوضعية القانونية والعقارية للمقسم ؛ تصادق الإدارة العامة على الترخيص ويسلم إلى صاحب المطلب."
+    pieces:
+      fr:
+        - "Demande justifiée et formulaire selon le modèle fourni."
+        - "Copie conforme du contrat de vente enregistré."
+        - "Copie légale du contrat de leasing enregistré."
+        - "Procès-verbal officiel de fin des travaux par huissier, avec photos."
+        - "Certificat de fin de travaux délivré par la municipalité de la zone."
+        - "Quittance des frais du GMG."
+      en:
+        - "Justified request and form following the template provided."
+        - "Certified copy of the registered sale contract."
+        - "Legal copy of the registered leasing contract."
+        - "Official end-of-works report by a bailiff, with photos."
+        - "End-of-works certificate issued by the zone's municipality."
+        - "Receipt for the GMG fees."
+      ar:
+        - "مطلب معلل ومطبوعة حسب الأنموذج المسلم."
+        - "نسخة مطابقة للأصل من عقد البيع المسجل."
+        - "نسخة قانونية من عقد الإيجار المالي المسجل."
+        - "محضر رسمي لانتهاء الأشغال يحرره عدل منفذ مع صور."
+        - "شهادة انتهاء الأشغال تسلمها بلدية المنطقة."
+        - "وصل خلاص معاليم تجمع الصيانة والتصرف."
+    frais:
+      fr: "La fiche n'indique aucun frais de l'AFI pour ce service ; seule la quittance des frais du GMG est demandée (montant non indiqué)."
+      en: "The fact sheet gives no AFI fee for this service; only the receipt for the GMG fees is required (amount not given)."
+      ar: "لا تذكر البطاقة أي معلوم للوكالة لهذه الخدمة ؛ يطلب فقط وصل خلاص معاليم تجمع الصيانة والتصرف (مبلغ غير مذكور)."
+    depot:
+      fr: "Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt)."
+      en: "Request addressed to AFI's Chief Executive Officer (the fact sheet does not name the filing office)."
+      ar: "مطلب موجه إلى الرئيس المدير العام للوكالة (لا تحدد البطاقة مكتب الإيداع)."
+
+  # ------------------------------------------------------------------ Copie conforme (fiche 22)
+  - code: certified_copy
+    fiches: [22]
+    chiffres:
+      frais: {valeur: 15, unite: DT, libelle: "frais par copie conforme", fiche: 22}
+    nom:
+      fr: Copie conforme du contrat de vente, du contrat final ou de l'acte de précision
+      en: Certified copy of the sale contract, final contract or deed of specification
+      ar: نسخة مطابقة للأصل من عقد البيع أو العقد النهائي أو حجة التدقيق
+    choix:
+      fr: Obtenir une copie conforme de mon contrat
+      en: Get a certified copy of my contract
+      ar: الحصول على نسخة مطابقة للأصل من عقدي
+      de: Eine beglaubigte Kopie meines Vertrags bekommen
+      tr: Sözleşmemin onaylı suretini almak
+      arabizi: Nos5a mtab9a mel 3a9d
+    mots:
+      fr: [copie conforme, copie du contrat, copie de mon contrat, duplicata]
+      en: [certified copy, copy of the contract, copy of my contract, copy of my sale contract]
+      ar: [نسخة مطابقة للأصل, نسخة مطابقة, نسخة من العقد]
+      de: [beglaubigte Kopie, Kopie des Vertrags, Vertragskopie]
+      tr: [onaylı suret, sözleşme sureti, sözleşme kopyası]
+      arabizi: [nos5a mtab9a, nos5a mel 3a9d]
+    conditions:
+      fr:
+        - "Demande écrite et motivée, au nom du Président Directeur Général de l'AFI."
+        - "L'AFI vérifie l'identité du demandeur, prépare les copies, puis les remet après paiement des frais."
+      en:
+        - "Written, reasoned request addressed to AFI's Chief Executive Officer."
+        - "AFI checks the applicant's identity, prepares the copies, then hands them over once the fee is paid."
+      ar:
+        - "مطلب كتابي معلل باسم الرئيس المدير العام للوكالة."
+        - "تتثبت الوكالة من هوية صاحب المطلب وتعد النسخ ثم تسلمها بعد خلاص المعلوم."
+    pieces:
+      fr:
+        - "Demande justifiée et formulaire selon le modèle fourni."
+        - "Copie des documents justifiant l'identité du demandeur."
+        - "Reçu de paiement des frais de copie."
+      en:
+        - "Justified request and form following the template provided."
+        - "Copy of documents proving the applicant's identity."
+        - "Receipt for the copy fee."
+      ar:
+        - "مطلب معلل ومطبوعة حسب الأنموذج المسلم."
+        - "نسخة من الوثائق التي تثبت هوية صاحب المطلب."
+        - "وصل خلاص معلوم النسخ."
+    frais:
+      fr: "{frais} DT par copie."
+      en: "{frais} DT per copy."
+      ar: "{frais} د.ت عن كل نسخة."
+    depot:
+      fr: "Demande adressée au Président Directeur Général de l'AFI (la fiche ne précise pas le bureau de dépôt)."
+      en: "Request addressed to AFI's Chief Executive Officer (the fact sheet does not name the filing office)."
+      ar: "مطلب موجه إلى الرئيس المدير العام للوكالة (لا تحدد البطاقة مكتب الإيداع)."
+
+# ---------------------------------------------------------------------- D-BF22 : besoins sans nom de service
+# Un besoin flou mène à UNE question à choix entre ces services. Les boutons sont les `choix` des services.
+besoins:
+  pret:
+    services: [mortgage_certificate, release_certificate]
+    # la banque suffit ; un mot de prêt seul demande aussi un mot de document (« terrain prêt à construire »)
+    banque:
+      fr: [banque, bancaire]
+      en: [bank]
+      ar: [بنك, البنك, بنكه, البنكه, مصرف, المصرف]
+      de: [Bank]
+      tr: [banka, bankası]
+      arabizi: [banka, bank, el bank, masraf]
+    pret:
+      fr: [prêt, crédit, emprunt]
+      en: [loan, credit]
+      ar: [قرض, القرض, قرضي, كريدي, سلفه]
+      de: [Kredit, Darlehen]
+      tr: [kredi, kredim, borç]
+      arabizi: [kredi, kridi, credit, 9ard, 9erdh]
+    question:
+      fr: "Pour quel besoin la banque vous demande-t-elle ce document ?"
+      en: "What does the bank need this document for?"
+      ar: "لأي غرض يطلب منك البنك هذه الوثيقة؟"
+      de: "Wofür verlangt die Bank dieses Dokument?"
+      tr: "Banka bu belgeyi ne için istiyor?"
+      tn: "El banka t7eb el war9a hedhi 3la chnowa ?"
+      tn_ar: "البنك يحب الورقة هاذي على خاطر شنوة؟"
+      dz: "El banka rahi tetlab had el wra9a 3la wach ?"
+      dz_ar: "البنك راهو يطلب هاد الورقة على واش؟"
+      ly: "El masraf yebi el wer9a hadi 3lash ?"
+      ly_ar: "المصرف يبي الورقة هادي علاش؟"
+  contrat:
+    services: [certified_copy, final_deed]
+    mots:
+      fr: [contrat, mon contrat]
+      en: [contract]
+      ar: [عقد, العقد, عقدي]
+      de: [Vertrag, Vertrags]
+      tr: [sözleşme, sözleşmem, sözleşmemin]
+      arabizi: [3a9d, kontra]
+    question:
+      fr: "Que voulez-vous faire avec votre contrat ?"
+      en: "What do you need regarding your contract?"
+      ar: "ماذا تريد بخصوص عقدك؟"
+      de: "Was brauchen Sie zu Ihrem Vertrag?"
+      tr: "Sözleşmenizle ilgili neye ihtiyacınız var?"
+      tn: "Chnowa t7eb ta3mel bel 3a9d mte3ek ?"
+      tn_ar: "شنوة تحب تعمل بالعقد متاعك؟"
+      dz: "Wach t7ab dir b el 3a9d ta3ek ?"
+      dz_ar: "واش تحب دير بالعقد تاعك؟"
+      ly: "Shen tebi ddir bel 3a9d mta3ek ?"
+      ly_ar: "شن تبي دير بالعقد متاعك؟"
+  achat:
+    services: [plot_acquisition, auction]
+    # seulement avec un mot de démarche et sans critère de recherche (lieu, surface, activité) : sinon c'est la
+    # recherche de zones habituelle qui répond
+    mots:
+      fr: [acheter, achat, acquérir, acquisition]
+      en: [buy, purchase, acquire]
+      ar: [اقتناء, شراء, نشري, تشري, نقتني]
+      de: [kaufen, erwerben, Kauf]
+      tr: [satın, satın almak, almak]
+      arabizi: [nechri, nachri, techri, chra]
+    question:
+      fr: "Comment voulez-vous acheter le lot ?"
+      en: "How would you like to buy the plot?"
+      ar: "كيف تريد اقتناء المقسم؟"
+      de: "Wie möchten Sie das Grundstück erwerben?"
+      tr: "Arsayı nasıl satın almak istiyorsunuz?"
+      tn: "Kifech t7eb techri el ma9sam ?"
+      tn_ar: "كيفاش تحب تشري المقسم؟"
+      dz: "Kifach t7ab techri el ma9sam ?"
+      dz_ar: "كيفاش تحب تشري المقسم؟"
+      ly: "Kifesh tebi teshri el ma9sam ?"
+      ly_ar: "كيف تبي تشري المقسم؟"
+
+# Mots qui disent qu'on parle d'une démarche (pour le besoin « achat »)
+demarche:
+  fr: [démarche, démarches, procédure, étapes, documents, pièces, dossier, conditions, comment, formalités]
+  en: [procedure, steps, documents, requirements, how, process]
+  ar: [إجراءات, اجراءات, وثائق, الوثائق, شروط, الشروط, كيف, كيفية, كيفاش, ملف]
+  de: [Verfahren, Schritte, Unterlagen, Voraussetzungen, wie, Ablauf]
+  tr: [nasıl, belgeler, adımlar, prosedür, şartlar, süreç]
+  arabizi: [ijra2at, kifech, kifach, kifesh, wra9, lwra9, chorout, lezem, lazem, lazim, yelzem]
+
+# D-BF24 : une demande de document ou d'autorisation qui ne correspond à aucun service = hors liste
+document:
+  fr: [papier, papiers, document, documents, attestation, certificat, autorisation, permis, formulaire, justificatif, agrément, licence]
+  en: [paper, papers, document, certificate, permit, authorisation, authorization, licence, license, letter]
+  ar: [ورقة, الورقة, وثيقة, الوثيقة, شهادة, ترخيص, رخصة, تصريح]
+  de: [Papier, Dokument, Bescheinigung, Genehmigung, Urkunde, Zertifikat, Lizenz]
+  tr: [belge, belgesi, evrak, sertifika, izin, ruhsat, yazı]
+  arabizi: [war9a, wer9a, wra9a, chahada, chahadet, rokhsa, ru5sa, wathi9a]
+obtenir:
+  fr: [obtenir, avoir, demander, demande, faire, besoin, veux, voudrais, comment, délivrer, délivre, procurer]
+  en: [get, obtain, need, request, apply, want, how, issue]
+  ar: [الحصول, نحصل, أحصل, احصل, استخراج, نستخرج, أريد, اريد, نحب, نحتاج, كيف, كيفاش, يطلب, تطلب]
+  de: [bekommen, erhalten, beantragen, brauche, möchte, wie]
+  tr: [almak, alabilirim, istiyorum, nasıl, lazım, ihtiyacım, gerekiyor]
+  arabizi: [n7eb, n7ab, nheb, nebi, bghit, nest7a9, n5arrej, nkharrej, na5ou, nekhou, kifech, kifach, kifesh]
+# Sujets traités ailleurs (règles des zones, recherche) : jamais « hors liste »
+exclus:
+  fr: [permis de bâtir, permis de construire, autorisation de bâtir]
+  en: [building permit, construction permit]
+  ar: [رخصة البناء, رخصة بناء]
+  de: [Baugenehmigung]
+  tr: [inşaat ruhsatı, yapı ruhsatı]
+  arabizi: [ru5sa bina, rokhsa bne]
+
+# ---------------------------------------------------------------------- textes de la réponse
+# Clé de dialogue : la langue du visiteur ; tn, dz, ly en lettres arabes → tn_ar, dz_ar, ly_ar.
+# Contenu des fiches : fr, en ou ar (voir afifa/services/reponse.py).
+textes:
+  question_generale:
+    fr: "Quel service de l'AFI cherchez-vous ?"
+    en: "Which AFI service are you looking for?"
+    ar: "ما هي خدمة الوكالة التي تبحث عنها؟"
+    de: "Welche Dienstleistung der AFI suchen Sie?"
+    tr: "Hangi AFI hizmetini arıyorsunuz?"
+    tn: "Chnowa el service mta3 l'AFI elli t7eb 3lih ?"
+    tn_ar: "شنوة الخدمة متاع الوكالة اللي تحب عليها؟"
+    dz: "Wach men service ta3 l'AFI rak t7awes 3lih ?"
+    dz_ar: "واش من خدمة تاع الوكالة راك تحوس عليها؟"
+    ly: "Shen el khidma mta3 el AFI elli tebi fiha ?"
+    ly_ar: "شن الخدمة متاع الوكالة اللي تبي فيها؟"
+  autre:
+    fr: Autre besoin
+    en: Something else
+    ar: حاجة أخرى
+    de: Etwas anderes
+    tr: Başka bir ihtiyaç
+    arabizi: 7aja okhra
+  titres:
+    fr: {conditions: "Conditions", pieces: "Pièces à fournir", frais: "Frais", depot: "Où déposer", source: "Source"}
+    en: {conditions: "Conditions", pieces: "Documents to provide", frais: "Fees", depot: "Where to apply", source: "Source"}
+    ar: {conditions: "الشروط", pieces: "الوثائق المطلوبة", frais: "المعاليم", depot: "مكان الإيداع", source: "المصدر"}
+  source:
+    fr: "base de connaissances de l'AFI, {fiches}, mise à jour le {date} (site officiel de l'AFI, « Nos services ») : {url}"
+    en: "AFI knowledge base, {fiches}, updated on {date} (AFI official website, “Nos services”): {url}"
+    ar: "قاعدة معارف الوكالة، {fiches}، محينة بتاريخ {date} (الموقع الرسمي للوكالة، « خدماتنا ») : {url}"
+  fiche:          # une fiche, plusieurs fiches
+    fr: ["fiche n°", "fiches n°"]
+    en: ["fact sheet no.", "fact sheets no."]
+    ar: ["البطاقة عدد", "البطاقات عدد"]
+  # de et tr : le contenu est donné en anglais, et on le dit
+  traduction:
+    de: "Die Einzelheiten folgen auf Englisch (Übersetzung des Teams; die Quelle der AFI ist auf Französisch)."
+    tr: "Ayrıntılar aşağıda İngilizce olarak verilmiştir (ekibin çevirisi; AFI kaynağı Fransızca)."
+    tn: "El tafasil bel fran9ais, kima fel source mta3 l'AFI."
+    dz: "Les détails b el fran9ais, kima f la source ta3 l'AFI."
+    ly: "Et-tafasil bel fransi, kif el masdar mta3 el AFI."
+  hors_liste:
+    fr: "Je ne connais pas de service de l'AFI qui corresponde à cette demande, et je préfère ne pas inventer de démarche. Votre question est notée pour aider l'AFI à connaître les besoins des investisseurs. Le mieux est de contacter directement l'AFI :"
+    en: "I don't know of an AFI service matching this request, and I'd rather not make up a procedure. Your question has been noted to help AFI understand investors' needs. The best is to contact AFI directly:"
+    ar: "لا أعرف خدمة من خدمات الوكالة تتوافق مع هذا الطلب، ولا أريد أن أخترع إجراءات. تم تسجيل سؤالك لمساعدة الوكالة على معرفة حاجيات المستثمرين. الأفضل أن تتصل بالوكالة مباشرة :"
+    de: "Ich kenne keine Dienstleistung der AFI, die zu dieser Anfrage passt, und möchte kein Verfahren erfinden. Ihre Frage wurde notiert, damit die AFI den Bedarf der Investoren besser kennt. Am besten wenden Sie sich direkt an die AFI:"
+    tr: "Bu talebe uyan bir AFI hizmeti bilmiyorum ve bir prosedür uydurmak istemem. Sorunuz, AFI'nin yatırımcıların ihtiyaçlarını tanıması için kaydedildi. En iyisi doğrudan AFI ile iletişime geçmeniz:"
+    tn: "Ma na3refch service mta3 l'AFI ya3mel el 7aja hedhi, w ma n7ebech nekhtra3 ijra2at. So2alek tsajjel bech l'AFI ta3ref 7ajiyet el mostathmrin. A7sen 7aja tetsel bel AFI direct :"
+    tn_ar: "ما نعرفش خدمة متاع الوكالة تعمل الحاجة هاذي، وما نحبش نخترع إجراءات. سؤالك تسجل باش الوكالة تعرف حاجيات المستثمرين. أحسن حاجة تتصل بالوكالة مباشرة :"
+    dz: "Ma na3refch service ta3 l'AFI li ydir had el 7aja, w ma n7abch nkhtar3 ijra2at. So2alek tsajjel bach l'AFI ta3ref wach y7tajou el mostathmirin. Khir 7aja tetsel b l'AFI direct :"
+    dz_ar: "ما نعرفش خدمة تاع الوكالة اللي دير هاد الحاجة، وما نحبش نخترع إجراءات. سؤالك تسجل باش الوكالة تعرف واش يحتاجو المستثمرين. خير حاجة تتصل بالوكالة مباشرة :"
+    ly: "Ma na3rafsh khidma mta3 el AFI tdir el 7aja hadi, w ma nebish nkhtar3 ijra2at. So2alak tsajjel bash el AFI ta3raf 7ajat el mostathmirin. Ahsan 7aja tetwassal m3a el AFI tawwali :"
+    ly_ar: "ما نعرفش خدمة متاع الوكالة دير الحاجة هادي، وما نبيش نخترع إجراءات. سؤالك تسجل باش الوكالة تعرف حاجات المستثمرين. أحسن حاجة تتواصل مع الوكالة طوالي :"

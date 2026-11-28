@@ -17,6 +17,7 @@ On livre deux agents IA indépendants, qui tournent entièrement en local :
 | `dev/` | Prototypes jetables de la carte (`dalila-2`, `dalila-guide`) : des idées, pas du code à livrer | référence |
 | `logo et designs/` | Logos et visuels de l'équipe | référence |
 | `CLAUDE.md` | Les règles permanentes pour les agents de code et pour l'équipe | tous |
+| `AGENTS.md` | L'essentiel pour tout agent de code (Codex, Claude) : qui fait quoi, environnement, façon de fusionner, pièges | tous |
 
 Les deux premiers dossiers ont été importés avec **tout leur historique** (`git log -- gca-agents/`,
 `git log -- afi-data-platform/`). Les anciens dépôts `wahiidd/gca-agents` (archivé) et `AzizGh69/afi-data-platform`

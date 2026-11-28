@@ -9,6 +9,7 @@ conversation:
 apprentissage:
   sessions_distinctes_min: 3   # D-BNF18 : un ajout exige plusieurs conversations distinctes
   intervalle_minutes: 10
+  similarite_min: 0.85        # B19 : « jkendouba » ressemble à « jendouba » (0,94) ; en dessous, pas de proposition
 
 # Contact de l'AFI (D-BF6, D-BF24, D-PRD7). Décision Q14 : il vient d'une source, jamais de mémoire.
 # Source trouvée le 27/11/2026 : fiche kb_qa n° 26 de la plateforme (afi_dump, mise à jour le 23/09/2026), qui cite

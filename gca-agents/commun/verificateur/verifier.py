@@ -23,6 +23,7 @@ from commun.contrats import EnveloppeOutil, ReponseAgent, Verification
 from commun.verificateur.chiffres import BALISE, decimal, lire_chiffres, lire_dates, nettoyer_pour_lecture
 from commun.verificateur.ecriture import Ecriture, ecriture_conforme
 from commun.verificateur.sources import ETIQUETTES_RANG, contient_mention, promesses_trouvees
+from commun.verificateur.notes import pour_l_agent
 
 # Champs des données dont le texte peut apparaître tel quel dans une réponse : noms et références.
 CLES_LIBELLES = {"name", "name_fr", "name_ar", "name_en", "governorate_fr", "governorate_ar", "ref", "title",
@@ -157,7 +158,7 @@ def verifier(reponse: ReponseAgent, *, enveloppes: list[EnveloppeOutil], message
     # Règle 2 : notes des outils transmises ; mention « à vérifier » si une source n'est pas vérifiée
     for e in enveloppes:
         for note in e.notes:
-            if note not in reponse.notes:
+            if note not in reponse.notes and not pour_l_agent(note):
                 motifs.append(f"note d'outil non transmise ({e.tool}) : {note}")
     non_verifiee = any(c.verifie is False for c in reponse.citations) or any(f.verifie is False for f in reponse.faits)
     if non_verifiee and not contient_mention(" ".join([texte, *reponse.notes])):

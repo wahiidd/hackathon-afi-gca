@@ -1,0 +1,114 @@
+# Référentiel des délais d'Afif (A-ANX2, annexe 2 du cahier [06]) : ce que la plateforme ne porte pas encore.
+#
+# Les durées, unités, déclencheurs, articles, statuts et dates viennent TOUJOURS de la plateforme
+# (outils deadline_rules et deadline, table legal.rules) : aucun chiffre ici. Ce fichier ajoute, pour chaque règle :
+#   categorie   : reglementaire | interne | contractuel | indicatif (annexe 2, §2.1) ;
+#   phase       : la phase du cycle de vie (cahier [06], V) ;
+#   declencheur : l'événement déclencheur, en français ;
+#   piece       : la pièce justificative qui date le déclencheur (annexe 2, §2.2) ;
+#   responsable : le service qui agit (à confirmer par l'AFI : aucune note ne le dit encore) ;
+#   mots        : les groupes de mots qui font reconnaître la règle dans une question (un groupe = tous ses mots
+#                 présents, sans accents ni majuscules). Les mots arabes sont à faire relire (docs/a_faire.md).
+#
+# Ajouter un délai SANS développement : ajouter la règle dans la plateforme (legal.rules), puis son bloc ici.
+# Une règle de la plateforme absente d'ici est quand même calculée ; sa catégorie est déduite du type de document.
+
+regles:
+  deadline-art51-invite:
+    categorie: reglementaire
+    phase: Ouverture des offres (procédure simplifiée)
+    declencheur: date d'ouverture des offres
+    piece: avis de la procédure (date d'ouverture)
+    responsable: représentant de l'acheteur public (à confirmer)
+    mots: [[art 51, invit], [article 51, invit], [commission d'achats, invit], [الفصل 51]]
+  deadline-art58-invite:
+    categorie: reglementaire
+    phase: Ouverture des offres
+    declencheur: date d'ouverture des offres
+    piece: avis d'appel d'offres (date d'ouverture)
+    responsable: président de la commission d'ouverture (à confirmer)
+    mots: [[art 58], [article 58], [convo, commission d'ouverture], [الفصل 58]]
+  deadline-art72-opinion:
+    categorie: reglementaire
+    phase: Contrôle et attribution
+    declencheur: réception du dossier complet par la commission de contrôle
+    piece: accusé de réception du dossier complet (complétude constatée par un agent habilité)
+    responsable: commission de contrôle des marchés
+    mots: [[art 72], [article 72], [avis, commission de controle], [avis, dossier complet], [الفصل 72], [راي, لجنه مراقبه]]
+  deadline-art101-works:
+    categorie: reglementaire
+    phase: Réceptions et décomptes
+    declencheur: dépôt du décompte provisoire de travaux
+    piece: décompte provisoire daté
+    responsable: maître d'œuvre / service technique (à confirmer)
+    mots: [[101, travaux], [constatation, decompte], [decompte provisoire]]
+  deadline-art101-supply:
+    categorie: reglementaire
+    phase: Réceptions et décomptes
+    declencheur: livraison des fournitures ou services
+    piece: bon ou PV de livraison
+    responsable: service bénéficiaire (à confirmer)
+    mots: [[101, fourniture], [101, livraison], [constatation, livraison], [constatation, fourniture]]
+  deadline-art102:
+    categorie: reglementaire
+    phase: Paiement
+    declencheur: constatation des prestations
+    piece: PV de constatation
+    responsable: service financier (à confirmer)
+    mots: [[art 102], [article 102], [motifs, blocage], [motifs, paiement], [الفصل 102]]
+  deadline-art103-order:
+    categorie: reglementaire
+    phase: Paiement
+    declencheur: constatation des droits ou régularisation du dossier
+    piece: dossier de paiement régularisé
+    responsable: ordonnateur (à confirmer)
+    mots: [[mandatement], [103, ordonnancement], [103, mandat]]
+  deadline-art103-pay:
+    categorie: reglementaire
+    phase: Paiement
+    declencheur: réception de l'ordre de paiement par le comptable
+    piece: ordre de paiement reçu
+    responsable: comptable public
+    mots: [[103, comptable], [103, paiement], [delai de paiement], [ordre de paiement]]
+  deadline-art104-file:
+    categorie: reglementaire
+    phase: Règlement définitif
+    declencheur: réception définitive
+    piece: PV de réception définitive
+    responsable: service des marchés (à confirmer)
+    mots: [[reception definitive], [art 104], [article 104], [104, soumi], [reglement definitif, soumi], [الاستلام النهائي], [الفصل 104, استلام]]
+  deadline-art104-exam:
+    categorie: reglementaire
+    phase: Règlement définitif
+    declencheur: réception par la commission de toutes les pièces et éclaircissements requis
+    piece: accusé de réception du dossier complet (complétude constatée par un agent habilité)
+    responsable: commission de contrôle des marchés
+    mots: [[104, examen], [art 104], [article 104], [104, pieces], [104, dossier complet], [reglement definitif, examen], [الفصل 104, دراسه]]
+  spec-eval-15-working:
+    categorie: interne
+    phase: Évaluation des offres
+    declencheur: envoi ou transfert du dossier complet pour évaluation
+    piece: bordereau de transmission à la commission d'évaluation
+    responsable: commission d'évaluation (à confirmer)
+    mots: [[evaluation, ouvrable], [rapport d'evaluation], [delai d'evaluation], [evaluation des offres], [تقييم العروض]]
+  tracker-eval-15-calendar:
+    categorie: interne
+    phase: Évaluation des offres
+    declencheur: envoi ou transfert du dossier pour évaluation
+    piece: bordereau de transmission à la commission d'évaluation
+    responsable: commission d'évaluation (à confirmer)
+    mots: [[evaluation, calendaire]]
+  tracker-bid-validity:
+    categorie: indicatif
+    phase: Validité des offres (pilotage)
+    declencheur: date d'ouverture des offres
+    piece: PV d'ouverture des plis
+    responsable: service des marchés (à confirmer)
+    mots: [[validite des offres], [j120], [j 120], [صلوحيه العروض]]
+  land-regional-4-months:
+    categorie: reglementaire
+    phase: Foncier (zones de développement régional)
+    declencheur: dépôt de la demande
+    piece: accusé de dépôt
+    responsable: AFI (à confirmer)
+    mots: []

@@ -1,0 +1,14 @@
+# Corrections applied to AFI's knowledge base (knowledge.kb_qa) when the dump is loaded (source afi_dump).
+# AFI's text is otherwise kept as is. A correction applies only while `find` is still in the answer: once AFI
+# fixes its own entry, it does nothing. Each one says why and where the right value was read.
+corrections:
+  - id: 3
+    find: "+216 260 124 71"
+    replace: "+216 71 124 260"
+    reason: "phone number with its digit groups in reverse order (right-to-left display)"
+    source: "kb_qa n° 26 (+216 71 124 260) and AFI's page « مقرات الوكالة » / « النفاذ الى المعلومة » on www.afi.nat.tn (71124260)"
+  - id: 3
+    find: "+216 242 124 71"
+    replace: "+216 71 124 242"
+    reason: "phone number with its digit groups in reverse order (right-to-left display)"
+    source: "AFI's page « مقرات الوكالة » on www.afi.nat.tn (71124242)"

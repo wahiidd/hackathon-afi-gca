@@ -1,0 +1,2778 @@
+{
+ "chemin": "/tools/score_inputs",
+ "params": {
+  "activity": "blastik",
+  "place": "Carthage",
+  "limit": "50"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "score_inputs",
+  "data": {
+   "activity": {
+    "code": "plastics",
+    "name_fr": "plasturgie",
+    "name_ar": "صناعة البلاستيك",
+    "name_en": "plastics manufacturing",
+    "sector": "chemicals & plastics",
+    "ban_category": null,
+    "nuisance": "medium",
+    "matched": "blastik"
+   },
+   "place": {
+    "name_fr": "Carthage",
+    "name_ar": "قرطاج",
+    "name_en": "Carthage",
+    "kind": "town",
+    "governorate": "Tunis",
+    "industrial_ok": false,
+    "note": "Residential and archaeological site (UNESCO): no industrial zone, no AFI plots",
+    "lon": 10.3233,
+    "lat": 36.8528,
+    "is_afi_zone": false
+   },
+   "candidates": [
+    {
+     "code_zone": "930101",
+     "name_fr": "LA GOULETTE",
+     "name_ar": "حلق الوادي",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 2.7,
+     "lots_total": 39,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "14 km"
+      },
+      {
+       "label": "GP1",
+       "distance": "14 km"
+      },
+      {
+       "label": "Tunis",
+       "distance": "13 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "15 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "1,5 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930206",
+     "name_fr": "RADES",
+     "name_ar": "رادس",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 8.9,
+     "lots_total": 73,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "10 km"
+      },
+      {
+       "label": "GP1",
+       "distance": "7 km"
+      },
+      {
+       "label": "Megrine",
+       "distance": "6 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "18 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "3 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930301",
+     "name_fr": "ARIANA AEROPORT",
+     "name_ar": "أريانة المطار",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 10.1,
+     "lots_total": 162,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "2 km"
+      },
+      {
+       "label": "GP8 ",
+       "distance": "2 km"
+      },
+      {
+       "label": "Tunis",
+       "distance": "7 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "3,5 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "17 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "9302031",
+     "name_fr": "MEGRINE",
+     "name_ar": "مقرين",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 12.5,
+     "lots_total": 106,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "2 km"
+      },
+      {
+       "label": "GP1",
+       "distance": "0 km"
+      },
+      {
+       "label": "Megrine",
+       "distance": "1 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "13 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "11 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930303",
+     "name_fr": "CHOUTRANA",
+     "name_ar": "شطرانة",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 12.8,
+     "lots_total": 150,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "4 km"
+      },
+      {
+       "label": "GP8 ",
+       "distance": "4 km"
+      },
+      {
+       "label": "Tunis",
+       "distance": "13 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "9 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "19 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930203",
+     "name_fr": "MEGRINE ARTISANALE",
+     "name_ar": "مقرين الحرفية",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 12.8,
+     "lots_total": 37,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930201",
+     "name_fr": "BEN AROUS",
+     "name_ar": "بن عروس",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 13.3,
+     "lots_total": 137,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "1 km"
+      },
+      {
+       "label": "GP1",
+       "distance": "0 km"
+      },
+      {
+       "label": "Megrine",
+       "distance": "3 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "15 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "10 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930406",
+     "name_fr": "Jaafer Raoued",
+     "name_ar": "جعفر رواد",
+     "regional_dev": false,
+     "price_m2": 125,
+     "location_ok": true,
+     "distance_km": 14.5,
+     "lots_total": 2,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "7 km"
+      },
+      {
+       "label": "GP8 ",
+       "distance": "7 km"
+      },
+      {
+       "label": "Tunis",
+       "distance": "16 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "8 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "11 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non constitué"
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930205",
+     "name_fr": "BIR EL KASSAA 1",
+     "name_ar": "بئر القصعة 1",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 15.6,
+     "lots_total": 31,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "1 km"
+      },
+      {
+       "label": "GP1",
+       "distance": "4 km"
+      },
+      {
+       "label": "Bir Kassaa ",
+       "distance": "1 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "18 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "19 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "9302051",
+     "name_fr": "BIR EL KASSAA 2",
+     "name_ar": "بئر القصعة 2",
+     "regional_dev": false,
+     "price_m2": 2022,
+     "location_ok": true,
+     "distance_km": 16.2,
+     "lots_total": 43,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": null,
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930204",
+     "name_fr": "BIR EL KASSAA 3",
+     "name_ar": "بئر القصعة 3",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 16.6,
+     "lots_total": 38,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "1 km"
+      },
+      {
+       "label": "GP1",
+       "distance": "4 km"
+      },
+      {
+       "label": "Bir Kassaa ",
+       "distance": "1 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "18 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "19 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930907",
+     "name_fr": "Borj Cedria Extension",
+     "name_ar": "برج سدرية توسعة",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 17.4,
+     "lots_total": 13,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930202",
+     "name_fr": "BORJ CEDRIA",
+     "name_ar": "برج سدرية",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 17.5,
+     "lots_total": 107,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "9 km"
+      },
+      {
+       "label": "GP1",
+       "distance": "0 km"
+      },
+      {
+       "label": "Borj Cedria ",
+       "distance": "2 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "38 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "40 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "932131",
+     "name_fr": "Mghira 5",
+     "name_ar": "المغيرة 5",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 19.7,
+     "lots_total": 1,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "4 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bir Kassaa ",
+       "distance": "7 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "17 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "18 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "20 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non constitué"
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930207",
+     "name_fr": "MGHIRA",
+     "name_ar": "المغيرة 1",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 19.8,
+     "lots_total": 144,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "4 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bir Kassaa ",
+       "distance": "7 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "17 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "18 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930401",
+     "name_fr": "KSAR SAID",
+     "name_ar": "قصر السعيد",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 20.4,
+     "lots_total": 124,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A3",
+       "distance": "6 km"
+      },
+      {
+       "label": "GP7",
+       "distance": "1 km"
+      },
+      {
+       "label": "Manouba",
+       "distance": "2 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "11 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "23 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930208",
+     "name_fr": "MGHIRA II",
+     "name_ar": "المغيرة 2",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 20.4,
+     "lots_total": 172,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "4 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bir Kassaa ",
+       "distance": "7 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "17 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "18 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930210",
+     "name_fr": "Mghira 4",
+     "name_ar": "المغيرة 4",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 20.6,
+     "lots_total": 1,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone abandonnée"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930209",
+     "name_fr": "MGHIRA III",
+     "name_ar": "المغيرة 3",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 20.7,
+     "lots_total": 212,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "4 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bir Kassaa ",
+       "distance": "7 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "17 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "18 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930403",
+     "name_fr": "EL AGBA",
+     "name_ar": "العقبة",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 23.5,
+     "lots_total": 34,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1, A3",
+       "distance": "15, 1 km"
+      },
+      {
+       "label": "GP5",
+       "distance": "0 km"
+      },
+      {
+       "label": "Manouba",
+       "distance": "5 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "16 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "25 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930506",
+     "name_fr": "SOLIMAN",
+     "name_ar": "سليمان",
+     "regional_dev": false,
+     "price_m2": 70,
+     "location_ok": true,
+     "distance_km": 23.9,
+     "lots_total": 41,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "13 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "9 km"
+      },
+      {
+       "label": "Borj Cedria",
+       "distance": "11 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "40 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "30 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930507",
+     "name_fr": "Slimane 2",
+     "name_ar": "سليمان 2",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 24.0,
+     "lots_total": 1,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930402",
+     "name_fr": "MORNAGUIA",
+     "name_ar": "المرناقية",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 28.4,
+     "lots_total": 8,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A3",
+       "distance": "3 km"
+      },
+      {
+       "label": "GP5",
+       "distance": "1 km"
+      },
+      {
+       "label": "Manouba",
+       "distance": "12 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "25 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "31 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930302",
+     "name_fr": "KALAAT EL ANDALOUS",
+     "name_ar": "قلعة الاندلس",
+     "regional_dev": false,
+     "price_m2": 50,
+     "location_ok": true,
+     "distance_km": 29.5,
+     "lots_total": 33,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "12 km"
+      },
+      {
+       "label": "GP8 ",
+       "distance": "3 km"
+      },
+      {
+       "label": "Tunis",
+       "distance": "39 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "35 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "42 km"
+      },
+      {
+       "label": "",
+       "distance": " bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930501",
+     "name_fr": "GROMBALIA",
+     "name_ar": "قرمبالية",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 31.2,
+     "lots_total": 94,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "2 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "0 km"
+      },
+      {
+       "label": "Grombalia",
+       "distance": "2 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "47 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "37 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930906",
+     "name_fr": "Grombalia Extetion",
+     "name_ar": "قرمبالية توسعة",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 31.2,
+     "lots_total": 7,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930408",
+     "name_fr": "Grombalia 12 éme Plan",
+     "name_ar": "قرمبالية بوزكري",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 31.2,
+     "lots_total": 1,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930407",
+     "name_fr": "Sidi Ali Hattab",
+     "name_ar": "سيدي علي حطاب",
+     "regional_dev": false,
+     "price_m2": 70,
+     "location_ok": true,
+     "distance_km": 33.2,
+     "lots_total": 18,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A3",
+       "distance": "5 km"
+      },
+      {
+       "label": "GP5",
+       "distance": "0 km"
+      },
+      {
+       "label": "Manouba",
+       "distance": "14 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "27 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "33 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "931208",
+     "name_fr": "Beni khalled Borj Ettoumi",
+     "name_ar": "بني خلاد سيدي التومي",
+     "regional_dev": false,
+     "price_m2": 100,
+     "location_ok": true,
+     "distance_km": 36.4,
+     "lots_total": 52,
+     "lots_available": 19,
+     "largest_available_m2": 12530,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "17 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "12 km"
+      },
+      {
+       "label": "Grombalia",
+       "distance": "18 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "40 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "35 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930918",
+     "name_fr": "Utique",
+     "name_ar": "أوتيك",
+     "regional_dev": false,
+     "price_m2": 70,
+     "location_ok": true,
+     "distance_km": 37.2,
+     "lots_total": 60,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A4",
+       "distance": "1 km"
+      },
+      {
+       "label": "GP8",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bizerte",
+       "distance": "45 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "37 km"
+      },
+      {
+       "label": "Bizerte",
+       "distance": "45 km"
+      },
+      {
+       "label": "",
+       "distance": " bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930405",
+     "name_fr": "EL Fajja",
+     "name_ar": "الفجة",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 37.2,
+     "lots_total": 0,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930901",
+     "name_fr": "MATEUR",
+     "name_ar": "ماطر",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 39.0,
+     "lots_total": 30,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A4",
+       "distance": "35 km"
+      },
+      {
+       "label": "GP7, GP11",
+       "distance": "1.5, 0 km"
+      },
+      {
+       "label": "Mateur",
+       "distance": "2 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "65 km"
+      },
+      {
+       "label": "Bizerte",
+       "distance": "40 km"
+      },
+      {
+       "label": "",
+       "distance": " bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930508",
+     "name_fr": "Sidi Achour Borj El Amri",
+     "name_ar": "سيدي عاشور برج العامري",
+     "regional_dev": false,
+     "price_m2": 120,
+     "location_ok": true,
+     "distance_km": 40.4,
+     "lots_total": 42,
+     "lots_available": 37,
+     "largest_available_m2": 5370,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A3",
+       "distance": "8 km"
+      },
+      {
+       "label": "GP5",
+       "distance": "1 km"
+      },
+      {
+       "label": "Manouba",
+       "distance": "24 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "37 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "43 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "9305021",
+     "name_fr": "BOUARGOUB ARTISANALE",
+     "name_ar": "بوعرقوب المنطقة الحرفية",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 42.2,
+     "lots_total": 25,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930502",
+     "name_fr": "BOUARGOUB et EXT.",
+     "name_ar": "بوعرقوب + توسعة",
+     "regional_dev": false,
+     "price_m2": 70,
+     "location_ok": true,
+     "distance_km": 42.2,
+     "lots_total": 57,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "6 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bouargoub",
+       "distance": "2 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "55 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "45 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "931201",
+     "name_fr": "ZAGHOUAN",
+     "name_ar": "زغوان",
+     "regional_dev": true,
+     "price_m2": 60,
+     "location_ok": true,
+     "distance_km": 51.3,
+     "lots_total": 31,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "35 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "23 km"
+      },
+      {
+       "label": "Bir Mchergua",
+       "distance": "15 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "55 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "55 km"
+      },
+      {
+       "label": "",
+       "distance": " bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "932112",
+     "name_fr": "Korba",
+     "name_ar": "قربة",
+     "regional_dev": false,
+     "price_m2": 70,
+     "location_ok": true,
+     "distance_km": 53.5,
+     "lots_total": 15,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": true,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "37 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "35 km"
+      },
+      {
+       "label": "Grombalia",
+       "distance": "35 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "84 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "85 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "931902",
+     "name_fr": "Menzel Jmil",
+     "name_ar": "منزل جميل",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 53.6,
+     "lots_total": 1,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "931205",
+     "name_fr": "ZRIBA 3",
+     "name_ar": "الزريبة 3",
+     "regional_dev": true,
+     "price_m2": 60,
+     "location_ok": true,
+     "distance_km": 55.5,
+     "lots_total": 8,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "20 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "43 km"
+      },
+      {
+       "label": "Bir Mchergua",
+       "distance": "35 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "75 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "75 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "931206",
+     "name_fr": "Zriba 4 1 Tranche",
+     "name_ar": "الزريبة 4 القسط الأول",
+     "regional_dev": true,
+     "price_m2": 60,
+     "location_ok": true,
+     "distance_km": 55.7,
+     "lots_total": 81,
+     "lots_available": 4,
+     "largest_available_m2": 1811,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "20 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "43 km"
+      },
+      {
+       "label": "Bir Mchergua",
+       "distance": "35 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "75 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "75 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "932141",
+     "name_fr": "ZRIBA 4 2 eme Tranche",
+     "name_ar": "الزريبة 4 القسط الثاني",
+     "regional_dev": true,
+     "price_m2": 60,
+     "location_ok": true,
+     "distance_km": 55.8,
+     "lots_total": 0,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "931203",
+     "name_fr": "ZRIBA 2",
+     "name_ar": "الزريبة 2",
+     "regional_dev": true,
+     "price_m2": 60,
+     "location_ok": true,
+     "distance_km": 55.8,
+     "lots_total": 19,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "20 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "43 km"
+      },
+      {
+       "label": "Bir Mchergua",
+       "distance": "35 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "75 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "75 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "931202",
+     "name_fr": "ZRIBA 1",
+     "name_ar": "الزريبة 1",
+     "regional_dev": true,
+     "price_m2": 60,
+     "location_ok": true,
+     "distance_km": 56.2,
+     "lots_total": 50,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "20 km"
+      },
+      {
+       "label": "GP3",
+       "distance": "43 km"
+      },
+      {
+       "label": "Bir Mchergua",
+       "distance": "35 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "75 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "75 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "9309031",
+     "name_fr": "Menzel Bourguiba Extention",
+     "name_ar": "منزل بورقيبة توسعة",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 57.0,
+     "lots_total": 1,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930503",
+     "name_fr": "TAZARKA",
+     "name_ar": "تازركة",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 58.4,
+     "lots_total": 31,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "32 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "32 km"
+      },
+      {
+       "label": "Grombalia",
+       "distance": "16 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "83 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "73 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930903",
+     "name_fr": "MENZEL BOURGUIBA",
+     "name_ar": "منزل بورقيبة - تينجة",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 58.6,
+     "lots_total": 16,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A4",
+       "distance": "23 km"
+      },
+      {
+       "label": "GP11",
+       "distance": "2,5 km"
+      },
+      {
+       "label": "Menzel Bourguiba",
+       "distance": "0 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "64 km"
+      },
+      {
+       "label": "Bizerte",
+       "distance": "23 km"
+      },
+      {
+       "label": "",
+       "distance": " bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930505",
+     "name_fr": "MENZEL TEMIME - MENZEL EL HOR",
+     "name_ar": "منزل تميم - منزل حر",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 58.8,
+     "lots_total": 19,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "60 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "60 km"
+      },
+      {
+       "label": "Grombalia",
+       "distance": "41 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "95 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "85 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930905",
+     "name_fr": "ZARZOUNA",
+     "name_ar": "جرزونة",
+     "regional_dev": false,
+     "price_m2": 60,
+     "location_ok": true,
+     "distance_km": 59.3,
+     "lots_total": 25,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A4",
+       "distance": "1 km"
+      },
+      {
+       "label": "GP8",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bizerte",
+       "distance": "10 km"
+      },
+      {
+       "label": "Tunis Carthage ",
+       "distance": "65 km"
+      },
+      {
+       "label": "Bizerte",
+       "distance": "3 km"
+      },
+      {
+       "label": "",
+       "distance": " bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930504",
+     "name_fr": "KELIBIA",
+     "name_ar": "قليبية",
+     "regional_dev": false,
+     "price_m2": 70,
+     "location_ok": true,
+     "distance_km": 63.8,
+     "lots_total": 10,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "70 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "70 km"
+      },
+      {
+       "label": "Grombalia",
+       "distance": "51 km"
+      },
+      {
+       "label": "Tunis Cartage",
+       "distance": "105 km"
+      },
+      {
+       "label": "La Goulette ",
+       "distance": "95 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": " actif "
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    },
+    {
+     "code_zone": "930606",
+     "name_fr": "BOUFICHA",
+     "name_ar": "بوفيشة",
+     "regional_dev": false,
+     "price_m2": null,
+     "location_ok": true,
+     "distance_km": 63.8,
+     "lots_total": 51,
+     "lots_available": 0,
+     "largest_available_m2": null,
+     "has_zone_spec": false,
+     "ban_rule": null,
+     "ban_article": null,
+     "ban_excerpt": null,
+     "amenities": [
+      {
+       "label": "A1",
+       "distance": "2 km"
+      },
+      {
+       "label": "GP 1",
+       "distance": "0 km"
+      },
+      {
+       "label": "Bouficha ",
+       "distance": "2 km"
+      },
+      {
+       "label": "Enfidha ",
+       "distance": "28 km"
+      },
+      {
+       "label": "Sousse",
+       "distance": "62 km"
+      },
+      {
+       "label": "",
+       "distance": "4 bar"
+      },
+      {
+       "label": "",
+       "distance": "100 Kva/Hec"
+      },
+      {
+       "label": "",
+       "distance": "40 m3/j/hec"
+      },
+      {
+       "label": "",
+       "distance": "7 paires"
+      },
+      {
+       "label": "GMG",
+       "distance": "non constitué"
+      },
+      {
+       "label": "OTC",
+       "distance": "Zone non Assainie"
+      }
+     ],
+     "fetched_at": "2026-11-26T22:18:13.542272+00:00",
+     "banned": false
+    }
+   ]
+  },
+  "sources": [
+   {
+    "source_id": "afi_dump",
+    "last_success": "2026-11-26T22:18:13.542272+00:00",
+    "data_as_of": "2026-11-13T07:10:00+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "vocabulary",
+    "last_success": "2026-11-26T22:18:17.293246+00:00",
+    "data_as_of": "2026-11-26T22:18:17.293246+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-26T22:18:17.563660+00:00",
+    "data_as_of": "2026-11-26T22:18:17.563660+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "lots_available = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, awaiting AFI's confirmation",
+   "zones without a zone spec on hand: activity bans unknown (has_zone_spec = false)",
+   "price_m2 null = no price in AFI's data: say you don't know, never estimate"
+  ]
+ }
+}

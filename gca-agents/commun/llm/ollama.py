@@ -39,12 +39,12 @@ class ClientOllama:
             raise LLMIndisponible(f"{self.reglages.modele} : chargement impossible (HTTP {reponse.status_code})")
 
     def chat(self, messages: list[dict], delai_s: float, format: dict | None = None,
-             tools: list[dict] | None = None) -> dict[str, Any]:
+             tools: list[dict] | None = None, temperature: float | None = None) -> dict[str, Any]:
         """Un appel non diffusé ; rend la réponse complète d'Ollama (clé "message", durées, jetons)."""
         r = self.reglages
         corps: dict[str, Any] = {
             "model": r.modele, "messages": messages, "stream": False, "think": r.reflexion,
-            "options": {"temperature": r.temperature, "top_p": r.top_p, "top_k": r.top_k, "min_p": r.min_p,
+            "options": {"temperature": r.temperature if temperature is None else temperature, "top_p": r.top_p, "top_k": r.top_k, "min_p": r.min_p,
                         "presence_penalty": r.presence_penalty, "num_predict": r.max_jetons, "num_ctx": r.contexte},
             "keep_alive": self.keep_alive,
         }

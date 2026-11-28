@@ -7,7 +7,7 @@ import datetime as dt
 import json
 
 from ..core import anonymise
-from ..core.db import AFI_SOURCE_DIR, upsert
+from ..core.db import AFI_SOURCE_DIR, ROOT, upsert
 from ..core.mysqldump import read_dump
 from ..core.source import Source
 
@@ -93,6 +93,20 @@ def _coords(s):
             except ValueError:
                 pass
     return pts
+
+
+def kb_corrections():
+    """seed/kb_corrections.yaml: sourced fixes of obvious errors in AFI's knowledge base (e.g. a reversed phone)."""
+    import yaml
+    path = ROOT / "seed" / "kb_corrections.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["corrections"] if path.exists() else []
+
+
+def correct_kb(kb_id, answer, fixes):
+    for f in fixes:
+        if f["id"] == kb_id and answer and f["find"] in answer:
+            answer = answer.replace(f["find"], f["replace"])
+    return answer
 
 
 class Src(Source):
@@ -183,9 +197,10 @@ class Src(Source):
             up("territory.zone_documents", "id", dict(id=int(d["id"]), code_zone=str(d["zone_id"]), doc_type=d.get("type"),
                                                      file_path=d.get("fichier"), original_name=d.get("nom_original")))
 
+        fixes = kb_corrections()
         for k in t.get("chatbot_connaissances", []):
             up("knowledge.kb_qa", "id", dict(id=int(k["id"]), question=k.get("question"),       # AFI-authored content: kept as is
-                                            answer=k.get("reponse"), keywords=k.get("mots_cles"),
+                                            answer=correct_kb(int(k["id"]), k.get("reponse"), fixes),  # except seed fixes keywords=k.get("mots_cles"),
                                             lang=k.get("lang"), direct_answer=_bool(k.get("reponse_directe")),
                                             active=_bool(k.get("actif")), uses=_int(k.get("nb_utilisations")),
                                             source_log_id=_int(k.get("source_log_id")),

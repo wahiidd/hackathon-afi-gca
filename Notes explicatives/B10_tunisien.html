@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afifa parle tunisien</title>
+<style>
+  :root {
+    --ink: #191919;
+    --ink-2: #555b63;
+    --ink-3: #80868e;
+    --line: #d6d9de;
+    --line-2: #e9ebee;
+    --surface: #ffffff;
+    --panel: #f5f7fa;
+    --code: #257de0;      /* le code d'Afifa */
+    --code-soft: #e8f1fc;
+    --llm: #6a4ce2;       /* le modèle de langue */
+    --llm-soft: #efebfc;
+    --data: #00806a;      /* les données de la plateforme */
+    --data-soft: #e3f4f0;
+    --warn: #a86200;
+    --warn-soft: #fdf1df;
+    --bad: #c62828;
+    --bad-soft: #fbe9e9;
+    --good: #00751a;
+    --bar-dim: #b9cbe2;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 2px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  section { padding-top: 4px; }
+  .page { break-before: auto; }
+  h2, h3 { break-after: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 600; }
+  .ko { color: var(--bad); font-weight: 600; }
+
+  /* couverture */
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .tile b { display: block; font-size: 20pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 8.5pt; color: var(--ink-2); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+  .card.yes { border-left: 4px solid var(--good); }
+  .card.no { border-left: 4px solid var(--ink-3); }
+
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+
+  /* les faits étiquetés */
+  .steps { display: grid; grid-template-columns: 1fr; gap: 0; margin: 8px 0 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; break-inside: avoid; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--code); color: #fff; font-weight: 700;
+               display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 4px; }
+  .step.llm .dot { background: var(--llm); }
+  .step.data .dot { background: var(--data); }
+  .step .body { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .step .body h4 { margin: 0 0 4px; font-size: 10pt; }
+  .step .body pre { margin: 0; white-space: pre-wrap; font: 9pt/1.45 "SF Mono", Menlo, Consolas, monospace; }
+  .down { margin: 0 0 4px 13px; height: 14px; border-left: 2px solid var(--line); }
+  .tag { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; padding: 0 3px; border-radius: 3px; }
+  .tag.z { background: var(--code-soft); color: #1a5fae; }
+  .tag.f { background: var(--llm-soft); color: #4b32b5; }
+  .bad { color: var(--bad); }
+
+  /* légende des couleurs */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 9pt; color: var(--ink-2); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1.5px solid; }
+  .legend .c { background: var(--code-soft); border-color: var(--code); }
+  .legend .l { background: var(--llm-soft); border-color: var(--llm); }
+  .legend .d { background: var(--data-soft); border-color: var(--data); }
+  .legend .w { background: var(--warn-soft); border-color: var(--warn); }
+  .legend .g { background: var(--panel); border-color: var(--ink-3); }
+
+  /* classes des schémas SVG */
+  .bx { stroke-width: 1.5; rx: 8; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); }
+  .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); }
+  .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.b { fill: var(--bad-soft); stroke: var(--bad); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .bx.o { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+  .t1 { font: 600 13px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .t2 { font: 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .t3 { font: 600 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); letter-spacing: 0.04em; }
+  .tm { font: 11px "SF Mono", Menlo, Consolas, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .ar.w { stroke: var(--warn); }
+  .ar.b { stroke: var(--bad); }
+  .ar.g { stroke: var(--good); }
+  .lab { font: 11px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .lab.w { fill: var(--warn); font-weight: 600; }
+  .lab.b { fill: var(--bad); font-weight: 600; }
+  .lab.g { fill: var(--good); font-weight: 600; }
+  .grid { stroke: var(--line-2); stroke-width: 1; }
+  .axis { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-3); }
+  .bar { fill: var(--bar-dim); }
+  .bar.hi { fill: var(--code); }
+  .val { font: 600 11.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat { font: 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .cat.hi { font-weight: 700; }
+  .limit { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+  @media screen {
+    body { background: #eef0f3; }
+    main { background: var(--surface); padding: 10mm 14mm 14mm; margin: 16px auto; border-radius: 6px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .page { margin-top: 28px; border-top: 1px dashed var(--line); padding-top: 22px; }
+  }
+  @media screen and (max-width: 640px) {
+    main { padding: 16px; margin: 0; border-radius: 0; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Notes explicatives · branche B10-tn · Afifa</div>
+  <h1>Afifa parle tunisien</h1>
+  <p class="lead">Comment Afifa reconnaît le tunisien, en lettres arabes comme en arabizi, et pourquoi ses réponses
+    tunisiennes sont écrites par le code, avec un lexique vérifié sur un corpus tunisien réel.</p>
+  <div class="tiles">
+    <div class="tile"><b>20/20</b><span>tours tunisiens répondus en tunisien, sur 7 conversations (6/20 avant)</span></div>
+    <div class="tile"><b>9/9</b><span>questions tunisiennes de l'étude répondues en tunisien (2/9 avant)</span></div>
+    <div class="tile"><b>45/46</b><span>tours de conversation dans la langue du visiteur, toutes langues (31/46)</span></div>
+    <div class="tile"><b>164 448</b><span>mots de corpus tunisien pour vérifier chaque mot du lexique</span></div>
+  </div>
+  <div class="meta">Branche <code>feat/D-BF1-D-BF2-D-BF3-tunisien</code> · exigences D-BF1, D-BF2, D-BF3 · décision Q57 ·
+    corpus : TSAC (LGPL-3.0) et linagora/linto (Apache-2.0), seulement des comptes de mots dans le dépôt · 28/11/2026.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Le problème</h2>
+  <p>Le modèle local (Qwen3 14B) écrit bien le français, l'anglais et l'arabe standard, mais pas le tunisien. Quand
+    on le lui demandait, il répondait en français, en arabe standard, ou dans un charabia qui ressemble au tunisien.</p>
+  <table>
+    <tr><th style="width:30%">Le visiteur écrit</th><th style="width:35%">Avant</th><th>Après</th></tr>
+    <tr><td>aslema</td><td class="bad">« Aslema ! Comment puis-je vous aider ? »</td><td>« Aslema ! Ena Afifa, n3awnek bech tal9a terrain fil zones industrielles mta3 l'AFI. Chnowa el projet mte3ek, w win t7eb ? »</td></tr>
+    <tr><td>n7eb 9at3a f Bizerte</td><td class="bad">en français</td><td>« Hedhom les zones mta3 l'AFI elli l9ithom : sejnane : soum el metre 32 DT/m², 57 lots fer8in, akbar lot fer8 11 608 m² »</td></tr>
+    <tr><td>ahla, chnowa t3amlou enti?</td><td class="bad">« 3amlou enti wala7d al-afi, nafs al-afya li tawfiq… »</td><td>« Chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb, w fi ana wileya ? »</td></tr>
+    <tr><td dir="rtl" lang="ar">عسلامة</td><td class="bad" dir="rtl" lang="ar">« مع السلامة! » (« au revoir »)</td><td dir="rtl" lang="ar">« عسلامة ! أنا عفيفة، نعاونك باش تلقى أرض… »</td></tr>
+    <tr><td dir="rtl" lang="ar">نحب أرض في نابل</td><td class="bad">arabe standard, « لوحات » (tableaux) pour « lots »</td><td dir="rtl" lang="ar">« هاذم المناطق متاع الوكالة اللي لقيتهم : … سوم المتر 100 دينار، 19 مقاسم فارغين »</td></tr>
+    <tr><td>y3aychek</td><td class="bad">« N7eb 3ala 7adidat ? »</td><td>« Bla jmil ! Ken t7eb 7aja o5ra, ena houni. »</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2><span class="num">2</span>Comment ça marche</h2>
+  <figure>
+    <svg viewBox="0 0 680 250" role="img" aria-label="Chaîne du tunisien">
+      <defs><marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker></defs>
+      <rect class="bx d" x="10" y="10" width="200" height="70" rx="8"/>
+      <text class="t1" x="110" y="32" text-anchor="middle">Corpus tunisien</text>
+      <text class="t2" x="110" y="50" text-anchor="middle">TSAC + linagora (hors Git)</text>
+      <text class="t2" x="110" y="67" text-anchor="middle">164 448 mots</text>
+      <rect class="bx c" x="240" y="10" width="200" height="70" rx="8"/>
+      <text class="t1" x="340" y="32" text-anchor="middle">Lexique tunisien</text>
+      <text class="t2" x="340" y="50" text-anchor="middle">marqueurs, phrases, preuves</text>
+      <text class="t2" x="340" y="67" text-anchor="middle">commun/langue/tunisien.yaml</text>
+      <rect class="bx w" x="470" y="10" width="200" height="70" rx="8"/>
+      <text class="t1" x="570" y="32" text-anchor="middle">Relecture</text>
+      <text class="t2" x="570" y="50" text-anchor="middle">par un locuteur</text>
+      <text class="t2" x="570" y="67" text-anchor="middle">(à faire, section 4)</text>
+      <line class="ar" x1="210" y1="45" x2="238" y2="45" marker-end="url(#t1)"/>
+      <line class="ar" x1="440" y1="45" x2="468" y2="45" marker-end="url(#t1)"/>
+      <rect class="bx c" x="10" y="130" width="200" height="100" rx="8"/>
+      <text class="t1" x="110" y="152" text-anchor="middle">1. Détection</text>
+      <text class="t2" x="110" y="172" text-anchor="middle">برشا، قداش، متاع… → tn arabe</text>
+      <text class="t2" x="110" y="190" text-anchor="middle">barcha, 9adech, mta3 → tn arabizi</text>
+      <text class="t2" x="110" y="208" text-anchor="middle">« f Sfax » : langue gardée</text>
+      <rect class="bx l" x="240" y="130" width="200" height="100" rx="8"/>
+      <text class="t1" x="340" y="152" text-anchor="middle">2. Outils (modèle)</text>
+      <text class="t2" x="340" y="172" text-anchor="middle">le modèle choisit les outils</text>
+      <text class="t2" x="340" y="190" text-anchor="middle">comme dans toutes les langues</text>
+      <text class="t2" x="340" y="208" text-anchor="middle">(il comprend bien le tunisien)</text>
+      <rect class="bx c" x="470" y="130" width="200" height="100" rx="8"/>
+      <text class="t1" x="570" y="152" text-anchor="middle">3. Réponse (code)</text>
+      <text class="t2" x="570" y="172" text-anchor="middle">lignes de zones en tunisien</text>
+      <text class="t2" x="570" y="190" text-anchor="middle">salut, merci, question fixes</text>
+      <text class="t2" x="570" y="208" text-anchor="middle">dans l'écriture du visiteur</text>
+      <line class="ar" x1="210" y1="180" x2="238" y2="180" marker-end="url(#t1)"/>
+      <line class="ar" x1="440" y1="180" x2="468" y2="180" marker-end="url(#t1)"/>
+      <line class="ar" x1="340" y1="80" x2="110" y2="128" marker-end="url(#t1)"/>
+      <line class="ar" x1="340" y1="80" x2="570" y2="128" marker-end="url(#t1)"/>
+    </svg>
+    <figcaption>Le modèle <b>comprend</b> le tunisien (il choisit les bons outils) ; c'est l'<b>écriture</b> qui est
+      confiée au code. Les chiffres restent des étiquettes remplies par le code et contrôlées.</figcaption>
+  </figure>
+  <h3>Pourquoi le code écrit tout le tunisien</h3>
+  <p>Une première version gardait les phrases du modèle quand elles « avaient l'air » tunisiennes. La mesure a montré
+    du faux tunisien (« Port n7eb 5000 metre f Sfax. T7eb port a7na? », puis « A3a7a 9t7ab 5000 metre… »). Le
+    tunisien libre du modèle n'étant pas fiable, toutes les réponses tunisiennes viennent maintenant du lexique.</p>
+  <h3>Les preuves du corpus</h3>
+  <table>
+    <tr><th>En lettres arabes</th><th class="n">Occurrences</th><th>En arabizi</th><th class="n">Occurrences</th></tr>
+    <tr><td dir="rtl">باش</td><td class="n">552</td><td>barcha</td><td class="n">410</td></tr>
+    <tr><td dir="rtl">برشا</td><td class="n">460</td><td>mouch</td><td class="n">111</td></tr>
+    <tr><td dir="rtl">موش</td><td class="n">306</td><td>yesser</td><td class="n">53</td></tr>
+    <tr><td dir="rtl">متاع</td><td class="n">247</td><td>bech</td><td class="n">36</td></tr>
+    <tr><td dir="rtl">قداش</td><td class="n">111</td><td>9adech</td><td class="n">26</td></tr>
+    <tr><td dir="rtl">ماذا (arabe standard, contrôle)</td><td class="n">21</td><td>tawa</td><td class="n">22</td></tr>
+  </table>
+  <p class="small muted">Un mot arabizi rare dans le corpus (hedhom, l9it, houni) est accepté si sa forme en lettres
+    arabes est attestée (هاذم 17, لقيت 14, هوني 47). Un test vérifie ces preuves.</p>
+
+  <h3>Contrôles ajoutés pour toutes les langues</h3>
+  <ul>
+    <li>Lettres cyrilliques dans une réponse (« لотов », vu le 27/11) : refusées.</li>
+    <li>« لوحات » (« tableaux ») pour « lots » : refusé ; « لوت » reste permis.</li>
+    <li>Réponse en français à une question en anglais (« Hi » → français) : refusée.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h2><span class="num">3</span>Ce que disent les mesures</h2>
+  <table>
+    <tr><th>Mesure</th><th class="n">Avant</th><th class="n">Après</th></tr>
+    <tr><td>Étude, questions tunisiennes répondues en tunisien</td><td class="n ko">2 / 9</td><td class="n"><b>9 / 9</b></td></tr>
+    <tr><td>Conversations, tours tunisiens répondus en tunisien</td><td class="n ko">6 / 20</td><td class="n"><b>20 / 20</b></td></tr>
+    <tr><td>Conversations, tous tours dans la langue du visiteur</td><td class="n">31 / 46</td><td class="n"><b>45 / 46</b></td></tr>
+    <tr><td>Conversations tunisiennes, réponses sans IA</td><td class="n">3</td><td class="n">1</td></tr>
+    <tr><td>Étude, réponses sans chiffre inventé</td><td class="n">100 %</td><td class="n">100 %</td></tr>
+  </table>
+
+  <h2><span class="num">4</span>À relire par un locuteur</h2>
+  <p>Ces phrases sont celles que verra le jury en tunisien. <b>{F}</b> est un chiffre rempli par le code,
+    <b>{Z}</b> le nom de la zone. Corriger directement <code>gca-agents/commun/langue/tunisien.yaml</code> (mêmes clés,
+    mêmes accolades), puis lancer les tests.</p>
+  <table>
+    <tr><th style="width:20%">Situation</th><th style="width:40%">Arabizi</th><th>Lettres arabes</th></tr>
+    <tr><td>Zones trouvées</td><td class="mono small">Hedhom les zones mta3 l&#x27;AFI elli l9ithom :</td><td dir="rtl" lang="ar">هاذم المناطق متاع الوكالة اللي لقيتهم :</td></tr><tr><td>Rien d'exact, zones proches</td><td class="mono small">Mafamech zone fiha kol chay elli t7eb ; ama fama hedhom :</td><td dir="rtl" lang="ar">ما فمة حتى منطقة فيها كل شي تحب عليه ؛ أما فمة هاذم :</td></tr><tr><td>Aucune zone</td><td class="mono small">Ma l9it 7ata zone fil données mta3 l&#x27;AFI.</td><td dir="rtl" lang="ar">ما لقيت حتى منطقة في معطيات الوكالة.</td></tr><tr><td>Prix du m²</td><td class="mono small">soum el metre {F} DT/m²</td><td dir="rtl" lang="ar">سوم المتر {F} دينار</td></tr><tr><td>Prix inconnu</td><td class="mono small">soum el metre mouch ma3rouf</td><td dir="rtl" lang="ar">السوم موش معروف</td></tr><tr><td>Lots libres</td><td class="mono small">{F} lots fer8in</td><td dir="rtl" lang="ar">{F} مقاسم فارغين</td></tr><tr><td>Plus grand lot</td><td class="mono small">akbar lot fer8 {F} m²</td><td dir="rtl" lang="ar">أكبر مقسم فارغ {F} متر مربع</td></tr><tr><td>Change (montant)</td><td class="mono small">{montant} DT = {converti} {devise}, 7asb taux el BCT nhar {date} (ta9riban)</td><td dir="rtl" lang="ar">{montant} دينار = {converti} {devise}، حسب سعر البنك المركزي نهار {date} (تقريبا)</td></tr><tr><td>Cours du change</td><td class="mono small">1 {devise} = {cours} DT, 7asb taux el BCT nhar {date} (ta9riban)</td><td dir="rtl" lang="ar">1 {devise} = {cours} دينار، حسب سعر البنك المركزي نهار {date} (تقريبا)</td></tr><tr><td>Activité interdite</td><td class="mono small">{Z} : el activité hedhi mamnou3a fil cahier des charges mta3 el zone</td><td dir="rtl" lang="ar">{Z} : النشاط هذا ممنوع في كراس الشروط متاع المنطقة</td></tr><tr><td>Activité non interdite</td><td class="mono small">{Z} : el activité hedhi mouch mamnou3a fil cahier des charges mta3 el zone</td><td dir="rtl" lang="ar">{Z} : النشاط هذا موش ممنوع في كراس الشروط متاع المنطقة</td></tr><tr><td>Pas de cahier de zone</td><td class="mono small">{Z} : mafamech cahier des charges, ma na3rfouch ken el activité mamnou3a walla le</td><td dir="rtl" lang="ar">{Z} : ما فمة حتى كراس شروط، ما نعرفوش كان النشاط ممنوع ولا لا</td></tr><tr><td>Salutation</td><td class="mono small">Aslema ! Ena Afifa, n3awnek bech tal9a terrain fil zones industrielles mta3 l&#x27;AFI. Chnowa el projet mte3ek, w win t7eb ?</td><td dir="rtl" lang="ar">عسلامة ! أنا عفيفة، نعاونك باش تلقى أرض في المناطق الصناعية متاع الوكالة. شنوة المشروع متاعك، ووين تحب ؟</td></tr><tr><td>Remerciement</td><td class="mono small">Bla jmil ! Ken t7eb 7aja o5ra, ena houni.</td><td dir="rtl" lang="ar">بلا جميل ! كان تحب حاجة أخرى، أنا هوني.</td></tr><tr><td>Question sur le projet</td><td class="mono small">Chnowa el activité mta3 el projet mte3ek, 9adech men metre t7eb, w fi ana wileya ?</td><td dir="rtl" lang="ar">شنوة النشاط متاع المشروع متاعك، قداش من متر تحب، ووين ؟</td></tr><tr><td>Je ne sais pas</td><td class="mono small">Ma na3rafch, ama tnajjem tkallem l&#x27;AFI.</td><td dir="rtl" lang="ar">ما نعرفش، أما تنجم تكلم الوكالة.</td></tr><tr><td>Avant des boutons</td><td class="mono small">Ekhtar wa7ed :</td><td dir="rtl" lang="ar">اختار واحد :</td></tr>
+  </table>
+
+  <h2><span class="num">5</span>Ce qui reste</h2>
+  <ul>
+    <li>La relecture ci-dessus.</li>
+    <li>Une question de démarche en tunisien (« chnowa lezem na3mel bech nechri? ») reçoit les zones ; à relier aux services de l'AFI (B14).</li>
+    <li>L'algérien et le libyen : encore lus comme du tunisien ou du français ; la même méthode marcherait avec un corpus de ces dialectes.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

@@ -385,6 +385,18 @@ Règles : `message` ≤ 500 caractères, `history` ≤ 20 messages (F01, D-FLX).
     ]
   },
   "alternatives": [{"code_zone": "931208", "score": 78, "raison": "activité permise, port à {F9} km"}],
+  "raisonnement": {
+    "mot": "pêche", "langue": "fr",
+    "concept": {"id": "secteur_peche", "nom": "pêche et aquaculture", "famille": "SecteurActivite", "classe": "Secteur"},
+    "organismes": [{"id": "organisme_APIA", "nom": "Agence de Promotion des Investissements Agricoles"}],
+    "commodites": [{"id": "commodite_port", "nom": "port"}],
+    "zones": [{"code_zone": "88888", "nom": "Gabes I & II & III", "regional_dev": false, "proche_de": ["port"]}],
+    "chemin": [{"de": "pêche", "relation": "désigne", "vers": "pêche et aquaculture", "de_id": "mot", "vers_id": "secteur_peche"},
+               {"de": "pêche et aquaculture", "relation": "relève de", "vers": "Agence de Promotion des Investissements Agricoles", "de_id": "secteur_peche", "vers_id": "organisme_APIA"},
+               {"de": "pêche et aquaculture", "relation": "a besoin de", "vers": "port", "de_id": "secteur_peche", "vers_id": "commodite_port"}],
+    "sources": ["Page officielle de l'APIA … https://www.apia.com.tn/presentation.html"],
+    "requete": "SELECT ?organisme ?commodite ?zone WHERE { … }", "ontologie": "2026-11-28T…"
+  },
   "scene3d": null,
 
   "faits": [
@@ -405,12 +417,54 @@ Règles du contrat :
 - `source` vaut `llm`, `llm_secours`, `sans_ia` ou `base_connaissances` : le front affiche un bandeau discret en mode dégradé.
 - `etapes` peut être vide : la réponse reste alors dans la fenêtre de discussion. `cible.type` vaut `zone`, `zones`, `lot`, `point` ou `null`. `avancer` vaut `auto`, `clic` ou `choix`.
 - `scene3d` (quand un lot est choisi) : `{"lot_id": 5135, "emprise_m2": 3000, "hauteur_m": 9, "hauteur_source": "hypothèse" | "zone_rules", "verifie": false}`.
+- B08 produit une étape par zone citée et connue des outils, dans l'ordre du message, sans doublon et cinq au plus ; `n` commence à 1. Aucun appel supplémentaire au modèle ou à la plateforme.
+- `camera.position` et `objets[].position`, lorsqu'ils existent, sont **[latitude, longitude]** (pas l'ordre GeoJSON). Sans coordonnées fiables, ces champs sont omis : le front utilise `cible.code_zone` pour cadrer l'emprise et ancrer l'étiquette. `location_ok = false` interdit les positions ; les deux anomalies connues 930904 et 931303 sont aussi exclues pour les anciennes données sans indicateur.
+- L'objet prix n'existe que si le fait est disponible (zéro est une valeur connue). Sa valeur et son unité viennent du fait. Les notes sont écrites par le code en fr/en/ar ; les autres langues utilisent temporairement le français, limite B08 à lever avec B10/B11.
+- Les faits cités dans les notes et objets sont inclus dans `faits`, avec leur source et leur date, même s'ils ne sont pas utilisés dans `message`. Les notes d'outils restent dans `notes` ; le front doit les rendre accessibles pendant la visite. Les paramètres d'animation (`n`, zoom, inclinaison, durée) ne sont pas des chiffres métier.
+- `choix` contient les chaînes de `tour.choix` sur la dernière étape seulement : `avancer = "choix"` ; sinon `choix = []` et `avancer = "auto"`. Les balises et `action` restent disponibles pour le front historique. Les prototypes `dev/` utilisent un ancien format et ne définissent pas ce contrat.
 - `action` reste au format de Dalila pour la compatibilité ; `etapes` est notre extension.
+- `raisonnement` (B20, D-BF20) n'existe que si le visiteur nomme un secteur que la plateforme ne connaît pas comme activité (pêche, agriculture) : `chemin` se dessine comme un graphe (nœuds `de_id`/`vers_id`, libellés dans la langue du visiteur) ; `zones` sont aussi citées dans `message` (balises) et dans `etapes`. Aucun chiffre dans `raisonnement` : les chiffres des zones sont dans `faits`.
 - Toute réponse a un `message` texte, même quand la voix est active (D-BNF7).
 
 Autres routes d'Afifa : `POST /afifa/voix/transcrire` (WAV → texte), `POST /afifa/voix/lire` (texte → WAV), `POST /afifa/avis` (log_id, utile ou pas utile, commentaire), `GET /afifa/lots/{code_zone}` (géométries), `GET|POST /admin/…` (journal, annulation, état des URL, besoins ; protégé par un mot de passe local).
 
 ---
+
+### 7.3 API du back-office de l'agent de l'AFI (D-BF15, D-BF12, D-BF21)
+
+Même service que le chat (port 8810). Contrat publié par FastAPI : `http://127.0.0.1:8810/docs` et `/openapi.json`
+(modèles pydantic de `afifa/backoffice/`). Toutes les routes `/afifa/admin/*` exigent l'en-tête
+`Authorization: Bearer <AFIFA_ADMIN_PASSWORD>` (mot de passe local du `.env`) ; sans mot de passe configuré : 503,
+mot de passe faux : 401. Le front est autorisé par CORS depuis les origines de `config/services.yaml`
+(`afifa.origines_front`).
+
+Couches : `afifa/backoffice/` (logique, sans HTTP) → `afifa/communication/admin.py` (routes) → `afifa/api.py`
+(application) ; la plateforme n'est appelée que par `commun.plateforme.ClientPlateforme`.
+
+| Route | Rôle | Réponse |
+|---|---|---|
+| `GET /afifa/admin/sources?tous=false` | État de chaque source (celles d'Afifa, ou toutes) | `TableauSources` : `resume` (état → nombre), `sources[]` (`id`, `etat`, `etat_libelle`, `derniere_lecture`, `dernier_echec`, `erreur`, `prochaine_lecture`, `relance`), `controles_en_echec[]` |
+| `POST /afifa/admin/sources/{id}/relancer` | Relance la lecture (en arrière-plan) | 202, `ResultatRelance` ; suivre `sources[].relance.statut` (`en_cours`, `terminee`, `echec`) en relisant `GET /sources` |
+| `GET /afifa/admin/questions?langue=&dialectes=false&depuis=&limite=200` | D-BF12 : questions mal comprises, regroupées, dialectes d'abord | `ListeQuestions` : `total`, `par_langue`, `groupes[]` (`question`, `langue`, `dialecte`, `motifs_libelles`, `nombre`, `conversations`, `premiere`, `derniere`, `exemples`, `apprentissage[]`) |
+| `GET /afifa/admin/questions.csv` | D-BF12 : la même liste pour un tableur (séparateur `;`, UTF-8 avec BOM) | fichier `questions_mal_comprises.csv` |
+| `GET /afifa/admin/apprentissage` | D-BF21 : ajouts appris (publiés, rejetés, annulés) avec leurs 6 contrôles, et le journal | `VueApprentissage` : `resume`, `ajouts[]`, `journal[]` |
+| `POST /afifa/admin/apprentissage/{id}/annuler` | D-BF21 : annuler un ajout ; il n'est plus utilisé dès la réponse suivante | l'`Ajout` annulé |
+| `POST /afifa/admin/apprentissage/cycle` | BF19 : lancer un cycle (propositions → 6 contrôles → publication ou rejet) | les `Ajout` traités |
+
+États d'une source, du plus urgent au moins urgent : `echec_derniere_lecture` (la version précédente reste
+utilisée), `perimee`, `jamais_lue`, `desactivee`, `a_jour`.
+
+### 7.4 API du graphe de connaissances (D-BF16, D-BF17, D-BF20)
+
+Publique comme le chat (lecture seule, ni donnée personnelle ni chiffre). Couches : `afifa/ontologie/raisonner.py`
+(SPARQL sur le graphe exporté, chargé une fois) → `afifa/communication/graphe.py` → `afifa/api.py`. Sans ontologie
+générée : 503.
+
+| Route | Rôle | Réponse |
+|---|---|---|
+| `GET /afifa/graphe/concept?mot=&lang=fr` | Les concepts qu'un mot désigne, dans les 8 langues | `Element[]` (`id`, `nom`, `famille`, `classe`) |
+| `GET /afifa/graphe/conseil?mot=&lang=fr&gouvernorat=` | D-BF20 : organismes, commodités utiles, zones proches, chemin, sources, requête SPARQL | `Conseil` (même forme que `raisonnement`) ou `null` |
+| `GET /afifa/graphe/voisins?concept=<id>&lang=fr&limite=40` | Un concept et ses voisins directs, pour dessiner le graphe | `Graphe` : `noeuds[]`, `liens[]` |
 
 ## 8. Ontologie et boucle d'apprentissage
 

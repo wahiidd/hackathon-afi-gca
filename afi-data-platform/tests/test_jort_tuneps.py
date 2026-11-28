@@ -41,6 +41,77 @@ def test_jort_empty_issue_fails_closed():
         jort.Src._issue(SimpleNamespace(content='JORT n°: 110 du 13/11/2026'.encode('utf-8')))
 
 
+def test_jort_newest_issue_may_be_empty():
+    issue = jort.Src._issue(SimpleNamespace(content='JORT n°: 114 du 27/11/2026'.encode('utf-8')), allow_empty=True)
+    assert issue['issue_no'] == 114 and issue['items'] == []
+
+
+class _NoDone:
+    """connect() stand-in: no issue read yet."""
+    def __enter__(self):
+        return self
+    def __exit__(self, *a):
+        return False
+    def cursor(self):
+        return self
+    def execute(self, *a):
+        pass
+    def fetchall(self):
+        return []
+
+
+def _listing(*issues):
+    links = ''.join(f"""<p>JORT n°: {no} du {d}</p><a href="javascript:A7.value={row};javascript:{{_JSL(_PAGE_,'A14')}}">JORT n&deg;: {no} du {d}</a>"""
+                    for row, no, d in issues)
+    return SimpleNamespace(content=links.encode('latin-1'))
+
+
+def _issue_page(no, d, titles):
+    rows = ''.join(f'<div id="A12_{i}"><a name="A2">{t}</a></div>' for i, t in enumerate(titles, 1))
+    return SimpleNamespace(content=f'<p>JORT n°: {no} du {d}</p>{rows}'.encode('utf-8'))
+
+
+def _fake_fetch(monkeypatch, pages):
+    src = jort.Src({})
+    src.id, src.notes = 'jort', []
+    monkeypatch.setattr(jort, 'connect', lambda: _NoDone())
+    monkeypatch.setattr(src, '_open_listing', lambda: _listing((1, 114, '27/11/2026'), (2, 113, '25/11/2026')))
+    monkeypatch.setattr(src, '_open_issue', lambda row: pages[row])
+    monkeypatch.setattr(jort, '_pdf_button', lambda page: 'A11')
+    return src
+
+
+def test_jort_skips_empty_newest_issue_and_loads_older(monkeypatch):
+    """[A-ANX1] today's issue without its list of texts must not block the older issues."""
+    src = _fake_fetch(monkeypatch, {1: _issue_page(114, '27/11/2026', []),
+                                    2: _issue_page(113, '25/11/2026', ['Avis sans rapport'])})
+    out = src.fetch()
+    assert [i['issue_no'] for i in out['issues']] == [113]
+    assert src.data_as_of == dt.datetime(2026, 11, 25, tzinfo=dt.timezone.utc)
+    assert len(src.notes) == 1 and 'JORT n° 114 du 27/11/2026' in src.notes[0] and 'retried' in src.notes[0]
+
+
+def test_jort_empty_older_issue_still_fails_closed(monkeypatch):
+    src = _fake_fetch(monkeypatch, {1: _issue_page(114, '27/11/2026', ['Avis sans rapport']),
+                                    2: _issue_page(113, '25/11/2026', [])})
+    with pytest.raises(ValueError, match='no text rows'):
+        src.fetch()
+
+
+def test_jort_retries_once_when_iort_returns_no_form(monkeypatch):
+    src = jort.Src({})
+    calls = []
+    def click(resp, button, extra=None):
+        calls.append(button)
+        if len(calls) == 1:
+            raise ValueError("IORT: no form on the page before 'A14' (site changed?)")
+        return 'issue page'
+    monkeypatch.setattr(src, '_open_listing', lambda: 'listing')
+    monkeypatch.setattr(src, '_click', click)
+    monkeypatch.setattr(jort.time, 'sleep', lambda s: None)
+    assert src._open_issue(1) == 'issue page' and calls == ['A14', 'A14']
+
+
 def test_tuneps_parse_omits_staff_names():
     row = {'bidNo': '1', 'bidNmFr': 'Avis', 'bidInstNm': 'AFI', 'epBidMasterId': 1,
            'publicDt': '2026-11-02 12:00:00', 'staffName': 'secret'}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B08 — Les étapes de la carte</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{font:16px/1.6 system-ui,sans-serif;color:#192b3b;background:#fff;margin:0}main{max-width:920px;padding:40px 28px;margin:auto}h1{font-size:36px;line-height:1.2}h2{font-size:25px;border-bottom:2px solid #dce6ed;padding-bottom:8px}h3{font-size:19px}p{margin:12px 0}section{margin-bottom:40px}.intro{font-size:20px;color:#465967}.meta{color:#536779}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border:1px solid #d1dbe2;padding:12px;text-align:left}th{background:#eef4f8}pre{background:#f3f6f8;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}code{font-family:ui-monospace,monospace}svg{width:100%;height:auto}a{color:#075d95}@media print{@page{size:A4;margin:16mm}body{font-size:11pt}main{padding:0}section{break-after:page}section:last-child{break-after:auto}pre{font-size:9pt}h1{font-size:26pt}h2{font-size:18pt}tr,svg{break-inside:avoid}}
+</style></head><body><main>
+<section><p class="meta">Afifa · B08 · D-PRD1 et D-BF5 · 28 novembre 2026</p>
+<h1>Des réponses sourcées aux étapes de la carte</h1>
+<p class="intro">Afifa fournit maintenant au front une visite des zones citées dans sa réponse. Le code choisit les cibles et remplit les notes avec les faits des outils.</p>
+<h2>Ce qui change</h2><p>Avant B08, le champ <code>etapes</code> était toujours vide. Après B08, chaque zone citée et connue des outils devient une étape : cadrage, halo, étiquette de prix si connu et note courte. Le message et ses liens restent disponibles.</p>
+<svg viewBox="0 0 850 170" role="img" aria-label="Les outils et la table de faits alimentent le code des étapes, puis le front joue la visite">
+<defs><marker id="fleche" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#425f75"/></marker></defs>
+<g fill="#edf5f7" stroke="#7895a7"><rect x="10" y="35" width="220" height="95" rx="8"/><rect x="310" y="35" width="230" height="95" rx="8"/><rect x="620" y="35" width="220" height="95" rx="8"/></g>
+<g stroke="#425f75" stroke-width="2" marker-end="url(#fleche)"><path d="M235 80 H300"/><path d="M545 80 H610"/></g>
+<g fill="#192b3b" text-anchor="middle" font-family="sans-serif" font-size="18"><text x="120" y="70">Outils et faits sourcés</text><text x="120" y="100">+ zones du message</text><text x="425" y="70">etapes.py</text><text x="425" y="100">Construction par le code</text><text x="730" y="70">Front B06 / B12</text><text x="730" y="100">Animation à intégrer</text></g></svg>
+<h3>Les responsabilités</h3><p>B08 termine la partie serveur de la visite. L’équipe front doit encore jouer les étapes, ancrer les notes et rendre accessibles les sources et les avertissements. Le score (B13), les aides et démarches (B15) restent des étapes distinctes.</p>
+<table><thead><tr><th>Garantie</th><th>Règle appliquée</th></tr></thead><tbody>
+<tr><td>Zones</td><td>Ordre du message, sans doublon, cinq au maximum. Un code inconnu des outils est ignoré.</td></tr>
+<tr><td>Chiffres</td><td>Prix, lots libres et plus grand lot viennent de la table de faits. Les faits utilisés seulement dans les notes sont aussi publiés avec source et date.</td></tr>
+<tr><td>Coordonnées</td><td>Position omise si absente, invalide ou signalée fausse. Les anomalies connues 930904 et 931303 restent exclues même dans les anciennes fixtures.</td></tr>
+<tr><td>Continuité</td><td>La mémoire relue et les réponses sans IA produisent aussi des étapes. Aucun appel supplémentaire au modèle ou à la plateforme.</td></tr></tbody></table></section>
+<section><h2>Le contrat pour le front</h2><p>Extrait réel de la réponse à « terrain à Sousse » :</p><pre>{
+  &quot;n&quot;: 1,
+  &quot;cible&quot;: {
+    &quot;type&quot;: &quot;zone&quot;,
+    &quot;code_zone&quot;: &quot;930607&quot;
+  },
+  &quot;camera&quot;: {
+    &quot;mode&quot;: &quot;cadrer&quot;,
+    &quot;zoom&quot;: 13,
+    &quot;inclinaison&quot;: 0,
+    &quot;duree_ms&quot;: 1800,
+    &quot;position&quot;: [
+      36.1084356105,
+      10.3826564225
+    ]
+  },
+  &quot;mise_en_evidence&quot;: [
+    {
+      &quot;type&quot;: &quot;zone&quot;,
+      &quot;id&quot;: &quot;930607&quot;,
+      &quot;style&quot;: &quot;halo&quot;
+    }
+  ],
+  &quot;objets&quot;: [
+    {
+      &quot;type&quot;: &quot;etiquette&quot;,
+      &quot;texte&quot;: &quot;100 DT/m²&quot;,
+      &quot;position&quot;: [
+        36.1084356105,
+        10.3826564225
+      ]
+    }
+  ],
+  &quot;note&quot;: &quot;ENNFIDHA II : prix 100 DT/m²; 2 lots libres; plus grand lot libre 1 057 m².&quot;,
+  &quot;choix&quot;: [],
+  &quot;avancer&quot;: &quot;auto&quot;
+}</pre>
+<p>Les positions sont <code>[latitude, longitude]</code>, pas l’ordre GeoJSON. Si elles sont absentes, le front cadre l’emprise et ancre l’objet avec <code>cible.code_zone</code>. Un prix absent donne <code>objets: []</code> ; un prix nul connu reste affiché.</p>
+<p>Seule la dernière étape porte les chaînes de choix, avec <code>avancer: "choix"</code>. Sinon, la visite avance en <code>auto</code>. Aucun résultat cartographique cité signifie <code>etapes: []</code>.</p>
+<p>Les notes sont disponibles en français, anglais et arabe. Les autres langues reçoivent temporairement le français : cette limite ne satisfait pas encore l’exigence complète des huit langues. Les unités restent celles des faits.</p>
+<p>Les prototypes de <code>dev/</code> ont un ancien format. Le contrat de référence est <code>gca-agents/docs/architecture.md §7.2</code>.</p></section>
+<section><h2>Résultats et vérification</h2><table><thead><tr><th>Contrôle</th><th>Résultat</th></tr></thead><tbody>
+<tr><td>Avant implémentation</td><td>21 tests B08 en échec : module absent et étapes vides.</td></tr>
+<tr><td>Tests B08 finaux</td><td>24 cas réussis, dont contrat API, choix, relance zone_details, provenance des chiffres et coordonnées fausses.</td></tr>
+<tr><td>Suite complète locale</td><td>682 tests réussis en 26,07 s, vraie plateforme et Ollama inclus. Un avertissement de dépréciation préexistant dans le client de test.</td></tr>
+<tr><td>Démonstration réelle</td><td>3 étapes, source llm, vérification vraie, aucun rejet. Réponse en 8,745 s ; mesure unique, pas un benchmark.</td></tr>
+<tr><td>Avant / après</td><td>Champ etapes toujours vide avant B08 ; 3 étapes sur la démonstration Sousse après B08. Aucun appel ajouté par le constructeur.</td></tr></tbody></table>
+<h3>Les zones de la démonstration</h3><table><thead><tr><th>Code</th><th>Note produite</th></tr></thead><tbody><tr><td>930607</td><td>ENNFIDHA II : prix 100 DT/m²; 2 lots libres; plus grand lot libre 1 057 m².</td></tr><tr><td>930920</td><td>Bouficha 2 : prix 100 DT/m²; 2 lots libres; plus grand lot libre 615 m².</td></tr><tr><td>930613</td><td>Kondar 2 : prix 100 DT/m²; 1 lots libres; plus grand lot libre 100 000 m².</td></tr></tbody></table>
+<p>Ces chiffres sont ceux retournés lors de la démonstration, pas une garantie de prix ou d’attribution. Source <code>afi_dump</code>, date de données <code>2026-11-13T07:10:00Z</code>. La définition de « lot libre » reste à confirmer par l’AFI ; les notes de la plateforme sont conservées dans la réponse.</p>
+<h3>Reproduire</h3><pre>python -m pytest -q
+python outils/verifier_depot.py
+curl http://127.0.0.1:8818/carte/chatbot \
+  -H 'Content-Type: application/json' \
+  --data '{"message":"terrain à Sousse","lang":"fr"}'</pre>
+<p>Le port 8818 servait uniquement à la démonstration isolée ; le port habituel d’Afifa est 8810. Aucune étude longue n’a été lancée. La CI Windows doit également être verte avant fusion.</p></section></main></body></html>

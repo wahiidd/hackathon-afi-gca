@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 CodeZone = str
 MOTIF_CODE_ZONE = r"^\d{5,7}$"            # ex. « 931208 » ; « 88888 » a 5 chiffres, « 9310021 » en a 7
@@ -34,6 +34,20 @@ class SearchZones(_Parametres):
     only_available: bool | None = Field(None, description="Seulement les zones qui ont des lots libres")
     near: str | None = Field(None, description="Ville ou lieu nommé, pour trier par distance (ex. Carthage, Radès, Sfax) ; pas un type de lieu comme « port »")
     limit: int | None = Field(None, ge=1, le=50, description="Nombre de zones au plus")
+
+
+class ScoreInputs(_Parametres):
+    """Évalue un projet (activité + lieu) : entrées du score expliqué et zones alternatives ; utiliser pour une implantation ou une compatibilité."""
+    activity: str = Field(min_length=1, description="Activité exprimée par le visiteur")
+    place: str | None = Field(None, min_length=1, description="Lieu visé, ex. Carthage ; exclusif de code_zone")
+    code_zone: CodeZone | None = Field(None, pattern=MOTIF_CODE_ZONE, description="Zone visée, exclusive de place")
+    limit: int = Field(50, ge=1, le=50, description="Candidates à comparer, 50 pour inclure le développement régional")
+
+    @model_validator(mode="after")
+    def _une_cible(self):
+        if bool(self.place) == bool(self.code_zone):
+            raise ValueError("donner exactement un lieu ou un code_zone")
+        return self
 
 
 class ZoneDetails(_Parametres):
@@ -64,6 +78,15 @@ class JortWatch(_Parametres):
 
 
 # ---------------------------------------------------------------- Afif
+
+class OnmpWatch(_Parametres):
+    """Veille du portail ONMP/HAICOP (A-ANX1) : ce qui est apparu ou a changé depuis une date."""
+    since: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$",
+                              description="Depuis cette date, AAAA-MM-JJ (par défaut : il y a 7 jours)")
+    kind: Literal["announcement", "tender", "award", "annual_plan_project", "legal_texts", "opinion",
+                  "exclusion_list", "guide", "faq", "page"] | None = Field(None, description="Rubrique du portail")
+    limit: int | None = Field(None, ge=1, le=100, description="Nombre de publications au plus")
+
 
 class ProcedureForAmount(_Parametres):
     """Article 50 : quelle procédure pour cet achat, selon la catégorie et le montant (règle fixe)."""
@@ -98,14 +121,34 @@ class TunepsNotices(_Parametres):
     limit: int | None = Field(None, ge=1, le=100, description="Nombre d'avis au plus")
 
 
+class Deadline(_Parametres):
+    """Échéance d'un délai (légal, interne ou de zone) depuis la date de son événement déclencheur, calcul détaillé."""
+    rule_id: str = Field(pattern=r"^[a-z0-9][a-z0-9:\-]{2,80}$",
+                         description="Identifiant de la règle, tiré de deadline_rules (ex. deadline-art104-file)")
+    trigger_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$",
+                              description="Date de l'événement déclencheur, AAAA-MM-JJ")
+    unit_override: Literal["calendar", "working"] | None = Field(
+        None, description="Autre lecture d'une règle contestée : jours calendaires ou ouvrables")
+
+
+class DeadlineRules(_Parametres):
+    """Les règles de délais connues : identifiant, durée, unité, événement déclencheur, article, statut."""
+    scope: str | None = Field(None, pattern=r"^(procurement|land|zone:\d{5,7})$",
+                              description="procurement (marchés), land (foncier) ou zone:<code_zone>")
+
+
 PARAMETRES: dict[str, type[_Parametres]] = {
     "search_zones": SearchZones,
+    "score_inputs": ScoreInputs,
     "zone_details": ZoneDetails,
     "zone_rules": ZoneRules,
     "exchange_rate": ExchangeRate,
     "jort_watch": JortWatch,
     "procedure_for_amount": ProcedureForAmount,
+    "onmp_watch": OnmpWatch,              # PR-P3 (A-ANX1), Afif
     "tender_deadlines": TenderDeadlines,
     "late_penalty": LatePenalty,
     "tuneps_notices": TunepsNotices,
+    "deadline": Deadline,                 # PR-P5 (A-ANX2), partagé par Afif et Afifa
+    "deadline_rules": DeadlineRules,
 }
