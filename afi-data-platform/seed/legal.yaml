@@ -10,6 +10,12 @@ texts:
     lang: fr
     scope: procurement
     location: "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md"
+    # A-BF02: read on 28/11/2026 in the JORT originals published on the HAICOP/ONMP portal
+    # (https://www.marchespublics.gov.tn/fr/legislation). The article bodies below stay SUMMARIES (verified: false).
+    url: "https://www.marchespublics.gov.tn/fr/legislations/2105/download"
+    legal_version: "Décret n° 2014-1039 du 13 mars 2014 (JORT n° 22 du 18 mars 2014), modifié et complété par le décret gouvernemental n° 2018-416 du 11 mai 2018 (JORT n° 38 du 11 mai 2018)"
+    in_force_from: 2014-06-01
+    version_source: "JORT n° 22 du 18/03/2014, art. 193 : « Le présent décret entre en vigueur à compter du 1er juin 2014 » (https://www.marchespublics.gov.tn/fr/legislations/2105/download). Modification : décret gouvernemental n° 2018-416, JORT n° 38 du 11/05/2018 (https://www.marchespublics.gov.tn/fr/legislations/5949/download) ; son art. 3 fixe l'entrée en vigueur de son art. 2 au 1er septembre 2018 (ministères, établissements publics à caractère non administratif, entreprises publiques) et au 1er septembre 2019 (établissements publics et collectivités locales). Seul texte modificatif listé par la page Législation de la HAICOP lue le 28/11/2026 ; d'éventuels textes plus récents ne sont pas vérifiés."
   - id: law-91-37
     title: "Loi n° 91-37 du 8 juin 1991 (création de l'AFI) et loi n° 97-31"
     kind: law

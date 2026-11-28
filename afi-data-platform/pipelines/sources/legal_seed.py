@@ -46,7 +46,11 @@ class Src(Source):
             seen += 1
             changed += upsert(cur, "legal.texts", "id", dict(id=t["id"], title=t["title"], kind=t["kind"], rank=t["rank"],
                                                             lang=t.get("lang"), location=t.get("location"),
-                                                            scope=t.get("scope")), sid)
+                                                            scope=t.get("scope"), url=t.get("url"),
+                                                            # A-BF02: only from the original, never guessed
+                                                            legal_version=t.get("legal_version"),
+                                                            in_force_from=t.get("in_force_from"),
+                                                            version_source=t.get("version_source")), sid)
         for a in d["articles"]:
             seen += 1
             changed += upsert_article(cur, sid, a["text"], str(a["number"]), a.get("title"), a.get("body"),

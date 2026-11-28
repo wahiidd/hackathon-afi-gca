@@ -101,6 +101,34 @@ def _vector_hits(cur, query, agent, limit, code_zone=None):
     return [r["id"] for r in cur.fetchall()]
 
 
+# "article 72", "art. 50", "l'article 104", "الفصل 72": the question names an article number (A-BF17)
+ARTICLE_RE = re.compile(r"(?:\barticles?|\bart\.?|الفصل|فصل)\s*(?:n°\s*|عدد\s*)?(\d{1,3})\b", re.IGNORECASE)
+
+
+def article_numbers(query):
+    return sorted({m.group(1) for m in ARTICLE_RE.finditer(query or "")}, key=int)
+
+
+def _article_hits(cur, numbers, agent, kinds, code_zone, limit):
+    """Chunks of the legal articles (then rules) whose article number the question names: these come first."""
+    if not numbers:
+        return []
+    cur.execute(f"""SELECT {COLS} FROM knowledge.chunks
+                    WHERE ((doc_kind = 'legal_article' AND doc_ref IN (
+                              SELECT a.id::text FROM legal.articles a WHERE a.number = ANY(%s) AND a.valid_to IS NULL))
+                        OR (doc_kind = 'legal_rule' AND doc_ref IN (
+                              SELECT r.id FROM legal.rules r JOIN legal.articles a ON a.id = r.article_id
+                              WHERE a.number = ANY(%s))))
+                      AND (%s::text IS NULL OR %s = ANY(agents))
+                      AND (%s::text[] IS NULL OR doc_kind = ANY(%s))
+                      AND (%s::text IS NULL OR code_zone IS NULL OR code_zone = %s)
+                      AND {SAFE_JORT}
+                    ORDER BY (doc_kind = 'legal_article') DESC, doc_ref, id
+                    LIMIT %s""",
+                (numbers, numbers, agent, agent, kinds, kinds, code_zone, code_zone, limit))
+    return cur.fetchall()
+
+
 COLS = ("id, doc_kind, doc_ref, category, lang, text, title, citation, url, as_of, verified, fetched_at, "
         "code_zone, page, tool")
 
@@ -151,13 +179,18 @@ def search(query, agent=None, limit=8, kinds=None, code_zone=None):
             cur.execute(f"SELECT {COLS} FROM knowledge.chunks WHERE id = ANY(%s) AND {SAFE_JORT}", (ids,))
             byid = {r["id"]: r for r in cur.fetchall()}
             ranked = [byid[i] for i in ids if i in byid and (not kinds or byid[i]["doc_kind"] in kinds)]
-        concepts = sorted(f"{k}:{v}" for k, v in groups)
+        numbers = article_numbers(query)
+        named = _article_hits(cur, numbers, agent, kinds, code_zone, limit)
+        if named:                                         # the named article first, then the rest without repeats
+            seen = {r["id"] for r in named}
+            ranked = named + [r for r in ranked if r["id"] not in seen]
+        concepts = sorted(f"{k}:{v}" for k, v in groups) + [f"article:{n}" for n in numbers]
         out = [dict(r, concepts=concepts) for r in ranked[:limit]]
         _add_versions(cur, out)
         return out
 
 
-VERSION_KEYS = ("legal_version", "in_force_from", "stored_revision", "stored_from", "stored_to")
+VERSION_KEYS = ("legal_version", "in_force_from", "version_source", "stored_revision", "stored_from", "stored_to")
 
 
 def _add_versions(cur, rows):
@@ -167,11 +200,11 @@ def _add_versions(cur, rows):
     rules = [r["doc_ref"] for r in rows if r["doc_kind"] == "legal_rule"]
     found = {}
     if arts or rules:
-        cur.execute("""SELECT 'legal_article' AS kind, a.id::text AS ref, t.legal_version, t.in_force_from,
+        cur.execute("""SELECT 'legal_article' AS kind, a.id::text AS ref, t.legal_version, t.in_force_from, t.version_source,
                               a.version AS stored_revision, a.valid_from AS stored_from, a.valid_to AS stored_to
                        FROM legal.articles a JOIN legal.texts t ON t.id = a.text_id WHERE a.id = ANY(%s)
                        UNION ALL
-                       SELECT 'legal_rule', r.id, t.legal_version, t.in_force_from,
+                       SELECT 'legal_rule', r.id, t.legal_version, t.in_force_from, t.version_source,
                               a.version, a.valid_from, a.valid_to
                        FROM legal.rules r LEFT JOIN legal.texts t ON t.id = r.text_id
                        LEFT JOIN legal.articles a ON a.id = r.article_id WHERE r.id = ANY(%s)""", (arts, rules))
