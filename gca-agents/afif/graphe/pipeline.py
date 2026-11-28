@@ -38,6 +38,12 @@ from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, 
 from afif.garde import action_reservee, refus
 from afif.graphe import redaction
 from afif.graphe.regles import lire_seuil
+from afif.plan import chemin as plan_2026
+from afif.plan.lecture import PlanLu, lire_plan_sql
+from afif.penalites.chemin import chemin_penalite
+from afif.penalites.regles import DemandePenalite, lire_penalite
+from afif.juridique import questions as juridique_questions
+from afif.juridique import reponses as juridique
 from commun.config import Config, charger_config
 from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
@@ -50,7 +56,7 @@ from commun.verificateur.sources import MENTIONS_A_VERIFIER
 journal = logging.getLogger("afif")
 CONSIGNE = (Path(__file__).resolve().parents[1] / "consignes" / "agent_outils.md").read_text(encoding="utf-8")
 OUTILS_AFIF = ["procedure_for_amount", "tender_deadlines", "late_penalty", "tuneps_notices", "jort_watch"]
-# Outils appelés par le code seulement (chemins par règles), jamais proposés au LLM : décision Q48
+# Outils appelés par le code seulement (chemins par règles), jamais proposés au LLM : décision Q54
 OUTILS_CODE = ["deadline", "deadline_rules"]
 TYPES = {"procedure_for_amount": "seuil_art50", "tender_deadlines": "delai", "late_penalty": "penalite",
          "tuneps_notices": "suivi_ao", "jort_watch": "veille"}
@@ -99,10 +105,16 @@ class Tour:
 
 class Afif:
     def __init__(self, config: Config, passerelle: Passerelle, plateforme: ClientPlateforme,
-                 horloge: Callable[[], float] = time.monotonic, aujourd_hui: Callable[[], date] = date.today):
+                 horloge: Callable[[], float] = time.monotonic, lire_plan: Callable[[], PlanLu] | None = None,
+                 aujourd_hui: Callable[[], date] = date.today):
         self.config, self.passerelle, self.plateforme = config, passerelle, plateforme
         self._horloge = horloge
+        self.lire_plan = lire_plan or (lambda: lire_plan_sql(config))     # B31 : plan 2026 (rôle afif_ro)
         self.aujourd_hui = aujourd_hui                      # date du jour : « aujourd'hui », situation d'une échéance
+                 horloge: Callable[[], float] = time.monotonic, aujourdhui: Callable[[], date] = date.today):
+        self.config, self.passerelle, self.plateforme = config, passerelle, plateforme
+        self._horloge = horloge
+        self.aujourdhui = aujourdhui                  # date du jour, remplaçable dans les tests (B34, B35, B37)
         self.outils = [schema_outil(n) for n in OUTILS_AFIF]
 
     @classmethod
@@ -126,6 +138,10 @@ class Afif:
 
         tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
         try:
+            if plan_2026.demande_plan(requete.message):                    # B31 : contrôle du plan, sans LLM
+                return plan_2026.chemin_plan(self, tour, debut)
+            if (penalite := lire_penalite(requete.message)) is not None:   # B33 : pénalité, sans LLM
+                return chemin_penalite(self, tour, debut, penalite)
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
@@ -135,11 +151,46 @@ class Afif:
             delai = lire_delai(requete.message, self.aujourd_hui())
             if delai.reconnue:                                            # 3 bis. délai (A-ANX2), sans LLM
                 return self._chemin_delai(tour, debut, delai, self.aujourd_hui())
+            if juridique_questions.est_question_delai_evaluation(requete.message):    # B34 : conflit des 15 jours
+                return juridique.repondre_delai_evaluation(self, tour, debut)
+            if juridique_questions.est_question_juridique(requete.message):          # B34 : A-BF02, A-BF03
+                return juridique.repondre_question_juridique(self, tour, debut)
             return self._chemin_llm(tour, debut)                          # 4. LLM
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
             return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "question_juridique",
                                  projet=False)
+
+    # -------------------------------------------------- route typée du plan 2026 (B31 : A-BF04, A-CBF1)
+
+    def controler_plan(self, langue: str = "fr") -> ReponseAfif:
+        """Les lignes du plan 2026 contrôlées une à une (GET /afif/plan-2026/controle), sans LLM."""
+        debut = self._horloge()
+        requete = RequeteAfif(message="contrôle du plan 2026", lang=langue)
+        tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
+        try:
+            return plan_2026.chemin_plan(self, tour, debut)
+        except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
+            journal.exception("erreur inattendue dans le contrôle du plan")
+            return self._reponse(tour, debut, message_indisponible(langue), "sans_ia", "controle_plan",
+                                 projet=False)
+    # -------------------------------------------------- route typée des pénalités (B33 : A-BF14)
+
+    def calculer_penalite(self, *, montant_ht: float, montant_definitif_ht: float, taux: str | float, jours: int,
+                          langue: str = "fr") -> ReponseAfif:
+        """Un projet de pénalité de retard (POST /afif/penalites), sans LLM. Montants HT."""
+        debut = self._horloge()
+        demande = DemandePenalite(montant_ht=montant_ht, montant_definitif_ht=montant_definitif_ht, taux=taux,
+                                  jours=jours, taxe="HT")
+        # les entrées tapées sont le « message » de l'utilisateur : leur écriture (« 1/1000 ») est permise
+        requete = RequeteAfif(message=f"pénalité de retard : {montant_ht} DT HT, montant définitif "
+                                      f"{montant_definitif_ht} DT HT, taux {taux}, {jours} jours", lang=langue)
+        tour = Tour(requete=requete, langue=langue, echeance=self.passerelle.fin_du_tour())
+        try:
+            return chemin_penalite(self, tour, debut, demande)
+        except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
+            journal.exception("erreur inattendue dans le calcul de pénalité")
+            return self._reponse(tour, debut, message_indisponible(langue), "sans_ia", "penalite", projet=False)
 
     # -------------------------------------------------- 3. chemin par règles (A-BF04)
 

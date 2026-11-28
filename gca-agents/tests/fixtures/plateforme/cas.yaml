@@ -52,6 +52,49 @@
 # Moteur de délais (PR-P5, A-ANX2) : les règles des marchés ; l'art. 104 (90 j) depuis une réception définitive
 - {nom: deadline_rules_procurement, chemin: /tools/deadline_rules, params: {scope: procurement}}
 - {nom: deadline_art104_file, chemin: /tools/deadline, params: {rule_id: deadline-art104-file, trigger_date: "2026-11-02"}}
+# B31 : contrôle du plan 2026, un cas par catégorie et montant du plan (toujours TTC, décision Q47)
+- {nom: paf_plan_studies_other_30000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "30000", tax: TTC}}
+- {nom: paf_plan_studies_other_60000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "60000", tax: TTC}}
+- {nom: paf_plan_studies_other_70000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "70000", tax: TTC}}
+- {nom: paf_plan_studies_other_80000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "80000", tax: TTC}}
+- {nom: paf_plan_studies_other_90000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "90000", tax: TTC}}
+- {nom: paf_plan_studies_other_110000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "110000", tax: TTC}}
+- {nom: paf_plan_studies_other_120000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "120000", tax: TTC}}
+- {nom: paf_plan_studies_other_130000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "130000", tax: TTC}}
+- {nom: paf_plan_studies_other_150000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "150000", tax: TTC}}
+- {nom: paf_plan_studies_other_180000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "180000", tax: TTC}}
+- {nom: paf_plan_studies_other_220000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "220000", tax: TTC}}
+- {nom: paf_plan_works_80000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "80000", tax: TTC}}
+- {nom: paf_plan_works_100000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_plan_works_130000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "130000", tax: TTC}}
+- {nom: paf_plan_works_240000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "240000", tax: TTC}}
+- {nom: paf_plan_works_300000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "300000", tax: TTC}}
+- {nom: paf_plan_works_400000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "400000", tax: TTC}}
+- {nom: paf_plan_works_430000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "430000", tax: TTC}}
+- {nom: paf_plan_works_1121000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "1121000", tax: TTC}}
+- {nom: paf_plan_works_4000000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "4000000", tax: TTC}}
+- {nom: paf_plan_works_7500000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "7500000", tax: TTC}}
+- {nom: paf_plan_works_7870000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "7870000", tax: TTC}}
+- {nom: paf_plan_works_9205000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "9205000", tax: TTC}}
+- {nom: paf_plan_works_11500000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "11500000", tax: TTC}}
+- {nom: paf_plan_works_13000000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "13000000", tax: TTC}}
+# B31 : bornes de l'article 50, 4 catégories × (min − 1, min, max, max + 1), TTC
+- {nom: paf_borne_works_199999, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "199999", tax: TTC}}
+- {nom: paf_borne_works_200000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "200000", tax: TTC}}
+- {nom: paf_borne_works_500000, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500000", tax: TTC}}
+- {nom: paf_borne_works_500001, chemin: /tools/procedure_for_amount, params: {category: works, amount_tnd: "500001", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_99999, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "99999", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_100000, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_200000, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "200000", tax: TTC}}
+- {nom: paf_borne_it_studies_supplies_200001, chemin: /tools/procedure_for_amount, params: {category: it_studies_supplies, amount_tnd: "200001", tax: TTC}}
+- {nom: paf_borne_supplies_other_99999, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "99999", tax: TTC}}
+- {nom: paf_borne_supplies_other_100000, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_borne_supplies_other_300000, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "300000", tax: TTC}}
+- {nom: paf_borne_supplies_other_300001, chemin: /tools/procedure_for_amount, params: {category: supplies_other, amount_tnd: "300001", tax: TTC}}
+- {nom: paf_borne_studies_other_49999, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "49999", tax: TTC}}
+- {nom: paf_borne_studies_other_50000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "50000", tax: TTC}}
+- {nom: paf_borne_studies_other_100000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "100000", tax: TTC}}
+- {nom: paf_borne_studies_other_100001, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "100001", tax: TTC}}
 
 # Moteur de délais d'Afif (B30) : art. 104 (les deux déclencheurs), art. 72, art. 51 (avant l'ouverture, ouvrables),
 # art. 103 (cas particulier), 15 jours d'évaluation (conflit ouvert, Jour de l'an), validité des offres (J0 à J120)
@@ -64,6 +107,15 @@
 - {nom: deadline_eval_15_calendaires, chemin: /tools/deadline, params: {rule_id: tracker-eval-15-calendar, trigger_date: "2026-12-20"}}
 - {nom: deadline_validite_offres, chemin: /tools/deadline, params: {rule_id: tracker-bid-validity, trigger_date: "2026-09-01"}}
 - {nom: erreur_deadline_inconnue, chemin: /tools/deadline, params: {rule_id: deadline-art999, trigger_date: "2026-11-02"}}
+# B33 : pénalité de retard sous le plafond (20 jours à 1/1000 sur 100 000 DT HT ; le cas plafonné est late_penalty)
+- {nom: late_penalty_sous_plafond, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "20"}}
+
+# Réponses juridiques d'Afif (B34) : le conflit des 15 jours (dossier envoyé en évaluation le 30/11/2026) ;
+# une question sur l'art. 72 (passages sans version : réponse bloquée) ; une question sans texte juridique
+- {nom: deadline_eval_calendaire_20261130, chemin: /tools/deadline, params: {rule_id: tracker-eval-15-calendar, trigger_date: "2026-11-30"}}
+- {nom: deadline_eval_ouvrable_20261130, chemin: /tools/deadline, params: {rule_id: spec-eval-15-working, trigger_date: "2026-11-30"}}
+- {nom: recherche_juridique_art72, chemin: /search, params: {q: "Que dit l'article 72 sur l'avis de la commission de contrôle ?", agent: afif, limit: "6"}}
+- {nom: recherche_juridique_sans_texte, chemin: /search, params: {q: "Que dit la loi sur le télétravail ?", agent: afif, limit: "6"}}
 
 # Suivi des appels d'offres (B32) : tous les AO ; 12/2026 en évaluation (alerte J120 − 45, évaluation en retard) ;
 # 15/2026 (lot 1 attribué, lot 2 infructueux) ; 16/2026 publié ; art. 72 depuis un dossier complet du 20/11/2026

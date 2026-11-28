@@ -1,0 +1,13 @@
+# Vers qui Afif oriente quand il ne peut pas répondre (B34, règle 3 de CLAUDE.md : « je ne sais pas », puis
+# orienter). Des rôles seulement, aucune donnée personnelle (règle 4). Rôles tirés du cahier [06] : annexe 1
+# (1.3 : administrateur juridique désigné ; 1.4 : questions déposées à l'ONMP) et section III (organes).
+# À compléter par l'AFI : service, adresse interne (docs/a_faire.md).
+
+juridique:
+  fr: "l'administrateur juridique désigné de l'AFI, qui valide les sources et les règles avant leur usage"
+  ar: "المسؤول القانوني المعيّن بالوكالة العقارية الصناعية، الذي يصادق على المصادر والقواعد قبل استعمالها"
+
+onmp:
+  fr: "l'Observatoire national des marchés publics (ONMP, HAICOP) : l'AFI peut lui déposer une question ; sa FAQ"
+  ar: "المرصد الوطني للصفقات العمومية (الهيئة العليا للطلب العمومي): يمكن للوكالة أن تودع لديه سؤالًا؛ الأسئلة الشائعة"
+  url: https://www.marchespublics.gov.tn/fr/faq-84
