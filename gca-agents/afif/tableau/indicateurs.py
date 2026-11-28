@@ -241,6 +241,47 @@ def _glissement_moyen(ctx: Contexte, ind: Indicateur) -> None:
     ind.sources = _sources(env)
 
 
+SENS_ECART = {  # libellé de l'écart prévu / réel (A-CBF2)
+    "en_retard": {"fr": "en retard", "ar": "متأخّر"},
+    "a_temps": {"fr": "à temps", "ar": "في الوقت"},
+    "date_reelle_absente": {"fr": "date réelle absente", "ar": "تاريخ فعلي غائب"},
+}
+NOTE_ECART_PLATEFORME = {"fr": "La plateforme donne l'écart calculé (date réelle − date prévue), pas les deux dates brutes.",
+                         "ar": "المنصّة تعطي الفارق المحسوب (التاريخ الفعلي − التاريخ المبرمج)، لا التاريخين الخامّين."}
+
+
+def _glissement_ecarts(ctx: Contexte, ind: Indicateur) -> None:
+    """A-CBF2 : l'écart prévu / réel de chaque appel d'offres, sa médiane et le nombre en retard (aucun recalcul)."""
+    env = ctx.appels_d_offres
+    if env is None:
+        return _indisponible(ind)
+    ecarts: list[float] = []
+    compte = Counter()
+    for ao in env.data:
+        ecart = ao.get("plan_slip_days")
+        if isinstance(ecart, (int, float)):
+            ecarts.append(ecart)
+            cle = "en_retard" if ecart > 0 else "a_temps"
+        else:
+            cle = "date_reelle_absente"                          # jamais « à temps » sans date réelle
+        compte[cle] += 1
+        ind.elements.append({"ref": ao.get("ref") or "", "row_no": ao.get("row_no"), "ecart_jours": ecart,
+                              "statut_date": SENS_ECART[cle]})
+    ind.ventilation = [Ventilation(cle=k, libelle=SENS_ECART[k], valeur=compte[k])
+                       for k in SENS_ECART if compte.get(k)]
+    ind.sources = _sources(env)
+    ind.notes.append(NOTE_ECART_PLATEFORME)
+    if not ecarts:
+        _indisponible(ind)
+        return
+    ind.valeur = round(statistics.median(ecarts), 1)
+    ind.numerateur = compte["en_retard"]
+    ind.denominateur = len(ecarts)
+    if compte["date_reelle_absente"]:
+        ind.notes.append({"fr": f"{compte['date_reelle_absente']} appel(s) d'offres sans date réelle : comptés « date réelle absente ».",
+                          "ar": f"{compte['date_reelle_absente']} طلب/طلبات عروض بلا تاريخ فعلي: محسوبة « تاريخ فعلي غائب »."})
+
+
 def _plan(ctx: Contexte, ind: Indicateur):
     plan = ctx.plan
     if plan is None:
@@ -433,6 +474,7 @@ CALCULS: dict[str, Callable[[Contexte, Indicateur], None]] = {
     "taux_attribution": _taux_ao(False, {"awarded_awaiting_contract", "signed"}),
     "taux_infructueux": _taux_ao(False, {"unsuccessful"}),
     "glissement_moyen": _glissement_moyen,
+    "glissement_ecarts": _glissement_ecarts,
     "plan_lignes": _plan_lignes,
     "plan_avancement_prevu": _plan_avancement_prevu,
     "plan_montant_categorie": _plan_montant_categorie,
