@@ -9,7 +9,6 @@ Les nœuds, dans l'ordre :
 3. règles : si la catégorie ET le montant sont lus (graphe/regles.py), `procedure_for_amount` est appelé
    directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
    si un délai est reconnu (delais/lecture.py), `deadline` (ou `deadline_rules`) est appelé de même (A-ANX2, B30) ;
-   si un suivi d'appel d'offres est demandé (suivi/lecture.py), `tender_deadlines` aussi (A-BF08, B32) ;
 4. sinon, agent à outils : le LLM choisit parmi les SEULS outils d'Afif, `outils_tours_max` tours au plus (Q26) ;
    il écrit un gabarit avec les étiquettes {Fn} ;
 5. contrôle : controler_gabarit puis verifier (D-BNF1, A-BF02) ; un rejet donne UN nouvel essai avec ses
@@ -31,9 +30,6 @@ from pathlib import Path
 from afif.delais import redaction as redaction_delais
 from afif.delais.lecture import DemandeDelai, lire_delai
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
-from afif.suivi import moteur as suivi_moteur
-from afif.suivi import redaction as redaction_suivi
-from afif.suivi.lecture import DemandeSuivi, lire_suivi
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
 from afif.garde import action_reservee, refus
 from afif.graphe import redaction
@@ -42,8 +38,6 @@ from afif.plan import chemin as plan_2026
 from afif.plan.lecture import PlanLu, lire_plan_sql
 from afif.penalites.chemin import chemin_penalite
 from afif.penalites.regles import DemandePenalite, lire_penalite
-from afif.juridique import questions as juridique_questions
-from afif.juridique import reponses as juridique
 from commun.config import Config, charger_config
 from commun.contrats import Citation, EnveloppeOutil, ReponseAgent
 from commun.llm.passerelle import CORRECTION_CONTROLE, Passerelle
@@ -111,10 +105,6 @@ class Afif:
         self._horloge = horloge
         self.lire_plan = lire_plan or (lambda: lire_plan_sql(config))     # B31 : plan 2026 (rôle afif_ro)
         self.aujourd_hui = aujourd_hui                      # date du jour : « aujourd'hui », situation d'une échéance
-                 horloge: Callable[[], float] = time.monotonic, aujourdhui: Callable[[], date] = date.today):
-        self.config, self.passerelle, self.plateforme = config, passerelle, plateforme
-        self._horloge = horloge
-        self.aujourdhui = aujourdhui                  # date du jour, remplaçable dans les tests (B34, B35, B37)
         self.outils = [schema_outil(n) for n in OUTILS_AFIF]
 
     @classmethod
@@ -145,16 +135,9 @@ class Afif:
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
-            suivi = lire_suivi(requete.message, self.aujourd_hui())
-            if suivi.reconnue:                                            # 3 ter. suivi des AO (A-BF08), sans LLM
-                return self._chemin_suivi(tour, debut, suivi, self.aujourd_hui())
             delai = lire_delai(requete.message, self.aujourd_hui())
             if delai.reconnue:                                            # 3 bis. délai (A-ANX2), sans LLM
                 return self._chemin_delai(tour, debut, delai, self.aujourd_hui())
-            if juridique_questions.est_question_delai_evaluation(requete.message):    # B34 : conflit des 15 jours
-                return juridique.repondre_delai_evaluation(self, tour, debut)
-            if juridique_questions.est_question_juridique(requete.message):          # B34 : A-BF02, A-BF03
-                return juridique.repondre_question_juridique(self, tour, debut)
             return self._chemin_llm(tour, debut)                          # 4. LLM
         except Exception:                                                  # noqa: BLE001 - jamais d'erreur brute
             journal.exception("erreur inattendue dans le tour")
@@ -276,113 +259,6 @@ class Afif:
         texte = remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
             tour.citations, tour.enveloppes, tour.langue)
         return self._reponse(tour, debut, texte, "sans_ia", "delai", projet=True, details=details)
-
-    # -------------------------------------------------- 3 ter. suivi des appels d'offres (A-BF08, A-BF10, A-BF11, B32)
-
-    def suivi_ao(self, row_no: int | None = None, a_la_date: date | None = None,
-                 dossier_complet_le: date | None = None) -> ReponseAfif:
-        """Chronologie et alertes d'un appel d'offres (row_no), ou toutes les alertes (row_no None). Sans LLM."""
-        debut = self._horloge()
-        a_la_date = a_la_date or self.aujourd_hui()
-        message = (f"Suivi de l'appel d'offres (ligne {row_no})" if row_no else "Alertes des appels d'offres") + \
-            f" au {a_la_date.isoformat()}" + (f" ; dossier complet reçu le {dossier_complet_le.isoformat()}"
-                                              if dossier_complet_le else "")
-        tour = Tour(requete=RequeteAfif(message=message, lang="fr"), langue="fr", echeance=0)
-        demande = DemandeSuivi(alertes=row_no is None, dossier_complet_le=dossier_complet_le)
-        return self._chemin_suivi(tour, debut, demande, a_la_date, lignes=[row_no] if row_no else None)
-
-    def _chemin_suivi(self, tour: Tour, debut: float, demande: DemandeSuivi, a_la_date: date,
-                      lignes: list[int] | None = None) -> ReponseAfif:
-        details: dict = {"ref": demande.ref, "a_la_date": a_la_date, "appels_d_offres": []}
-        rappel = self.config.afif.alertes.rappel_jours_avant
-
-        def indisponible(erreur: str) -> ReponseAfif:
-            details["erreur"] = erreur
-            return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "suivi_ao",
-                                 projet=False, details=details)
-
-        if lignes is None and demande.ref is not None:                    # référence lue dans la question
-            try:
-                liste = self.plateforme.outil("tender_deadlines")
-            except ErreurPlateforme:
-                return indisponible("plateforme")
-            lignes = [r["row_no"] for r in liste.data if r.get("ref") and (
-                r["ref"] == demande.ref or demande.ref in r["ref"])][:3]
-            if not lignes:
-                details["erreur"] = "ao_inconnu"
-                texte = (f"Aucun appel d'offres suivi ne porte la référence {demande.ref} dans le tableau de suivi "
-                         "de la plateforme. Vérifiez la référence.")
-                return self._reponse(tour, debut, texte, "sans_ia", "suivi_ao", projet=False, details=details)
-
-        self._executer("deadline_rules", {"scope": "procurement"}, tour, par_le_code=True)
-        regles = next((e for e in tour.enveloppes if e.tool == "deadline_rules"), None)
-        if regles is None:
-            return indisponible("plateforme")
-        faits_regles = [f for f in tour.table.faits if f.appel_id == regles.appel_id]
-        referentiel = charger_referentiel()
-        for rule_id in ("tracker-bid-validity", "deadline-art72-opinion"):
-            r = next((x for x in regles.data if x["rule_id"] == rule_id), None)
-            if r and (c := redaction_delais.citation_delai(r, regles, referentiel.fiche(rule_id), r.get("verified"))):
-                tour.citations.append(c)
-
-        if lignes is None:                                                # toutes les alertes ouvertes
-            self._executer("tender_deadlines", {}, tour)
-            env = tour.enveloppes[-1]
-            if env.tool != "tender_deadlines":
-                return indisponible("plateforme")
-            faits = [f for f in tour.table.faits if f.appel_id == env.appel_id]
-            par_ao = []
-            for i, ao in enumerate(env.data):
-                al = suivi_moteur.alertes(ao, a_la_date, rappel)
-                par_ao.append((ao, al, redaction_suivi.Etiquettes(faits, f"[{i}].", faits_regles, regles.data)))
-                if al:
-                    details["appels_d_offres"].append({"row_no": ao["row_no"], "ref": ao.get("ref"),
-                                                       "statut": ao.get("status"),
-                                                       "alertes": [a.model_dump() for a in al]})
-            gabarit = redaction_suivi.gabarit_alertes(par_ao)
-        else:
-            morceaux = []
-            art72 = None
-            if demande.dossier_complet_le is not None:
-                self._executer("deadline", {"rule_id": "deadline-art72-opinion", "trigger_date":
-                                            demande.dossier_complet_le.isoformat()}, tour, par_le_code=True)
-                d72 = tour.enveloppes[-1]
-                if d72.tool == "deadline":
-                    f72 = [f for f in tour.table.faits if f.appel_id == d72.appel_id]
-                    etat = redaction_delais.situation(date.fromisoformat(d72.data["due_date"]), a_la_date,
-                                                      rappel)
-                    art72 = (f"dossier complet reçu le {redaction_delais._id(f72, 'trigger_date')} → avis attendu "
-                             f"au plus tard le {redaction_delais._id(f72, 'due_date')} "
-                             f"({redaction_delais.SITUATIONS[etat]})")
-                    details["art72"] = {"dossier_complet_le": d72.data.get("trigger_date"),
-                                        "echeance": d72.data.get("due_date"), "situation": etat,
-                                        "regle": "deadline-art72-opinion"}
-            for row_no in lignes:
-                self._executer("tender_deadlines", {"row_no": row_no}, tour)
-                env = tour.enveloppes[-1]
-                if env.tool != "tender_deadlines":
-                    return indisponible("plateforme")
-                if not env.data:
-                    continue
-                ao = env.data[0]
-                faits = [f for f in tour.table.faits if f.appel_id == env.appel_id]
-                et = suivi_moteur.etapes(ao, a_la_date)
-                al = suivi_moteur.alertes(ao, a_la_date, rappel)
-                e = redaction_suivi.Etiquettes(faits, "[0].", faits_regles, regles.data)
-                morceaux.append(redaction_suivi.gabarit_ao(ao, et, al, e,
-                                                           None if ao.get("status") == "unsuccessful" else art72))
-                details["appels_d_offres"].append({
-                    "row_no": ao["row_no"], "ref": ao.get("ref"), "statut": ao.get("status"),
-                    "etapes": [x.model_dump() for x in et], "alertes": [a.model_dump() for a in al],
-                    "alertes_plateforme": [a.model_dump() for a in suivi_moteur.alertes_plateforme(ao)]})
-            if not morceaux:
-                details["erreur"] = "ao_inconnu"
-                return self._reponse(tour, debut, message_indisponible(tour.langue), "sans_ia", "suivi_ao",
-                                     projet=False, details=details)
-            gabarit = "\n\n".join(morceaux)
-        texte = remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
-            tour.citations, tour.enveloppes, tour.langue)
-        return self._reponse(tour, debut, texte, "sans_ia", "suivi_ao", projet=True, details=details)
 
     def _texte_par_le_code(self, tour: Tour) -> str:
         """La réponse écrite par le code à partir des résultats de procedure_for_amount (règles ou repli)."""
