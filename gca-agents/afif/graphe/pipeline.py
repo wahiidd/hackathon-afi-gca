@@ -98,6 +98,7 @@ class Tour:
     rejets: list[list[str]] = field(default_factory=list)
     panne_plateforme: bool = False
     saisies: str = ""                     # données saisies par une personne (B35) : permises comme son message
+    a_la_date: date | None = None         # date de situation des échéances calculées, pour le journal (A-ANX2)
     route: str = "route_typee"            # chemin suivi, pour le journal d'audit (B38) : garde, plan, llm…
     parle: langues.Langue | None = None   # langue et écriture détectées (B38) ; None : déduite de `langue`
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
@@ -271,6 +272,7 @@ class Afif:
     def _chemin_delai(self, tour: Tour, debut: float, demande: DemandeDelai, a_la_date: date,
                       avant: str = "") -> ReponseAfif:
         """`avant` : une phrase écrite par le code (l'année supposée, Q70), placée en tête et vérifiée avec le reste."""
+        tour.a_la_date = a_la_date
         referentiel = charger_referentiel()
         details: dict = {"regles": demande.regles, "declencheur": demande.declencheur,
                          "unite_demandee": demande.unite}
@@ -360,6 +362,7 @@ class Afif:
     def _chemin_suivi(self, tour: Tour, debut: float, demande: DemandeSuivi, a_la_date: date,
                       lignes: list[int] | None = None) -> ReponseAfif:
         details: dict = {"ref": demande.ref, "a_la_date": a_la_date, "appels_d_offres": []}
+        tour.a_la_date = a_la_date
         rappel = self.config.afif.alertes.rappel_jours_avant
 
         def indisponible(erreur: str) -> ReponseAfif:
@@ -475,6 +478,7 @@ class Afif:
                           a_la_date: date) -> ReponseAfif:
         rappel = self.config.afif.alertes.rappel_jours_avant
         details: dict = {"donnees_fictives": True, "a_la_date": a_la_date, "marches": []}
+        tour.a_la_date = a_la_date
         referentiel = charger_referentiel()
         refs = [demande.ref] if demande.ref else execution_moteur.references()
         analyses = []

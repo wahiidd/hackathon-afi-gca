@@ -20,10 +20,10 @@ from commun.config import Secrets
 def client(fabriquer, tmp_path):
     afif, faux = fabriquer()
     afif.aujourd_hui = lambda: date(2026, 11, 28)
-    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_agent_password="mdp-agent-de-test")})
+    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_agent_password="change-me-agent")})
     app = creer_app(afif)
     app.state.registre_commissions = suivi.RegistreCommissions(tmp_path / "commissions.jsonl")
-    with TestClient(app, headers={"Authorization": "Bearer mdp-agent-de-test"}) as c:
+    with TestClient(app, headers={"Authorization": "Bearer change-me-agent"}) as c:
         yield c, app.state.registre_commissions, faux
 
 

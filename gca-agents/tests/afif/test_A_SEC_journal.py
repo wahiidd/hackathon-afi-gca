@@ -20,8 +20,8 @@ from afif.plan.lecture import lire_plan_fichier
 from commun.config import Secrets
 
 PLAN = Path(__file__).resolve().parents[1] / "fixtures" / "plan_2026" / "lignes.json"
-AGENT = {"Authorization": "Bearer mdp-agent-de-test"}
-DG = {"Authorization": "Bearer mdp-dg-de-test"}
+AGENT = {"Authorization": "Bearer change-me-agent"}
+DG = {"Authorization": "Bearer change-me-dg"}
 PENALITE = ("Calcule la pénalité de retard : marché de 100 000 DT HT, montant définitif 100 000 DT HT, taux 1/1000, "
             "80 jours de retard")
 
@@ -32,8 +32,8 @@ def afif(fabriquer, tmp_path):
     a.aujourd_hui = lambda: date(2026, 11, 28)
     a.lire_plan = lambda: lire_plan_fichier(PLAN)
     a.journal_audit = JournalAudit(tmp_path / "audit.db")
-    a.config = a.config.model_copy(update={"secrets": Secrets(afif_agent_password="mdp-agent-de-test",
-                                                            afif_dg_password="mdp-dg-de-test")})
+    a.config = a.config.model_copy(update={"secrets": Secrets(afif_agent_password="change-me-agent",
+                                                            afif_dg_password="change-me-dg")})
     return a
 
 
@@ -177,7 +177,7 @@ ADMINISTRATION = [
 @pytest.mark.parametrize("methode, chemin, corps", ADMINISTRATION)
 @pytest.mark.parametrize("entetes", [
     {}, {"X-Afif-Profil": "direction_generale"}, {"Authorization": "Bearer faux"}, {"Authorization": "Bearer "},
-    {"Authorization": "mdp-dg-de-test"},
+    {"Authorization": "change-me-dg"},
 ])
 def test_sans_mot_de_passe_juste_rien_ne_passe(client, afif, methode, chemin, corps, entetes):
     r = client.request(methode, chemin, json=corps, headers=entetes)
@@ -205,13 +205,13 @@ def test_le_profil_vient_du_mot_de_passe_pas_de_l_en_tete(client, afif):
 
 
 def test_deux_profils_avec_le_meme_mot_de_passe_sont_refuses(client, afif):
-    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_agent_password="pareil",
-                                                                   afif_dg_password="pareil")})
-    assert client.get("/afif/journal", headers={"Authorization": "Bearer pareil"}).status_code == 503
+    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_agent_password="change-me-pareil",
+                                                                   afif_dg_password="change-me-pareil")})
+    assert client.get("/afif/journal", headers={"Authorization": "Bearer change-me-pareil"}).status_code == 503
 
 
 def test_un_seul_profil_configure_suffit(client, afif):
-    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_dg_password="mdp-dg-de-test")})
+    afif.config = afif.config.model_copy(update={"secrets": Secrets(afif_dg_password="change-me-dg")})
     assert client.get("/afif/journal", headers=DG).status_code == 200
     assert client.get("/afif/journal", headers=AGENT).status_code == 401
 

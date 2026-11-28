@@ -1,8 +1,9 @@
 """Routes du journal d'audit d'Afif (B38, A-SEC, A-REC « test d'audit »), en lecture et en signalement seulement.
 
-- `GET /afif/journal?limite=50&log_id=…&profil=…&type_demande=…&sorte=…` : les dernières lignes, les plus récentes
+- `GET /afif/journal?limite=50&log_id=…&profil=…&type_demande=…&sorte=…&regle=…` : les dernières lignes, les plus récentes
   d'abord ; une ligne par réponse (question anonymisée, chemin, outils et sources datées, réponse, éléments « PROJET
-  À VALIDER ») et une par signalement ;
+  À VALIDER ») et une par signalement ; `regle=deadline-art104-file` : l'historique des calculs de cette règle
+  (A-ANX2), chacun avec la version de la règle utilisée ;
 - `POST /afif/journal/{log_id}/signalement` {"motif": "…"} : « signaler une réponse erronée » ; la réponse d'origine
   reste intacte (journal en ajout seul).
 Les deux routes demandent le mot de passe d'un profil (afif/acces.py) : la lecture est réservée à la Direction
@@ -18,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from afif.acces import exiger_profil
 from afif.audit import JournalAudit, LigneAudit
+from afif.delais.routes import MOTIF_REGLE
 
 routeur = APIRouter(tags=["journal d'audit"])
 
@@ -37,8 +39,10 @@ def _journal(request: Request) -> JournalAudit:
              summary="Journal d'audit d'Afif : chaque réponse, ses outils, ses sources (A-SEC, A-REC)")
 def lire(request: Request, limite: int = Query(50, ge=1, le=500), log_id: str | None = None,
          profil: str | None = None, type_demande: str | None = None,
-         sorte: Literal["reponse", "signalement"] | None = None) -> list[LigneAudit]:
-    return _journal(request).lire(limite=limite, log_id=log_id, profil=profil, type_demande=type_demande, sorte=sorte)
+         sorte: Literal["reponse", "signalement"] | None = None,
+         regle: str | None = Query(None, pattern=MOTIF_REGLE)) -> list[LigneAudit]:
+    return _journal(request).lire(limite=limite, log_id=log_id, profil=profil, type_demande=type_demande, sorte=sorte,
+                                  regle=regle)
 
 
 @routeur.post("/afif/journal/{log_id}/signalement", status_code=201,

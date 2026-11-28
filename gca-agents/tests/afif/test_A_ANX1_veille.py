@@ -29,8 +29,8 @@ from commun.llm.passerelle import Passerelle
 from commun.plateforme import ClientPlateforme
 
 VEILLE = Path(__file__).resolve().parents[1] / "fixtures" / "veille"
-CONFIG = charger_config(env={}).model_copy(update={"secrets": Secrets(afif_agent_password="mdp-agent-de-test")})
-AGENT = {"Authorization": "Bearer mdp-agent-de-test"}
+CONFIG = charger_config(env={}).model_copy(update={"secrets": Secrets(afif_agent_password="change-me-agent")})
+AGENT = {"Authorization": "Bearer change-me-agent"}
 CIRCULAIRE = "https://www.marchespublics.gov.tn/fr/documentation/circulaire-fictive-delais"
 
 
