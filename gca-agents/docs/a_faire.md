@@ -63,3 +63,5 @@
 | 28/11/2026 | B30 | Responsables des délais (`responsable` du référentiel) marqués « à confirmer » : à faire valider par l'AFI ; la note DG des 15 jours ouvrables manque toujours | A-ANX2, A-REC |
 | 28/11/2026 | B30 | Signaler à Aziz : `deadline_rules` ne donne pas `document_kind` (seul `deadline` le donne) et cite aussi la source `zone_specs` pour `scope=procurement` ; suspensions et prorogations sur pièce datée non gérées par `deadline` | A-ANX2 |
 | 28/11/2026 | B30 | Garde : « validité des offres » était bloquée comme « valider » (arabizi `validi…`) ; corrigé pour « validité » seulement, à revoir avec la relecture des listes de verbes | A-BF18 |
+| 28/11/2026 | B33 | Pénalités : la réponse est en français pour les trois langues (réponse trilingue en B38) ; faire relire les mots-clés arabes et tunisiens de `afif/penalites/regles.py` et l'action « appliquer_penalite » de `afif/garde.py` | A-BF01, A-BF14, A-BF18 |
+| 28/11/2026 | B33 | Pénalités : le marché et le CCAG ne sont pas dans les données (taux réel, exonérations, suspensions, assiette d'une partie des travaux) ; à brancher sur le suivi d'exécution fictif de B39 | A-BF14, A-BF12 |

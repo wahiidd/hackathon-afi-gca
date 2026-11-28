@@ -107,3 +107,5 @@
 - {nom: deadline_eval_15_calendaires, chemin: /tools/deadline, params: {rule_id: tracker-eval-15-calendar, trigger_date: "2026-12-20"}}
 - {nom: deadline_validite_offres, chemin: /tools/deadline, params: {rule_id: tracker-bid-validity, trigger_date: "2026-09-01"}}
 - {nom: erreur_deadline_inconnue, chemin: /tools/deadline, params: {rule_id: deadline-art999, trigger_date: "2026-11-02"}}
+# B33 : pénalité de retard sous le plafond (20 jours à 1/1000 sur 100 000 DT HT ; le cas plafonné est late_penalty)
+- {nom: late_penalty_sous_plafond, chemin: /tools/late_penalty, params: {amount_ht: "100000", final_amount_ht: "100000", daily_rate: 1/1000, days_late: "20"}}
