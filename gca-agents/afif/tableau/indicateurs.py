@@ -32,6 +32,7 @@ from afif.plan.controle import NOMS_CATEGORIES, proposer_categorie
 from afif.plan.lecture import SOURCE_ID as SOURCE_PLAN
 from afif.suivi import moteur as suivi_moteur
 from commun.contrats import EnveloppeOutil
+from commun.langue.notes_outils import traduire
 from commun.plateforme import ErreurPlateforme
 
 if TYPE_CHECKING:
@@ -460,7 +461,7 @@ def _penalites_projets(ctx: Contexte, ind: Indicateur) -> None:
     ind.sources = _sources(fictive) + (_sources(envs[0]) if envs else [])
     for env in envs[:1]:
         for n in env.notes:
-            ind.notes.append({"fr": n, "ar": n})
+            ind.notes.append({"fr": traduire(n, "fr"), "ar": traduire(n, "ar")})      # A-BF01, A-UI
 
 
 def _indisponible(ind: Indicateur) -> None:

@@ -74,7 +74,7 @@ def test_releve_reel_du_jour_aucune_publication_et_jort_en_echec(afif_veille):
     assert "JORT : aucune nouvelle publication" not in m                           # jamais pour une source en panne
     assert rep["type_demande"] == "veille" and rep["verification"]["ok"] and rep["source"] == "sans_ia"
     assert rep["details"]["jort"]["source_en_echec"] is True
-    assert any(n.startswith("no new publication detected") for n in rep["notes"])  # notes des outils transmises
+    assert any(n.startswith("aucune nouvelle publication détectée") for n in rep["notes"])  # notes des outils transmises
     assert "PROJET À VALIDER" in m and faux.requetes == []
 
 

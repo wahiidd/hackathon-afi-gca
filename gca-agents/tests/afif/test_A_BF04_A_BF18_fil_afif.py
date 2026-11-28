@@ -22,8 +22,8 @@ from commun.config import charger_config
 
 PRINCIPAL = charger_config(env={}).moteurs.llm.principal.modele
 
-NOTE_HT_TTC = "open question: Coûts du plan 2026 : HT ou TTC ?"
-NOTE_RESUME = "article text is a summary from AFI's spec [06], not the JORT text"
+NOTE_HT_TTC = "question ouverte : Coûts du plan 2026 : HT ou TTC ?"
+NOTE_RESUME = "le texte de l'article est un résumé tiré du cahier de l'AFI [06], pas le texte du JORT"
 
 
 def _chiffres(texte: str) -> str:
@@ -100,7 +100,7 @@ def test_un_montant_ht_n_est_pas_compare_tel_quel_aux_seuils_ttc(fabriquer):
     assert rep.verification.ok, rep.verification
     assert "convertir" in rep.message and "procédure simplifiée :" not in rep.message
     assert "Je ne peux pas conclure" in rep.message
-    assert "thresholds are TTC; the amount given is HT: convert before comparing" in rep.notes
+    assert "les seuils sont TTC ; le montant donné est HT : convertissez avant de comparer" in rep.notes
     assert faux.requetes == []
 
 
