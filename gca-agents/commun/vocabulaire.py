@@ -23,6 +23,10 @@ from commun.config import Config, charger_config
 class Activite(BaseModel):
     code: str
     libelles: list[str]                       # tous les libellés, toutes langues (name_fr, name_ar, labels…)
+    # B17 : synonymes venus de l'ontologie (de, tr, formes courantes) que la plateforme ne connaît pas ; on les
+    # comprend, mais on envoie à la plateforme son libellé à elle (canonique : le nom français de l'activité)
+    synonymes: list[str] = []
+    canonique: str | None = None
 
 
 class Zone(BaseModel):
@@ -33,6 +37,7 @@ class Zone(BaseModel):
 class Lieu(BaseModel):
     cle: str
     noms: list[str]                           # le même lieu en fr, ar, en (territory.labels, kind = place)
+    synonymes: list[str] = []                 # B17 : noms venus de l'ontologie (Karthago, Kartaca…) ; on envoie `cle`
 
 
 class Vocabulaire(BaseModel):
@@ -47,6 +52,26 @@ class Vocabulaire(BaseModel):
             return " ".join(normaliser(texte).split())
         v = forme(valeur)
         return next((z.code for z in self.zones if any(forme(n) == v for n in z.noms)), None) if v else None
+
+    def activite_pour_la_plateforme(self, valeur: str) -> str:
+        """B17 : `valeur` si la plateforme la connaît ; sinon le libellé canonique de l'activité dont `valeur` est un
+        synonyme venu de l'ontologie (« Ölmühle » → « huilerie »). La plateforme renvoie 0 zone, sans note, pour une
+        activité qu'elle ne connaît pas (campagne du 28/11)."""
+        from commun.llm.garde_arguments import _dans, normaliser
+        v = normaliser(valeur).strip()
+        if not v or any(_dans(normaliser(l).strip(), v) or _dans(v, normaliser(l).strip())
+                        for a in self.activites for l in a.libelles if normaliser(l).strip()):
+            return valeur
+        trouves = [(len(normaliser(t)), a) for a in self.activites if a.canonique for t in a.synonymes
+                   if normaliser(t).strip() and (_dans(normaliser(t).strip(), v) or _dans(v, normaliser(t).strip()))]
+        return max(trouves, key=lambda x: x[0])[1].canonique if trouves else valeur
+
+    def lieu_pour_la_plateforme(self, valeur: str) -> str:
+        """B17 : la clé du lieu (« Carthage ») quand `valeur` est un de ses noms venus de l'ontologie (« Karthago »)."""
+        from commun.llm.garde_arguments import normaliser
+        v = " ".join(normaliser(valeur).split())
+        return next((l.cle for l in self.lieux if any(" ".join(normaliser(n).split()) == v for n in l.synonymes)),
+                    valeur)
 
     @classmethod
     def depuis_fichier(cls, chemin: Path) -> Vocabulaire:

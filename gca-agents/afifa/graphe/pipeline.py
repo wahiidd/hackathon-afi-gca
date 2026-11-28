@@ -147,7 +147,8 @@ class Afifa:
         except Exception as e:                                             # noqa: BLE001
             journal.warning("vocabulaire des activités indisponible (%s) : garde stricte", type(e).__name__)
             vocabulaire = None
-        return cls(config, Passerelle(config.moteurs), ClientPlateforme("afifa"), vocabulaire)
+        from afifa.ontologie.comprendre import enrichir_si_possible          # B17 : synonymes de l'ontologie
+        return cls(config, Passerelle(config.moteurs), ClientPlateforme("afifa"), enrichir_si_possible(vocabulaire))
 
     # -------------------------------------------------- le tour complet
 
