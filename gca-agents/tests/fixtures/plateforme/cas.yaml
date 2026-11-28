@@ -125,3 +125,6 @@
 - {nom: deadline_art72_20261203, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-12-03"}}
 - {nom: recherche_aiguillage_commission, chemin: /search, params: {q: "la commission a combien de temps pour répondre ?", agent: afif, limit: "6"}}
 - {nom: recherche_aiguillage_les_deux, chemin: /search, params: {q: "Article 72 : ce qu'il prévoit, et l'échéance pour un dossier complet reçu le 3 ?", agent: afif, limit: "6"}}
+# Campagne du 28/11 : zone sans lot libre (Mghira) et activité interdite par le cahier (tannerie à Korba)
+- {nom: score_inputs_mghira, chemin: /tools/score_inputs, params: {activity: plastique, code_zone: "930207", limit: "50"}}
+- {nom: score_inputs_korba_tannerie, chemin: /tools/score_inputs, params: {activity: tannerie, code_zone: "932112", limit: "50"}}
