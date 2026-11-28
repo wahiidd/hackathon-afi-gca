@@ -1,0 +1,59 @@
+{
+ "chemin": "/tools/deadline",
+ "params": {
+  "rule_id": "deadline-art101-supply",
+  "trigger_date": "2026-11-02"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "deadline",
+  "data": {
+   "rule_id": "deadline-art101-supply",
+   "trigger_date": "2026-11-02",
+   "trigger_event": "delivery",
+   "direction": "after",
+   "duration": 15,
+   "unit": "calendar",
+   "rule_unit": "calendar",
+   "due_date": "2026-11-17",
+   "special_case_due_date": null,
+   "milestones": null,
+   "calculation": {
+    "unit": "calendar",
+    "days_counted": 15,
+    "skipped": [],
+    "rule": "trigger date ± n calendar days, the trigger day not counted",
+    "due_day_kind": null
+   },
+   "status": "active",
+   "verified": false,
+   "conflicts": [],
+   "rule": {
+    "summary": "Constatation fournitures ≤ 15 jours",
+    "article": "101",
+    "document": "Décret n° 2014-1039 du 13 mars 2014 portant réglementation des marchés publics (modifié par le décret n° 2018-416)",
+    "document_kind": "decree",
+    "location": "JORT; summary source: resources/fr/06_marches_cahier_des_charges_assistant_ia.md",
+    "scope": "procurement",
+    "params": {
+     "days": 15,
+     "unit": "calendar",
+     "event": "delivery",
+     "direction": "after"
+    }
+   }
+  },
+  "sources": [
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-27T18:15:11.529755+00:00",
+    "data_as_of": "2026-11-27T18:15:11.529755+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "article text is a summary, not the official JORT text: check the original",
+   "computed date for a person to check; the agent never notifies or decides"
+  ]
+ }
+}

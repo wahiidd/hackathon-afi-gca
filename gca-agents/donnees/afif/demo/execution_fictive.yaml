@@ -1,0 +1,100 @@
+# ⚠ DONNÉES FICTIVES : démonstration du suivi d'exécution d'Afif (B39, décision Q17 et Q50).
+#
+# Aucune de ces lignes ne vient de l'AFI : la base de l'AFI ne contient aucune donnée d'exécution (décomptes,
+# réceptions, avenants). Références, objets, montants et dates sont INVENTÉS pour la démonstration. Ces données
+# restent dans gca-agents ; elles ne vont jamais dans la plateforme ni dans sa base.
+#
+# Les motifs des avenants ne citent aucun article : le texte des articles 83 à 87 manque (A-BF13, à confirmer).
+# Les échéances (art. 101 à 104) ne sont PAS ici : Afif les demande à l'outil `deadline` de la plateforme, à partir
+# des dates fictives ci-dessous. Chaque écran et chaque réponse disent « DONNÉES FICTIVES ».
+
+fictif: true
+date_donnees: "2026-11-28"
+avertissement: "DONNÉES FICTIVES de démonstration : aucun marché réel de l'AFI"
+
+marches:
+  - ref: FICTIF-TRV-01
+    objet: "Travaux fictifs d'aménagement de la zone de démonstration A"
+    nature: travaux
+    titulaire: "Entreprise fictive A"
+    montant_ht_tnd: 1250000
+    ordre_service_demarrage_le: "2025-09-01"
+    delai_contractuel_jours: 300
+    decomptes:
+      - numero: 1
+        sorte: provisoire
+        depose_le: "2026-10-20"           # art. 101 : constatation des travaux ≤ 8 jours
+        constate_le: "2026-10-27"
+        ordre_paiement_emis_le: "2026-11-05"   # art. 103 : mandatement ≤ 30 jours après la constatation
+        ordre_paiement_recu_le: "2026-11-05"   # art. 103 : paiement ≤ 15 jours après réception de l'ordre
+        paye_le: "2026-11-18"
+        montant_tnd: 310000
+      - numero: 2
+        sorte: provisoire
+        depose_le: "2026-11-18"
+        constate_le: null                 # pas encore constaté : échéance dépassée le 28/11/2026
+        ordre_paiement_emis_le: null
+        ordre_paiement_recu_le: null
+        paye_le: null
+        montant_tnd: 275000
+    receptions:
+      provisoire_le: null
+      definitive_le: null
+    reglement_definitif:
+      dossier_soumis_le: null
+      dossier_complet_recu_le: null
+    avenants:
+      - numero: 1
+        objet: "Prolongation du délai et travaux supplémentaires de voirie"
+        avis_prealable_requis: true
+        organe: "commission de contrôle des marchés compétente"
+        motif: "modification du délai et de la masse des travaux"
+        avis_obtenu_le: null
+        mise_en_oeuvre_prevue_le: "2026-12-05"
+      - numero: 2
+        objet: "Changement de fournisseur de bordures (sans incidence financière)"
+        avis_prealable_requis: true
+        organe: "commission de contrôle des marchés compétente"
+        motif: "changement dans la nature des prestations"
+        avis_obtenu_le: "2026-10-01"
+        mise_en_oeuvre_prevue_le: "2026-10-15"
+
+  - ref: FICTIF-FRN-02
+    objet: "Fourniture fictive de mobilier de bureau"
+    nature: fournitures
+    titulaire: "Société fictive B"
+    montant_ht_tnd: 86000
+    ordre_service_demarrage_le: "2026-03-01"
+    delai_contractuel_jours: 120
+    decomptes:
+      - numero: 1
+        sorte: definitif
+        livre_le: "2026-11-02"            # art. 101 : constatation des fournitures ≤ 15 jours après la livraison
+        constate_le: "2026-11-10"
+        ordre_paiement_emis_le: null      # art. 103 : mandatement ≤ 30 jours (à venir)
+        ordre_paiement_recu_le: null
+        paye_le: null
+        montant_tnd: 86000
+    receptions:
+      provisoire_le: "2026-06-15"
+      definitive_le: "2026-11-02"         # art. 104 : règlement définitif soumis ≤ 90 jours
+    reglement_definitif:
+      dossier_soumis_le: null
+      dossier_complet_recu_le: null
+    avenants: []
+
+  - ref: FICTIF-ETU-03
+    objet: "Étude fictive de faisabilité d'une zone de démonstration B"
+    nature: etudes
+    titulaire: "Bureau d'études fictif C"
+    montant_ht_tnd: 145000
+    ordre_service_demarrage_le: "2025-11-15"
+    delai_contractuel_jours: 180
+    decomptes: []
+    receptions:
+      provisoire_le: "2026-05-20"
+      definitive_le: "2026-07-01"         # art. 104 : dossier soumis le 20/09/2026, dans les 90 jours
+    reglement_definitif:
+      dossier_soumis_le: "2026-09-20"
+      dossier_complet_recu_le: "2026-11-10"   # art. 104 : examen par la commission ≤ 20 jours
+    avenants: []

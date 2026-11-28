@@ -10,6 +10,7 @@ Les nœuds, dans l'ordre :
    directement et le code écrit la réponse : exacte, en moins d'une seconde (A-BF04) ;
    si un délai est reconnu (delais/lecture.py), `deadline` (ou `deadline_rules`) est appelé de même (A-ANX2, B30) ;
    si un suivi d'appel d'offres est demandé (suivi/lecture.py), `tender_deadlines` aussi (A-BF08, B32) ;
+   si un marché en exécution est demandé (execution/lecture.py) : données FICTIVES + `deadline` (A-BF12, B39) ;
 4. sinon, agent à outils : le LLM choisit parmi les SEULS outils d'Afif, `outils_tours_max` tours au plus (Q26) ;
    il écrit un gabarit avec les étiquettes {Fn} ;
 5. contrôle : controler_gabarit puis verifier (D-BNF1, A-BF02) ; un rejet donne UN nouvel essai avec ses
@@ -31,6 +32,9 @@ from pathlib import Path
 from afif.delais import redaction as redaction_delais
 from afif.delais.lecture import DemandeDelai, lire_delai
 from afif.delais.referentiel import LIBELLES_CATEGORIE, charger_referentiel
+from afif.execution import moteur as execution_moteur
+from afif.execution import redaction as redaction_execution
+from afif.execution.lecture import DemandeExecution, lire_execution
 from afif.suivi import moteur as suivi_moteur
 from afif.suivi import redaction as redaction_suivi
 from afif.suivi.lecture import DemandeSuivi, lire_suivi
@@ -139,6 +143,9 @@ class Afif:
             demande = lire_seuil(requete.message)
             if demande.complete:                                          # 3. règles, sans LLM
                 return self._chemin_seuil(tour, debut, demande)
+            execution = lire_execution(requete.message)
+            if execution.reconnue:                                        # 3 quater. exécution fictive (B39)
+                return self._chemin_execution(tour, debut, execution, self.aujourd_hui())
             suivi = lire_suivi(requete.message, self.aujourd_hui())
             if suivi.reconnue:                                            # 3 ter. suivi des AO (A-BF08), sans LLM
                 return self._chemin_suivi(tour, debut, suivi, self.aujourd_hui())
@@ -374,6 +381,69 @@ class Afif:
             tour.citations, tour.enveloppes, tour.langue)
         return self._reponse(tour, debut, texte, "sans_ia", "suivi_ao", projet=True, details=details)
 
+    # -------------------------------------------------- 3 quater. exécution sur données FICTIVES (A-BF12, A-BF13, A-BF15)
+
+    def execution(self, ref: str | None = None, a_la_date: date | None = None) -> ReponseAfif:
+        """Suivi d'exécution d'un marché fictif (ref), ou la liste des marchés fictifs (ref None). Sans LLM."""
+        debut = self._horloge()
+        a_la_date = a_la_date or self.aujourd_hui()
+        message = (f"Suivi d'exécution du marché {ref}" if ref else "Marchés en exécution") + \
+            f" au {a_la_date.isoformat()}"
+        tour = Tour(requete=RequeteAfif(message=message, lang="fr"), langue="fr", echeance=0)
+        return self._chemin_execution(tour, debut, DemandeExecution(ref=ref, liste=ref is None), a_la_date)
+
+    def _deadline(self, tour: Tour, regle: str, declencheur: date) -> EnveloppeOutil | None:
+        """`deadline` par le code ; un même calcul déjà fait dans le tour est réutilisé (mêmes faits, mêmes {Fn})."""
+        params = {"rule_id": regle, "trigger_date": declencheur.isoformat()}
+        deja = next((e for e in tour.enveloppes if e.tool == "deadline" and e.params == params), None)
+        if deja is not None:
+            return deja
+        self._executer("deadline", params, tour, par_le_code=True)
+        env = tour.enveloppes[-1] if tour.enveloppes else None
+        return env if env is not None and env.tool == "deadline" and env.params == params else None
+
+    def _chemin_execution(self, tour: Tour, debut: float, demande: DemandeExecution,
+                          a_la_date: date) -> ReponseAfif:
+        rappel = self.config.afif.alertes.rappel_jours_avant
+        details: dict = {"donnees_fictives": True, "a_la_date": a_la_date, "marches": []}
+        referentiel = charger_referentiel()
+        refs = [demande.ref] if demande.ref else execution_moteur.references()
+        analyses = []
+        for ref in refs:
+            env = execution_moteur.enveloppe(ref)
+            if env is None:
+                details["erreur"] = "marche_inconnu"
+                texte = (f"{redaction_execution.AVERTISSEMENT}\nAucun marché fictif ne porte la référence {ref}. "
+                         f"Marchés de démonstration : {', '.join(execution_moteur.references())}.")
+                return self._reponse(tour, debut, texte, "sans_ia", "execution", projet=False, details=details)
+            tour.enveloppes.append(env)
+            tour.table.depuis_enveloppe(env)
+            marche = env.data
+            controles = execution_moteur.evaluer(marche, a_la_date, rappel,
+                                                 lambda regle, jour: self._deadline(tour, regle, jour))
+            avenants = execution_moteur.avenants(marche, a_la_date)
+            analyses.append((env, marche, controles, avenants))
+            details["marches"].append({"ref": marche["ref"], "fictif": True,
+                                       "controles": [c.model_dump() for c in controles],
+                                       "avenants": [a.model_dump() for a in avenants]})
+        vus: set[str] = set()
+        for e in tour.enveloppes:
+            regle = (e.data or {}).get("rule") if e.tool == "deadline" else None
+            if regle and regle.get("article") not in vus:
+                vus.add(regle.get("article"))
+                fiche = referentiel.fiche(e.data["rule_id"], regle.get("document_kind"))
+                if (c := redaction_delais.citation_delai(regle, e, fiche, e.data.get("verified"))):
+                    tour.citations.append(c)
+        etiquettes = redaction_execution.Etiquettes(tour.table.faits)
+        if demande.ref:
+            env, marche, controles, avenants = analyses[0]
+            gabarit = redaction_execution.gabarit_marche(marche, controles, avenants, etiquettes, env.appel_id)
+        else:
+            gabarit = redaction_execution.gabarit_liste([(m, c, a) for _, m, c, a in analyses])
+        texte = remplir(gabarit, tour.table, tour.langue) + "\n" + redaction.bloc_sources(
+            tour.citations, tour.enveloppes, tour.langue)
+        return self._reponse(tour, debut, texte, "sans_ia", "execution", projet=True, details=details)
+
     def _texte_par_le_code(self, tour: Tour) -> str:
         """La réponse écrite par le code à partir des résultats de procedure_for_amount (règles ou repli)."""
         phrases = []
@@ -519,7 +589,9 @@ class Afif:
         for e in tour.enveloppes:
             for s in e.sources:
                 if s.source_id not in vues:
-                    vues[s.source_id] = SourceReponse(
-                        source_id=s.source_id, citation=f"Plateforme de données de l'AFI, source « {s.source_id} »",
-                        date=s.data_as_of or s.last_success)
+                    citation = (f"Plateforme de données de l'AFI, source « {s.source_id} »"
+                                if s.source_id != execution_moteur.SOURCE_FICTIVE else
+                                "DONNÉES FICTIVES de démonstration (gca-agents), pas la base de l'AFI")
+                    vues[s.source_id] = SourceReponse(source_id=s.source_id, citation=citation,
+                                                      date=s.data_as_of or s.last_success)
         return list(vues.values())
