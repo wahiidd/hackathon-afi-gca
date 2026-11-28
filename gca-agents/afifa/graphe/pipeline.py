@@ -473,6 +473,12 @@ class Afifa:
         # un lieu seul ne rend pas la question pertinente (« Quel temps fera-t-il demain à Tunis ? »)
         utiles = {k for k in criteres if k not in ("governorate", "near")}
         message = tour.requete.message
+        if perimetre.injection(message):                               # D-BNF14 : avant le budget et le LLM
+            texte, boutons = perimetre.refus_injection(tour.langue.code, tour.langue.ecriture)
+            tour.choix = boutons
+            reponse = self._reponse(tour, debut, texte + "\n" + " ".join(f"[[CHOIX:{b}]]" for b in boutons),
+                                    "base_connaissances", VerificationReponse(ok=True))
+            return reponse.model_copy(update={"intention": "hors_domaine"})
         # une comparaison, un tableau ou un budget est toujours du domaine (« shni el arkhas? » : la moins chère)
         if presentation.lire(message) is not None or budget.lire(message, []) is not None:
             return None
