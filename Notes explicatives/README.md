@@ -25,3 +25,5 @@ Le rapport général sur Afifa est `gca-agents/docs/rapport_afifa.html`.
 | `B19_apprentissage.html` | B19 | L'apprentissage contrôlé : questions mal comprises, 6 contrôles, publication, journal, annulation, versions ; « jkendouba » appris puis annulé en réel |
 | `B53_back_office.html` | B53a, B53b | Back-office de l'agent de l'AFI : état des sources et relance, questions mal comprises (CSV), ce qui est appris et annulation ; architecture en couches |
 | `B20_raisonnement_graphe.html` | B20 | Raisonner sur le graphe : projet de pêche → APIA, port, zones proches avec lots libres, chemin expliqué ; champ `raisonnement` et routes `/afifa/graphe/*` pour le front |
+| `Etat_backend_28-11.html` | état, 28/11 | Ce qui marche côté back (routes vérifiées en réel), état du dépôt, grille du jury : tests par critère, exemples rejoués en réel, ce qui manque |
+| `Guide_Walid_backend.html` | guide front | Brancher le front sur Afifa : lancement, 13 routes, JSON réels, dessin du raisonnement, back-office, exemple de code, schémas |

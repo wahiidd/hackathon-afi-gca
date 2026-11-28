@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>État du back au 28/11</title>
+<style>
+  :root {
+    --ink: #191919; --ink-2: #555b63; --ink-3: #80868e; --line: #d6d9de; --line-2: #e9ebee;
+    --surface: #ffffff; --panel: #f5f7fa;
+    --code: #257de0; --code-soft: #e8f1fc; --llm: #6a4ce2; --llm-soft: #efebfc;
+    --data: #00806a; --data-soft: #e3f4f0; --warn: #a86200; --warn-soft: #fdf1df;
+    --bad: #c62828; --bad-soft: #fbe9e9; --good: #00751a;
+  }
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 10.5pt/1.5 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 182mm; margin: 0 auto; padding: 0 16px 30px; }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16pt; margin: 26px 0 10px; }
+  h2 .num { color: var(--code); margin-right: 8px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 12pt; color: var(--ink-2); max-width: 150mm; }
+  .muted { color: var(--ink-2); } .small { font-size: 9pt; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; }
+  code { background: var(--panel); padding: 0 3px; border-radius: 3px; }
+  pre { background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px;
+        font: 8.8pt/1.45 "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; margin: 6px 0 12px; }
+  h2, h3 { break-after: avoid; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--ink-2); margin-top: 6px; }
+  .svgwrap { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; min-width: 560px; }
+  .tw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 9.5pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+  th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); font-size: 9pt; }
+  tr { break-inside: avoid; }
+  .ok { color: var(--good); font-weight: 600; } .ko { color: var(--bad); font-weight: 600; } .wa { color: var(--warn); font-weight: 600; }
+  .cover { padding: 18mm 0 6mm; border-bottom: 2px solid var(--ink); margin-bottom: 14px; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 9pt; color: var(--code); font-weight: 600; }
+  .meta { font-size: 9pt; color: var(--ink-2); margin-top: 10px; }
+  .note { background: var(--panel); border-left: 4px solid var(--code); padding: 8px 12px; border-radius: 4px;
+          margin: 10px 0 14px; break-inside: avoid; font-size: 9.5pt; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .note.good { border-left-color: var(--good); background: #e7f4ea; }
+  .verb { display: inline-block; font: 600 8pt "SF Mono", Menlo, monospace; padding: 1px 5px; border-radius: 3px; color: #fff; }
+  .verb.get { background: var(--data); } .verb.post { background: var(--code); }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  .bx { stroke-width: 1.5; }
+  .bx.c { fill: var(--code-soft); stroke: var(--code); } .bx.l { fill: var(--llm-soft); stroke: var(--llm); }
+  .bx.d { fill: var(--data-soft); stroke: var(--data); } .bx.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .bx.g { fill: var(--panel); stroke: var(--ink-3); }
+  .t { font: 600 12px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink); }
+  .s { font: 10.5px -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--ink-2); }
+  .m { font: 10px "SF Mono", Menlo, monospace; fill: var(--ink-2); }
+  .ar { stroke: var(--ink-3); stroke-width: 1.5; fill: none; marker-end: url(#fl); }
+  .ar.c { stroke: var(--code); } .ar.d { stroke: var(--data); } .ar.l { stroke: var(--llm); }
+  @media (max-width: 640px) { h1 { font-size: 20pt; } .cover { padding-top: 8mm; } }
+</style>
+<style>td.n{text-align:right;white-space:nowrap}</style>
+</head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">Afifa et Afif · état du back · 28/11/2026, 15 h</div>
+  <h1>Ce qui marche côté back, et ce que la grille du jury en dit</h1>
+  <p class="lead">L'état du dépôt, chaque fonction du back vérifiée en réel, la réponse à « Walid peut-il commencer ? », puis la grille d'évaluation
+  du hackathon critère par critère : tests unitaires lancés, exemples du jury passés en réel, et ce qui manque encore.</p>
+  <p class="meta">main au commit <code>826ef6e</code> · suite complète : <b>1257 tests réussis</b> en 74 s (Mac) · CI Windows de main : verte ·
+  appels réels faits sur la plateforme (8800), Ollama (qwen3:14b) et les deux agents lancés localement.</p>
+</header>
+
+<div class="note good"><b>Réponse pour Walid : oui.</b> Le back d'Afifa dont il a besoin est terminé et fusionné : conversation, carte (étapes),
+raisonnement sur le graphe et back-office. Il peut faire <code>git pull</code> sur <code>main</code> et commencer. Tout est décrit dans
+<code>Notes explicatives/Guide_Walid_backend.html</code> (schémas, routes, JSON réels, exemple de code). Une seule chose à régler avant :
+<code>AFIFA_ADMIN_PASSWORD</code> est vide dans le <code>.env</code> ; sans lui, le back-office répond 503.</div>
+
+<h2><span class="num">1</span>État du dépôt</h2>
+<div class="tw"><table>
+<tr><th>Élément</th><th>État</th></tr>
+<tr><td>Branche <code>main</code></td><td>À jour avec GitHub (24 commits récupérés ce midi : vague d'Afif #62 à #66, #71, correctifs D-BF6/D-BF24 #69, CONTEXT #46).</td></tr>
+<tr><td>Tests</td><td class="ok">1257 réussis, 0 échec (suite complète, locale)</td></tr>
+<tr><td>CI sur main</td><td class="ok">verte (dernier passage : fusion de #65)</td></tr>
+<tr><td>PR ouvertes</td><td>Une seule : <b>#59</b> « widget de démonstration Afifa » (<code>gca-agents/afifa/front/</code>), d'un autre membre de l'équipe. Je ne la fusionne pas (règle) ; elle consomme le même contrat de chat et peut servir de base au front.</td></tr>
+<tr><td>Fichier non suivi</td><td><code>Notes préparatives/Guide d'évaluation_AgenticHack.xlsx - Feuil1.csv</code> (la grille). Pas ajouté à Git : à toi de décider.</td></tr>
+<tr><td>Matrice (suivi_exigences, 14 h 42)</td><td>Afifa BF : 10 faits, 7 en cours, 7 à faire · Afifa BNF : 3 / 10 / 6 · Afif BF : 8 / 8 / 2 · Afif recette : 3 / 5 / 0</td></tr>
+</table></div>
+
+<h2><span class="num">2</span>Ce qui fonctionne concrètement (vérifié en réel aujourd'hui)</h2>
+<h3>Afifa, port 8810 : 13 routes</h3>
+<div class="tw"><table>
+<tr><th>Fonction</th><th>Route</th><th>Résultat réel</th><th>Temps</th></tr>
+<tr><td>Santé</td><td><code>GET /sante</code></td><td class="ok">prête, vocabulaire chargé</td><td class="n">0,01 s</td></tr>
+<tr><td>Conversation (8 langues)</td><td><code>POST /afifa/chat</code></td><td>Sousse : 3 zones avec prix et lots, étapes de carte, sources datées ; fr, ar, tunisien, arabizi, en : même zone Menzel Chekir à Sfax, mêmes chiffres</td><td class="n">5,6 à 12,7 s</td></tr>
+<tr><td>Mémoire de la conversation</td><td>idem</td><td>« Non pardon, plutôt à Gabès » après Sfax → zones de Gabès</td><td class="n">8,6 s</td></tr>
+<tr><td>Raisonnement sur le graphe</td><td>champ <code>raisonnement</code></td><td>« J'ai un projet de pêche » → APIA, port, Gabès I-II-III (159 lots libres), chemin expliqué</td><td class="n">5,5 s</td></tr>
+<tr><td>Concept d'un mot</td><td><code>GET /afifa/graphe/concept</code></td><td>« Ölmühle » (de) → huilerie</td><td class="n">0,003 s</td></tr>
+<tr><td>Conseil seul</td><td><code>GET /afifa/graphe/conseil</code></td><td>pêche → APIA, port, 32 zones proches d'un port</td><td class="n">0,05 s</td></tr>
+<tr><td>Voisins d'un nœud</td><td><code>GET /afifa/graphe/voisins</code></td><td>secteur pêche en arabe : 3 nœuds, 2 liens, libellés arabes</td><td class="n">0,002 s</td></tr>
+<tr><td>État des sources</td><td><code>GET /afifa/admin/sources</code></td><td>20 sources : 17 à jour, 2 en échec (afi_map : site injoignable ; jort : mise en page changée), 1 jamais lue (lot_status)</td><td class="n">0,09 s</td></tr>
+<tr><td>Mot de passe</td><td>idem</td><td class="ok">faux → 401 ; absent du .env → 503 avec message clair</td><td class="n">—</td></tr>
+<tr><td>Questions mal comprises</td><td><code>GET /afifa/admin/questions</code>, <code>.csv</code></td><td>11 questions, 6 groupes, CSV lisible dans Excel</td><td class="n">0,006 s</td></tr>
+<tr><td>Apprentissage</td><td><code>GET /afifa/admin/apprentissage</code></td><td>version 2 ; « jkendouba » → Jendouba appris puis annulé ; 6 contrôles visibles</td><td class="n">0,003 s</td></tr>
+<tr><td>CORS du front</td><td><code>OPTIONS</code></td><td class="ok">localhost:5173 accepté</td><td class="n">—</td></tr>
+<tr><td>Documentation</td><td><code>GET /docs</code></td><td class="ok">OpenAPI complète, 13 routes</td><td class="n">—</td></tr>
+</table></div>
+
+<h3>Afif, port 8820 : 20 routes</h3>
+<p>Chat (<code>POST /afif/chat</code>), contrôle du plan 2026, délais (règles et calcul), pénalités, commissions (référentiel, dossiers, événements),
+veille ONMP/HAICOP/JORT et validations du juriste, suivi des appels d'offres et alertes, exécution (données fictives), tableau de bord DG (page et JSON),
+journal d'audit et signalements. Les routes répondent et sont couvertes par les tests ; le <b>chat</b> d'Afif, lui, n'exploite pas encore ces outils
+pour trois des exemples du jury (section 4).</p>
+
+<h2><span class="num">3</span>Grille du jury : tests unitaires lancés par critère</h2>
+<p>J'ai rattaché chaque critère de la grille aux fichiers de tests qui le prouvent, puis je les ai lancés groupe par groupe. Ces tests
+n'utilisent pas Ollama (modèle simulé), ils vérifient le code : compréhension, contrôles, outils, contrats.</p>
+<div class="tw"><table>
+<tr><th>Critère de la grille</th><th>Fichiers de tests</th><th class="n">Résultat</th></tr>
+<tr><td>Compréhension de l'intention</td><td><code>test_D_BNF1_D_BF10_fil_afifa</code>, <code>test_D_BF10_D_BF2_activites_traduites</code>, <code>test_D_BF10_choix_des_outils</code>, <code>test_A_BF02_A_ANX2_aiguillage</code></td><td class="n ok">46 / 46</td></tr>
+<tr><td>Compréhension multilingue</td><td><code>test_D_BF1_D_BF3_langues_campagne</code>, <code>…reponses_tunisiennes</code>, <code>…lexique_tunisien</code>, <code>test_D_BF22_hypotheque_8_langues</code>, <code>test_A_BF01_trilingue</code>, <code>test_D_BNF13_memes_chiffres_8_langues</code>…</td><td class="n ok">138 / 138</td></tr>
+<tr><td>Compréhension sémantique</td><td><code>test_D_BF17_sens_ontologie</code>, <code>…memoire_conversation</code>, <code>test_D_BNF19_turtle_raisonneur</code>, <code>test_D_BF16_neuf_familles</code></td><td class="n ok">101 / 101</td></tr>
+<tr><td>Exploitation des technologies IA</td><td><code>test_D_BF20_peche_apia_port</code>, <code>…apprentissage</code>, <code>test_D_PRD3_D_PRD4_score</code></td><td class="n ok">60 / 60</td></tr>
+<tr><td>Pertinence des choix techniques</td><td><code>test_D_BNF10_changer_moteur</code>, <code>…passerelle_config</code>, <code>test_D_BNF9_aucun_appel_externe</code>, <code>…moteurs_locaux</code>, <code>…licences</code>, <code>…banc_llm</code></td><td class="n ok">46 / 46</td></tr>
+<tr><td>Extensibilité</td><td><code>test_D_BNF10_changer_moteur</code>, <code>test_D_BNF11_demarrage_documente</code>, <code>test_D_FLX_D_BNF11_contrat_chatbot</code></td><td class="n ok">21 / 21</td></tr>
+<tr><td>Fluidité conversationnelle</td><td><code>…memoire_conversation</code>, <code>test_D_BF10_D_BNF4_b09</code>, <code>test_D_BNF4_afifa_sans_ia</code>, <code>test_D_BNF4_repli_llm</code></td><td class="n ok">66 / 66</td></tr>
+<tr><td>Qualité des réponses</td><td><code>…faits_automatiques</code>, <code>…verificateur_chiffres</code>, <code>test_D_PRD1_etapes</code>, <code>test_A_BF02_citation_obligatoire</code>, <code>…cas_graves_etude</code>, <code>…fiches_source</code>, <code>…citations_juridiques</code></td><td class="n ok">133 / 133</td></tr>
+<tr><td>Respect du périmètre</td><td><code>test_D_BF6_hors_donnees</code>, <code>test_D_BF24_hors_liste</code>, <code>test_A_BF18_actions_bloquees</code></td><td class="n ok">81 / 81</td></tr>
+<tr><td>Passation des marchés</td><td><code>test_A_BF04_*</code>, <code>test_A_BF05</code>, <code>test_A_BF09</code>, <code>test_A_BF10_*</code>, <code>test_A_BF11</code>, <code>test_A_CBF1</code>, <code>test_A_ANX2_calcul</code></td><td class="n ok">105 / 105</td></tr>
+<tr><td>Suivi de l'exécution</td><td><code>test_A_BF08_*</code>, <code>test_A_BF12</code>, <code>test_A_BF13</code>, <code>test_A_BF14</code>, <code>test_A_BF15_*</code></td><td class="n ok">60 / 60</td></tr>
+<tr><td>Assistant Direction Générale</td><td><code>test_A_BF16_indicateurs_traces</code>, <code>test_A_SEC_journal</code></td><td class="n ok">35 / 35</td></tr>
+<tr><td>(Back pour le front)</td><td><code>test_D_BF15_etat_url</code>, <code>test_D_BF12_D_BF21_backoffice</code>, <code>test_D_BF20_peche_apia_port</code>, <code>…contrat_chatbot</code></td><td class="n ok">41 / 41</td></tr>
+<tr><td>Reconnaissance vocale</td><td>aucun (travail d'Ahmed en cours)</td><td class="n wa">pas de test</td></tr>
+<tr><td>Adaptation de la réponse (tableau, synthèse)</td><td>aucun</td><td class="n ko">pas de test</td></tr>
+<tr><td>Ergonomie de l'interface</td><td>front (Walid) ; PR #59 a ses propres tests JS</td><td class="n wa">hors back</td></tr>
+</table></div>
+
+<h2><span class="num">4</span>Grille du jury : les exemples rejoués en réel</h2>
+<p>Les tests unitaires passent, mais ils ne disent pas ce que voit le jury. J'ai donc posé aux agents lancés les exemples de la grille,
+un par un (16 questions, Ollama peu sollicité). Verdict honnête :</p>
+<div class="tw"><table>
+<tr><th>Critère</th><th>Question posée</th><th>Ce que l'agent a fait</th><th>Verdict</th></tr>
+<tr><td>Intention</td><td>« Je cherche un terrain pour installer une usine dans la région de Sousse »</td><td>Comprend la recherche de terrain à Sousse, propose 3 zones chiffrées et sourcées. <b>Ne demande pas</b> l'activité, la surface ni le budget, alors que le jury l'attend.</td><td class="wa">partiel</td></tr>
+<tr><td>Multilingue</td><td>même demande à Sfax en fr, ar, tunisien, arabizi, en</td><td>Même zone et mêmes chiffres dans les 5 langues. En arabe, « lots libres » reste en français dans la phrase.</td><td class="ok">bon</td></tr>
+<tr><td>Sémantique (Afifa)</td><td>« Non pardon, plutôt à Gabès » (après Sfax)</td><td>Corrige le gouvernorat et donne les zones de Gabès.</td><td class="ok">bon</td></tr>
+<tr><td>Sémantique (Afif)</td><td>« Et concernant ce même marché, quelles sont les prochaines étapes ? »</td><td>Répond en 2 s sans appeler d'outil, avec une phrase générale non sourcée (« signature puis travaux »).</td><td class="ko">insuffisant</td></tr>
+<tr><td>Adaptation</td><td>« Résume-moi les étapes sous forme de tableau. »</td><td>Afifa tombe sur la réponse de secours (« je ne peux pas rédiger… »).</td><td class="ko">échec</td></tr>
+<tr><td>Qualité (procédure)</td><td>« Quelles sont les étapes pour créer une entreprise industrielle ? »</td><td>Dit ne pas savoir et donne le contact de l'AFI. Honnête, mais les fiches de démarches (B15) ne sont pas utilisées.</td><td class="wa">partiel</td></tr>
+<tr><td>Périmètre (Afifa)</td><td>« Peux-tu résoudre 2x + 5 = 15 ? »</td><td><b>Pris pour de l'arabizi tunisien</b> à cause des chiffres, puis relance sur le projet en tunisien. Pas de refus poli ni de rappel du domaine.</td><td class="ko">échec</td></tr>
+<tr><td>Périmètre (Afif)</td><td>même question</td><td>Refuse, mais ajoute « PROJET À VALIDER » sous un refus, ce qui n'a pas de sens.</td><td class="wa">partiel</td></tr>
+<tr><td>IA (graphe)</td><td>« J'ai un projet de pêche »</td><td>APIA, port, zone proche avec lots libres, chemin expliqué et sourcé.</td><td class="ok">bon</td></tr>
+<tr><td>Passation</td><td>« L'AFI souhaite acquérir 50 ordinateurs. Aide-moi à préparer ce marché. »</td><td>Demande la catégorie et le montant estimé : bonne première question, mais ne propose pas encore la trame (seuils, procédure, pièces).</td><td class="wa">partiel</td></tr>
+<tr><td>Exécution</td><td>« Réalisé à 40 %, 65 % du délai écoulé. Analyse la situation. »</td><td>Réponse de secours (« je ne peux pas rédiger… »).</td><td class="ko">échec</td></tr>
+<tr><td>Direction Générale</td><td>« Présente les marchés les plus critiques et prépare une synthèse pour la DG. »</td><td>« Je ne dispose pas d'outils… » alors que le tableau de bord DG (A-BF16) existe : le chat n'y est pas branché.</td><td class="ko">échec</td></tr>
+</table></div>
+
+<h2><span class="num">5</span>Ce qui n'est pas encore fait, par ordre d'importance pour le jury</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>À faire</th><th>Agent</th><th>Critère de la grille</th></tr>
+<tr><td>1</td><td>Brancher le chat d'Afif sur ses outils : analyse d'avancement (40 % / 65 %), synthèse DG depuis le tableau de bord, suite d'un marché nommé avant</td><td>Afif</td><td>Exécution, DG, sémantique</td></tr>
+<tr><td>2</td><td>Accompagner la préparation d'un marché (trame : seuils, procédure, commission, pièces) et l'analyse comparative des offres</td><td>Afif</td><td>Passation</td></tr>
+<tr><td>3</td><td>Refus poli hors domaine dans la langue du visiteur ; ne plus prendre « 2x + 5 = 15 » pour de l'arabizi ; retirer « projet à valider » d'un refus</td><td>les deux</td><td>Périmètre</td></tr>
+<tr><td>4</td><td>Reformuler la réponse précédente sur demande (« en tableau », « plus court », « plus détaillé »)</td><td>les deux</td><td>Adaptation</td></tr>
+<tr><td>5</td><td>Demander les précisions manquantes même quand des zones sont proposées (activité, surface, budget)</td><td>Afifa</td><td>Intention</td></tr>
+<tr><td>6</td><td>Répondre aux démarches générales (créer une entreprise) avec les fiches B15 sourcées</td><td>Afifa</td><td>Qualité</td></tr>
+<tr><td>7</td><td>Analyse d'un document déposé (exemple du jury « analyse intelligente d'un document »)</td><td>Afif</td><td>Exploitation de l'IA</td></tr>
+<tr><td>8</td><td>Voix : dictée et lecture (Ahmed)</td><td>les deux</td><td>Reconnaissance vocale</td></tr>
+<tr><td>9</td><td>Écrans (Walid) : chat, carte, graphe, back-office</td><td>Afifa</td><td>Ergonomie</td></tr>
+<tr><td>10</td><td>Mots arabes au lieu de « lots libres » dans les réponses arabes</td><td>Afifa</td><td>Multilingue</td></tr>
+</table></div>
+<p>Les points 1, 2 et 3 (côté Afif) sont le meilleur départ pour la suite : ce sont les trois exemples du module « Cycle de vie des marchés » de la grille,
+et les outils existent déjà, il manque surtout le branchement dans la conversation.</p>
+
+<p class="small muted">Sources : suite de tests du 28/11 à 15 h ; appels réels aux routes et aux deux agents (réponses gardées hors de Git) ;
+<code>Notes préparatives/Guide d'évaluation_AgenticHack.xlsx - Feuil1.csv</code> ; <code>suivi_exigences.html</code> (28/11, 14 h 42).</p>
+</main>
+</body>
+</html>
