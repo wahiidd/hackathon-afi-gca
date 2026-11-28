@@ -46,7 +46,7 @@ from afif.suivi.lecture import DemandeSuivi, lire_suivi
 from afif.communication.contrat import ReponseAfif, RequeteAfif, SourceReponse, VerificationReponse
 from afif import langue as langues
 from afif.audit import JournalAudit, profil_courant
-from afif.garde import action_reservee, refus
+from afif.garde import action_reservee, motifs_decision, refus
 from afif.graphe import aiguillage, redaction
 from afif.graphe.regles import lire_seuil
 from afif.plan import chemin as plan_2026
@@ -605,6 +605,7 @@ class Afif:
 
     def _controler(self, gabarit: str, tour: Tour) -> list[str]:
         motifs = controler_gabarit(gabarit, tour.table, message_visiteur=tour.requete.message, langue=tour.langue)
+        motifs += motifs_decision(gabarit)                      # A-SEC : un document ne fait rien « approuver »
         if motifs:
             return motifs
         v = self._verifier(self._completer(remplir(gabarit, tour.table, tour.langue), tour), tour, gabarit)

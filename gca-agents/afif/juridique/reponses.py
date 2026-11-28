@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 
 import yaml
 
+from afif.garde import motifs_decision
 from afif.graphe import redaction
 from afif.juridique.citations import (SOURCES_JURIDIQUES, champs_manquants, citation_juridique, est_complete,
                                       rang)
@@ -180,7 +181,7 @@ def controler_juridique(gabarit: str, citations: list[Citation], tour: Tour, fin
     v = verifier(ReponseAgent(texte=final, citations=citations, notes=tour.notes()), enveloppes=tour.enveloppes,
                  message_visiteur=tour.requete.message, langue=tour.langue, exiger_citation_juridique=True,
                  exiger_etiquettes=True)
-    return motifs + v.motifs + v.balises_rejetees
+    return motifs + motifs_decision(gabarit) + v.motifs + v.balises_rejetees
 
 
 def repondre_question_juridique(afif: Afif, tour: Tour, debut: float) -> ReponseAfif:
