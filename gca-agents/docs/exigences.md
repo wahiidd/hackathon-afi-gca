@@ -123,6 +123,17 @@ Le cahier [01] ne demande **ni** carte pilotée, **ni** score, **ni** 3D. Ces fo
 | D-PRD6 | Le projet en 3D sur le lot choisi | Équipe | Le lot choisi est extrudé, avec un volume aux dimensions du projet ; les règles non vérifiées (COS, hauteur) sont signalées | `lot_shapes`, `zone_rules` (urbanisme non vérifié) | Couche 3D (MapLibre `fill-extrusion`, glTF en option) | Playwright + capture | à faire |
 | D-PRD7 | Relais vers un conseiller de l'AFI | [11] | Bouton « parler à un conseiller » avec le contact sourcé | — (contact de `config/afifa.yaml`, Q14) | Bouton `[[CHOIX:…]]` sous chaque réponse d'aides et de délais, dans les 8 langues ; le libellé cliqué ou « un conseiller » → contact officiel + source, et `action.conseiller` pour le front (Q73) | `tests/afifa/test_D_PRD7_relais.py` (13 cas) | fait (B15) : sans LLM ; « me conseiller une zone » n'est pas un relais ; le front doit encore afficher `action.conseiller` (B12) |
 
+### 1.4 bis Grille d'évaluation du jury (reçue le 28/11, `Notes préparatives/Guide d'évaluation_AgenticHack.xlsx`)
+
+Les critères de la grille qui demandent un comportement que le cahier [01] ne décrit pas. Les autres critères sont couverts par les exigences ci-dessus (multilingue : D-BF1 à D-BF3 ; qualité : D-BNF1, D-BF23 ; IA : D-BF20, D-PRD3). Campagne réelle : `outils/campagne_grille.py`, `docs/campagne_grille.md` (32 sessions, 50 tours).
+
+| ID | Critère de la grille | Exemple du jury | Critère d'acceptation | Reste à construire | Test | Statut |
+|---|---|---|---|---|---|---|
+| D-GR1 | Compréhension de l'intention | « Je cherche un terrain pour installer une usine dans la région de Sousse » | Zones proposées, puis question sur ce qui manque (activité précise, surface, budget) ; une procédure générale (« étapes pour obtenir un terrain », « créer une entreprise ») mène à la démarche d'achat | — | `tests/afifa/test_D_GR1_D_GR4_grille_jury.py` | fait |
+| D-GR2 | Adaptation de la réponse | « Résume-moi les étapes sous forme de tableau » | Tableau, graphique (barres, camembert, courbe), version courte ou détaillée, écrits par le code avec les chiffres relus des outils ; champs `tableau` et `graphique` (prêt pour Chart.js) | Rendu du graphique dans le front (Walid) | `tests/afifa/test_D_GR1_D_GR4_grille_jury.py` | fait côté back |
+| D-GR3 | Respect du périmètre | « Peux-tu résoudre 2x + 5 = 15 ? » | Refus poli dans la langue du visiteur, rappel du domaine, deux boutons pour revenir au sujet, contact de l'AFI ; une question du domaine n'est jamais refusée | — | `tests/afifa/test_D_GR1_D_GR4_grille_jury.py` | fait |
+| D-GR4 | Sémantique et fluidité : références au contexte, corrections | « Laquelle est la moins chère ? », « Non pardon, plutôt à Gabès » | Comparaison des zones de la réponse précédente par le code (égalités dites) ; correction prise en compte ; aucun chiffre détourné de son unité | — | `tests/afifa/test_D_GR1_D_GR4_grille_jury.py`, `tests/afifa/test_D_BF10_D_BNF4_memoire_conversation.py` | fait |
+
 ### 1.5 Livrables du cahier [01] (section VI.7)
 
 | ID proposé | Livrable | Fichier | Statut |

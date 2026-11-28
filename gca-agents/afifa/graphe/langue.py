@@ -15,6 +15,14 @@ from commun.langue.tunisien import marqueurs_arabe, marqueurs_arabizi
 NOMS_LANGUES = {"fr": "français", "en": "anglais", "ar": "arabe standard", "tn": "tunisien", "dz": "algérien",
                 "ly": "libyen", "de": "allemand", "tr": "turc"}
 ARABIZI = re.compile(r"\b[a-z]*[2356789][a-z]+\b|\b[a-z]+[2356789][a-z]*\b", re.IGNORECASE)
+# Grille du jury (28/11) : « 2x + 5 = 15 » était lu comme de l'arabizi tunisien ; une unité (m2, km2) ou un mot d'une
+# seule lettre autour d'un chiffre n'est pas de l'arabizi (« n7eb », « 9rib », « 3andi » en ont au moins deux)
+UNITES = {"m2", "km2", "m3", "cm2", "mm2"}
+
+
+def arabizi(message: str) -> bool:
+    return any(sum(c.isalpha() for c in m.group(0)) >= 2 and m.group(0).lower() not in UNITES
+               for m in ARABIZI.finditer(message))
 MARQUEURS = {
     "tn": {"n7eb", "nheb", "famma", "barcha", "chnowa", "9adech", "3andi", "fama", "mel", "9rib", "behi", "chkoun"},
     "de": {"ich", "und", "ein", "eine", "grundstück", "suche", "nicht", "wie", "viel", "kostet", "der", "die", "das",
@@ -75,7 +83,7 @@ def _detecter(message: str, choisie: str = "auto") -> LangueDetectee:
     lettres = sum(1 for c in message if c.isalpha()) or 1
     if choisie != "auto":
         ecriture = "arabe" if arabes / lettres >= 0.5 else ("arabizi" if choisie in ("tn", "dz", "ly")
-                                                            and ARABIZI.search(message) else "latine")
+                                                            and arabizi(message) else "latine")
         return LangueDetectee(code=choisie, ecriture=ecriture, rtl=ecriture == "arabe", confiance=1.0)
     mots = set(re.findall(r"[^\W\d_]+|\w+", message.lower()))
     if arabes / lettres >= 0.5:
@@ -85,7 +93,7 @@ def _detecter(message: str, choisie: str = "auto") -> LangueDetectee:
     for code in ("ly", "dz"):                                           # avant le tunisien : « nabi ndir masna3 »
         if mots & MARQUEURS[code]:
             return LangueDetectee(code=code, ecriture="arabizi", rtl=False, confiance=0.6)
-    if ARABIZI.search(message) or mots & (MARQUEURS["tn"] | marqueurs_arabizi()):
+    if arabizi(message) or mots & (MARQUEURS["tn"] | marqueurs_arabizi()):
         return LangueDetectee(code="tn", ecriture="arabizi", rtl=False, confiance=0.7)
     turc = (re.search(r"[çğışİ]", message) and not re.search(r"[éèàù]", message.lower())) or len(
         mots & (MARQUEURS["tr"] - {"de", "en", "da", "mi"})) >= 2

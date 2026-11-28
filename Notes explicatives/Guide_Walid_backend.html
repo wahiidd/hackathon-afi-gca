@@ -239,6 +239,27 @@ et l'explique. La même structure arrive dans le champ <code>raisonnement</code>
   <li>Bibliothèque conseillée : n'importe laquelle qui prend une liste de nœuds et d'arêtes (Cytoscape.js, vis-network, d3-force).</li>
 </ul>
 
+<h2><span class="num">5 bis</span>Tableaux et graphiques (grille du jury)</h2>
+<p>Quand le visiteur demande « en tableau », « un histogramme des prix », « un camembert des lots libres » ou « une courbe », la réponse du chat
+porte deux champs en plus. Les chiffres sont relus par le back sur la plateforme ; le front n'a qu'à dessiner.</p>
+<pre>"tableau": {
+  "colonnes": ["Zone", "Prix (DT/m²)", "Lots libres", "Plus grand lot libre (m²)"],
+  "lignes":   [["[[ZONE:931104:Gabes III]]", "50", "125", "40 824"], …]      // cellules remplies, balises comprises
+},
+"graphique": {
+  "type": "barres",                // barres | camembert | courbe
+  "mesure": "prix", "titre": "Prix au m² (DT)", "unite": "DT/m²",
+  "labels": ["Gabes III", "GABES"], "valeurs": [50, 50], "codes_zone": ["931104", "931101"],
+  "faits": ["F4", "F9"], "source": "afi_dump", "date_donnees": "2026-11-13",
+  "note": "Sans valeur dans les données de l'AFI : Gabes I &amp; II &amp; III.",   // zones sans valeur, ou null
+  "chartjs": {"type": "bar", "data": {"labels": [...], "datasets": [{"label": "Prix au m² (DT)", "data": [50, 50]}]}}
+}</pre>
+<ul>
+  <li><b>Graphique</b> : <code>new Chart(canvas, {...graphique.chartjs, options: {...}})</code> suffit (Chart.js, à copier dans <code>vendor/</code>). Afficher sous le graphique « Source : … données du <code>date_donnees</code> » et la <code>note</code> si elle existe.</li>
+  <li><b>Tableau</b> : un <code>&lt;table&gt;</code> à partir de <code>colonnes</code> et <code>lignes</code> ; transformer les balises <code>[[ZONE]]</code> des cellules comme dans la bulle. Le même tableau est aussi dans <code>message</code> en Markdown, pour un front qui ne lit pas ces champs.</li>
+  <li>Les deux champs valent <code>null</code> le reste du temps. Une fiche de service en tableau (« résume les étapes en tableau ») a les colonnes <code>Rubrique</code> et <code>Détail</code>.</li>
+</ul>
+
 <h2><span class="num">6</span>Le back-office de l'agent de l'AFI</h2>
 <p>Toutes les routes <code>/afifa/admin/*</code> demandent l'en-tête <code>Authorization: Bearer &lt;AFIFA_ADMIN_PASSWORD&gt;</code>. Le mot de passe est
 saisi par l'agent de l'AFI dans un écran de connexion, gardé en mémoire de session (pas dans le code du front).</p>

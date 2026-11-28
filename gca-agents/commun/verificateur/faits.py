@@ -337,6 +337,10 @@ FAMILLE_DU_FAIT = {"DT/m²": "prix", "m²": "surface", "km": "distance", None: "
 FAMILLES_INTERDITES = {"prix": {"surface", "distance", "nombre"}, "surface": {"prix", "distance", "nombre"},
                        "distance": {"prix", "surface", "nombre"}, "nombre": {"surface", "distance"}}
 APRES_ETIQUETTE = re.compile(r"\{(F\d+)\}\s*([^\s,;:!?()«»\[\]]+)")
+# Grille du 28/11 (F-1) : « {lots} DT/m² » passait (« 159 lots libres à partir de 159 DT/m² », prix inconnu) : un
+# compte (lots, zones) n'est jamais suivi d'un prix, d'une surface ni d'une distance
+COMPTES = ("lots_available", "lot_count", "nombre_de_zones", "nb_lots", "lots_total")
+FAMILLES_INTERDITES["compte"] = {"prix", "surface", "distance"}
 
 
 COURS_POUR_UN = re.compile(r"(?<![\d.,])1\s*(?:eur|usd|gbp|€|\$|euros?|dollars?|يورو|دولار)|\b(?:un|one|pour 1|per 1)\b|"
@@ -367,6 +371,8 @@ def _unites_fausses(gabarit: str, table: TableFaits) -> list[str]:
         if fait is None:
             continue
         famille = FAMILLE_DU_FAIT.get(fait.unite, "") if fait.unite in FAMILLE_DU_FAIT else None
+        if fait.chemin.rsplit(".", 1)[-1].split("[", 1)[0] in COMPTES:
+            famille = "compte"
         jeton = mot.lower().rstrip(".")
         autre = next((f for f, mots in FAMILLES_UNITES.items() if jeton in mots), None)
         if famille and autre and autre in FAMILLES_INTERDITES[famille]:

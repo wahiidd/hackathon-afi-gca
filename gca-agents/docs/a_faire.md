@@ -146,3 +146,7 @@
 | 28/11/2026 | B20 | Demander à Aziz le type de chaque commodité (`com_id` : aéroport, port, gare, autoroute) et la distance en km dans `zone_details.amenities` : Afifa pourrait alors donner la distance au port, vérifiée comme un fait | D-BF20, D-PRD3 |
 | 28/11/2026 | B20 | Faire relire les liens et les libellés des secteurs-conseils (`secteurs_conseil`, `secteurs_organismes`, `proximite_km` de `complements.yaml`) et les textes allemands et turcs du conseil ; en ajouter d'autres, chacun avec sa source | D-BF20, D-BF3 |
 | 28/11/2026 | B20 | Le front (Walid) : afficher `raisonnement.chemin` (graphe) et les routes `/afifa/graphe/*` | D-BF20, D-PRD1 |
+| 28/11/2026 | Grille | Faire relire les textes ajoutés pour la grille en de, tr et en tunisien (refus hors domaine, précisions, tableau, comparaison : `afifa/traitement/perimetre.py`, `presentation.py`) | D-GR1 à D-GR4 |
+| 28/11/2026 | Grille | Le budget demandé (D-GR1) ne filtre pas la recherche : `search_zones` n'a pas de prix maximal ; à proposer à Aziz, ou filtrer par le code sur `price_m2` | D-GR1 |
+| 28/11/2026 | Grille | Front (Walid) : dessiner `graphique` (Chart.js) et `tableau` sous la bulle | D-GR2 |
+| 28/11/2026 | Grille | Les mêmes comportements pour Afif (tableau, hors domaine, références « ce même marché ») | Grille, Afif |

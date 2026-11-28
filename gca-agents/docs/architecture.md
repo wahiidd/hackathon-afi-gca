@@ -424,6 +424,9 @@ Règles du contrat :
 - `choix` contient les chaînes de `tour.choix` sur la dernière étape seulement : `avancer = "choix"` ; sinon `choix = []` et `avancer = "auto"`. Les balises et `action` restent disponibles pour le front historique. Les prototypes `dev/` utilisent un ancien format et ne définissent pas ce contrat.
 - `action` reste au format de Dalila pour la compatibilité ; `etapes` est notre extension.
 - `raisonnement` (B20, D-BF20) n'existe que si le visiteur nomme un secteur que la plateforme ne connaît pas comme activité (pêche, agriculture) : `chemin` se dessine comme un graphe (nœuds `de_id`/`vers_id`, libellés dans la langue du visiteur) ; `zones` sont aussi citées dans `message` (balises) et dans `etapes`. Aucun chiffre dans `raisonnement` : les chiffres des zones sont dans `faits`.
+- `tableau` et `graphique` (D-GR2, Q83) n'existent que si le visiteur demande une présentation (« en tableau », « un histogramme des prix », « un camembert des lots libres ») :
+  - `tableau` : `{"colonnes": [...], "lignes": [[...]]}`, cellules déjà remplies (balises `[[ZONE]]` comprises) ; le même tableau est aussi dans `message` en Markdown ;
+  - `graphique` : `{"type": "barres|camembert|courbe", "mesure": "prix|lots|surface", "titre", "unite", "labels", "valeurs", "codes_zone", "faits", "source", "date_donnees", "note", "chartjs": {"type": "bar|pie|line", "data": {...}}}` ; `chartjs` se passe tel quel à Chart.js ; chaque valeur est un fait de `faits` (même source, même date).
 - Toute réponse a un `message` texte, même quand la voix est active (D-BNF7).
 
 Autres routes d'Afifa : `POST /afifa/voix/transcrire` (WAV → texte), `POST /afifa/voix/lire` (texte → WAV), `POST /afifa/avis` (log_id, utile ou pas utile, commentaire), `GET /afifa/lots/{code_zone}` (géométries), `GET|POST /admin/…` (journal, annulation, état des URL, besoins ; protégé par un mot de passe local).

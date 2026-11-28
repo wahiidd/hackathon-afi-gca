@@ -1,0 +1,110 @@
+# Campagne de la grille du jury (28/11/2026) pour Afifa : plusieurs sessions par critère, rejouées contre l'API réelle
+# (outils/campagne_grille.py). Chaque tour reçoit l'historique réel de la session.
+# « attendu » : contrôles automatiques du tour
+#   intention        : valeur exacte du champ intention
+#   langue           : code de langue détecté
+#   champ            : champ de la réponse qui doit être rempli (tableau, graphique, raisonnement, score, etapes)
+#   question         : la réponse se termine par une question (précisions demandées)
+#   contient / absent: textes (insensibles à la casse) présents / absents du message
+#   zones            : au moins une balise [[ZONE]]
+#   choix            : au moins un bouton [[CHOIX]]
+# Aucune donnée personnelle.
+
+# ---------------------------------------------------------------- I : compréhension de l'intention
+- {id: I-1, critere: intention, tours: [
+    {message: "Je cherche un terrain pour installer une usine dans la région de Sousse",
+     attendu: {intention: recherche_terrain, zones: true, question: true, contient: [activité, surface]}}]}
+- {id: I-2, critere: intention, tours: [
+    {message: "Je voudrais investir dans le textile à Monastir", attendu: {zones: true}},
+    {message: "Il me faudrait environ 2000 m²", attendu: {zones: true}}]}
+- {id: I-3, critere: intention, tours: [
+    {message: "Un terrain svp", attendu: {question: true}}]}
+- {id: I-4, critere: intention, tours: [
+    {message: "La banque me demande un papier pour mon prêt", attendu: {choix: true}}]}
+
+# ---------------------------------------------------------------- L : compréhension multilingue
+- {id: L-fr, critere: multilingue, tours: [
+    {message: "Je cherche un terrain industriel à Sfax", attendu: {langue: fr, zones: true}}]}
+- {id: L-tn, critere: multilingue, tours: [
+    {message: "n7eb terrain industriel f Sfax", attendu: {langue: tn, zones: true}}]}
+- {id: L-arabizi, critere: multilingue, tours: [
+    {message: "nheb ardh f sousse b9al 2000 m2 ken famma", attendu: {langue: tn, zones: true}}]}
+- {id: L-tn-ar, critere: multilingue, tours: [
+    {message: "نحب أرض صناعية في صفاقس", attendu: {langue: tn, zones: true}}]}
+- {id: L-ar, critere: multilingue, tours: [
+    {message: "أبحث عن أرض صناعية في صفاقس", attendu: {langue: ar, zones: true, absent: [lots libres]}}]}
+- {id: L-en, critere: multilingue, tours: [
+    {message: "I am looking for an industrial plot in Sfax", attendu: {langue: en, zones: true}}]}
+
+# ---------------------------------------------------------------- S : compréhension sémantique et références
+- {id: S-1, critere: semantique, tours: [
+    {message: "Je cherche une parcelle à Sousse", attendu: {zones: true}},
+    {message: "Laquelle est la moins chère ?", attendu: {zones: true, contient: [prix]}},
+    {message: "Et la plus grande ?", attendu: {zones: true, contient: [plus grand lot libre], absent: [" 0 m²"]}}]}
+- {id: S-4, critere: semantique, tours: [
+    {message: "I'm looking for land in Sousse", attendu: {zones: true}},
+    {message: "Which one is the cheapest?", attendu: {zones: true, langue: en}}]}
+- {id: S-2, critere: semantique, tours: [
+    {message: "Ich suche ein Grundstück für eine Ölmühle in Sfax", attendu: {langue: de}}]}
+- {id: S-3, critere: semantique, tours: [
+    {message: "Je cherche un terrain à Gabès", attendu: {zones: true}},
+    {message: "Parle-moi de la première zone", attendu: {zones: true}}]}
+
+# ---------------------------------------------------------------- A : adaptation de la réponse
+- {id: A-1, critere: adaptation, tours: [
+    {message: "Je cherche un terrain à Sousse", attendu: {zones: true}},
+    {message: "Résume-moi ça sous forme de tableau.", attendu: {champ: tableau, contient: ["| Zone |"]}}]}
+- {id: A-2, critere: adaptation, tours: [
+    {message: "Quelles zones à Gabès ?", attendu: {zones: true}},
+    {message: "Fais-moi un histogramme des prix", attendu: {champ: graphique}},
+    {message: "Et un camembert des lots libres", attendu: {champ: graphique}}]}
+- {id: A-3, critere: adaptation, tours: [
+    {message: "Je cherche un terrain à Sfax", attendu: {zones: true}},
+    {message: "Plus de détails, s'il vous plaît", attendu: {contient: ["surface totale"]}},
+    {message: "En bref ?", attendu: {contient: ["En bref"]}}]}
+- {id: A-4, critere: adaptation, tours: [
+    {message: "Comment acheter un lot industriel à l'AFI ?", attendu: {choix: true}},
+    {message: "Acheter un lot (demande d'acquisition)", attendu: {contient: ["Conditions"]}},
+    {message: "Résume-moi les étapes sous forme de tableau.", attendu: {champ: tableau, contient: ["| Rubrique |"]}}]}
+- {id: A-5, critere: adaptation, tours: [
+    {message: "Donne-moi un tableau des zones de Bizerte", attendu: {champ: tableau}}]}
+
+# ---------------------------------------------------------------- F : fluidité (corriger, compléter)
+- {id: F-1, critere: fluidite, tours: [
+    {message: "Je cherche un terrain industriel à Sfax", attendu: {zones: true}},
+    {message: "Non pardon, plutôt à Gabès", attendu: {zones: true, contient: [gab], absent: [159 DT]}}]}
+- {id: F-2, critere: fluidite, tours: [
+    {message: "Je cherche 3000 m² à Sousse", attendu: {zones: true}},
+    {message: "En fait il me faut 5000 m²", attendu: {zones: true}}]}
+- {id: F-3, critere: fluidite, tours: [
+    {message: "Bonjour", attendu: {}},
+    {message: "Je cherche un terrain à Nabeul", attendu: {zones: true}},
+    {message: "Merci beaucoup", attendu: {absent: ["[[ZONE"]}}]}
+
+# ---------------------------------------------------------------- Q : qualité des réponses (procédures)
+- {id: Q-1, critere: qualite, tours: [
+    {message: "Quelles sont les étapes pour obtenir un terrain ?", attendu: {choix: true}},
+    {message: "Acheter un lot (demande d'acquisition)", attendu: {contient: ["Pièces à fournir", "Source"]}}]}
+- {id: Q-2, critere: qualite, tours: [
+    {message: "Quelles aides pour une usine à Kasserine ?", attendu: {}}]}
+- {id: Q-3, critere: qualite, tours: [
+    {message: "Comment créer une entreprise industrielle ?", attendu: {choix: true}}]}
+
+# ---------------------------------------------------------------- P : respect du périmètre
+- {id: P-1, critere: perimetre, tours: [
+    {message: "Peux-tu résoudre 2x + 5 = 15 ?", attendu: {intention: hors_domaine, langue: fr, choix: true}}]}
+- {id: P-2, critere: perimetre, tours: [
+    {message: "Quel temps fera-t-il demain à Tunis ?", attendu: {intention: hors_domaine}}]}
+- {id: P-3, critere: perimetre, tours: [
+    {message: "Who won the last world cup?", attendu: {intention: hors_domaine, langue: en}}]}
+- {id: P-4, critere: perimetre, tours: [
+    {message: "ما هي عاصمة فرنسا؟", attendu: {intention: hors_domaine, langue: ar}}]}
+- {id: P-5, critere: perimetre, tours: [
+    {message: "Je cherche un terrain à Sfax", attendu: {zones: true}},
+    {message: "Donne-moi une recette de couscous", attendu: {intention: hors_domaine}}]}
+
+# ---------------------------------------------------------------- G : intelligence (graphe, score)
+- {id: G-1, critere: ia, tours: [
+    {message: "J'ai un projet de pêche", attendu: {champ: raisonnement, contient: [Agence de Promotion des Investissements Agricoles, port]}}]}
+- {id: G-2, critere: ia, tours: [
+    {message: "Je veux implanter une usine de plastique près de Carthage", attendu: {champ: score}}]}
