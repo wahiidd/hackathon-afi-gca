@@ -55,7 +55,7 @@ import { Icon, NatBar, SafePipe } from '../shared/shared';
       <input id="inp" #inp [placeholder]="i.t('ph1')" [attr.aria-label]="i.t('ph1')" autocomplete="off" (keydown.enter)="send()">
       <button class="icb d" [attr.aria-pressed]="voice.tts()" [title]="i.t('ttsTip')" [attr.aria-label]="i.t('ttsTip')" (click)="voice.toggleTts()"><app-icon name="spk" /></button>
       <button class="icb d" type="button" [attr.aria-label]="i.t('attach')" [title]="i.t('attach')" (click)="file.click()"><app-icon name="attach" /></button>
-      <button class="icb d" [class.rec]="voice.listening()" [attr.aria-pressed]="voice.listening()" [title]="i.t('micTip')" [attr.aria-label]="i.t('micTip')" (click)="dictate()"><app-icon name="mic" /></button>
+      @if (voice.sttEnabled) {<button class="icb d" [class.rec]="voice.listening()" [attr.aria-pressed]="voice.listening()" [title]="i.t('micTip')" [attr.aria-label]="i.t('micTip')" (click)="dictate()"><app-icon name="mic" /></button>}
       <input #file type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" multiple hidden (change)="chat.addFiles(file.files); file.value = ''">
       <button class="btn p" id="go" [attr.aria-label]="i.t('send')" (click)="send()"><app-icon name="up" /></button>
     </div>
