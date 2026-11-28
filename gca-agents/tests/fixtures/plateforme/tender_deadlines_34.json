@@ -1,0 +1,58 @@
+{
+ "chemin": "/tools/tender_deadlines",
+ "params": {
+  "row_no": "34"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "tender_deadlines",
+  "data": [
+   {
+    "row_no": 34,
+    "ref": "15/2026 القسط الأول",
+    "subject": "إقتناء وسائل نقل لفائدة الوكالة العقارية الصناعية  (للمرة الثالثة)",
+    "j0": "2026-08-29",
+    "j60": "2026-10-28",
+    "j90": "2026-11-27",
+    "j120": "2026-12-27",
+    "j120_alert": "2026-11-12",
+    "eval_due_calendar": "2026-09-19",
+    "eval_due_working": "2026-09-25",
+    "eval_days": 20,
+    "needs_dg_authorisation": true,
+    "publication_days": 32,
+    "plan_slip_days": null,
+    "status": "awarded_awaiting_contract",
+    "code_zone": null,
+    "procedure": "simplified",
+    "alerts": [
+     {
+      "tender_row": 34,
+      "kind": "j120_alert",
+      "due_date": "2026-11-12",
+      "rule_id": "tracker-bid-validity",
+      "message": "J120 − 45: bid validity ends on 2026-12-27"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "source_id": "legal_seed",
+    "last_success": "2026-11-27T18:15:11.529755+00:00",
+    "data_as_of": "2026-11-27T18:15:11.529755+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "tender_tracker",
+    "last_success": "2026-11-27T18:15:16.467639+00:00",
+    "data_as_of": "2026-11-27T18:15:16.467639+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "eval_due_calendar follows AFI's sheet; eval_due_working follows the DG note: show both (Délai d'évaluation des offres : 15 jours calendaires ou ouvrables ?)",
+   "drafts for a person: Afif never notifies, approves or signs"
+  ]
+ }
+}

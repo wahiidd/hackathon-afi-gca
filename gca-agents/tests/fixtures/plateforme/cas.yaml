@@ -170,3 +170,14 @@
 - {nom: zone_rules_931011_ar, chemin: /tools/zone_rules, params: {code_zone: "931011", activity: "معصرة زيتون"}}
 - {nom: zone_rules_931900_ar, chemin: /tools/zone_rules, params: {code_zone: "931900", activity: "معصرة زيتون"}}
 - {nom: zone_rules_931402_ar, chemin: /tools/zone_rules, params: {code_zone: "931402", activity: "معصرة زيتون"}}
+
+
+# Suivi des appels d'offres (B32) : tous les AO ; 12/2026 en évaluation (alerte J120 − 45, évaluation en retard) ;
+# 15/2026 (lot 1 attribué, lot 2 infructueux) ; 16/2026 publié ; art. 72 depuis un dossier complet du 20/11/2026
+- {nom: tender_deadlines_tous, chemin: /tools/tender_deadlines}
+- {nom: tender_deadlines_30, chemin: /tools/tender_deadlines, params: {row_no: "30"}}
+- {nom: tender_deadlines_34, chemin: /tools/tender_deadlines, params: {row_no: "34"}}
+- {nom: tender_deadlines_35, chemin: /tools/tender_deadlines, params: {row_no: "35"}}
+- {nom: tender_deadlines_36, chemin: /tools/tender_deadlines, params: {row_no: "36"}}
+- {nom: tender_deadlines_999, chemin: /tools/tender_deadlines, params: {row_no: "999"}}
+- {nom: deadline_art72_20_11, chemin: /tools/deadline, params: {rule_id: deadline-art72-opinion, trigger_date: "2026-11-20"}}
