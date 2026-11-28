@@ -56,3 +56,6 @@
 | 28/11/2026 | B11a | « هل توجد مناطق قريبة أخرى؟ » (d'autres zones proches ?) : chercher autour des zones déjà vues (near = la zone) au lieu d'une réponse vague | D-BF10 |
 | 28/11/2026 | B11a | Réponses en arabe : « Lots libres » laissé en français ; imposer les libellés arabes de la plateforme (مقاسم شاغرة) | D-BF3 |
 | 28/11/2026 | B11a | Tunisien : « y3aychek » → « N7eb 3ala 7adidat ? », « يعيشك » → « أهلاً وسهلاً » ; branche tunisien (B10-tn) | D-BF1, D-BF2, D-BF3 |
+| 28/11/2026 | B31 | Proposer à Aziz un outil `procurement_plan` (lignes du plan 2026 avec coût, procédure prévue, dates prévues, anomalies d'import, source datée) : Afif lit aujourd'hui la table avec `afif_ro` (Q53). Rappel : `procedure_for_amount?tax=HT` compare toujours le HT aux seuils TTC (ligne B05 ci-dessus) | A-BF04, A-CBF1 |
+| 28/11/2026 | B31 | Contrôle du plan : le **fractionnement** (même objet découpé en plusieurs lignes) n'est pas encore cherché ; le rapprochement d'une ligne du plan avec `tenders` (dates réelles) manque d'une clé fiable (seul `code_zone` est commun) : à traiter avec B32 (A-CBF2) | A-CBF1, A-CBF2 |
+| 28/11/2026 | B31 | Réponse du contrôle du plan en français pour les trois langues (comme le fil B05) : version arabe en B38 ; faire relire les règles de catégorie (`afif/plan/controle.py`, intitulés arabes) | A-BF01, A-CBF1 |
