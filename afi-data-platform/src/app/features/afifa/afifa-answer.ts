@@ -4,35 +4,23 @@ import { I18nService } from '../../core/services/i18n.service';
 import { InventoryService } from '../../core/services/inventory.service';
 import { AfifaReply } from '../../core/services/afifa.service';
 import { ReasoningGraph } from './reasoning-graph';
+import { AfifaVisual } from './afifa-visual';
+import { Segment, segments } from './afifa-answer-segments';
 
-export type Segment = { kind: 'text' | 'zone' | 'lot' | 'choix' | 'pdf'; text: string; id?: string };
-const BALISE = /\[\[(ZONE|LOT|CHOIX|PDF):([^\]]*)\]\]/g;
-
-/** Découpe un texte d'Afifa en segments (texte, lien de zone, bouton de choix…), sans jamais injecter de HTML. */
-export function segments(text: string): Segment[] {
-  const out: Segment[] = [];
-  let last = 0;
-  for (const m of text.matchAll(BALISE)) {
-    if (m.index! > last) out.push({ kind: 'text', text: text.slice(last, m.index) });
-    const [id, ...rest] = m[2].split(':');
-    const kind = m[1].toLowerCase() as Segment['kind'];
-    out.push(kind === 'choix' ? { kind, text: m[2] } : kind === 'pdf' ? { kind, text: rest.join(':') || id, id } : { kind, text: rest.join(':') || id, id });
-    last = m.index! + m[0].length;
-  }
-  if (last < text.length) out.push({ kind: 'text', text: text.slice(last) });
-  return out;
-}
+export { segments } from './afifa-answer-segments';
+export type { Segment } from './afifa-answer-segments';
 
 /**
- * Réponse riche d'Afifa dans la bulle d’Afifa : texte avec balises, tableau, graphique, score,
- * raisonnement sur le graphe, visite de la carte et sources datées.
+ * Réponse riche d'Afifa dans la bulle d'Afifa : texte avec balises, visuels (histogramme, camembert, courbe, tableau,
+ * parcours), score avec radar des critères, raisonnement sur le graphe, visite de la carte, sources datées et
+ * questions suivantes proposées par Afifa (« Pour aller plus loin »).
  */
 @Component({
   selector: 'app-afifa-answer',
-  imports: [DatePipe, DecimalPipe, ReasoningGraph],
+  imports: [DatePipe, DecimalPipe, ReasoningGraph, AfifaVisual],
   template: `
     @let r = reply();
-    <div class="afa" [attr.dir]="r.langue.rtl ? 'rtl' : null">
+    <div class="afa" [attr.dir]="r.langue.rtl ? 'rtl' : 'ltr'">
       <div class="afifa-bubble">
         @for (line of lines(); track $index) {
           <p class="bubble-text afa-line" [class.afa-li]="line.li">
@@ -48,47 +36,28 @@ export function segments(text: string): Segment[] {
         }
       </div>
 
-      @if (r.tableau; as t) {
-        <div class="afa-card afa-table-wrap">
-          <table class="afa-table">
-            <thead><tr>@for (c of t.colonnes; track $index) { <th>{{ c }}</th> }</tr></thead>
-            <tbody>@for (row of t.lignes; track $index) {
-              <tr>@for (cell of row; track $index) {
-                <td>@for (s of seg(cell); track $index) {
-                  @if (s.kind === 'zone') { <a href="#" class="afa-zone" (click)="$event.preventDefault(); zone.emit(s.id!)">{{ s.text }}</a> } @else { {{ s.text }} }
-                }</td>
-              }</tr>
-            }</tbody>
-          </table>
-        </div>
-      }
-
-      @if (chart(); as g) {
-        <div class="afa-card">
-          <b class="afa-card-title">{{ g.titre }} ({{ g.unite }})</b>
-          @if (g.type === 'camembert') {
-            <div class="afa-pie-row">
-              <div class="afa-pie" [style.background]="g.pie"></div>
-              <ul class="afa-legend">@for (b of g.bars; track $index) { <li><i [style.background]="b.color"></i>{{ b.label }} · {{ b.value | number:'1.0-0' }}</li> }</ul>
-            </div>
-          } @else {
-            <div class="afa-bars">
-              @for (b of g.bars; track $index) {
-                <div class="afa-bar"><span class="afa-bar-label">{{ b.label }}</span>
-                  <span class="afa-bar-track"><i [style.width.%]="b.pct" [style.background]="b.color"></i></span>
-                  <b>{{ b.value == null ? '—' : (b.value | number:'1.0-0') }}</b></div>
-              }
-            </div>
-          }
-        </div>
+      @if (r.tableau || r.graphique?.labels?.length) {
+        <app-afifa-visual [graphique]="r.graphique" [tableau]="r.tableau" (zone)="zone.emit($event)" />
       }
 
       @if (r.score; as sc) {
         <div class="afa-card afa-score" [class.low]="sc.niveau === 'faible'">
-          <div class="afa-gauge"><i [style.width.%]="(sc.valeur / (sc.sur || 1)) * 100"></i></div>
-          <b>{{ i18n.tr('Compatibilité') }} : {{ sc.valeur | number:'1.0-1' }} / {{ sc.sur }}</b>
-          @if (sc.cible?.nom) { <span> · {{ sc.cible!.nom }}</span> }
-          @if (sc.partiel) { <small> · {{ i18n.tr('partielle (critères inconnus)') }}</small> }
+          <div class="afa-score-row">
+            @if (radar(); as rd) {
+              <svg class="av-radar" viewBox="0 0 160 160" role="img" [attr.aria-label]="i18n.tr('Détail des critères')">
+                @for (k of [1, 0.66, 0.33]; track k) { <polygon class="av-radar-grid" [attr.points]="rd.grille(k)" /> }
+                @for (a of rd.axes; track $index) { <line class="av-radar-axe" x1="80" y1="80" [attr.x2]="a.x" [attr.y2]="a.y" /> }
+                <polygon class="av-radar-zone" [attr.points]="rd.zone" />
+                @for (p of rd.points; track $index) { <circle class="av-radar-pt" [attr.cx]="p.x" [attr.cy]="p.y" r="3" [style.animation-delay.ms]="300 + $index * 80"><title>{{ p.label }}</title></circle> }
+              </svg>
+            }
+            <div class="afa-score-txt">
+              <div class="afa-gauge"><i [style.width.%]="(sc.valeur / (sc.sur || 1)) * 100"></i></div>
+              <b>{{ i18n.tr('Compatibilité') }} : {{ sc.valeur | number:'1.0-1' }} / {{ sc.sur }}</b>
+              @if (sc.cible?.nom) { <span> · {{ sc.cible!.nom }}</span> }
+              @if (sc.partiel) { <small> · {{ i18n.tr('partielle (critères inconnus)') }}</small> }
+            </div>
+          </div>
           <details><summary>{{ i18n.tr('Détail des critères') }}</summary>
             <ul>@for (c of sc.criteres; track c.code) { <li>{{ c.explication }} — <b>{{ c.points }}/{{ c.max }}</b>@if (c.etat === 'inconnu') { <em> ({{ i18n.tr('inconnu') }})</em> }</li> }</ul>
           </details>
@@ -103,6 +72,15 @@ export function segments(text: string): Segment[] {
       }
 
       @if (r.raisonnement; as g) { <app-reasoning-graph [data]="g" (zone)="zone.emit($event)" /> }
+
+      @if (suivantes().length) {
+        <div class="afa-next" role="group" [attr.aria-label]="i18n.tr('Pour aller plus loin')">
+          <span class="afa-next-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>{{ i18n.tr('Pour aller plus loin') }}</span>
+          @for (s of suivantes(); track s; let i = $index) {
+            <button type="button" class="afa-next-chip" [style.animation-delay.ms]="200 + i * 90" (click)="choose.emit(s)">{{ s }}<i aria-hidden="true">→</i></button>
+          }
+        </div>
+      }
 
       <div class="afa-foot">
         @if (tourable()) { <button type="button" class="afa-tour-btn" (click)="tour.emit()">{{ i18n.tr('Voir sur la carte') }} ({{ tourable() }})</button> }
@@ -127,13 +105,36 @@ export class AfifaAnswer {
   protected readonly i18n = inject(I18nService);
   private readonly inventory = inject(InventoryService);
 
+  /** Les questions suivantes d'Afifa (champ `suggestions`) : montrées à part, retirées des boutons du texte. */
+  protected readonly suivantes = computed(() => this.reply().suggestions ?? []);
+
   /** Lignes du message ; le tableau Markdown est retiré quand le tableau structuré est fourni. */
   protected readonly lines = computed(() => {
     const r = this.reply();
-    return r.message.split('\n')
+    const suivantes = new Set(this.suivantes());
+    const vide = (segs: Segment[]) => segs.every((s) => s.kind === 'text' && !s.text.trim());
+    const lignes = r.message.split('\n')
       .filter((l) => !(r.tableau && /^\s*\|/.test(l)))
-      .reduce<string[]>((acc, l) => (l.trim() === '' && acc.at(-1)?.trim() === '' ? acc : [...acc, l]), [])
-      .map((l) => ({ li: /^\s*[-•]\s/.test(l), segs: segments(l.replace(/^\s*-\s/, '• ')) }));
+      .map((l) => ({ li: /^\s*[-•]\s/.test(l), segs: segments(l.replace(/^\s*-\s/, '• ')).filter((s) => !(s.kind === 'choix' && suivantes.has(s.text))) }))
+      .filter((l, i, all) => !(vide(l.segs) && i > 0 && vide(all[i - 1].segs)));   // une seule ligne vide à la suite
+    while (lignes.length && vide(lignes.at(-1)!.segs)) lignes.pop();
+    return lignes;
+  });
+
+  /** Radar des critères du score (3 critères ou plus) : chaque axe va de 0 au maximum du critère. */
+  protected readonly radar = computed(() => {
+    const c = this.reply().score?.criteres ?? [];
+    if (c.length < 3) return null;
+    const pt = (i: number, k: number) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / c.length;
+      return { x: 80 + Math.cos(a) * 62 * k, y: 80 + Math.sin(a) * 62 * k };
+    };
+    const points = c.map((x, i) => ({ ...pt(i, x.max ? Math.max(0, Math.min(1, x.points / x.max)) : 0), label: `${x.explication} : ${x.points}/${x.max}` }));
+    return {
+      axes: c.map((_, i) => pt(i, 1)), points,
+      zone: points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
+      grille: (k: number) => c.map((_, i) => { const p = pt(i, k); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' '),
+    };
   });
 
   protected readonly tourable = computed(() => this.reply().etapes.filter((e) => e.cible?.code_zone || e.camera?.position).length);
@@ -146,18 +147,6 @@ export class AfifaAnswer {
       seen.add(label);
       return [{ label, url: s.url ?? null, date: s.date ?? null }];
     });
-  });
-
-  protected readonly chart = computed(() => {
-    const g = this.reply().graphique;
-    if (!g?.labels?.length) return null;
-    const colors = ['#007684', '#04b4e3', '#e94e1b', '#008d36', '#0a6fa9', '#ce651b', '#6a4ce2', '#94a3b8'];
-    const max = Math.max(...g.valeurs.map((v) => v ?? 0), 1);
-    const total = g.valeurs.reduce<number>((s, v) => s + (v ?? 0), 0) || 1;
-    const bars = g.labels.map((label, i) => ({ label, value: g.valeurs[i], pct: ((g.valeurs[i] ?? 0) / max) * 100, color: colors[i % colors.length] }));
-    let acc = 0;
-    const pie = 'conic-gradient(' + bars.map((b) => { const a = acc; acc += ((b.value ?? 0) / total) * 360; return `${b.color} ${a}deg ${acc}deg`; }).join(', ') + ')';
-    return { ...g, bars, pie };
   });
 
   protected seg(cell: string): Segment[] { return segments(cell); }

@@ -45,7 +45,13 @@ export interface AfifaReply {
   alternatives?: Array<{ code_zone: string; score: number; regional_dev: boolean; raison: string; distance_km?: number | null }>;
   raisonnement?: AfifaConseil | null;
   tableau?: { colonnes: string[]; lignes: string[][] } | null;
-  graphique?: { type: string; titre: string; labels: string[]; valeurs: Array<number | null>; unite: string; codes_zone?: string[] } | null;
+  graphique?: { type: string; titre: string; labels: string[]; valeurs: Array<number | null>; unite: string; codes_zone?: string[];
+    /** Ligne de référence (le budget du visiteur), source et date des données. */
+    reference?: { valeur: number; libelle: string } | null; source?: string | null; date_donnees?: string | null; note?: string | null } | null;
+  /** Questions suivantes proposées par Afifa (D-GR5). */
+  suggestions?: string[];
+  /** Texte à lire et voix à utiliser (D-BF8) ; `note` annonce un repli (dialecte lu avec la voix arabe). */
+  voix?: { texte: string; langue: string; voix?: string | null; repli: boolean; note?: string | null } | null;
   faits: AfifaFait[];
   sources: Array<{ source_id?: string | null; citation?: string | null; url?: string | null; date?: string | null; verifie?: boolean | null }>;
   notes: string[];
@@ -102,13 +108,17 @@ export class AfifaService {
 
   async chat(message: string, history: AfifaHistory[], sessionId: string, contexte: Record<string, unknown>): Promise<AfifaReply> {
     try {
-      return await firstValueFrom(this.http.post<AfifaReply>(`${AFIFA_BASE}/afifa/chat`, {
+      const r = await firstValueFrom(this.http.post<AfifaReply>(`${AFIFA_BASE}/afifa/chat`, {
         message: message.slice(0, 500),
         history: history.slice(-20).map((h) => ({ role: h.role, content: h.content.slice(0, 4000) })),
         lang: 'auto', session_id: sessionId.slice(0, 64), contexte,
       }).pipe(timeout(90_000)));
+      this.online.set(true);
+      this.lastCheck = Date.now();
+      return r;
     } catch (e) {
-      this.online.set(false);
+      // D-SEC : 429 = trop de messages d'affilée ; Afifa est en ligne, il faut seulement attendre
+      if ((e as { status?: number })?.status !== 429) this.online.set(false);
       this.lastCheck = Date.now();
       throw e;
     }

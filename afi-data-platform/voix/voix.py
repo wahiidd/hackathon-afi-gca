@@ -13,15 +13,20 @@ from voix_config import (
     PIPER_REVISION,
     PIPER_VOICES,
     WHISPER_MODEL_PATH,
+    WHISPER_THREADS,
 )
 
-LANGUES = {"fr", "en", "ar"}
+LANGUES = set(PIPER_VOICES)                     # D-BNF10 : les langues des voix de voix.toml
 # Vocabulaire du domaine donné à Whisper : il reconnaît mieux les noms de zones et de gouvernorats.
 INVITES = {
     "fr": "Zone industrielle, lot, terrain, AFI, Sfax, Sousse, Monastir, Nabeul, Bizerte, Gabès, Kairouan, Ben Arous, Ariana, Zaghouan, Béja, Médenine, prix au mètre carré.",
     "en": "Industrial zone, plot, land, AFI, Sfax, Sousse, Monastir, Nabeul, Bizerte, Gabes, Kairouan, Ben Arous, Ariana, price per square metre.",
     "ar": "منطقة صناعية، مقسم، أرض، الوكالة العقارية الصناعية، صفاقس، سوسة، المنستير، نابل، بنزرت، قابس، القيروان، بن عروس، أريانة.",
+    "de": "Industriezone, Grundstück, AFI, Sfax, Sousse, Monastir, Nabeul, Bizerte, Gabès, Kairouan, Preis pro Quadratmeter.",
+    "tr": "Sanayi bölgesi, arsa, AFI, Sfax, Sousse, Monastir, Nabeul, Bizerte, Gabès, Kairouan, metrekare fiyatı.",
 }
+# Whisper partage la machine avec Ollama (le LLM d'Afifa) : quelques cœurs suffisent pour une phrase de 5 à 10 s.
+CPU_THREADS = WHISPER_THREADS                  # voix.toml, [reconnaissance] fils
 _TYPES_AUDIO = {
     "audio/mp4": ".mp4",
     "audio/ogg": ".ogg",
@@ -72,7 +77,7 @@ def _charger_whisper():
         raise ModeleVocalIndisponible(
             "Le moteur faster-whisper est absent. Lancez `uv sync` dans dev/afifa-2."
         ) from erreur
-    return WhisperModel(str(WHISPER_MODEL_PATH), device="cpu", compute_type="int8")
+    return WhisperModel(str(WHISPER_MODEL_PATH), device="cpu", compute_type="int8", cpu_threads=CPU_THREADS)
 
 
 @lru_cache(maxsize=3)
@@ -104,13 +109,45 @@ def transcrire(audio: bytes, langue: str, content_type: str) -> str:
     with tempfile.TemporaryDirectory(prefix="afifa-voice-") as dossier_temporaire:
         chemin_audio = Path(dossier_temporaire) / f"question{suffixe}"
         chemin_audio.write_bytes(audio)
-        segments, _ = modele.transcribe(
-            str(chemin_audio),
-            language=langue,
-            vad_filter=True,
-            initial_prompt=INVITES.get(langue),
-        )
-        return " ".join(segment.text.strip() for segment in segments).strip()
+        options = {"language": langue, "vad_filter": True, "initial_prompt": INVITES.get(langue)}
+        try:
+            segments, _ = modele.transcribe(str(chemin_audio), **options)
+        except TypeError as erreur:
+            # PyAV 15 et plus n'accepte plus `metadata_errors`, que faster-whisper 1.2 lui passe : on décode nous-mêmes.
+            if "metadata_errors" not in str(erreur):
+                raise
+            segments, _ = modele.transcribe(_decoder(chemin_audio), **options)
+        # Whisper invente des phrases de sous-titres sur du bruit ou du silence (essai du 29/11 : un bip donnait
+        # « Sous-titres réalisés par la communauté d'Amara.org ») : on écarte les passages sans parole et ces phrases.
+        gardes = [s.text.strip() for s in segments if getattr(s, "no_speech_prob", 0.0) < 0.6]
+        texte = " ".join(g for g in gardes if g and not _hallucination(g)).strip()
+        return texte
+
+
+HALLUCINATIONS = ("amara.org", "sous-titres réalisés", "sous-titrage", "merci d'avoir regardé", "thanks for watching",
+                  "thank you for watching", "subtitles by", "untertitel", "abonnez-vous", "like and subscribe",
+                  "ترجمة نانسي", "اشتركوا في القناة", "شكرا للمشاهدة")
+
+
+def _hallucination(texte: str) -> bool:
+    bas = texte.lower()
+    return any(h in bas for h in HALLUCINATIONS)
+
+
+def _decoder(chemin: Path):
+    """L'audio (webm, ogg, mp4, wav) en mono 16 kHz, flottants entre -1 et 1, comme l'attend Whisper."""
+    import av
+    import numpy as np
+
+    reechantillonneur = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=16000)
+    morceaux = []
+    with av.open(str(chemin), mode="r") as conteneur:
+        for trame in conteneur.decode(audio=0):
+            morceaux += [t.to_ndarray() for t in reechantillonneur.resample(trame)]
+        morceaux += [t.to_ndarray() for t in reechantillonneur.resample(None)]
+    if not morceaux:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(morceaux, axis=1).reshape(-1).astype(np.float32) / 32768.0
 
 
 def synthetiser(texte: str, langue: str) -> bytes:
@@ -119,3 +156,12 @@ def synthetiser(texte: str, langue: str) -> bytes:
     with wave.open(sortie, "wb") as fichier_wav:
         voix_locale.synthesize_wav(texte, fichier_wav)
     return sortie.getvalue()
+
+
+def prechauffer() -> None:
+    """Charge Whisper et les voix au démarrage (en arrière-plan) : la première dictée ne paie pas le chargement."""
+    for charger in (_charger_whisper, *(lambda l=l: _charger_piper(l) for l in sorted(LANGUES))):
+        try:
+            charger()
+        except ModeleVocalIndisponible:
+            pass

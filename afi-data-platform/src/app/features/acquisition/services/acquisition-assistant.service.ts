@@ -55,7 +55,9 @@ export class AcquisitionAssistantService {
   wantsToAcquire(text: string): boolean {
     const t = normalize(text);
     return /acqu|acheter|achat|demande d.?acquisition|obtenir un (terrain|lot)|buy|purchase|اقتناء|شراء/.test(t)
-      && !/procedure|comment se deroule/.test(t);
+      && !/procedure|comment se deroule/.test(t)
+      // une question (« Comment acheter un lot ? », « Quel prix pour acquérir… ? ») va à Afifa, pas au formulaire
+      && !/\?|؟|\bcomment\b|\bquel(le)?s?\b|\bcombien\b|\bhow\b|\bwhat\b|كيف|kifech|kifach/.test(t);
   }
 
   async start(): Promise<AssistantReply> {

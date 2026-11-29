@@ -1,0 +1,23 @@
+# Moteurs de la voix locale d'Afifa (D-BNF10) : changer de modèle de reconnaissance ou de voix se fait ICI, sans
+# toucher au code. Les voix sont celles de l'équipe (gca-agents/config/moteurs.yaml, `synthese.voix`) ; un test de
+# gca-agents vérifie que les deux fichiers disent la même chose. Après un changement : python telecharger_modeles.py.
+# Un autre fichier peut être donné par la variable d'environnement VOIX_CONFIG.
+
+[reconnaissance]
+moteur = "faster_whisper"
+depot = "Systran/faster-whisper-small"         # Hugging Face
+dossier = "faster-whisper-small"               # sous voix/models/voice/
+fichiers = ["model.bin", "config.json", "tokenizer.json", "vocabulary.txt"]
+fils = 4                                       # cœurs pour Whisper : Ollama (le LLM) partage la machine
+
+[synthese]
+moteur = "piper"
+depot = "rhasspy/piper-voices"
+revision = "v1.0.0"
+
+[synthese.voix]                                # langue → chemin de la voix dans le dépôt Piper
+fr = "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx"
+en = "en/en_US/lessac/medium/en_US-lessac-medium.onnx"
+ar = "ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx"
+de = "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx"
+tr = "tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx"

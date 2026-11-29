@@ -3318,6 +3318,9 @@ app-site-header, app-site-footer, app-sidebar, app-map-view, app-favorites-panel
   position: fixed;
   inset: 0;
   z-index: 2000;
+  /* le chat est dans un conteneur qui laisse passer les clics vers la carte (pointer-events: none) : sans cette ligne,
+     « Autoriser » ne recevait jamais le clic et le micro ne démarrait pas (essai de Wahid, 29/11) */
+  pointer-events: auto;
   display: grid;
   place-items: center;
   background: rgba(16, 42, 67, 0.55);
@@ -4151,7 +4154,7 @@ body { background: var(--grad-page); }
   .site-nav .nav-auctions-btn span { display: none; }
   .float-left { width: calc(100vw - 60px); }
   .workspace.is-map:has(.float-left:not(.collapsed)) { --left-inset: 52px; }
-  .float-left:not(.collapsed) ~ .dchat-dock { display: none; }
+  /* D-BNF6 (29/11) : le chat n'est plus caché quand le panneau est ouvert : seule la bulle reste, dans le coin */
 }
 @media (prefers-reduced-motion: reduce) { .float-panel, .float-toggle, .dchat-dock { transition: none; animation: none; } }
 
@@ -4340,9 +4343,13 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .map-card-wrapper:has(.map-zone-banner) .map-poi-pills { top: 82px; }
 .map-tile-btn { box-shadow: 0 2px 8px rgba(13, 47, 71, .18); transition: background .15s, transform .15s; }
 .map-tile-btn:hover { transform: translateY(-1px); }
-.maplibregl-ctrl-scale { border: 1.5px solid rgba(255, 255, 255, .85); border-top: 0; border-radius: 0 0 3px 3px; background: rgba(13, 47, 71, .55);
-  color: #fff; font-size: 10.5px; font-weight: 600; padding: 1px 6px; backdrop-filter: blur(4px); }
-.workspace.is-map .maplibregl-ctrl-bottom-left { margin-bottom: 74px; }
+/* Échelle : une règle (trait en équerre, texte centré), lisible sur le satellite ; l'ancien rectangle sombre au texte
+   collé à gauche ressemblait à un bug (essai de Wahid, 29/11) */
+.workspace .maplibregl-ctrl-scale { background: transparent; border: 2px solid #fff; border-top: 0; border-radius: 0;
+  box-shadow: 0 2px 0 -0.5px rgba(13, 47, 71, .55), -1px 0 0 rgba(13, 47, 71, .35), 1px 0 0 rgba(13, 47, 71, .35);
+  color: #fff; font-size: 11px; font-weight: 700; line-height: 1; height: auto; padding: 0 0 3px; text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0 0 1px rgba(0, 0, 0, .9); backdrop-filter: none; box-sizing: border-box; }
+.workspace.is-map .maplibregl-ctrl-bottom-left { margin-bottom: 14px; }
 
 /* bandeau de zone et raccourcis d'itinéraire en dégradé */
 .workspace.is-map .map-zone-banner { background: var(--grad-panel); border: 1px solid rgba(255, 255, 255, .14); color: #fff; box-shadow: var(--panel-shadow); border-radius: 10px; }
@@ -4397,3 +4404,186 @@ button, a, .custom-select-trigger { -webkit-tap-highlight-color: transparent; }
 .dm-actions input { flex: 1 1 260px; font: inherit; font-size: 12.5px; padding: 7px 10px; border: 1px solid var(--light-border); border-radius: 8px; }
 .dm-actions .dm-no { color: #b91c1c; border-color: #fecaca; }
 .adm-off td { opacity: .55; }
+
+/* ==== Visuels d'Afifa dans la discussion (histogramme, camembert, courbe, tableau, parcours, radar) ==== */
+.av { margin-top: 8px; animation: av-in .35s ease both; }
+.dchat .av { max-width: 620px; }
+.dchat .afa-card .afa-zone { color: var(--teal-primary); }
+.av-val.av-val-in { fill: #fff; }
+.av-svg-courbe { max-height: 210px; }
+.av-donut { max-height: 170px; }
+.av-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; }
+.av-head .afa-card-title { margin: 0; font-size: 13px; }
+.av-modes { display: inline-flex; gap: 2px; padding: 2px; border-radius: 10px; background: #f1f5f9; }
+.av-mode { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: #475569; font-size: 11.5px; font-weight: 600; padding: 4px 8px; border-radius: 8px; transition: background .15s, color .15s; }
+.av-mode svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.av-mode:hover { color: var(--teal-primary); }
+.av-mode.on { background: #fff; color: var(--teal-primary); box-shadow: 0 1px 3px rgba(13,47,71,.15); }
+@media (max-width: 520px) { .av-mode span { display: none; } }
+.av-cols { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.av-col { border: 1px solid var(--light-border); background: #fff; color: #475569; border-radius: 99px; font-size: 11px; padding: 2px 9px; }
+.av-col.on { border-color: var(--teal-primary); color: var(--teal-primary); font-weight: 700; }
+.av-svg { display: block; width: 100%; height: auto; max-height: 300px; overflow: visible; }
+.av-svg, .av-svg text { direction: ltr; unicode-bidi: isolate; }   /* les axes restent de gauche à droite, même en arabe */
+.av-label { font-size: 12px; fill: #334155; }
+.av-val { font-size: 11.5px; font-weight: 700; fill: var(--dark-navy); animation: av-fade .4s ease both; }
+.av-track { fill: #f1f5f9; }
+.av-bar { transform-box: fill-box; transform-origin: left center; animation: av-grow .7s cubic-bezier(.2,.8,.2,1) both; }
+.av-row { cursor: default; }
+.av-row.lien, .av-legend li, .av-seg, g.lien { cursor: pointer; }
+.av-row.hover .av-bar { filter: brightness(1.1) drop-shadow(0 2px 4px rgba(0,118,132,.35)); }
+.av-row.hover .av-label { fill: var(--teal-primary); font-weight: 700; }
+.av-ref line { stroke: var(--afi-orange); stroke-width: 2; stroke-dasharray: 5 4; animation: av-fade .5s .6s ease both; }
+.av-ref text { font-size: 11.5px; font-weight: 700; fill: var(--afi-orange); animation: av-fade .5s .7s ease both; }
+.av-axe { stroke: #cbd5e1; }
+.av-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.av-donut { width: 170px; flex: none; }
+.av-seg { fill: none; stroke-width: 26; transform: rotate(-90deg); transform-origin: 100px 100px;
+  stroke-dasharray: var(--len) 1000; stroke-dashoffset: var(--off); animation: av-donut .9s cubic-bezier(.2,.8,.2,1) both; transition: stroke-width .15s; }
+.av-seg.hover { stroke-width: 32; }
+.av-center { font-size: 20px; font-weight: 800; fill: var(--dark-navy); }
+.av-center-sub { font-size: 10.5px; fill: #64748b; }
+.av-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 160px; font-size: 12px; }
+.av-legend li { display: grid; grid-template-columns: 12px 1fr auto; gap: 6px; align-items: center; padding: 3px 6px; border-radius: 6px; animation: av-fade .4s ease both; }
+.av-legend li.hover { background: var(--teal-light); }
+.av-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.av-aire { fill: url(#av-aire); animation: av-fade .8s .4s ease both; }
+.av-ligne { fill: none; stroke: var(--teal-primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: av-draw 1s .1s ease forwards; }
+.av-pt { fill: #fff; stroke: var(--afi-cyan); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: av-pop .35s ease both; }
+.av-pt.hover { stroke: var(--afi-orange); }
+.av-table tbody tr { animation: av-fade .35s ease both; }
+.av-table tbody tr:hover { background: #f8fafc; }
+.av-sort { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: inherit; display: inline-flex; gap: 4px; align-items: center; }
+.av-sort span { font-size: 9px; opacity: .6; }
+.av-steps { list-style: none; margin: 4px 0 0; padding: 0; position: relative; }
+.av-steps > li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding-bottom: 12px; animation: av-slide .45s ease both; }
+.av-steps > li:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: 13px; top: 28px; bottom: 0; width: 2px;
+  background: linear-gradient(var(--teal-primary), var(--afi-cyan)); transform-origin: top; animation: av-grow-y .5s .2s ease both; }
+.av-step-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
+  background: linear-gradient(135deg, var(--teal-primary), var(--afi-cyan)); box-shadow: 0 0 0 4px var(--teal-light); }
+.av-steps b { color: var(--dark-navy); font-size: 13px; }
+.av-steps ul { margin: 3px 0 0; padding-inline-start: 16px; font-size: 12.5px; color: #334155; }
+.av-info { margin: 6px 0 0; font-size: 12px; color: #334155; }
+.av-hint { color: var(--teal-primary); }
+.av-meta { margin: 6px 0 0; font-size: 11px; color: #64748b; }
+.afa-score-row { display: flex; gap: 12px; align-items: center; }
+.afa-score-txt { flex: 1; }
+.av-radar { width: 120px; flex: none; }
+.av-radar-grid { fill: none; stroke: #e2e8f0; }
+.av-radar-axe { stroke: #e2e8f0; }
+.av-radar-zone { fill: rgba(0,118,132,.22); stroke: var(--teal-primary); stroke-width: 2; transform-origin: 80px 80px; animation: av-pop .6s cubic-bezier(.2,.8,.2,1) both; }
+.afa-score.low .av-radar-zone { fill: rgba(233,78,27,.2); stroke: var(--afi-orange); }
+.av-radar-pt { fill: var(--teal-primary); animation: av-fade .3s ease both; }
+
+/* questions suivantes proposées par Afifa */
+.afa-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.afa-next-title { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: var(--teal-primary); width: 100%; }
+.afa-next-title svg { width: 14px; height: 14px; fill: var(--afi-orange); }
+.afa-next-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--teal-primary); background: #fff; color: var(--teal-primary);
+  font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 99px; animation: av-slide .35s ease both; transition: background .15s, color .15s, transform .15s; }
+.afa-next-chip i { font-style: normal; transition: transform .15s; }
+.afa-next-chip:hover { background: var(--teal-primary); color: #fff; }
+.afa-next-chip:hover i { transform: translateX(3px); }
+.dchat .afa-next-title { color: #9fe3f5; }
+.dchat .afa-next-chip { background: rgba(255,255,255,.1); border-color: rgba(159,227,245,.7); color: #fff; }
+.dchat .afa-next-chip:hover { background: #fff; color: #0d2f47; }
+
+/* voix : message vocal, transcription, lecture, enregistrement */
+.voice-note { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 16px; background: rgba(4,180,227,.18); border: 1px solid rgba(159,227,245,.5); margin-bottom: 4px; }
+.voice-note-play { width: 28px; height: 28px; border-radius: 50%; border: 0; display: grid; place-items: center; background: #fff; color: #0d2f47; }
+.voice-note-play:disabled { opacity: .5; cursor: default; }
+.voice-note-play svg { width: 14px; height: 14px; fill: currentColor; }
+.voice-wave { display: inline-flex; align-items: center; gap: 2px; height: 22px; }
+.voice-wave i { width: 3px; border-radius: 2px; background: currentColor; opacity: .75; }
+.voice-note.playing .voice-wave i { animation: eq 0.9s ease-in-out infinite alternate; }
+.voice-note small { font-size: 11px; opacity: .8; }
+.voice-transcript-label { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; opacity: .65; margin-bottom: 2px; }
+.voice-repli { font-size: 11px; opacity: .8; margin-inline-start: 6px; }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.eq i { width: 2.5px; height: 100%; border-radius: 1px; background: currentColor; animation: eq .8s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.55s; } .eq i:nth-child(4) { animation-delay: -.15s; } .eq i:nth-child(5) { animation-delay: -.45s; }
+.voice-recording { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; background: rgba(233,78,27,.92); color: #fff; font-size: 12.5px; font-weight: 600; }
+.voice-recording .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: rec-blink 1.2s ease-in-out infinite; }
+@keyframes rec-blink { 50% { opacity: .25; } }
+.eq-live { height: 14px; }
+.dchat-autoread { display: inline-flex; align-items: center; gap: 5px; }
+.dchat-autoread svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@keyframes av-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes av-fade { from { opacity: 0; } }
+@keyframes av-grow { from { transform: scaleX(0); } }
+@keyframes av-grow-y { from { transform: scaleY(0); } }
+@keyframes av-draw { to { stroke-dashoffset: 0; } }
+@keyframes av-pop { from { transform: scale(0); opacity: 0; } }
+@keyframes av-slide { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes av-donut { from { stroke-dasharray: 0 1000; } }
+@keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.eq i, .voice-wave i { transform-origin: bottom; }
+@media (prefers-reduced-motion: reduce) {
+  .av, .av *, .afa-next-chip, .voice-wave i, .eq i, .voice-recording .rec-dot { animation: none !important; transition: none !important; }
+  .av-ligne { stroke-dashoffset: 0; }
+}
+[dir=rtl] .afa-next-chip i { transform: scaleX(-1); }
+[dir=rtl] .afa-next-chip:hover i { transform: scaleX(-1) translateX(3px); }
+
+/* ---------- Afifa fermée : une bulle avec son icône, en bas à droite de la carte ---------- */
+.dchat:not(.open) { align-items: flex-end; padding: 0 22px 22px; }
+.dchat > .afifa-launcher { width: auto; }
+.afifa-launcher { display: inline-flex; align-items: center; gap: 10px; border: 0; padding: 0; background: none; cursor: pointer; }
+.afifa-launcher-ring { position: relative; width: 64px; height: 64px; border-radius: 50%; padding: 3px; flex: none;
+  background: linear-gradient(135deg, var(--afi-cyan), var(--teal-primary)); box-shadow: 0 8px 24px rgba(13,47,71,.35);
+  transition: transform .2s ease, box-shadow .2s ease; animation: afifa-pop .4s ease both; }
+.afifa-launcher-ring::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(4,180,227,.55);
+  animation: afifa-halo 2.4s ease-out infinite; }
+.afifa-launcher-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; display: block; }
+.afifa-launcher-dot { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: #94a3b8; border: 2px solid #fff; }
+.afifa-launcher-dot.on { background: #34d399; }
+.afifa-launcher-dot.off { background: #f59e0b; }
+.afifa-launcher-label { padding: 8px 14px; border-radius: 99px; background: rgba(13,47,71,.88); color: #fff; font-size: 13px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(13,47,71,.3); opacity: 0; transform: translateX(8px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+.afifa-launcher:hover .afifa-launcher-ring, .afifa-launcher:focus-visible .afifa-launcher-ring { transform: scale(1.07); box-shadow: 0 10px 28px rgba(13,47,71,.45); }
+.afifa-launcher:hover .afifa-launcher-label, .afifa-launcher:focus-visible .afifa-launcher-label { opacity: 1; transform: none; }
+.afifa-launcher:focus-visible { outline: none; }
+.afifa-launcher:focus-visible .afifa-launcher-ring { outline: 3px solid #9fe3f5; outline-offset: 3px; }
+@keyframes afifa-halo { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes afifa-pop { from { transform: scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .afifa-launcher-ring, .afifa-launcher-ring::after { animation: none; } }
+
+/* ---------- D-BNF6 : ordinateur, tablette, téléphone ; arabe de droite à gauche (captures du 29/11) ---------- */
+/* La bulle d'Afifa est posée dans le coin de l'écran, opposé au panneau (à droite, à gauche en arabe), quelle que soit
+   la largeur de la zone du chat ; elle reste au-dessus du pied de page et des bords arrondis des téléphones. */
+.dchat > .afifa-launcher { position: fixed; z-index: 45; right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+[dir=rtl] .dchat > .afifa-launcher { right: auto; left: max(18px, env(safe-area-inset-left, 0px)); }
+[dir=rtl] .afifa-launcher-label { transform: translateX(-8px); }
+@media (max-width: 520px) {
+  .site-nav { height: 52px; padding: 0 8px; gap: 6px; }
+  .nav-left, .nav-right { gap: 6px; }
+  .nav-right { min-width: 0; flex-wrap: nowrap; }
+  .nav-right > * { flex: none; }
+  .site-nav .nav-auctions-btn, .site-nav .nav-favorites-round, .site-nav .lang-trigger-btn, .site-nav .nav-login-link {
+    height: 34px; min-width: 34px; padding: 0 8px; gap: 4px; }
+  .site-nav .nav-auctions-btn span, .site-nav .nav-login-link span, .site-nav .lang-trigger-btn .chevron-icon,
+  .site-nav .nav-help-btn { display: none; }
+  .brand-logo b { font-size: 18px; }
+  .site-footer { height: 30px; padding: 0 10px; font-size: 10.5px; }
+  .footer-left { display: none; }
+  .footer-right { gap: 12px; margin-inline-start: auto; white-space: nowrap; }
+  .afifa-launcher-ring { width: 56px; height: 56px; }
+  .dchat > .afifa-launcher { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+}
+.dchat-new { display: inline-flex; align-items: center; gap: 5px; }
+.dchat-new svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 720px) {
+  /* chat plein écran sur téléphone et petite tablette : fond opaque (la carte ne transparaît plus sous le texte) */
+  .dchat.open { background: linear-gradient(to top, rgba(13,47,71,.99), rgba(11,74,104,.97)); }
+}
+@media (max-width: 520px) {
+  .site-nav .nav-back-btn span { display: none; }
+  .dchat-head { gap: 6px; }
+  .dchat .afifa-status { display: none; }
+  .dchat-head-btn { padding: 6px 9px; font-size: 12px; }
+  .dchat-autoread span, .dchat-new span { display: none; }
+  .dchat.open { padding-inline: 12px; }
+}

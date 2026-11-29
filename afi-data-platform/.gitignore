@@ -56,3 +56,6 @@ inbox/*
 !inbox/.gitkeep
 *.dump
 
+
+# certificat HTTPS local (scripts/https_local.py) : jamais commité
+.certs/
