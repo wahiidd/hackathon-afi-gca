@@ -1,7 +1,7 @@
 # Ce que outils/suivi_exigences.py ne peut pas lire ailleurs (à tenir à jour à la main, dans la même PR) :
 # étapes en cours, attentes extérieures, ordre des étapes, étapes ajoutées depuis plan.md.
 
-encours: ["B38"]
+encours: []
 
 ext:
   - ["PR-P1", "Embeddings bge-m3 dans la plateforme", "À refaire dans le dépôt unique depuis la branche feat/embeddings-bge-m3 (ancienne PR AzizGh69#1)"]

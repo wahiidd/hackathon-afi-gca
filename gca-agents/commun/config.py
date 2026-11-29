@@ -149,7 +149,6 @@ class Langue(_Strict):
     rtl: bool
     voix_regionale: str
     actif: bool = True
-    afif: bool = False
 
 
 class Langues(_Strict):
@@ -191,7 +190,7 @@ class Score(_Strict):
         return self
 
 
-# ---------------------------------------------------------------- afifa.yaml et afif.yaml
+# ---------------------------------------------------------------- afifa.yaml
 
 class Conversation(_Strict):
     message_max: int = Field(gt=0)
@@ -220,23 +219,6 @@ class ConfigAfifa(_Strict):
     # le brouillon du code reste le repli si le LLM ne répond pas ou si sa rédaction est refusée par le contrôle
     redaction_llm: bool = True
     rechauffage_minutes: int = Field(15, ge=0)     # garde le modèle principal chargé (0 : jamais)
-
-
-class Alertes(_Strict):
-    rappel_jours_avant: int = Field(ge=0)
-
-
-class ConversationAfif(_Strict):
-    message_max: int = Field(gt=0)
-    historique_max: int = Field(gt=0)
-
-
-class ConfigAfif(_Strict):
-    langues: list[CodeLangue]
-    conversation: ConversationAfif
-    alertes: Alertes
-    profils: list[str] = Field(min_length=1)
-    outils_tours_max: int = Field(ge=1, le=10)
 
 
 # ---------------------------------------------------------------- services.yaml
@@ -281,7 +263,6 @@ class Services(_Strict):
     plateforme: Plateforme
     base: Base
     afifa: Ecoute
-    afif: Ecoute
 
 
 # ---------------------------------------------------------------- secrets (.env)
@@ -291,8 +272,6 @@ class Secrets(BaseModel):
     afifa_ro_password: SecretStr | None = None
     afif_ro_password: SecretStr | None = None
     afifa_admin_password: SecretStr | None = None
-    afif_agent_password: SecretStr | None = None
-    afif_dg_password: SecretStr | None = None
 
 
 # ---------------------------------------------------------------- l'ensemble
@@ -303,7 +282,6 @@ class Config(BaseModel):
     langues: Langues
     score: Score
     afifa: ConfigAfifa
-    afif: ConfigAfif
     services: Services
     secrets: Secrets
 
@@ -313,7 +291,6 @@ FICHIERS: dict[str, type[BaseModel]] = {
     "langues.yaml": Langues,
     "score.yaml": Score,
     "afifa.yaml": ConfigAfifa,
-    "afif.yaml": ConfigAfif,
     "services.yaml": Services,
 }
 
@@ -353,9 +330,8 @@ def _expliquer(fichier: str, erreur: ValidationError) -> ConfigInvalide:
     return ConfigInvalide("\n".join(lignes))
 
 
-def _verifier_ensemble(moteurs: Moteurs, langues: Langues, afif: ConfigAfif) -> None:
+def _verifier_ensemble(moteurs: Moteurs, langues: Langues) -> None:
     """Contrôles qui croisent plusieurs fichiers."""
-    codes = set(langues.codes(actives_seulement=False))
     voix, repli = moteurs.synthese.voix, moteurs.synthese.repli
     for code in langues.codes():
         if code not in voix and code not in repli:
@@ -365,11 +341,6 @@ def _verifier_ensemble(moteurs: Moteurs, langues: Langues, afif: ConfigAfif) -> 
     for code, cible in repli.items():
         if cible not in voix:
             raise ConfigInvalide(f"moteurs.yaml : le repli de {code} vers {cible} n'a pas de voix {cible}")
-    attendues = {l.code for l in langues.langues if l.afif}
-    if set(afif.langues) != attendues or not set(afif.langues) <= codes:
-        raise ConfigInvalide(
-            f"afif.yaml et langues.yaml ne disent pas la même chose : afif.yaml = {sorted(afif.langues)}, "
-            f"langues marquées afif dans langues.yaml = {sorted(attendues)}")
 
 
 def charger_config(dossier: Path | str | None = None, env: Mapping[str, str] | None = None,
@@ -403,9 +374,9 @@ def charger_config(dossier: Path | str | None = None, env: Mapping[str, str] | N
         except ValidationError as e:
             raise _expliquer(nom, e) from None
 
-    moteurs, langues, afif = parties["moteurs.yaml"], parties["langues.yaml"], parties["afif.yaml"]
-    _verifier_ensemble(moteurs, langues, afif)
+    moteurs, langues = parties["moteurs.yaml"], parties["langues.yaml"]
+    _verifier_ensemble(moteurs, langues)
 
     secrets = Secrets(**{champ: variables.get(champ.upper()) for champ in Secrets.model_fields})
     return Config(dossier=dossier, moteurs=moteurs, langues=langues, score=parties["score.yaml"],
-                  afifa=parties["afifa.yaml"], afif=afif, services=parties["services.yaml"], secrets=secrets)
+                  afifa=parties["afifa.yaml"], services=parties["services.yaml"], secrets=secrets)
