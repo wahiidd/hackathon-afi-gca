@@ -7,7 +7,7 @@ It runs on top of the **AFI data pool** (`afi-data-platform/` at the root of the
 
 The data pool must be up (`docker compose up -d` in `afi-data-platform/`).
 
-**With Docker (recommended).** AFIF joins the pool's Docker network and reaches the database as `db:5432` and the pipelines as `scheduler:8800`:
+**With Docker (recommended).** Two containers join the pool's Docker network: the ERP (`afif-erp`), which reaches the database as `db:5432` and the pipelines as `scheduler:8800`, and Afif, its chat agent (`afif-agent`, built from `../../../gca-agents`):
 
 ```powershell
 docker compose up -d --build
@@ -21,7 +21,9 @@ Compose settings, all optional:
 - `PG_ADMIN_PASSWORD`: the pool's password (default `change-me-local`).
 - `READ_CACHE_MS`: read cache (default 10 s).
 - `AFI_POOL_NETWORK`: the pool's network (default `afi-data-platform_default`).
-- `AFIF_URL`: where the ERP reaches Afif, the chat agent (default `http://host.docker.internal:8820`).
+- `AFIF_URL`: where the ERP reaches Afif (default `http://afif-agent:8820`, the container). Afif run on the host instead: `http://host.docker.internal:8820`.
+- `OLLAMA_URL`: where Afif reaches Ollama (default `http://ollama.local:11434`, the host). On Linux, Ollama must listen beyond 127.0.0.1 (`OLLAMA_HOST=0.0.0.0`).
+- `GCA_AGENTS_DIR`: the `gca-agents/` folder Afif is built from (default `../../../gca-agents`, the monorepo).
 
 **Without Docker (development).**
 
@@ -101,7 +103,15 @@ chat panel ─POST /api/chat─▶ ERP ─(message + 10-min token)─▶ Afif :8
 - **Audit** (`erp.afif_log`): every tool call, for whom, ok or not, and the size of the answer.
 - **Afif not running**: the chat answers « Afif est indisponible » and the rest of the ERP works as usual.
 
-Start Afif on the host, next to Ollama (see `gca-agents/afif/README.md`):
+**Afif in Docker** (default): `docker compose up -d --build` starts it with the ERP, as the `afif-agent` container
+(`afif-agent.Dockerfile`: the dependencies of `gca-agents/pyproject.toml`, then `commun/`, `afif/` and `config/` as they
+are, nothing changed in `gca-agents/`). No port is published: only the ERP calls it. Afif reaches the ERP's MCP server at
+`http://afif-erp.local:3300/mcp` and Ollama on the host at `http://ollama.local:11434`: Afif accepts local addresses
+only (D-BNF9), so both names end in `.local`. Ollama stays on the host for the GPU; the models are those of
+`gca-agents/config/moteurs.yaml` (`ollama pull` them on the host). Without Ollama or the models, Afif still answers
+without AI. Check: `docker exec afif-agent python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8820/sante').read())"`.
+
+**Afif on the host** instead (see `gca-agents/afif/README.md`), with `AFIF_URL=http://host.docker.internal:8820`:
 
 ```powershell
 cd ..\..\gca-agents
@@ -137,7 +147,8 @@ src/mcp.js         MCP server for Afif (/mcp): token, tools per role, audit log
 src/db.js          connection (retries for Docker port forwarding), accounts, demo seed
 src/rules.js       quality, scores, checkpoints, penalty, art. 50, statuses, risk scores
 src/dashboards.js  the 5 admin dashboards (GET /api/dash/:name)
-Dockerfile, docker-compose.yml   container on the data pool's network
+Dockerfile, docker-compose.yml   containers on the data pool's network (the ERP and Afif)
+afif-agent.Dockerfile            Afif's image, built from gca-agents/
 public/            the front end (no build step)
 test/              rule tests, MCP server tests
 ```
