@@ -1,0 +1,17 @@
+{
+  "name": "afif-erp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AFIF: appels d'offres, project follow-up and dashboard on top of the AFI data pool",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=21" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
