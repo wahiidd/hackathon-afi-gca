@@ -1,27 +1,43 @@
 # AFIF
 
 Web ERP for AFI, built from *General concept*: appels d'offres, project follow-up and the admin dashboards.
-It runs on top of the **AFI data pool** (`afi-data-platform/` at the root of this repo): it reads the pool and writes only to its own `erp` schema.
+It runs on top of the **AFI data pool** (`afi-data-platform/` at the root of the monorepo): it reads the pool and writes only to its own `erp` schema.
 
 ## Run
 
 The data pool must be up (`docker compose up -d` in `afi-data-platform/`).
+
+**With Docker (recommended).** AFIF joins the pool's Docker network and reaches the database as `db:5432` and the pipelines as `scheduler:8800`:
+
+```powershell
+docker compose up -d --build
+```
+
+Open **http://127.0.0.1:3300**. Avoid `http://localhost:3300`: Windows tries IPv6 first, which the container doesn't listen on, and every request then waits about 0.2 s.
+
+On first start the ERP creates the `erp` schema (`db/001_erp.sql`), the accounts and a small demo set.
+
+Compose settings, all optional:
+- `PG_ADMIN_PASSWORD`: the pool's password (default `change-me-local`).
+- `READ_CACHE_MS`: read cache (default 10 s).
+- `AFI_POOL_NETWORK`: the pool's network (default `afi-data-platform_default`).
+
+**Without Docker (development).**
 
 ```powershell
 npm install
 npm start
 ```
 
-Open http://localhost:3300. On first start the ERP creates the `erp` schema (`db/001_erp.sql`), the accounts and a small demo set.
 Settings: `.env` (see `.env.example`): `DATABASE_URL`, `PIPELINES_URL`, `PORT`, `READ_CACHE_MS`.
 
-**Speed.** On Windows, Docker Desktop's port proxy makes each database round trip cost from a few ms to about 2 s, and new connections often time out. So the ERP:
+**Speed.** From the host, every database call goes through Docker Desktop's port proxy on Windows. Each round trip then costs from a few ms to about 2 s, and new connections often time out. Inside the pool's network a round trip takes about 0.3 ms, and every page loads in 7–15 ms.
+
+For runs outside Docker, the ERP also:
 - keeps 6 connections open;
-- caches reads for `READ_CACHE_MS` (60 s by default; `0` turns it off). After that it answers from the last result and refreshes it in the background;
+- caches reads for `READ_CACHE_MS` (60 s by default outside Docker; `0` turns it off). After that it answers from the last result and refreshes it in the background;
 - clears the cache on every write;
 - rebuilds the 5 dashboards in the background at start and after each write.
-
-Data written by the pool's own pipelines shows up within a minute. Running the ERP in a container on the pool's Docker network would remove the proxy altogether.
 
 **Undo.** Every action that changes data (award, candidature, update, alert, declaration, task, agent, pipeline run) waits 5 s behind a toast with an *Annuler* button before it is sent. Cancelling sends nothing. Pending actions are sent right away on sign-out or when the page closes.
 
@@ -94,6 +110,7 @@ src/server.js      API + role checks
 src/db.js          connection (retries for Docker port forwarding), accounts, demo seed
 src/rules.js       quality, scores, checkpoints, penalty, art. 50, statuses, risk scores
 src/dashboards.js  the 5 admin dashboards (GET /api/dash/:name)
+Dockerfile, docker-compose.yml   container on the data pool's network
 public/            the front end (no build step)
 test/              rule tests
 ```
