@@ -59,8 +59,8 @@ You can sign in with the username or the email.
 ## What each role does
 
 **Super admin**
-- *Data pipelines*: manual trigger of the dedicated pipelines, العروض و المصادقات (`annual_plan`, `tender_tracker`) and the legal data (`legal_seed`), through the pool's scheduler (`POST /run/{source}` on :8800).
-- *العروض و المصادقات*: shows the annual plan 2026 and the tender tracker.
+- *Data pipelines*: manual trigger of the dedicated pipelines, *Offers and approvals* (`annual_plan`, `tender_tracker`) and the legal data (`legal_seed`), through the pool's scheduler (`POST /run/{source}` on :8800).
+- *Offers and approvals* (العروض و المصادقات; « Offres et approbations » in French): shows the annual plan 2026 and the tender tracker.
 - *Legal data*: procurement rules (thresholds, deadlines, penalties) with their text and article.
 - *Declarations*: declarations passed on by agents; *Apply to data pool* updates the project (finished, or back to active).
 

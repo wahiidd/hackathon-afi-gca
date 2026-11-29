@@ -17,10 +17,10 @@ const PORT = Number(process.env.PORT || 3300);
 const PIPELINES_URL = process.env.PIPELINES_URL || 'http://127.0.0.1:8800';
 // Afif, the LLM agent (gca-agents/afif, Python). From the container it runs on the host, next to Ollama.
 const AFIF_URL = process.env.AFIF_URL || 'http://127.0.0.1:8820';
-// Super admin's manual triggers: العروض و المصادقات (annual plan + tender tracker) and the legal data
+// Super admin's manual triggers: Offers and approvals / العروض و المصادقات (annual plan + tender tracker) and the legal data
 const SA_PIPELINES = {
-  annual_plan: 'العروض و المصادقات: annual plan 2026',
-  tender_tracker: 'العروض و المصادقات: tender tracker',
+  annual_plan: 'Offers and approvals: annual plan 2026',
+  tender_tracker: 'Offers and approvals: tender tracker',
   legal_seed: 'Legal data (thresholds, deadlines, penalties)',
 };
 
