@@ -147,7 +147,9 @@ def test_A_SEC_la_config_restreint_encore_les_outils(erp):
     afif, faux = creer_afif(erp, {PRINCIPAL: [texte("Bonjour !")], SECOURS: [texte("…")]})
     afif.config.outils_par_role["agent"] = ["my_tasks"]
     afif.repondre(requete("Bonjour"))
-    assert [o["function"]["name"] for o in faux.requetes[0]["tools"]] == ["my_tasks"]
+    plateforme = set(afif.config.plateforme.outils_par_role["agent"])           # Q101 : la seconde boîte à outils
+    assert [o["function"]["name"] for o in faux.requetes[0]["tools"] if o["function"]["name"] not in plateforme] \
+        == ["my_tasks"]
 
 
 # ---------------------------------------------------------------- le client MCP

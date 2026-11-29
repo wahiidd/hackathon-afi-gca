@@ -28,12 +28,22 @@ class Boucle(BaseModel):
     reserve_reponse_s: float = Field(ge=0, default=10)              # temps gardé pour écrire la réponse finale
 
 
+class Plateforme(BaseModel):
+    """Q101 : la plateforme de données (afi-data-platform) comme seconde boîte à outils : textes juridiques, seuils,
+    délais, pénalités, veille. Accès en lecture, profil « afif » de la plateforme (commun/plateforme.py)."""
+    model_config = ConfigDict(extra="forbid")
+    delai_s: float = Field(gt=0, default=8)
+    passages: int = Field(ge=1, le=10, default=3)                  # passages de textes rendus par search_texts
+    outils_par_role: dict[str, list[str]] = {}
+
+
 class ConfigAfif(BaseModel):
     model_config = ConfigDict(extra="forbid")
     afif: Ecoute                                  # adresse d'écoute de l'API d'Afif (port 8820)
     erp: ERP
     tours_outils: int = Field(ge=1, le=5, default=3)
     boucle: Boucle = Boucle()
+    plateforme: Plateforme = Plateforme()
     outils_par_role: dict[str, list[str]]
     decisions_interdites: list[str]
 

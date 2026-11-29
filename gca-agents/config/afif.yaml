@@ -27,6 +27,20 @@ outils_par_role:
   admin: [my_tasks, my_projects, project_detail, due_checkpoints, alerts_to_confirm, my_open_aos,
           available_lots, simulate_update]
 
+# Q101 : la plateforme de données (afi-data-platform, profil « afif », lecture seule) : textes juridiques et règles
+# des marchés, avec leur source. search_texts cherche les passages à citer (décret 2014-1039, règles de l'AFI,
+# cahier des charges, ONMP) ; les autres outils calculent (procédure selon le montant, délais, pénalités).
+# Le super admin n'a aucun outil de l'ERP : il a ceux-ci.
+plateforme:
+  delai_s: 8
+  passages: 3
+  outils_par_role:
+    agent: [search_texts, procedure_for_amount, late_penalty, deadline_rules, deadline, tender_deadlines]
+    admin: [search_texts, procedure_for_amount, late_penalty, deadline_rules, deadline, tender_deadlines,
+            tuneps_notices, onmp_watch, jort_watch]
+    superadmin: [search_texts, procedure_for_amount, late_penalty, deadline_rules, deadline, tender_deadlines,
+                 tuneps_notices, onmp_watch, jort_watch]
+
 # A-BF18 : Afif ne décide jamais. Une demande qui contient une de ces expressions reçoit un refus poli, sans
 # outil. Expressions régulières (guillemets simples : la barre oblique inverse est gardée telle quelle),
 # comparées au message avec et sans accents, sans tenir compte des majuscules.
