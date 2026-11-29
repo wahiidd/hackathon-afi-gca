@@ -43,7 +43,7 @@
               <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('acquisition')">{{ i18n.tr('Je souhaite acquérir un terrain industriel') }}</button>
               <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('zones')">{{ i18n.tr('Zones disponibles') }}</button>
               <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('lots')">{{ i18n.tr('Lots disponibles') }}</button>
-              <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('procedure')">{{ i18n.tr('Procédure d'acquisition') }}</button>
+              <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('procedure')">{{ i18n.tr("Procédure d'acquisition") }}</button>
               <button class="choice-chip-btn" type="button" (click)="sendQuickPrompt('prix')">{{ i18n.tr('Prix des lots') }}</button>
             </div>
           </div>
@@ -151,54 +151,65 @@
       <div #chatEnd></div>
     </div>
   }
-  <footer class="dchat-foot">
-    @if (voice.isRecording()) {
-      <div class="voice-recording" role="status"><span class="rec-dot"></span><span class="eq eq-live" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>{{ i18n.tr('Je vous écoute… une pause enverra votre message.') }}</div>
-    } @else if (voice.statusMessage()) {
-      <div class="voice-status-banner" role="status">{{ i18n.tr(voice.statusMessage()) }}</div>
-    }
-        <form class="chat-input-form" (ngSubmit)="onSubmit()">
-          <input
-            type="text"
-            class="chat-text-input"
-            [attr.placeholder]="i18n.tr('Discuter avec Afifa')"
-            [ngModel]="userInput()"
-            (ngModelChange)="userInput.set($event)"
-            name="userQuestion"
-            autocomplete="off"
-            (focus)="openChat()"
-          />
+  @if (open()) {
+    <footer class="dchat-foot">
+      @if (voice.isRecording()) {
+        <div class="voice-recording" role="status"><span class="rec-dot"></span><span class="eq eq-live" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>{{ i18n.tr('Je vous écoute… une pause enverra votre message.') }}</div>
+      } @else if (voice.statusMessage()) {
+        <div class="voice-status-banner" role="status">{{ i18n.tr(voice.statusMessage()) }}</div>
+      }
+          <form class="chat-input-form" (ngSubmit)="onSubmit()">
+            <input
+              type="text"
+              class="chat-text-input"
+              [attr.placeholder]="i18n.tr('Discuter avec Afifa')"
+              [ngModel]="userInput()"
+              (ngModelChange)="userInput.set($event)"
+              name="userQuestion"
+              autocomplete="off"
+              (focus)="openChat()"
+            />
 
-          <button
-            class="btn-input-mic"
-            [class.is-recording]="voice.isRecording()"
-            type="button"
-            [attr.aria-label]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
-            [attr.title]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
-            [attr.aria-pressed]="voice.isRecording()"
-            [disabled]="voice.isProcessing()"
-            (click)="onMicClick()"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="23"/>
-              <line x1="8" y1="23" x2="16" y2="23"/>
-            </svg>
-          </button>
+            <button
+              class="btn-input-mic"
+              [class.is-recording]="voice.isRecording()"
+              type="button"
+              [attr.aria-label]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
+              [attr.title]="i18n.tr(voice.isRecording() ? 'Terminer et envoyer' : 'Entrée vocale')"
+              [attr.aria-pressed]="voice.isRecording()"
+              [disabled]="voice.isProcessing()"
+              (click)="onMicClick()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
 
-          <button class="btn-input-send" type="submit" [attr.aria-label]="i18n.tr('Envoyer')" [disabled]="!userInput().trim()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="12" y1="19" x2="12" y2="5"/>
-              <polyline points="5 12 12 5 19 12"/>
-            </svg>
-          </button>
-        </form>
+            <button class="btn-input-send" type="submit" [attr.aria-label]="i18n.tr('Envoyer')" [disabled]="!userInput().trim()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="19" x2="12" y2="5"/>
+                <polyline points="5 12 12 5 19 12"/>
+              </svg>
+            </button>
+          </form>
 
-    @if (open()) {
-      <p class="chat-disclaimer">{{ i18n.tr("Afifa peut se tromper : vérifiez les informations importantes auprès de l'AFI.") }}</p>
-    }
-  </footer>
+      @if (open()) {
+        <p class="chat-disclaimer">{{ i18n.tr("Afifa peut se tromper : vérifiez les informations importantes auprès de l'AFI.") }}</p>
+      }
+    </footer>
+  } @else {
+    <!-- Chat fermé : une bulle avec l'icône d'Afifa (demande de Wahid, 29/11) -->
+    <button type="button" class="afifa-launcher" (click)="openChat()" [attr.aria-label]="i18n.tr('Discuter avec Afifa')">
+      <span class="afifa-launcher-label">{{ i18n.tr('Discuter avec Afifa') }}</span>
+      <span class="afifa-launcher-ring">
+        <img src="images/afifa-chat.webp" alt="" width="60" height="60" />
+        <i class="afifa-launcher-dot" [class.on]="afifa.online()" [class.off]="afifa.online() === false"></i>
+      </span>
+    </button>
+  }
 </div>
 
 @if (voice.consentModalOpen()) {

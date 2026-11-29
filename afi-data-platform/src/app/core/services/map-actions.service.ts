@@ -11,6 +11,7 @@ import { DataPlatformService, LotCollection, LotProperties, PlatformZoneDetails 
 /** Seul point d'entrée pour piloter la carte (bulle Afifa, panneau de zone…). */
 const LOTS = 'afifa-lots';
 const LOTS_3D = 'afifa-lots-3d';
+const LOTS_EDGE = 'afifa-lots-edge';
 const LOT_HL = 'afifa-lot-highlight';
 const ZONE = 'afifa-zone';
 const ZONE_LINE = 'afifa-zone-line';
@@ -85,11 +86,15 @@ export class MapActionsService {
     map.addSource(SERVICES, { type: 'geojson', data: EMPTY });
     map.addLayer({ id: ZONE_LINE, type: 'line', source: ZONE,
       paint: { 'line-color': '#04b4e3', 'line-width': 2.5, 'line-dasharray': [2, 1.5] } });
+    // Limites des lots au sol : visibles dans les allées entre les volumes (la répartition reste lisible en 3D)
+    map.addLayer({ id: LOTS_EDGE, type: 'line', source: LOTS, minzoom: 12,
+      paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.6, 17, 1.6], 'line-opacity': 0.9 } });
     map.addLayer({ id: LOTS_3D, type: 'fill-extrusion', source: LOTS, minzoom: 12,
       paint: {
         'fill-extrusion-color': ['case', ['get', 'available'], '#0f9f6e', '#d64541'],
         'fill-extrusion-height': ['case', ['get', 'available'], 4, 3],
         'fill-extrusion-opacity': 0.85,
+        'fill-extrusion-vertical-gradient': true,
       } });
     map.addLayer({ id: LOT_HL, type: 'fill-extrusion', source: LOTS, filter: NONE,
       paint: { 'fill-extrusion-color': '#04b4e3', 'fill-extrusion-height': 8, 'fill-extrusion-opacity': 0.95 } });
@@ -454,7 +459,10 @@ export class MapActionsService {
     this.lots = { ...fc, features: fc.features.filter((f) => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon')) };
     this.lotsZone = code;
     this.clear();
-    (this.map?.getSource(LOTS) as maplibregl.GeoJSONSource | undefined)?.setData(this.lots);
+    // En 3D, des lots voisins de même hauteur et de même couleur se fondaient en un seul bloc : chaque volume est
+    // rentré d'environ 1,5 m vers son centre, ce qui ouvre une allée entre deux lots. Les formes d'origine (this.lots)
+    // servent toujours au cadrage et au projet.
+    (this.map?.getSource(LOTS) as maplibregl.GeoJSONSource | undefined)?.setData(inset(this.lots) as never);
     this.lotsShown.set(this.lots.features.length > 0);
   }
 
@@ -479,4 +487,29 @@ export class MapActionsService {
     rings.flat().forEach((p) => b.extend(p as [number, number]));
     return b;
   }
+}
+
+/** Rentre chaque lot d'environ `metres` vers son centre (jamais plus de 15 % de sa taille) : les volumes 3D voisins
+ *  restent séparés par une allée. */
+function inset<T extends { features: Array<{ geometry: { type: string; coordinates: unknown } }> }>(fc: T, metres = 1.5): T {
+  const anneau = (ring: number[][]): number[][] => {
+    const n = ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.length - 1 : ring.length;
+    if (n < 3) return ring;
+    let cx = 0, cy = 0;
+    for (let i = 0; i < n; i++) { cx += ring[i][0]; cy += ring[i][1]; }
+    cx /= n; cy /= n;
+    const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
+    const largeur = (Math.max(...xs) - Math.min(...xs)) * 111320 * Math.cos((cy * Math.PI) / 180);
+    const hauteur = (Math.max(...ys) - Math.min(...ys)) * 110540;
+    const taille = Math.min(largeur, hauteur);
+    if (!(taille > 0)) return ring;
+    const f = Math.max(0.85, 1 - (2 * metres) / taille);
+    return ring.map(([x, y]) => [cx + (x - cx) * f, cy + (y - cy) * f]);
+  };
+  return { ...fc, features: fc.features.map((f) => {
+    const g = f.geometry;
+    if (g.type === 'Polygon') return { ...f, geometry: { ...g, coordinates: (g.coordinates as number[][][]).map(anneau) } };
+    if (g.type === 'MultiPolygon') return { ...f, geometry: { ...g, coordinates: (g.coordinates as number[][][][]).map((p) => p.map(anneau)) } };
+    return f;
+  }) };
 }

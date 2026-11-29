@@ -4340,9 +4340,13 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .map-card-wrapper:has(.map-zone-banner) .map-poi-pills { top: 82px; }
 .map-tile-btn { box-shadow: 0 2px 8px rgba(13, 47, 71, .18); transition: background .15s, transform .15s; }
 .map-tile-btn:hover { transform: translateY(-1px); }
-.maplibregl-ctrl-scale { border: 1.5px solid rgba(255, 255, 255, .85); border-top: 0; border-radius: 0 0 3px 3px; background: rgba(13, 47, 71, .55);
-  color: #fff; font-size: 10.5px; font-weight: 600; padding: 1px 6px; backdrop-filter: blur(4px); }
-.workspace.is-map .maplibregl-ctrl-bottom-left { margin-bottom: 74px; }
+/* Échelle : une règle (trait en équerre, texte centré), lisible sur le satellite ; l'ancien rectangle sombre au texte
+   collé à gauche ressemblait à un bug (essai de Wahid, 29/11) */
+.workspace .maplibregl-ctrl-scale { background: transparent; border: 2px solid #fff; border-top: 0; border-radius: 0;
+  box-shadow: 0 2px 0 -0.5px rgba(13, 47, 71, .55), -1px 0 0 rgba(13, 47, 71, .35), 1px 0 0 rgba(13, 47, 71, .35);
+  color: #fff; font-size: 11px; font-weight: 700; line-height: 1; height: auto; padding: 0 0 3px; text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0 0 1px rgba(0, 0, 0, .9); backdrop-filter: none; box-sizing: border-box; }
+.workspace.is-map .maplibregl-ctrl-bottom-left { margin-bottom: 14px; }
 
 /* bandeau de zone et raccourcis d'itinéraire en dégradé */
 .workspace.is-map .map-zone-banner { background: var(--grad-panel); border: 1px solid rgba(255, 255, 255, .14); color: #fff; box-shadow: var(--panel-shadow); border-radius: 10px; }
@@ -4518,3 +4522,28 @@ button, a, .custom-select-trigger { -webkit-tap-highlight-color: transparent; }
 }
 [dir=rtl] .afa-next-chip i { transform: scaleX(-1); }
 [dir=rtl] .afa-next-chip:hover i { transform: scaleX(-1) translateX(3px); }
+
+/* ---------- Afifa fermée : une bulle avec son icône, en bas à droite de la carte ---------- */
+.dchat:not(.open) { align-items: flex-end; padding: 0 22px 22px; }
+.dchat > .afifa-launcher { width: auto; }
+.afifa-launcher { display: inline-flex; align-items: center; gap: 10px; border: 0; padding: 0; background: none; cursor: pointer; }
+.afifa-launcher-ring { position: relative; width: 64px; height: 64px; border-radius: 50%; padding: 3px; flex: none;
+  background: linear-gradient(135deg, var(--afi-cyan), var(--teal-primary)); box-shadow: 0 8px 24px rgba(13,47,71,.35);
+  transition: transform .2s ease, box-shadow .2s ease; animation: afifa-pop .4s ease both; }
+.afifa-launcher-ring::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(4,180,227,.55);
+  animation: afifa-halo 2.4s ease-out infinite; }
+.afifa-launcher-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; display: block; }
+.afifa-launcher-dot { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: #94a3b8; border: 2px solid #fff; }
+.afifa-launcher-dot.on { background: #34d399; }
+.afifa-launcher-dot.off { background: #f59e0b; }
+.afifa-launcher-label { padding: 8px 14px; border-radius: 99px; background: rgba(13,47,71,.88); color: #fff; font-size: 13px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(13,47,71,.3); opacity: 0; transform: translateX(8px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+.afifa-launcher:hover .afifa-launcher-ring, .afifa-launcher:focus-visible .afifa-launcher-ring { transform: scale(1.07); box-shadow: 0 10px 28px rgba(13,47,71,.45); }
+.afifa-launcher:hover .afifa-launcher-label, .afifa-launcher:focus-visible .afifa-launcher-label { opacity: 1; transform: none; }
+.afifa-launcher:focus-visible { outline: none; }
+.afifa-launcher:focus-visible .afifa-launcher-ring { outline: 3px solid #9fe3f5; outline-offset: 3px; }
+@keyframes afifa-halo { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes afifa-pop { from { transform: scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .afifa-launcher-ring, .afifa-launcher-ring::after { animation: none; } }
+[dir=rtl] .dchat:not(.open) { align-items: flex-start; }
