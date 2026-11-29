@@ -41,7 +41,9 @@ HORS = _mots(
     "horoscope", "astrologie", "capitale de", "capital of", "hauptstadt", "baskenti", "عاصمة", "president de la",
     "president of", "election", "elections", "politique", "politics", "انتخابات", "traduis", "translate", "ترجم",
     "python", "javascript", "programme informatique", "code source", "bitcoin", "crypto", "medecin", "maladie",
-    "doctor", "symptome", "devinette", "riddle", "qui a gagne", "who won", "histoire de france", "world war")
+    "doctor", "symptome", "devinette", "riddle", "qui a gagne", "who won", "histoire de france", "world war",
+    # campagne de 300 tours (29/11) : dialectes
+    "nokta", "noukta", "nekta", "blagua", "gouli nokta", "a7kili nokta", "el match", "el kora", "takwira", "ta9s ghodwa")
 # Le domaine d'Afifa : si l'un de ces mots est là, ce n'est pas hors sujet
 DOMAINE = _mots(
     "terrain", "terrains", "zone", "zones", "lot", "lots", "parcelle", "usine", "projet", "investir",

@@ -6,7 +6,7 @@ llm:
   fournisseur: ollama       # seul fournisseur prévu ; tout autre est refusé (D-BNF9)
   # Ollama ; la variable OLLAMA_URL du .env remplace cette adresse (ex. le Mac de l'équipe, décision Q3)
   url: http://127.0.0.1:11434
-  budget_s: 25              # temps total pour un appel au LLM, secours compris (D-BNF2 : 35 s pour toute la réponse)
+  budget_s: 32              # temps total pour un appel au LLM, secours compris (D-BNF2 : 35 s pour toute la réponse) ; 25 → 32 le 29/11 : campagne de 300 tours, une réponse refusée puis réécrite (allemand, correction) dépassait 25 s
   keep_alive: 30m           # garder le modèle en mémoire : évite un rechargement de plusieurs secondes
   candidats_banc:           # comparés par outils/banc_llm.py pour trancher Q20 (avec les réglages du principal)
     - qwen3:8b

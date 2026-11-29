@@ -35,6 +35,10 @@ GRAPHIQUE = _mots("graphique", "graphiques", "graphe", "diagramme", "histogramme
 CAMEMBERT = _mots("camembert", "circulaire", "pie", "pie chart", "kreisdiagramm", "kreis", "pasta", "دائري",
                   "دائرية", "دائريا")
 COURBE = _mots("courbe", "line chart", "linie", "liniendiagramm", "cizgi", "çizgi", "منحنى")
+# campagne de 300 tours (29/11) : « Compare la moins chère de Bizerte, Nabeul et Sousse » partait au LLM
+COMPARER = _mots("compare", "comparer", "comparez", "comparatif", "comparative", "comparaison", "compare-les",
+                 "comparison", "vergleiche", "vergleichen", "vergleich", "karsilastir", "karşılaştır", "karşılaştırma",
+                 "karsilastirma", "قارن", "مقارنة", "قارنها", "9aren", "9arenli", "qaren", "قارنلي")
 COURT = _mots("resume", "resumer", "resumez", "en bref", "plus court", "plus courte", "synthese", "en quelques mots",
               "summarize", "summarise", "summary", "shorter", "in short", "briefly", "zusammenfassung",
               "zusammenfassen", "kurz", "kurzer", "ozetle", "özetle", "ozet", "kisaca", "kısaca", "لخص", "لخصلي",
@@ -82,6 +86,14 @@ def _un_des(mots: list[str], texte: str) -> bool:
     return any(_dans(m, texte) for m in mots)
 
 
+
+def _plusieurs_lieux_ou_reprise(message: str, texte: str) -> bool:
+    """« Comparer » est un tableau comparatif s'il porte sur plusieurs lieux ou sur les zones déjà montrées
+    (« compare-les ») ; « compare pour une usine plastique près de Carthage » reste le score de compatibilité."""
+    from afifa.graphe.regles import gouvernorats
+    return len(gouvernorats(message)) >= 2 or bool(re.search(
+        r"\b(compare[rz]?-les|les comparer|compare them|compare these|vergleiche sie|قارنها|قارن بينها)\b", texte))
+
 def lire(message: str) -> Demande | None:
     """Ce que le visiteur demande comme présentation, ou None. Le graphique passe avant le tableau (« un tableau et
     un graphique » donne les deux : le graphique est toujours accompagné du tableau de ses valeurs)."""
@@ -92,7 +104,10 @@ def lire(message: str) -> Demande | None:
         return Demande("graphique", sorte, mesure or ("lots" if sorte == "camembert" else "prix"))
     if _un_des(TABLEAU, texte):
         return Demande("tableau", mesure=mesure)
-    if (sup := next((cle for cle, mots in SUPERLATIFS if _un_des(mots, texte)), None)) is not None:
+    sup = next((cle for cle, mots in SUPERLATIFS if _un_des(mots, texte)), None)
+    if _un_des(COMPARER, texte) and _plusieurs_lieux_ou_reprise(message, texte):   # « Compare … Bizerte, Nabeul »
+        return Demande("tableau", mesure=sup[0] if sup else mesure, sens=sup[1] if sup else None)
+    if sup is not None:
         return Demande("comparaison", mesure=sup[0], sens=sup[1])
     if _un_des(COURT, texte):
         return Demande("court")

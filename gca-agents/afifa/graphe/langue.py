@@ -36,6 +36,9 @@ MARQUEURS = {
            "hallo", "geht", "geht's", "gehts", "guten", "tag", "morgen", "danke", "wer", "bist", "kannst"},
     # Campagne du 28/11 : « En ucuzu hangisi? » (sans lettre turque) était lu comme du français
     "tr": {"hangisi", "ucuzu", "istiyorum", "arıyorum", "nedir", "nasıl", "yakın", "var", "mı", "mi", "için", "bir",
+           # campagne de 300 tours (29/11) : « Yapay zeka nedir? » lu en français
+           "yapay", "zeka", "zekâ", "kimdir", "kim", "nerede", "neler", "yarın", "hava", "durumu", "nasılsın", "lütfen",
+           "kadar", "tutar", "tutarı", "maliyet", "maliyeti", "bütçe", "bütçem", "oluştur", "göster", "tablo",
            "ve", "kaç", "fiyatı", "fiyat", "arsa", "sanayi", "bölgesi", "bölge", "alınır", "kurmak", "boş", "büyük",
            "alan", "ile", "da", "de", "en",
            # campagne multilingue du 28/11 : relances courtes
@@ -43,10 +46,14 @@ MARQUEURS = {
            "merhaba", "sen", "kimsin", "nasılsın", "nasilsin", "teşekkürler", "neler", "yapabilirsin"},
     # Algérien et libyen en lettres latines (campagne du 28/11 : lus comme du français). Mots propres à chaque
     # dialecte, absents du tunisien courant ; à compléter avec les relectures #17 (dz) et #18 (ly)
-    "dz": {"wesh", "wech", "kayen", "kayn", "chhal", "bezzaf", "dorka", "wach", "kifach", "ndir", "rahi"},
+    "dz": {"wesh", "wech", "kayen", "kayn", "chhal", "bezzaf", "dorka", "wach", "kifach", "ndir", "rahi",
+           # campagne de 300 tours (29/11) : « rani nhawes 3la terrain » lu comme du tunisien
+           "rani", "nhawes", "nhawess", "bghit", "bezaf", "rkhissa", "rkhis", "ta3", "rakom"},
     "ly": {"shni", "nabi", "nabbi", "hala", "shen", "gaddesh", "gadesh", "yebi", "tebi", "masraf", "arkhas", "halek",
+           "gouli", "goulli", "guli", "bahi", "shnu", "kifesh", "tawwa", "hassa",
            "shukran"},
     "en": {"the", "i", "need", "want", "land", "plot", "near", "looking", "for", "how", "much", "is", "what", "hi",
+           "goodbye", "bye", "cheers", "who", "where", "show", "make", "draw", "create", "chart", "table", "free",
            "hello", "thanks", "thank", "you", "please", "price", "available", "plots", "largest", "are", "here",
            "welcome", "which", "there", "any", "can", "help", "my", "mortgage", "certificate", "registration",
            "document", "bank", "loan", "industrial", "build", "factory", "get", "do", "does",
@@ -57,7 +64,7 @@ MARQUEURS = {
            "moi", "donne", "donnez", "les", "des", "meilleurs", "meilleur", "quels", "quelles", "quelle", "combien",
            "avec", "dans", "merci", "salut", "veux", "voudrais", "peux", "pouvez", "mon", "mes", "votre", "vous",
            "et", "entre", "moins", "chère", "cher", "tableau", "graphique", "génère", "genere", "crée", "cree",
-           "fais", "faites", "montre", "montrez", "zones", "lot", "où", "quoi", "comment", "aussi", "plutôt"},
+           "fais", "faites", "montre", "montrez", "zones", "où", "quoi", "comment", "aussi", "plutôt"},
 }
 
 
@@ -97,6 +104,10 @@ def _langue_de_la_conversation(precedents: list[str]) -> str | None:
     for texte in reversed(precedents):
         lue = _detecter(texte, "auto")
         mots = set(re.findall(r"[^\W\d_]+", texte.lower()))
+        if lue.code == "ar" and len(mots) <= 6:
+            # campagne de 300 tours (29/11) : « أما واحدة أرخص؟ » (relance courte, lue en arabe standard) faisait
+            # oublier le tunisien de la conversation : une relance arabe courte ne dit pas la langue, on remonte
+            continue
         if lue.code == "tn" or (lue.code == "fr" and len(mots & MARQUEURS["fr"]) >= 2) or lue.code not in ("fr",):
             return lue.code
     return None
@@ -104,6 +115,7 @@ def _langue_de_la_conversation(precedents: list[str]) -> str | None:
 
 # Une salutation seule dit sa langue (« hallo » : allemand ; essai du 29/11 : « hallo » recevait de l'anglais)
 SALUTATIONS = {"hallo": "de", "servus": "de", "moin": "de", "hello": "en", "hi": "en", "hey": "en", "merhaba": "tr",
+               "goodbye": "en", "bye": "en", "thanks": "en", "tschüss": "de", "danke": "de", "teşekkürler": "tr",
                "selam": "tr", "selamlar": "tr", "bonjour": "fr", "salut": "fr", "bonsoir": "fr", "coucou": "fr"}
 
 
@@ -114,7 +126,8 @@ def _detecter(message: str, choisie: str = "auto") -> LangueDetectee:
         ecriture = "arabe" if arabes / lettres >= 0.5 else ("arabizi" if choisie in ("tn", "dz", "ly")
                                                             and arabizi(message) else "latine")
         return LangueDetectee(code=choisie, ecriture=ecriture, rtl=ecriture == "arabe", confiance=1.0)
-    mots = set(re.findall(r"[^\W\d_]+|\w+", message.lower()))
+    # les mots entiers aussi : « ta3 », « n7eb », « 9adech » étaient coupés en « ta » + « 3 » (campagne de 300 tours)
+    mots = set(re.findall(r"[^\W\d_]+|\w+", message.lower())) | set(re.findall(r"\w+", message.lower()))
     if (seul := re.sub(r"[^\w]+", " ", message.lower()).strip()) in SALUTATIONS:
         return LangueDetectee(code=SALUTATIONS[seul], ecriture="latine", rtl=False, confiance=0.7)
     if arabes / lettres >= 0.5:
