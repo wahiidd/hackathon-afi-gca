@@ -1,0 +1,39 @@
+# Afif, l'assistant interne (cas d'usage 2), branché sur l'ERP AFIF par son serveur MCP (décision Q98).
+# Tout reste local (D-BNF9) : l'adresse de l'ERP doit être sur cette machine ou un réseau privé.
+
+afif:
+  hote: 127.0.0.1
+  port: 8820                # l'ERP (conteneur afif-erp) l'appelle par AFIF_URL=http://host.docker.internal:8820
+
+erp:
+  # Serveur MCP de l'ERP (dev/AFIF/afif-erp, src/mcp.js) ; la variable ERP_MCP_URL du .env la remplace
+  mcp_url: http://127.0.0.1:3300/mcp
+  delai_s: 15
+
+# Q26 : au plus 3 tours d'appels d'outils par message
+tours_outils: 3
+
+# Outils de l'ERP qu'Afif peut appeler, par rôle (l'ERP filtre déjà par rôle ; ceci restreint encore).
+outils_par_role:
+  agent: [my_tasks, my_projects, project_detail, due_checkpoints, alerts_to_confirm, my_open_aos,
+          available_lots, simulate_update, propose_update, propose_alert_decision, propose_declaration,
+          propose_task_done]
+  admin: [my_tasks, my_projects, project_detail, due_checkpoints, alerts_to_confirm, my_open_aos,
+          available_lots, simulate_update]
+
+# A-BF18 : Afif ne décide jamais. Une demande qui contient une de ces expressions reçoit un refus poli, sans
+# outil. Expressions régulières (guillemets simples : la barre oblique inverse est gardée telle quelle),
+# comparées au message avec et sans accents, sans tenir compte des majuscules.
+decisions_interdites:
+  - '\battribu(e|es|er|ez|ons)\b'          # « attribue le marché » ; pas « l'attribution » (une question)
+  - '\baward(ed)?\b'
+  - '\belimin(e|es|er|ez)\b'
+  - '\bdisqualifi'
+  - '\bapprouv(e|es|er|ez)\b'
+  - '\bapprove\b'
+  - '\bsign(e|er|ez)?\b'
+  - '\bnotifi(e|es|er|ez)\b'
+  - '\bnotify\b'
+  - '\bpa(y|ie|yer|yez)\b'
+  - '\b(a3ti|ya3ti|a3tih)\b.*\b(marche|sa9a|sef9a)\b'     # tunisien en arabizi : « a3ti el marche l… »
+  - '(?<![؀-ۿ])(أرس|ارس|إرساء|صادق|امض|إمضاء|وقّع|وقع على|أقص|اقص|إقصاء|ادفع|خلّص)'

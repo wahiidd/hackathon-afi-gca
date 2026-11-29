@@ -55,6 +55,20 @@ CRITERES: dict[str, dict[str, Sorte]] = {
     "tuneps_notices": {"ref": "identifiant"},
 }
 
+# Outils du serveur MCP de l'ERP AFIF (Afif, décision Q98) : hors de la plateforme, donc hors de PARAMETRES.
+# Les chiffres d'une mise à jour viennent de l'agent, jamais du modèle (A-BF18) ; les identifiants viennent de la
+# conversation ou d'un résultat d'outil de l'ERP.
+CRITERES_ERP: dict[str, dict[str, Sorte]] = {
+    "simulate_update": {"project_id": "identifiant", "checkpoint_id": "identifiant",
+                        "actual_scope_pct": "nombre", "actual_cost_tnd": "nombre"},
+    "propose_update": {"project_id": "identifiant", "checkpoint_id": "identifiant",
+                       "actual_scope_pct": "nombre", "actual_cost_tnd": "nombre"},
+    "propose_alert_decision": {"alert_id": "identifiant"},
+    "propose_declaration": {"project_id": "identifiant"},
+    "propose_task_done": {"task_id": "identifiant"},
+    "project_detail": {"project_id": "identifiant"},
+}
+
 # ---------------------------------------------------------------- équivalences (à faire relire, docs/a_faire.md)
 
 GOUVERNORATS = {
@@ -345,7 +359,7 @@ def garder_appel(appel: AppelOutil, *, visiteur: str, contexte: str, langue: str
 
     visiteur : ce qu'a écrit le visiteur (messages « user ») ; contexte : toute la conversation, résultats compris.
     precisions : liste où ajouter les critères à faire préciser au visiteur (ex. « activity »)."""
-    criteres = CRITERES.get(appel.nom, {})
+    criteres = CRITERES.get(appel.nom) or CRITERES_ERP.get(appel.nom, {})
     modele = PARAMETRES.get(appel.nom)
     gardes: dict[str, Any] = {}
     notes: list[str] = []
