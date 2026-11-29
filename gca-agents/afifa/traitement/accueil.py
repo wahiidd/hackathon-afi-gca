@@ -23,12 +23,17 @@ def _mots(*mots: str) -> list[str]:
 SALUT = _mots("wesh", "wech", "bonjour", "bonsoir", "salut", "coucou", "hello", "hi", "hey", "good morning", "good evening", "hallo",
               "guten tag", "guten morgen", "servus", "merhaba", "selam", "selamlar", "günaydın", "gunaydin", "aslema",
               "3aslema", "asslema", "salem", "salam", "salam alikom", "slm", "ahla", "ahlan", "marhba", "sbe7 el khir",
+              # tunisien courant (essai de Wahid, 29/11 : « Ahla bik », « Ahla bik lebes alik ? » mal compris)
+              "ahla bik", "ahla bikom", "ahla w sahla", "ahla wa sahla", "ahlan wa sahlan", "marhba bik", "mar7ba",
+              "mar7be", "marhbe", "sba7 el khir", "sabah el khir", "msa el khir", "3aslemetek", "aslemtek",
               "مرحبا", "السلام عليكم", "سلام", "أهلا", "اهلا", "عسلامة", "صباح الخير", "مساء الخير")
 CA_VA = _mots("ca va", "ça va", "comment ca va", "comment vas-tu", "comment allez-vous", "vous allez bien",
               "tu vas bien", "how are you", "how are you doing", "how's it going", "wie geht's", "wie gehts",
               "wie geht es dir", "wie geht es ihnen", "nasılsın", "nasilsin", "nasılsınız", "iyi misin", "labes",
               "labess", "la bes", "chna7walek", "chnahwalek", "chnowa a7walek", "kifek", "kif7alek", "wach rak",
-              "rak labas", "kif halek", "شلونك", "كيف حالك", "كيف الحال", "لاباس", "شنحوالك", "شنوة أحوالك", "كيفك")
+              "rak labas", "kif halek", "lebes", "lebess", "lebes alik", "labes alik", "labes 3lik", "lebes 3lik",
+              "labes aalik", "chniya a7walek", "chnia a7walek", "chniya ahwalek", "chnahwelek", "chna7welek",
+              "a7walek", "ahwalek", "a7welek", "kifech enti", "chbik", "شلونك", "كيف حالك", "كيف الحال", "لاباس", "شنحوالك", "شنوة أحوالك", "كيفك")
 QUI = _mots("qui es-tu", "qui es tu", "t'es qui", "tu es qui", "vous etes qui", "qui etes-vous", "c'est qui afifa",
             "who are you", "what are you", "wer bist du", "wer sind sie", "kimsin", "sen kimsin", "siz kimsiniz",
             "chkoun enti", "chkounek", "enti chkoun", "chkoun inti", "shni enti", "shnu enti", "enti shkun", "من أنت", "من انت", "شكون انتي", "شكون إنتي")
@@ -40,15 +45,17 @@ CAPACITES = _mots("tu peux faire quoi", "que peux-tu faire", "que peux tu faire"
                   "كيف يمكنك مساعدتي")
 MERCI = _mots("shukran", "choukrane", "saha", "sahit", "merci", "merci beaucoup", "thanks", "thank you", "danke", "vielen dank", "teşekkürler", "tesekkurler",
               "teşekkür ederim", "sağol", "sagol", "choukran", "chokran", "y3aychek", "ya3tik essa7a", "barcha merci",
+              "ya3tik saha", "yaatik saha", "ya3tik sa7a", "merci barcha", "y3aychek barcha", "aychek",
               "شكرا", "شكرا جزيلا", "يعيشك", "بارك الله فيك")
 AU_REVOIR = _mots("au revoir", "bonne journee", "bonne soirée", "bonne soiree", "a bientot", "à bientôt", "bye",
                   "goodbye", "see you", "tschuss", "tschüss", "auf wiedersehen", "hoşça kal", "hosca kal",
-                  "gorusuruz", "görüşürüz", "bslama", "beslama", "ya3tik essa7a", "مع السلامة", "بالسلامة", "إلى اللقاء")
+                  "gorusuruz", "görüşürüz", "bslama", "beslama", "bislema", "besslema", "bisslema", "bi slema", "مع السلامة", "بالسلامة", "إلى اللقاء")
 # Mots de remplissage autorisés autour d'une formule (« salut Afifa », « ok merci beaucoup »)
 REMPLISSAGE = set(_mots("afifa", "dalila", "ok", "okay", "d'accord", "bien", "tres", "très", "beaucoup", "et", "toi",
                         "vous", "you", "and", "the", "a", "madame", "monsieur", "svp", "please", "barcha", "behi",
                         "ya", "w", "enti", "inti", "إنتي", "انت", "و", "أنتِ", "sen", "du", "dir", "ihnen", "es",
-                        "my", "friend", "là", "la", "alors", "bon", "oui", "yes", "ey", "ah", "oh", "re"))
+                        "my", "friend", "là", "la", "alors", "bon", "oui", "yes", "ey", "ah", "oh", "re",
+                        "bik", "alik", "3lik", "aalik", "sahbi", "khouya", "o5ti", "ukhti", "rabbi", "lik"))
 CATEGORIES = (("qui", QUI), ("capacites", CAPACITES), ("ca_va", CA_VA), ("au_revoir", AU_REVOIR), ("merci", MERCI),
               ("salut", SALUT))
 
