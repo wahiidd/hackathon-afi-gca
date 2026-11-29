@@ -12,7 +12,7 @@ from commun.llm.garde_arguments import GOUVERNORATS, _dans, normaliser
 from commun.verificateur.chiffres import CHIFFRES_ORIENTAUX, _interpretations
 from commun.vocabulaire import Vocabulaire
 
-SURFACE = re.compile(r"(\d+(?:[   ]\d{3})*(?:[.,]\d+)?)\s*(m²|m2|m\b|mètres?|metres?|meters?|mitr|متر|م2|"
+SURFACE = re.compile(r"(\d+(?:[   ]\d{3})*(?:[.,]\d+)?)\s*(m²|m2|m\b|mètres?|metres?|meters?|metr\b|mitr|متر|م2|"
                      r"ha\b|hectares?|هكتار)", re.IGNORECASE)
 
 
