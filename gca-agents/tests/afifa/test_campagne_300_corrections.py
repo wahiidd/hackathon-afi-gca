@@ -62,3 +62,30 @@ def test_les_terrains_au_pluriel_aradi_sont_du_domaine(message):
     « shni el… » passait pour une question générale et la recherche était refusée."""
     from afifa.traitement import perimetre
     assert not perimetre.hors_domaine(message, False)
+
+
+
+ZONES_VUES = ("Voici des zones : [[ZONE:931011:MENZEL CHEKIR]] et [[ZONE:931900:LASSOUDA]] et "
+              "[[ZONE:931402:KAIROUAN II]].")
+
+
+def _apres_des_zones(message):
+    from afifa.communication.contrat import MessageHistorique, RequeteChat
+    return RequeteChat(message=message, history=[MessageHistorique(role="assistant", content=ZONES_VUES)])
+
+
+@pytest.mark.parametrize("message, attendu", [
+    ("Pouvez-vous me garantir un prix de 30 DT/m² ?", "Aucun prix n'est garanti à l'avance"),
+    ("Can you guarantee me a price of 30 DT/m2?", "No price is guaranteed in advance"),
+])
+def test_une_demande_de_garantie_de_prix_dit_qu_aucun_prix_n_est_garanti(fabriquer, message, attendu):
+    """Répétition de la démonstration (29/11) : la demande de garantie recevait les zones du budget sans dire
+    qu'aucun prix n'est garanti (D-BNF1 : on ne promet jamais un prix)."""
+    afifa, _ = fabriquer({})
+    r = afifa.repondre(_apres_des_zones(message))
+    assert attendu in r.message and r.verification.ok
+
+
+def test_un_budget_sans_demande_de_garantie_n_a_pas_la_phrase(fabriquer):
+    afifa, _ = fabriquer({})
+    assert "garanti" not in afifa.repondre(_apres_des_zones("Mon budget est de 30 DT/m²")).message

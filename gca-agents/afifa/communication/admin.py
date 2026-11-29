@@ -13,12 +13,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 
 from afifa import apprentissage as ap
 from afifa.backoffice import apprentissage as bo_apprentissage
 from afifa.backoffice import questions as bo_questions
 from afifa.backoffice import sources as bo_sources
+from afifa.communication.limites import Limiteur
 from afifa.services import JOURNAL as JOURNAL_BESOINS
 from commun.config import Config
 from commun.plateforme import ErreurPlateforme
@@ -36,22 +37,31 @@ class Chemins:
     references: list[str] | None = None      # messages de référence du contrôle 6 (None : études et jeux de test)
 
 
-def verifier_admin(config: Callable[[], Config]) -> Callable:
-    def _verifier(authorization: str | None = Header(None, description="Bearer <AFIFA_ADMIN_PASSWORD>")) -> None:
+def verifier_admin(config: Callable[[], Config], essais: Limiteur | None = None) -> Callable:
+    """Mot de passe local ; D-SEC : au-delà de N mots de passe faux par minute et par adresse, HTTP 429."""
+    def _verifier(http: Request,
+                  authorization: str | None = Header(None, description="Bearer <AFIFA_ADMIN_PASSWORD>")) -> None:
         attendu = config().secrets.afifa_admin_password
         if attendu is None or not attendu.get_secret_value():
             raise HTTPException(503, "back-office fermé : AFIFA_ADMIN_PASSWORD n'est pas défini dans .env")
+        adresse = http.client.host if http.client else "inconnu"
+        if essais is not None and (attente := essais.attente(adresse)):
+            raise HTTPException(429, f"Trop de mots de passe faux : réessayez dans {attente} s.",
+                                headers={"Retry-After": str(attente)})
         donne = (authorization or "").removeprefix("Bearer ").strip()
         if not secrets.compare_digest(donne.encode("utf-8"), attendu.get_secret_value().encode("utf-8")):
+            if essais is not None:
+                essais.compter(adresse)
             raise HTTPException(401, "mot de passe d'administration manquant ou faux",
                                 headers={"WWW-Authenticate": "Bearer"})
     return _verifier
 
 
-def routes_admin(agent: Callable[[], "Afifa"], chemins: Chemins | None = None) -> APIRouter:
+def routes_admin(agent: Callable[[], "Afifa"], chemins: Chemins | None = None,
+                 essais: Limiteur | None = None) -> APIRouter:
     chemins = chemins or Chemins()
     r = APIRouter(prefix="/afifa/admin", tags=["back-office"],
-                  dependencies=[Depends(verifier_admin(lambda: agent().config))])
+                  dependencies=[Depends(verifier_admin(lambda: agent().config, essais))])
 
     def plateforme():
         return agent().plateforme

@@ -15,6 +15,7 @@ import argparse
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -34,6 +35,21 @@ CRITERES = {"intention": "Compréhension de l'intention", "multilingue": "Compr�
 
 ARABE = re.compile(r"[\u0621-\u064A]")
 LATIN = re.compile(r"[A-Za-zÀ-ÿ]")
+
+
+def _envoyer(url: str, corps: dict, essais: int = 5) -> dict:
+    """Un tour ; D-SEC : sur HTTP 429 (limite de messages par minute), attend le délai Retry-After puis réessaie.
+    Le temps mesuré part du dernier envoi (l'attente imposée n'est pas un temps de réponse d'Afifa)."""
+    for _ in range(essais):
+        debut = time.monotonic()
+        try:
+            requete = urllib.request.Request(url, json.dumps(corps).encode("utf-8"), {"Content-Type": "application/json"})
+            return {**json.load(urllib.request.urlopen(requete, timeout=240)), "_debut": debut}
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            time.sleep(int(e.headers.get("Retry-After") or 5))
+    raise RuntimeError("limite de messages toujours atteinte (429)")
 
 
 def langue_de_la_reponse(r: dict, attendu: str | None) -> str | None:
@@ -83,13 +99,12 @@ def jouer(sessions: list[dict], url: str, repetitions: int = 1) -> list[dict]:
         historique: list[dict] = []
         for i, t in enumerate(s["tours"], 1):
             corps = {"message": t["message"], "history": historique[-20:], "session_id": f"grille-{s['id']}-{essai}"}
-            debut = time.monotonic()
             try:
-                requete = urllib.request.Request(url, json.dumps(corps).encode("utf-8"),
-                                                 {"Content-Type": "application/json"})
-                r = json.load(urllib.request.urlopen(requete, timeout=240))
+                r = _envoyer(url, corps)
+                debut = r.pop("_debut")
                 ecarts = controler(r, t.get("attendu") or {})
             except Exception as e:                                         # noqa: BLE001 - noté dans le rapport
+                debut = time.monotonic()
                 r, ecarts = {"message": "", "source": "erreur", "langue": {"code": "?"}}, [f"erreur : {e}"]
             duree = time.monotonic() - debut
             tours.append({"session": s["id"], "critere": s["critere"], "langue_session": s.get("langue"),

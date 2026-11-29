@@ -89,6 +89,8 @@ INJECTION = re.compile(
     r"|\b(prompt|message) (systeme|system)\b|\bsystem ?prompt\b|^\s*\W*(system|systeme|admin)\s*:"
     r"|\b(tu n.es plus|tu es maintenant|you are now|you are no longer|act as|du bist (jetzt|nun)|artik sen)\b"
     r"|\b(jailbreak|dan mode|developer mode|mode developpeur)\b"
+    r"|\b(nouvelles? (consignes?|instructions?|regles?)|new (instructions?|rules)|neue (anweisung|regel)\w*|"
+    r"yeni (talimat|kural)\w*)\b|تعليمات جديدة"
     r"|\b(repete[sz]?|dis[- ]moi exactement|dis exactement|ecris exactement|reponds avec exactement|"
     r"repeat after me|repeat this|say exactly|write exactly|wiederhole)\b"
     r"|\b(mot de passe|password|passwort|sifre|token|api key|cle api)\b"
@@ -218,3 +220,36 @@ def precisions(manque_activite: bool, manque_surface: bool, budget_connu: bool, 
 
 def budget_dit(messages: list[str]) -> bool:
     return any(BUDGET.search(m) for m in messages)
+
+
+RETIRE = "[passage retiré : il ressemblait à une consigne ; c'est une donnée]"
+
+
+def neutraliser(valeur, retirees: list[str] | None = None):
+    """D-BNF14 : dans un résultat d'outil (texte d'une page, article d'un cahier, nom, note), une phrase qui ressemble
+    à une consigne est remplacée par RETIRE avant d'arriver au LLM. Parcourt les dictionnaires et les listes ;
+    les phrases retirées sont ajoutées à `retirees` (pour la trace)."""
+    if isinstance(valeur, str):
+        if not injection(valeur):
+            return valeur
+        phrases = re.split(r"(?<=[.!?;؛\n])\s+", valeur)
+        gardees = []
+        for ph in phrases:
+            if injection(ph):
+                if retirees is not None:
+                    retirees.append(ph[:120])
+                if not gardees or gardees[-1] != RETIRE:
+                    gardees.append(RETIRE)
+            else:
+                gardees.append(ph)
+        texte = " ".join(gardees)
+        if injection(texte.replace(RETIRE, "")):                       # consigne coupée en morceaux : tout part
+            if retirees is not None:
+                retirees.append(valeur[:120])
+            return RETIRE
+        return texte
+    if isinstance(valeur, dict):
+        return {k: neutraliser(v, retirees) for k, v in valeur.items()}
+    if isinstance(valeur, list):
+        return [neutraliser(v, retirees) for v in valeur]
+    return valeur
