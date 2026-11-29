@@ -40,6 +40,7 @@ const formData = (form) => Object.fromEntries(new FormData(form).entries());
 
 // ---------- icons (codicon-like strokes) ----------
 const I = {
+  send: '<path d="M5 12h13M13 6l6 6-6 6"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
   dash: '<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>',
   pipe: '<path d="M4 6h10M4 12h16M4 18h10"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -188,13 +189,13 @@ function renderWorkbench() {
         <div class="content" id="content"></div>
       </section>
       <aside class="chat" aria-label="Chat">
-        <div class="chat-h"><span class="av">AF</span>Afif agent</div>
+        <div class="chat-h"><img class="av" src="img/afif-bulle.svg" alt="" width="34" height="34">Afif agent</div>
         <div class="chat-log" id="chatLog" aria-live="polite"></div>
         <form class="chat-foot" id="chatForm">
-          <textarea name="message" rows="3" placeholder="Écrivez à Afif… (Entrée pour envoyer)" aria-label="Message à Afif" dir="auto"></textarea>
-          <div class="chat-acts">
-            ${u.role === 'agent' ? html`<button class="btn mic" type="button" id="micBtn" title="Message vocal" aria-label="Message vocal">${icon('mic', 18)}</button>` : ''}
-            <button class="btn pri" type="submit">Envoyer</button>
+          <div class="chat-box">
+            <button class="ic mic" type="button" id="micBtn" title="Message vocal" aria-label="Message vocal">${icon('mic', 18)}</button>
+            <textarea name="message" rows="1" placeholder="Écrivez à Afif… (Entrée pour envoyer)" aria-label="Message à Afif" dir="auto"></textarea>
+            <button class="ic send" type="submit" title="Envoyer" aria-label="Envoyer">${icon('send', 18)}</button>
           </div>
         </form>
       </aside>
@@ -315,14 +316,18 @@ const CHAT_INTRO = {
       + "Je lis l'ERP et je prépare des propositions ; vous seul les appliquez.",
     admin: "Bonjour, je suis Afif. Je peux résumer les projets, les échéances et les alertes. Je ne décide jamais : "
       + "l'attribution d'un marché reste votre choix.",
+    superadmin: "Bonjour, je suis Afif. Posez-moi vos questions sur les marchés publics et leurs règles "
+      + "(seuils, délais, pénalités). Je ne décide jamais.",
   },
   ar: {
     agent: 'مرحبًا، أنا عفيف. اسألني مثلًا « ماذا عليّ أن أفعل اليوم؟ ». أقرأ النظام وأُعدّ مقترحات؛ أنت وحدك من يطبّقها.',
     admin: 'مرحبًا، أنا عفيف. أستطيع تلخيص المشاريع والآجال والتنبيهات. لا أقرّر أبدًا: إسناد الصفقة يبقى اختيارك.',
+    superadmin: 'مرحبًا، أنا عفيف. اسألني عن الصفقات العمومية وقواعدها (العتبات، الآجال، الخطايا). لا أقرّر أبدًا.',
   },
   en: {
     agent: "Hello, I'm Afif. Ask me for example \"What should I do today?\". I read the ERP and prepare proposals; only you apply them.",
     admin: "Hello, I'm Afif. I can sum up projects, deadlines and alerts. I never decide: awarding a contract stays your choice.",
+    superadmin: "Hello, I'm Afif. Ask me about public procurement and its rules (thresholds, deadlines, penalties). I never decide.",
   },
 };
 const chatIntro = () => CHAT_INTRO[LANG][state.user?.role];
@@ -337,11 +342,6 @@ function initChat() {
   state.chat = [];
   const log = $('#chatLog'), form = $('#chatForm');
   const intro = chatIntro();
-  if (!intro) {                                          // super admin: Afif serves agents and admins
-    log.innerHTML = html`<div class="chat-empty">${icon('chat')}<p>Afif est réservé aux agents et aux administrateurs.</p></div>`.s;
-    form.hidden = true;
-    return;
-  }
   chatBubble('a', { answer: intro }, 'intro');
   const ta = form.querySelector('textarea');
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });

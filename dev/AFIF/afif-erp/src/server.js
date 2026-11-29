@@ -324,7 +324,7 @@ app.post('/api/proposals/:id/apply', allow('agent'), wrap(async (req, res) => re
 app.post('/api/proposals/:id/reject', allow('agent', 'admin'), wrap(async (req, res) => res.json(await A.rejectProposal(req.user, req.params.id))));
 
 // The ERP forwards the message to Afif with a 10-minute token; Afif calls back /mcp with it, as this user.
-app.post('/api/chat', allow('agent', 'admin'), wrap(async (req, res) => {
+app.post('/api/chat', allow('agent', 'admin', 'superadmin'), wrap(async (req, res) => {
   const message = String(req.body?.message || '').trim().slice(0, 2000);
   if (!message) return bad(res, 'Message is empty');
   const history = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];

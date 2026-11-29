@@ -330,7 +330,6 @@ const F = {
   Ignorée: ['Ignored', 'تم التجاهل'],
   'Appliquée ✓': ['Applied ✓', 'طُبّق ✓'],
   'Réponse écrite sans IA (modèle indisponible)': ['Answer written without AI (model unavailable)', 'إجابة مكتوبة دون ذكاء اصطناعي (النموذج غير متاح)'],
-  'Afif est réservé aux agents et aux administrateurs.': ['Afif is for agents and administrators.', 'عفيف مخصّص للأعوان والمشرفين.'],
   "Afif est indisponible pour le moment (service arrêté). L'ERP reste utilisable normalement.":
     ['Afif is unavailable right now (service stopped). The ERP still works normally.', 'عفيف غير متاح حاليًا (الخدمة متوقفة). يبقى النظام قابلًا للاستعمال بشكل عادي.'],
   'Afif indisponible': ['Afif unavailable', 'عفيف غير متاح'],
