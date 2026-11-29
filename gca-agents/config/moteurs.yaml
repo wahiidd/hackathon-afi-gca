@@ -42,9 +42,11 @@ embeddings:
   modele: bge-m3
 
 reconnaissance:             # voix vers texte (D-BF7, D-BNF3)
+  # Ce qui tourne (service afi-data-platform/voix, voix.toml ; 29/11) : faster-whisper small int8 sur CPU, 1,0 à 1,2 s
+  # par question (D-BNF3) ; large-v3-turbo (whisper.cpp) reste possible en changeant ces deux lignes et voix.toml
   defaut:
-    moteur: whisper_cpp     # whisper_cpp | faster_whisper | vosk
-    modele: large-v3-turbo
+    moteur: faster_whisper  # whisper_cpp | faster_whisper | vosk
+    modele: faster-whisper-small
   par_langue:
     tn:
       moteur: faster_whisper
