@@ -182,8 +182,11 @@ function renderWorkbench() {
       </section>
       <aside class="chat" aria-label="Chat">
         <div class="chat-h"><span class="av">AF</span>Afif agent</div>
-        <div class="chat-body"><div>${icon('chat')}<p>The chat will be connected later.</p></div></div>
-        <div class="chat-foot"><textarea disabled placeholder="Chat not connected yet" aria-label="Chat message"></textarea></div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <form class="chat-foot" id="chatForm">
+          <textarea name="message" rows="3" placeholder="Écrivez à Afif… (Entrée pour envoyer)" aria-label="Message à Afif" dir="auto"></textarea>
+          <button class="btn pri" type="submit">Envoyer</button>
+        </form>
       </aside>
       <footer class="statusbar" id="status"></footer>
     </div>`.s;
@@ -191,6 +194,7 @@ function renderWorkbench() {
   document.querySelector('.wb').addEventListener('submit', onSubmit);
   document.querySelector('.wb').addEventListener('change', onChange);
   document.querySelector('.wb').addEventListener('input', (e) => { if (e.target.matches('[data-change=sim], [data-change=pen]')) onChange(e); });
+  initChat();
   open(FEATURES[u.role][0].id);
   refreshSide();
   refreshStatus();
@@ -292,6 +296,81 @@ async function refreshStatus() {
   $('#status').innerHTML = html`<span><span class="dot ${f.some((x) => x.state !== 'ok') ? 'stale' : ''}"></span>Data pool ${f.length ? 'connected' : 'unreachable'}</span>
     ${f.map((x) => html`<span title="${x.source_id}: last refresh ${when(x.last_success)}">${x.source_id} ${day(x.last_success)}</span>`)}
     <span class="sp"></span><span>${state.user.email}</span><span>${ROLE_LABEL[state.user.role]}</span>`.s;
+}
+
+// ---------- chat with Afif (LLM agent, gca-agents/afif): reads the ERP through /mcp, only PROPOSES ----------
+const CHAT_INTRO = {
+  agent: "Bonjour, je suis Afif. Demandez-moi par exemple « Qu'est-ce que je dois faire aujourd'hui ? ». "
+    + "Je lis l'ERP et je prépare des propositions ; vous seul les appliquez.",
+  admin: "Bonjour, je suis Afif. Je peux résumer les projets, les échéances et les alertes. Je ne décide jamais : "
+    + "l'attribution d'un marché reste votre choix.",
+};
+function initChat() {
+  state.chat = [];
+  const log = $('#chatLog'), form = $('#chatForm');
+  const intro = CHAT_INTRO[state.user.role];
+  if (!intro) {                                          // super admin: Afif serves agents and admins
+    log.innerHTML = html`<div class="chat-empty">${icon('chat')}<p>Afif est réservé aux agents et aux administrateurs.</p></div>`.s;
+    form.hidden = true;
+    return;
+  }
+  chatBubble('a', { answer: intro });
+  const ta = form.querySelector('textarea');
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = ta.value.trim();
+    if (!message) return;
+    ta.value = '';
+    chatBubble('u', { answer: message });
+    const wait = chatBubble('a', { answer: '…' }, 'typing');
+    const btn = form.querySelector('[type=submit]'); btn.disabled = true;
+    try {
+      const r = await api('/chat', { body: { message, history: state.chat.slice(-10) } });
+      wait.remove();
+      chatBubble('a', r);
+      state.chat.push({ role: 'u', text: message }, { role: 'a', text: r.answer });
+    } catch (err) {
+      wait.remove();
+      chatBubble('a', { answer: err.data?.error === 'Afif indisponible'
+        ? "Afif est indisponible pour le moment (service arrêté). L'ERP reste utilisable normalement." : err.message }, 'err');
+    } finally { btn.disabled = false; ta.focus(); }
+  });
+  log.addEventListener('click', onProposal);
+}
+function chatBubble(who, r, cls = '') {
+  const log = $('#chatLog');
+  const div = document.createElement('div');
+  div.className = `bub ${who} ${cls}`;
+  const srcs = (r.sources || []).map((s) => html`<li>${s.label}${s.date ? html` · ${day(s.date)}` : ''}</li>`);
+  const cards = (r.propositions || []).map((p) => html`<div class="prop" data-prop="${p.id}">
+      <b dir="auto">${p.label}</b>${p.rationale ? html`<small dir="auto">${p.rationale}</small>` : ''}
+      <div class="acts"><button type="button" class="btn pri sm" data-papply="${p.id}">Appliquer</button>
+        <button type="button" class="btn sm" data-preject="${p.id}">Ignorer</button></div></div>`);
+  const lines = String(r.answer).split('\n').map((l) => html`<div dir="auto">${l || '\u00a0'}</div>`);
+  div.innerHTML = html`<div class="tx">${lines}</div>${cards}
+    ${srcs.length ? html`<details class="srcs"><summary>Sources (${srcs.length})</summary><ul>${srcs}</ul></details>` : ''}
+    ${r.moteur === 'sans_ia' ? html`<small class="eng">Réponse écrite sans IA (modèle indisponible)</small>` : ''}`.s;
+  log.append(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+async function onProposal(e) {
+  const btn = e.target.closest('[data-papply], [data-preject]');
+  if (!btn) return;
+  const card = btn.closest('.prop');
+  const id = btn.dataset.papply || btn.dataset.preject;
+  const done = (text) => { card.querySelector('.acts').innerHTML = html`<span class="badge">${text}</span>`.s; };
+  card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  if (btn.dataset.preject) {
+    try { await api(`/proposals/${id}/reject`, { method: 'POST' }); done('Ignorée'); }
+    catch (err) { done(err.message); }
+    return;
+  }
+  undoable(`Proposition d'Afif appliquée : ${card.querySelector('b').textContent}`, async () => {
+    try { await api(`/proposals/${id}/apply`, { method: 'POST' }); done('Appliquée ✓'); reload(); }
+    catch (err) { done(err.message); throw err; }
+  }, () => card.querySelectorAll('button').forEach((b) => { b.disabled = false; }));
 }
 
 // ---------- events ----------

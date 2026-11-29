@@ -7,11 +7,15 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.js\""
   },
-  "engines": { "node": ">=21" },
+  "engines": {
+    "node": ">=21"
+  },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "express": "^4.21.2",
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
   }
 }

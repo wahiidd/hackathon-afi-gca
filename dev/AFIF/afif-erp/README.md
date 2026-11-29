@@ -21,6 +21,7 @@ Compose settings, all optional:
 - `PG_ADMIN_PASSWORD`: the pool's password (default `change-me-local`).
 - `READ_CACHE_MS`: read cache (default 10 s).
 - `AFI_POOL_NETWORK`: the pool's network (default `afi-data-platform_default`).
+- `AFIF_URL`: where the ERP reaches Afif, the chat agent (default `http://host.docker.internal:8820`).
 
 **Without Docker (development).**
 
@@ -29,7 +30,7 @@ npm install
 npm start
 ```
 
-Settings: `.env` (see `.env.example`): `DATABASE_URL`, `PIPELINES_URL`, `PORT`, `READ_CACHE_MS`.
+Settings: `.env` (see `.env.example`): `DATABASE_URL`, `PIPELINES_URL`, `PORT`, `READ_CACHE_MS`, `AFIF_URL` (default `http://127.0.0.1:8820` outside Docker).
 
 **Speed.** From the host, every database call goes through Docker Desktop's port proxy on Windows. Each round trip then costs from a few ms to about 2 s, and new connections often time out. Inside the pool's network a round trip takes about 0.3 ms, and every page loads in 7–15 ms.
 
@@ -41,7 +42,7 @@ For runs outside Docker, the ERP also:
 
 **Undo.** Every action that changes data (award, candidature, update, alert, declaration, task, agent, pipeline run) waits 5 s behind a toast with an *Annuler* button before it is sent. Cancelling sends nothing. Pending actions are sent right away on sign-out or when the page closes.
 
-Tests of the fixed rules: `npm test`.
+Tests: `npm test` (fixed rules, and the MCP server: token, tools per role, proposals). The MCP test that needs the database is skipped when the pool is not reachable from the host.
 
 ## Accounts (password = role name)
 
@@ -84,6 +85,29 @@ You can sign in with the username or the email.
 
 Everything ends up on the admin dashboard.
 
+## Afif, the chat agent (MCP)
+
+The chat panel on the right talks to **Afif**, the LLM agent of `gca-agents/afif/` (Python, local Ollama model). Afif reads the ERP through the ERP's own **MCP server** and can only **propose**: it never decides (requirement A-BF18, decision Q98).
+
+```
+chat panel ─POST /api/chat─▶ ERP ─(message + 10-min token)─▶ Afif :8820 ─MCP, Bearer token─▶ ERP /mcp
+```
+
+- **`/mcp`** (`src/mcp.js`): MCP over Streamable HTTP, stateless. Afif calls it with a token the ERP mints for the signed-in user when it forwards a chat message (valid 10 minutes, in memory). No token: 401.
+- **Tools by role.** Agents and admins can read: `my_tasks`, `my_projects`, `project_detail`, `due_checkpoints`, `alerts_to_confirm`, `my_open_aos`, `available_lots`, and compute `simulate_update` (no side effect). Only agents get the proposal tools: `propose_update`, `propose_alert_decision`, `propose_declaration`, `propose_task_done`. The super admin gets no tool. No tool awards, approves, signs, notifies or pays.
+- **Proposals** (`db/002_proposals.sql`, table `erp.proposals`): a proposal tool checks its input exactly like the real action and stores it; it changes nothing else. The chat shows each proposal as a card. **Appliquer** runs the real action (behind the 5 s undo toast); **Ignorer** rejects it. Routes: `GET /api/proposals`, `POST /api/proposals/:id/apply`, `POST /api/proposals/:id/reject`.
+- **Same rules as the screens**: the REST routes, the MCP tools and the proposals all call `src/actions.js`, so they cannot drift.
+- **Results with sources**: each tool returns `{tool, data, sources, notes}` (the `EnveloppeOutil` of `gca-agents/commun/contrats.py`), so Afif's verifier checks every figure.
+- **Audit** (`erp.afif_log`): every tool call, for whom, ok or not, and the size of the answer.
+- **Afif not running**: the chat answers « Afif est indisponible » and the rest of the ERP works as usual.
+
+Start Afif on the host, next to Ollama (see `gca-agents/afif/README.md`):
+
+```powershell
+cd ..\..\gca-agents
+python -m afif.api
+```
+
 ## Fixed rules (`src/rules.js`, no AI)
 
 - **Quality** at a checkpoint = average of 3 indices (0–100):
@@ -100,17 +124,20 @@ Everything ends up on the admin dashboard.
 
 ## Layout
 
-VS Code-style, with the AFIF space theme (light and dark): feature list and projects on the left, tabbed content in the middle, chat on the right (empty shell, to be connected later), status bar with the data pool's freshness. The profile menu (top right) has the theme switch and sign-out. Mixed Arabic / French text is shown with automatic direction per line.
+VS Code-style, with the AFIF space theme (light and dark): feature list and projects on the left, tabbed content in the middle, chat with Afif on the right, status bar with the data pool's freshness. The profile menu (top right) has the theme switch and sign-out. Mixed Arabic / French text is shown with automatic direction per line.
 
 ## Files
 
 ```
+db/002_proposals.sql  Afif's proposals and audit log (erp.proposals, erp.afif_log)
 db/001_erp.sql     erp schema (users, tasks, appels_offres, candidatures, projects, checkpoints, updates, alerts, declarations, pipeline_runs)
-src/server.js      API + role checks
+src/server.js      API + role checks, chat proxy to Afif
+src/actions.js     business actions shared by the REST routes, the MCP tools and the proposals
+src/mcp.js         MCP server for Afif (/mcp): token, tools per role, audit log
 src/db.js          connection (retries for Docker port forwarding), accounts, demo seed
 src/rules.js       quality, scores, checkpoints, penalty, art. 50, statuses, risk scores
 src/dashboards.js  the 5 admin dashboards (GET /api/dash/:name)
 Dockerfile, docker-compose.yml   container on the data pool's network
 public/            the front end (no build step)
-test/              rule tests
+test/              rule tests, MCP server tests
 ```
