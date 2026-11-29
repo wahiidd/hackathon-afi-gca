@@ -1,0 +1,75 @@
+# Public procurement guides (Tunisia) -> legal.texts + legal.articles (one article per PDF page), then chunks.
+# Source folder: AFI_SOURCE_DIR/<sources.yaml location> ("data" in the Drive export), PDFs never in Git.
+# Read by pipelines/sources/procurement_guides.py. Text cache (text layer or Tesseract OCR) in
+# resources/_ocr_raw/guides/<id>.txt, so the database can be rebuilt without Tesseract.
+#
+# kind / rank (legal.texts.rank, lower = stronger):
+#   doctrine, rank 2  = guide published by HAICOP / ONMP (Tunisian procurement authority): explains the decree,
+#                       never overrides it (rank 1 = JORT texts).
+#   reference, rank 5 = external, non-binding study (OECD): context and good practice only, never a legal basis.
+# extract:
+#   auto = text layer of the PDF when it reads well, Tesseract for pages that don't (scored per page)
+#   ocr  = Tesseract on every page (text layer known to be broken: custom font encoding, dropped letters)
+#   text = text layer only
+# Everything stays verified: false until a person checks it against the PDF.
+
+guides:
+  - id: haicop-guide-general-2016
+    file: "guide-général-des-marchés-publics.pdf"
+    title: "الدليل العام للصفقات العموميّة (Guide général des marchés publics)"
+    issuer: "Haute Instance de la Commande Publique (HAICOP), Présidence du gouvernement"
+    edition: "juin 2016"
+    lang: ar
+    kind: doctrine
+    rank: 2
+    extract: auto
+
+  - id: haicop-guide-tuneps-2015
+    file: "guide_Tuneps_version_arabe.pdf"
+    title: "الدليل العام لمنظومة الشراء العمومي على الخط « تونيبس » (Guide TUNEPS)"
+    issuer: "Haute Instance de la Commande Publique (HAICOP), Présidence du gouvernement"
+    edition: "mai 2015"
+    lang: ar
+    kind: doctrine
+    rank: 2
+    extract: auto
+
+  - id: haicop-guide-fournitures-2016
+    file: "Guide_de_fournitures_arabe.pdf"
+    title: "دليل الصفقات العموميّة الخاص بالتزوّد بمواد وخدمات (Guide des marchés de fournitures et services)"
+    issuer: "Haute Instance de la Commande Publique (HAICOP), Présidence du gouvernement"
+    edition: "juin 2016"
+    lang: ar
+    kind: doctrine
+    rank: 2
+    extract: ocr          # no usable text layer: glyph ids without a Unicode map
+
+  - id: onmp-guide-acces-pme-2016
+    file: "guide-d'accès-des-PMEs-aux-marchés-publics.pdf"
+    title: "دليل نفاذ المؤسسات الصغرى والمتوسطة إلى الصفقات العمومية (Guide d'accès des PME aux marchés publics)"
+    issuer: "Programme financé par la Banque mondiale, réalisé avec l'Observatoire national des marchés publics (ONMP)"
+    edition: "décembre 2016"
+    lang: ar
+    kind: doctrine
+    rank: 2
+    extract: ocr          # text layer drops letters in many words (decorative Arabic fonts)
+
+  - id: ocde-acces-pme-2019
+    file: "Ameliorer-l'acces-des-PMEs-aux-MPs.pdf"
+    title: "Améliorer l'accès des PME aux marchés publics en Tunisie : la voie à suivre"
+    issuer: "OCDE"
+    edition: "2019"
+    lang: fr
+    kind: reference
+    rank: 5
+    extract: auto
+
+  - id: ocde-management-risques-2020
+    file: "guide-de-management-des-risques-dans-les-marchés-publics.pdf"
+    title: "Guide de management des risques dans les marchés publics en Tunisie"
+    issuer: "OCDE"
+    edition: "2020"
+    lang: fr
+    kind: reference
+    rank: 5
+    extract: auto         # most body pages use a re-encoded font: scored as unreadable, then OCR'd
