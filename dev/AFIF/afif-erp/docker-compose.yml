@@ -1,5 +1,6 @@
-# AFIF on the AFI data pool's Docker network.
+# AFIF on the AFI data pool's Docker network: the ERP and Afif, its chat agent.
 # Start the pool first (docker compose up -d in afi-data-platform/), then: docker compose up -d --build
+# Ollama runs on the host (it needs the GPU); Afif reaches it by ollama.local. Without Ollama, Afif answers without AI.
 services:
   afif:
     build: .
@@ -11,8 +12,29 @@ services:
       PIPELINES_URL: http://scheduler:8800
       PORT: 3300
       READ_CACHE_MS: ${READ_CACHE_MS:-10000}
+      # Afif, the afif-agent service below. To run Afif on the host instead: AFIF_URL=http://host.docker.internal:8820
+      AFIF_URL: ${AFIF_URL:-http://afif-agent:8820}
     ports:
       - "127.0.0.1:3300:3300"          # local only. Open http://127.0.0.1:3300: "localhost" tries IPv6 first and waits ~0.2 s per request
+    extra_hosts: ["host.docker.internal:host-gateway"]   # Linux too; Docker Desktop has it already
+    networks:
+      pool:
+        aliases: [afif-erp.local]      # Afif accepts local addresses only (D-BNF9): a name ending in .local
+    restart: unless-stopped
+
+  # Afif (gca-agents/afif, Python): built from gca-agents/ with afif-agent.Dockerfile, nothing changed there.
+  afif-agent:
+    build:
+      context: .
+      dockerfile: afif-agent.Dockerfile
+      additional_contexts:
+        gca: ${GCA_AGENTS_DIR:-../../../gca-agents}   # the monorepo's gca-agents/ folder
+    image: afif-agent
+    container_name: afif-agent
+    environment:
+      ERP_MCP_URL: http://afif-erp.local:3300/mcp     # the ERP's MCP server, on the pool network
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama.local:11434}   # Ollama on the host (config/moteurs.yaml for the models)
+    extra_hosts: ["ollama.local:host-gateway"]      # the host, as seen from the container
     networks: [pool]
     restart: unless-stopped
 

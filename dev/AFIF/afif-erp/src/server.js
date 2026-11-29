@@ -10,9 +10,13 @@ const { pool, q, clearCache, one, tx, warmUp, migrate, seedUsers, seedDemo, chec
   await import('./db.js');
 const { scoreCandidatures, QUALITY_DANGER_THRESHOLD, isoDate, addDays } = await import('./rules.js');
 const { DASHBOARDS } = await import('./dashboards.js');
+const A = await import('./actions.js');
+const { mountMcp, mintToken } = await import('./mcp.js');
 
 const PORT = Number(process.env.PORT || 3300);
 const PIPELINES_URL = process.env.PIPELINES_URL || 'http://127.0.0.1:8800';
+// Afif, the LLM agent (gca-agents/afif, Python). From the container it runs on the host, next to Ollama.
+const AFIF_URL = process.env.AFIF_URL || 'http://127.0.0.1:8820';
 // Super admin's manual triggers: العروض و المصادقات (annual plan + tender tracker) and the legal data
 const SA_PIPELINES = {
   annual_plan: 'العروض و المصادقات: annual plan 2026',
@@ -56,6 +60,8 @@ const allow = (...roles) => (req, res, next) => {
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 const bad = (res, msg) => res.status(400).json({ error: msg });
 const num = (v) => (v === '' || v === null || v === undefined ? NaN : Number(v));
+
+mountMcp(app, sessionUser);
 
 app.post('/api/login', wrap(async (req, res) => {
   const { login, password } = req.body || {};
@@ -165,15 +171,7 @@ app.post('/api/aos', allow('agent'), wrap(async (req, res) => {
                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
   [title.trim(), analysis || null, code_zone || null, lot_id || null, plan_ref || null, budget, Math.round(days), req.user.id]));
 }));
-async function aoDetail(id) {
-  const ao = await one(`SELECT a.*, u.display_name AS created_by_name, w.display_name AS awarded_by_name
-                        FROM erp.appels_offres a LEFT JOIN erp.users u ON u.id = a.created_by LEFT JOIN erp.users w ON w.id = a.awarded_by
-                        WHERE a.id = $1`, [id]);
-  if (!ao) return null;
-  const cands = scoreCandidatures(await q('SELECT * FROM erp.candidatures WHERE ao_id = $1', [id]));
-  const project = await one('SELECT id, title, status FROM erp.projects WHERE ao_id = $1', [id]);
-  return { ...ao, candidatures: cands, project };
-}
+const aoDetail = A.aoDetail;
 app.get('/api/aos/:id', allow('admin', 'agent'), wrap(async (req, res) => {
   const d = await aoDetail(req.params.id);
   d ? res.json(d) : res.status(404).json({ error: 'Not found' });
@@ -221,15 +219,7 @@ app.post('/api/aos/:id/award', allow('admin'), wrap(async (req, res) => {
 // ---------- projects & follow-up ----------
 const projectScope = (req) => (req.user.role === 'agent' ? { where: 'WHERE p.agent_id = $1', params: [req.user.id] } : { where: '', params: [] });
 
-app.get('/api/projects', allow('admin', 'agent'), wrap(async (req, res) => {
-  const s = projectScope(req);
-  res.json(await q(`SELECT p.*, u.display_name AS agent_name,
-                           lu.quality AS last_quality, lu.report_date AS last_report, lu.actual_scope_pct AS last_scope, lu.predicted_end,
-                           (SELECT count(*)::int FROM erp.alerts a WHERE a.project_id = p.id AND a.status = 'proposed') AS alerts_proposed
-                    FROM erp.projects p LEFT JOIN erp.users u ON u.id = p.agent_id
-                    LEFT JOIN LATERAL (SELECT * FROM erp.updates x WHERE x.project_id = p.id ORDER BY x.report_date DESC, x.id DESC LIMIT 1) lu ON true
-                    ${s.where} ORDER BY p.id DESC`, s.params));
-}));
+app.get('/api/projects', allow('admin', 'agent'), wrap(async (req, res) => res.json(await A.listProjects(req.user))));
 app.post('/api/projects', allow('agent'), wrap(async (req, res) => {
   // project libre: an investor contacted AFI about a lot; the agent records it
   const { title, party_name, code_zone, lot_id } = req.body || {};
@@ -247,68 +237,19 @@ app.post('/api/projects', allow('agent'), wrap(async (req, res) => {
   });
   res.json(proj);
 }));
-async function projectFor(req, id) {
-  const p = await one(`SELECT p.*, u.display_name AS agent_name FROM erp.projects p LEFT JOIN erp.users u ON u.id = p.agent_id WHERE p.id = $1`, [id]);
-  if (!p || (req.user.role === 'agent' && p.agent_id !== req.user.id)) return null;
-  return p;
-}
 app.get('/api/projects/:id', allow('admin', 'agent'), wrap(async (req, res) => {
-  const p = await projectFor(req, req.params.id);
-  if (!p) return res.status(404).json({ error: 'Not found' });
-  const [checkpoints, updates, alerts, declarations] = await Promise.all([
-    q('SELECT * FROM erp.checkpoints WHERE project_id = $1 ORDER BY seq', [p.id]),
-    q(`SELECT x.*, c.label, c.seq FROM erp.updates x JOIN erp.checkpoints c ON c.id = x.checkpoint_id WHERE x.project_id = $1 ORDER BY x.report_date, x.id`, [p.id]),
-    q('SELECT * FROM erp.alerts WHERE project_id = $1 ORDER BY id DESC', [p.id]),
-    q('SELECT * FROM erp.declarations WHERE project_id = $1 ORDER BY id DESC', [p.id]),
-  ]);
-  res.json({ ...p, checkpoints, updates, alerts, declarations, danger_threshold: QUALITY_DANGER_THRESHOLD });
+  const d = await A.projectDetail(req.user, req.params.id);
+  d ? res.json(d) : res.status(404).json({ error: 'Not found' });
 }));
 // 3rd watch: update at a checkpoint (from contractor/investor, entered by the agent)
-app.post('/api/projects/:id/updates', allow('agent'), wrap(async (req, res) => {
-  const p = await projectFor(req, req.params.id);
-  if (!p) return res.status(404).json({ error: 'Not found' });
-  if (p.status === 'finished') return bad(res, 'Project is finished');
-  const cp = await one('SELECT * FROM erp.checkpoints WHERE id = $1 AND project_id = $2', [req.body?.checkpoint_id, p.id]);
-  if (!cp) return bad(res, 'Pick a checkpoint of this project');
-  const scope = num(req.body?.actual_scope_pct), cost = num(req.body?.actual_cost_tnd);
-  const reportDate = req.body?.report_date || isoDate(new Date());
-  if (!(scope >= 0 && scope <= 100)) return bad(res, 'Scope must be between 0 and 100 %');
-  if (!(cost >= 0)) return bad(res, 'Cost spent must be 0 or more');
-  if (reportDate < p.start_date) return bad(res, 'Report date is before the project start');
-  res.json(await tx((t) => insertUpdate(t, p, cp, { reportDate, scope, cost, comment: req.body?.comment }, req.user.id)));
-}));
+app.post('/api/projects/:id/updates', allow('agent'), wrap(async (req, res) => res.json(await A.applyUpdate(req.user, req.params.id, req.body || {}))));
 // 2nd watch: the ERP proposed an alert, the agent confirms (sends) or dismisses it
-app.post('/api/alerts/:id/decide', allow('agent'), wrap(async (req, res) => {
-  const action = req.body?.action;
-  if (!['send', 'dismiss'].includes(action)) return bad(res, 'action must be send or dismiss');
-  const a = await one(`UPDATE erp.alerts a SET status=$1, decided_by=$2, decided_at=now()
-                       FROM erp.projects p WHERE a.id=$3 AND p.id=a.project_id AND p.agent_id=$2 AND a.status='proposed'
-                       RETURNING a.*`, [action === 'send' ? 'sent' : 'dismissed', req.user.id, req.params.id]);
-  a ? res.json(a) : bad(res, 'Alert not found or already decided');
-}));
+app.post('/api/alerts/:id/decide', allow('agent'), wrap(async (req, res) => res.json(await A.decideAlert(req.user, req.params.id, req.body?.action))));
 // 1st watch: declaration (status + comment) -> goes to the super admin
-app.post('/api/projects/:id/declarations', allow('agent'), wrap(async (req, res) => {
-  const p = await projectFor(req, req.params.id);
-  if (!p) return res.status(404).json({ error: 'Not found' });
-  const { status, comment } = req.body || {};
-  if (!['finished', 'not_finished'].includes(status)) return bad(res, 'Status must be finished or not_finished');
-  const d = await tx(async (t) => {
-    const d = await t.one(`INSERT INTO erp.declarations (project_id, status, comment, entered_by) VALUES ($1,$2,$3,$4) RETURNING *`,
-      [p.id, status, comment || null, req.user.id]);
-    if (status === 'finished' && p.status === 'active') await t.q(`UPDATE erp.projects SET status='declared_finished' WHERE id=$1`, [p.id]);
-    return d;
-  });
-  res.json(d);
-}));
+app.post('/api/projects/:id/declarations', allow('agent'), wrap(async (req, res) => res.json(await A.declare(req.user, req.params.id, req.body || {}))));
 
 // ---------- tasks & team (admin distributes work; demo) ----------
-app.get('/api/tasks', allow('admin', 'agent'), wrap(async (req, res) => {
-  const agent = req.user.role === 'agent';
-  res.json(await q(`SELECT t.*, u.display_name AS agent_name, z.name_fr AS zone_name, p.title AS project_title
-                    FROM erp.tasks t JOIN erp.users u ON u.id = t.agent_id
-                    LEFT JOIN territory.zones z ON z.code_zone = t.code_zone LEFT JOIN erp.projects p ON p.id = t.project_id
-                    ${agent ? 'WHERE t.agent_id = $1' : ''} ORDER BY t.status, t.id DESC`, agent ? [req.user.id] : []));
-}));
+app.get('/api/tasks', allow('admin', 'agent'), wrap(async (req, res) => res.json(await A.listTasks(req.user))));
 app.post('/api/tasks', allow('admin'), wrap(async (req, res) => {
   const { kind, title, agent_id, code_zone, project_id, note } = req.body || {};
   if (!['opportunity', 'follow_up'].includes(kind)) return bad(res, 'Pick a task kind');
@@ -320,10 +261,7 @@ app.post('/api/tasks', allow('admin'), wrap(async (req, res) => {
                       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
   [kind, title.trim(), ag.id, kind === 'opportunity' ? code_zone || null : null, kind === 'follow_up' ? project_id || null : null, note || null, req.user.id]));
 }));
-app.post('/api/tasks/:id/done', allow('agent'), wrap(async (req, res) => {
-  const t = await one(`UPDATE erp.tasks SET status='done' WHERE id=$1 AND agent_id=$2 RETURNING *`, [req.params.id, req.user.id]);
-  t ? res.json(t) : bad(res, 'Task not found');
-}));
+app.post('/api/tasks/:id/done', allow('agent'), wrap(async (req, res) => res.json(await A.taskDone(req.user, req.params.id))));
 
 app.get('/api/agents', allow('admin'), wrap(async (_req, res) => {
   res.json(await q(`SELECT u.id, u.username, u.email, u.display_name, u.active,
@@ -380,8 +318,34 @@ app.get('/api/dash/:name', allow('admin'), wrap(async (req, res) => {
   res.json({ name: req.params.name, generated_at: new Date().toISOString(), ...(await build()) });
 }));
 
+// ---------- Afif: proposals (a person applies or rejects each one) and the chat proxy ----------
+app.get('/api/proposals', allow('agent', 'admin'), wrap(async (req, res) => res.json(await A.listProposals(req.user))));
+app.post('/api/proposals/:id/apply', allow('agent'), wrap(async (req, res) => res.json(await A.applyProposal(req.user, req.params.id))));
+app.post('/api/proposals/:id/reject', allow('agent', 'admin'), wrap(async (req, res) => res.json(await A.rejectProposal(req.user, req.params.id))));
+
+// The ERP forwards the message to Afif with a 10-minute token; Afif calls back /mcp with it, as this user.
+app.post('/api/chat', allow('agent', 'admin'), wrap(async (req, res) => {
+  const message = String(req.body?.message || '').trim().slice(0, 2000);
+  if (!message) return bad(res, 'Message is empty');
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
+  const lang = ['fr', 'ar', 'en'].includes(req.body?.lang) ? req.body.lang : undefined;   // the language picked in the profile menu
+  try {
+    const r = await fetch(`${AFIF_URL}/afif/chat`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(120000),
+      body: JSON.stringify({ message, history, lang, user: { id: req.user.id, role: req.user.role, display_name: req.user.display_name },
+        erp: { token: mintToken(req.user) } }),
+    });
+    const out = await r.json().catch(() => null);
+    if (!r.ok || !out) return res.status(502).json({ error: 'Afif indisponible', detail: out?.detail || `HTTP ${r.status}` });
+    res.json(out);
+  } catch (e) {
+    res.status(502).json({ error: 'Afif indisponible', detail: e.message });
+  }
+}));
+
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, _req, res, _next) => {
+  if (err instanceof A.ActionError) return res.status(err.status).json({ error: err.message });
   console.error(err);
   res.status(500).json({ error: err.message || err.code || 'Server error' });
 });

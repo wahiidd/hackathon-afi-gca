@@ -24,7 +24,7 @@ dependencies = [
 dev = ["pytest>=8,<9"]
 
 [tool.setuptools.packages.find]
-include = ["commun*", "outils*", "afifa*"]
+include = ["commun*", "outils*", "afifa*", "afif"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

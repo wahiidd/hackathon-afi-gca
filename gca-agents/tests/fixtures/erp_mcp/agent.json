@@ -1,0 +1,529 @@
+{
+ "_doc": "Réponses MCP réelles de l'ERP AFIF (src/mcp.js), compte agent3 de démo, enregistrées le 29/11/2026",
+ "tools": [
+  {
+   "name": "my_tasks",
+   "title": "my_tasks",
+   "description": "Tasks of the user (open first): opportunities to analyse and projects to follow.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "my_projects",
+   "title": "my_projects",
+   "description": "Projects the user follows (all projects for an admin) with the last quality score (0-100), last report and proposed alerts.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "project_detail",
+   "title": "project_detail",
+   "description": "One project: its checkpoints (due date, target scope %, target cost), updates with quality, alerts and declarations.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Project id"
+     }
+    },
+    "required": [
+     "project_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "due_checkpoints",
+   "title": "due_checkpoints",
+   "description": "Checkpoints with no update yet that are overdue or due within the next N days, on the user's active projects.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "days": {
+      "default": 7,
+      "description": "Look-ahead in days (0-90, default 7)",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 90
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "alerts_to_confirm",
+   "title": "alerts_to_confirm",
+   "description": "Deadline-danger alerts the ERP proposed and that the agent still has to send or dismiss.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "my_open_aos",
+   "title": "my_open_aos",
+   "description": "Open appels d'offres (the agent's own; all for an admin) with their candidatures and ERP scores. Only the admin picks the winner.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "available_lots",
+   "title": "available_lots",
+   "description": "Available lots of an industrial zone (from the AFI data pool).",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "code_zone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "Zone code, e.g. from my_tasks"
+     }
+    },
+    "required": [
+     "code_zone"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "simulate_update",
+   "title": "simulate_update",
+   "description": "Computes the quality an update would get (scope, cost and duration indices) without saving anything.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "checkpoint_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "actual_scope_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "actual_cost_tnd": {
+      "type": "number",
+      "minimum": 0
+     },
+     "report_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     }
+    },
+    "required": [
+     "project_id",
+     "checkpoint_id",
+     "actual_scope_pct",
+     "actual_cost_tnd"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "propose_update",
+   "title": "propose_update",
+   "description": "Proposes to record an update at a checkpoint. Nothing is saved until the agent applies the proposal in the ERP.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "checkpoint_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "actual_scope_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "actual_cost_tnd": {
+      "type": "number",
+      "minimum": 0
+     },
+     "report_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "comment": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "rationale": {
+      "type": "string",
+      "maxLength": 1000
+     }
+    },
+    "required": [
+     "project_id",
+     "checkpoint_id",
+     "actual_scope_pct",
+     "actual_cost_tnd"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "propose_alert_decision",
+   "title": "propose_alert_decision",
+   "description": "Proposes to send or dismiss an alert the ERP proposed. Nothing changes until the agent applies the proposal.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "alert_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "send",
+       "dismiss"
+      ]
+     },
+     "rationale": {
+      "type": "string",
+      "maxLength": 1000
+     }
+    },
+    "required": [
+     "alert_id",
+     "action"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "propose_declaration",
+   "title": "propose_declaration",
+   "description": "Proposes to record a declaration (finished / not_finished) for a project. Nothing changes until the agent applies it.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "finished",
+       "not_finished"
+      ]
+     },
+     "comment": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "rationale": {
+      "type": "string",
+      "maxLength": 1000
+     }
+    },
+    "required": [
+     "project_id",
+     "status"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  },
+  {
+   "name": "propose_task_done",
+   "title": "propose_task_done",
+   "description": "Proposes to mark one of the agent's tasks as done. Nothing changes until the agent applies it.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "task_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "rationale": {
+      "type": "string",
+      "maxLength": 1000
+     }
+    },
+    "required": [
+     "task_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "execution": {
+    "taskSupport": "forbidden"
+   }
+  }
+ ],
+ "results": {
+  "due_checkpoints": {
+   "tool": "due_checkpoints",
+   "data": [
+    {
+     "checkpoint_id": 14,
+     "seq": 2,
+     "label": "Checkpoint 2",
+     "due_date": "2026-11-11",
+     "target_scope_pct": 50,
+     "target_cost_tnd": 588525,
+     "project_id": 4,
+     "title": "أشغال تكملة تهيئة المنطقة الصناعية الكاف توسعة",
+     "party_name": "Entreprise Oasis BTP",
+     "days_overdue": 18
+    }
+   ],
+   "sources": [
+    {
+     "source_id": "afif_erp",
+     "last_success": "2026-11-29T05:02:57.502Z",
+     "data_as_of": "2026-11-29T05:02:57.502Z",
+     "state": "ok"
+    }
+   ],
+   "notes": [],
+   "params": {
+    "days": 7
+   },
+   "recu_le": "2026-11-29T05:02:57.502Z"
+  },
+  "alerts_to_confirm": {
+   "tool": "alerts_to_confirm",
+   "data": [
+    {
+     "alert_id": 5,
+     "message": "Checkpoint 1: quality 99.1/100 (scope 100, cost 100, duration 97.4). At this pace the project ends on 2027-01-29, 3 days after the planned end (2027-01-26). Deadline danger: please act to catch up.",
+     "created_at": "2026-11-29T03:47:38.176Z",
+     "project_id": 4,
+     "title": "أشغال تكملة تهيئة المنطقة الصناعية الكاف توسعة",
+     "party_name": "Entreprise Oasis BTP"
+    }
+   ],
+   "sources": [
+    {
+     "source_id": "afif_erp",
+     "last_success": "2026-11-29T05:02:57.508Z",
+     "data_as_of": "2026-11-29T05:02:57.508Z",
+     "state": "ok"
+    }
+   ],
+   "notes": [],
+   "params": {},
+   "recu_le": "2026-11-29T05:02:57.508Z"
+  },
+  "my_tasks": {
+   "tool": "my_tasks",
+   "data": [
+    {
+     "id": 5,
+     "kind": "opportunity",
+     "title": "Analyser les lots disponibles et proposer un appel d'offre",
+     "agent_id": 9,
+     "code_zone": "931402",
+     "project_id": null,
+     "note": "Démo",
+     "status": "open",
+     "created_by": 4,
+     "created_at": "2026-11-29T03:47:38.176Z",
+     "agent_name": "Agent 3",
+     "zone_name": "KAIROUAN II",
+     "project_title": null
+    },
+    {
+     "id": 4,
+     "kind": "follow_up",
+     "title": "Suivre Entreprise Oasis BTP",
+     "agent_id": 9,
+     "code_zone": null,
+     "project_id": 4,
+     "note": "Démo",
+     "status": "open",
+     "created_by": 4,
+     "created_at": "2026-11-29T03:47:38.176Z",
+     "agent_name": "Agent 3",
+     "zone_name": null,
+     "project_title": "أشغال تكملة تهيئة المنطقة الصناعية الكاف توسعة"
+    }
+   ],
+   "sources": [
+    {
+     "source_id": "afif_erp",
+     "last_success": "2026-11-29T05:02:57.517Z",
+     "data_as_of": "2026-11-29T05:02:57.517Z",
+     "state": "ok"
+    }
+   ],
+   "notes": [],
+   "params": {},
+   "recu_le": "2026-11-29T05:02:57.517Z"
+  },
+  "my_projects": {
+   "tool": "my_projects",
+   "data": [
+    {
+     "id": 4,
+     "type": "contractor",
+     "title": "أشغال تكملة تهيئة المنطقة الصناعية الكاف توسعة",
+     "party_name": "Entreprise Oasis BTP",
+     "code_zone": "931804",
+     "lot_id": null,
+     "ao_id": 4,
+     "budget_tnd": 1177050,
+     "start_date": "2026-08-26",
+     "planned_end": "2027-01-26",
+     "agent_id": 9,
+     "status": "active",
+     "created_at": "2026-11-29T03:47:38.176Z",
+     "agent_name": "Agent 3",
+     "last_quality": 99.1,
+     "last_report": "2026-10-04",
+     "last_scope": 25,
+     "predicted_end": "2027-01-29",
+     "alerts_proposed": 1
+    }
+   ],
+   "sources": [
+    {
+     "source_id": "afif_erp",
+     "last_success": "2026-11-29T05:02:57.520Z",
+     "data_as_of": "2026-11-29T05:02:57.520Z",
+     "state": "ok"
+    }
+   ],
+   "notes": [
+    "Quality below 70/100 means deadline danger."
+   ],
+   "params": {},
+   "recu_le": "2026-11-29T05:02:57.520Z"
+  }
+ }
+}
