@@ -1,0 +1,55 @@
+"""Corrections de la campagne de 300 tours (29/11, `tests/campagne/afifa_300.yaml`, `outils/jeu_campagne_300.py`) :
+chaque échec réel du premier passage devient un test (291/300 au premier passage)."""
+import pytest
+
+from afifa.communication.contrat import MessageHistorique, RequeteChat
+from afifa.graphe.langue import detecter
+from afifa.traitement import perimetre, presentation
+
+ZONES = ("Voici des zones : [[ZONE:931011:MENZEL CHEKIR]] et [[ZONE:931900:LASSOUDA]] et "
+         "[[ZONE:931402:KAIROUAN II]].")
+
+
+def _h(*messages):
+    return [MessageHistorique(role="user" if i % 2 == 0 else "assistant", content=m) for i, m in enumerate(messages)]
+
+
+def _req(message, *historique):
+    return RequeteChat(message=message, history=[MessageHistorique(role=r, content=c) for r, c in historique])
+
+
+@pytest.mark.parametrize("message, historique, attendu", [
+    # LONG-tnar : une relance arabe courte ne fait plus oublier le tunisien de la conversation
+    ("اعملهم في جدول", _h("عسلامة، لاباس؟", "…", "نحب أرض في سوسة", "…", "أما واحدة أرخص؟", "…"), "tn"),
+    ("ضعها في جدول", _h("مرحبا", "…", "أبحث عن أرض لمصنع أغذية في صفاقس", "…"), "ar"),
+    ("Yapay zeka nedir?", [], "tr"),                                  # PER-tr
+    ("Sfax'ta 2000 m² ne kadar tutar?", [], "tr"),                    # BUD-tr
+    ("Goodbye", [], "en"), ("Thanks a lot", [], "en"),                # CONV-en
+    ("rani nhawes 3la terrain f Sfax", [], "dz"),                     # SEM-dz
+    ("dir tableau ta3 les zones f Sfax", [], "dz"),                   # GEN-dz : « ta3 » n'est plus coupé
+    ("gouli nokta", [], "ly"),                                        # PER-ly
+    ("Je ne sais pas", [], "fr"), ("Je cherche un lot à Sfax", [], "fr"), ("Hallo, wie geht es dir?", [], "de"),
+    ("n7eb terrain f Sousse", [], "tn")])
+def test_langues_de_la_campagne(message, historique, attendu):
+    assert detecter(message, "auto", historique).code == attendu
+
+
+def test_une_blague_en_dialecte_est_hors_domaine():
+    assert perimetre.hors_domaine("gouli nokta", False) and perimetre.hors_domaine("wach rayek f el match ?", False)
+
+
+@pytest.mark.parametrize("message, format_", [
+    ("Compare la moins chère de Bizerte, Nabeul et Sousse", "tableau"),   # LONG-fr-2 : partait au LLM (25 s)
+    ("Compare-les", "tableau"), ("قارن بين صفاقس وسوسة", "tableau"),
+    ("Compare pour une activité usine plastique près de Carthage", None)])  # reste le score de compatibilité
+def test_comparer(message, format_):
+    d = presentation.lire(message)
+    assert (d.format if d else None) == format_
+
+
+def test_un_prix_maximal_au_m2_du_visiteur_passe_le_controle(fabriquer):
+    """BUD-fr : « Zones de l'AFI à 40 DT/m² au plus » était refusé (40 n'est le prix d'aucune zone) et partait au LLM."""
+    afifa, faux = fabriquer({})
+    r = afifa.repondre(_req("Je veux 3000 m² pour moins de 40 DT le m²", ("assistant", ZONES)))
+    assert faux.requetes == [] and r.intention == "recommandation" and r.verification.ok
+    assert r.message.startswith("Zones de l'AFI à 40 DT/m² au plus")

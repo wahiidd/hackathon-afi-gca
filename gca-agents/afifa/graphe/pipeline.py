@@ -1122,7 +1122,7 @@ class Afifa:
              f"{NOMS_LANGUES[tour.langue.code]}"] if langue_de_reponse_fausse(tour.langue.code, gabarit) else [])
         if NOM_D_OUTIL.search(gabarit):
             motifs.append("un nom d'outil interne est écrit pour le visiteur : retire-le")
-        motifs += prix_au_m2_faux(gabarit, tour.table)
+        motifs += prix_au_m2_faux(gabarit, tour.table, message)
         motifs += affirmations_sans_verdict(gabarit, tour.enveloppes + tour.memoire, tour.table) + controler_gabarit(
             gabarit, tour.table, message_visiteur=message, langue=tour.langue.code)
         if motifs:
@@ -1259,9 +1259,12 @@ PRIX_EN_CLAIR = re.compile(r"(?<![\w{.,])(\d[\d\s\u202f\u00a0.,]*\d|\d)\s*(?:DT|
                            re.IGNORECASE)
 
 
-def prix_au_m2_faux(gabarit: str, table: TableFaits) -> list[str]:
+def prix_au_m2_faux(gabarit: str, table: TableFaits, message_visiteur: str = "") -> list[str]:
     prix = {Decimal(str(f.valeur)) for f in table.faits
             if isinstance(f.valeur, (int, float)) and (f.unite == "DT/m²" or f.chemin.endswith("price_m2"))}
+    # campagne de 300 tours (29/11) : « Zones de l'AFI à 40 DT/m² au plus » reprend le budget du visiteur
+    for n in re.findall(r"\d+(?:[.,]\d+)?", re.sub(r"(?<=\d)[\s\u202f\u00a0](?=\d{3})", "", message_visiteur)):
+        prix.add(Decimal(n.replace(",", ".")))
     motifs = []
     for m in PRIX_EN_CLAIR.finditer(gabarit):
         brut = re.sub(r"[\s\u202f\u00a0]", "", m.group(1)).replace(",", ".")
