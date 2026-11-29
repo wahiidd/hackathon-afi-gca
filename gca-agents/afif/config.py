@@ -22,11 +22,18 @@ class ERP(BaseModel):
         return _exiger_adresse_locale(v)
 
 
+class Boucle(BaseModel):
+    """La boucle d'agent : le LLM répond ou appelle un outil MCP, puis répond (Q100)."""
+    model_config = ConfigDict(extra="forbid")
+    reserve_reponse_s: float = Field(ge=0, default=10)              # temps gardé pour écrire la réponse finale
+
+
 class ConfigAfif(BaseModel):
     model_config = ConfigDict(extra="forbid")
     afif: Ecoute                                  # adresse d'écoute de l'API d'Afif (port 8820)
     erp: ERP
     tours_outils: int = Field(ge=1, le=5, default=3)
+    boucle: Boucle = Boucle()
     outils_par_role: dict[str, list[str]]
     decisions_interdites: list[str]
 

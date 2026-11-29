@@ -13,6 +13,12 @@ erp:
 # Q26 : au plus 3 tours d'appels d'outils par message
 tours_outils: 3
 
+# Q100 : la boucle d'agent. Le LLM converse ; s'il lui faut une donnée, il appelle un outil MCP, puis répond.
+# Sa réponse est celle qu'on affiche (plus de second appel de rédaction). Le LLM et ses réglages sont ceux d'Afifa
+# (config/moteurs.yaml), inchangés : la réponse reste courte (consigne : 120 mots au plus) pour tenir dans son plafond.
+boucle:
+  reserve_reponse_s: 10       # les outils ne peuvent pas consommer ces secondes : la réponse finale a toujours du temps
+
 # Outils de l'ERP qu'Afif peut appeler, par rôle (l'ERP filtre déjà par rôle ; ceci restreint encore).
 outils_par_role:
   agent: [my_tasks, my_projects, project_detail, due_checkpoints, alerts_to_confirm, my_open_aos,

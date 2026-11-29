@@ -72,17 +72,44 @@ JOURNEE = {
     "fr": {"titre": "Votre journée :", "points": "Points de contrôle en retard ou à venir (7 jours) :",
            "retard": "{n} j de retard", "dans": "échéance le {d}", "alertes": "Alertes à confirmer (envoyer ou écarter) :",
            "taches": "Tâches ouvertes :", "rien": "Rien d'urgent dans l'ERP aujourd'hui.",
+           "aucun": "aucun résultat",
            "props": "J'ai préparé {n} proposition(s) : vérifiez-les et cliquez sur « Appliquer » ou « Ignorer »."},
     "en": {"titre": "Your day:", "points": "Checkpoints overdue or due within 7 days:",
            "retard": "{n} days late", "dans": "due on {d}", "alertes": "Alerts to confirm (send or dismiss):",
            "taches": "Open tasks:", "rien": "Nothing urgent in the ERP today.",
+           "aucun": "no result",
            "props": "I prepared {n} proposal(s): check them and click « Appliquer » or « Ignorer »."},
     "ar": {"titre": "يومك:", "points": "نقاط المراقبة المتأخرة أو القادمة (7 أيام):",
            "retard": "تأخير {n} يوم", "dans": "الأجل {d}", "alertes": "تنبيهات تنتظر التأكيد (إرسال أو استبعاد):",
            "taches": "المهام المفتوحة:", "rien": "لا شيء عاجل في المنظومة اليوم.",
+           "aucun": "لا توجد نتيجة",
            "props": "أعددت {n} مقترح(ات): راجعها ثم اضغط « Appliquer » أو « Ignorer »."},
     "tn": {"titre": "Nharek:", "points": "Points de contrôle m2akhra walla jeya (7 ayem):",
            "retard": "m2akhra {n} jour", "dans": "el ajal {d}", "alertes": "Alertes lezemhom confirmation (ab3ath walla ma tab3athch):",
            "taches": "Taches mahloula:", "rien": "Ma famma chay urgent fil ERP lyoum.",
+           "aucun": "ma fama 7atta natija",
            "props": "Hadharetlek {n} proposition(s): chouf-hom w enzel « Appliquer » walla « Ignorer »."},
 }
+
+
+# Q100 : la boucle d'agent. Sans LLM, hors de la journée : les données lues, ou un message clair (jamais « rien d'urgent »)
+DONNEES = {
+    "fr": "Je ne peux pas rédiger de réponse détaillée pour le moment. Voici ce que j'ai lu dans l'ERP :",
+    "en": "I can't write a detailed answer right now. Here is what I read in the ERP:",
+    "ar": "لا يمكنني تحرير إجابة مفصّلة حاليًا. إليك ما قرأته في المنظومة:",
+    "tn": "Ma najjemch nekteb ijeba mfassla tawa. Hedha elli 9rit fil ERP:",
+}
+INDISPONIBLE = {
+    "fr": "Le modèle de langage ne répond pas pour le moment : je ne peux pas traiter cette question. Réessayez dans "
+          "un instant, ou demandez « Qu'est-ce que je dois faire aujourd'hui ? » pour voir votre journée.",
+    "en": "The language model is not answering right now, so I can't handle this question. Please try again in a "
+          "moment, or ask « What should I do today? » to see your day.",
+    "ar": "النموذج اللغوي لا يجيب حاليًا، لذا لا أستطيع معالجة هذا السؤال. أعد المحاولة بعد قليل، أو اسأل « ماذا أفعل اليوم؟ » "
+          "لترى يومك.",
+    "tn": "El modèle ma yjewebch tawa, ma najjemch nekhdem 3al so2al hedha. 3awed jarreb ba3d chwaya, walla es2el "
+          "« chnowa na3mel lyoum? » bech tchouf nharek.",
+}
+# Réponse du LLM refusée par le vérificateur : il la réécrit une fois (consigne au LLM, en français)
+CORRECTION_CHIFFRES = ("Ta réponse contient des chiffres qui ne figurent ni dans les résultats des outils ni dans la "
+                       "conversation : {chiffres}. Réécris-la en n'utilisant que les chiffres lus, tels quels, "
+                       "sans en calculer de nouveaux.")

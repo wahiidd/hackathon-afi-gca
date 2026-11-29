@@ -13,7 +13,7 @@ import httpx
 import pytest
 
 from afif.erp_mcp import ClientERP, ERPIndisponible, ErreurOutil
-from afif.textes import ERP_INJOIGNABLE, REFUS_DECISION, detecter_langue
+from afif.textes import ERP_INJOIGNABLE, INDISPONIBLE, REFUS_DECISION, detecter_langue
 from commun.llm.factice import outils, texte
 
 from tests.afif.conftest import JETON, PRINCIPAL, SECOURS, ERPFactice, creer_afif, requete
@@ -65,7 +65,8 @@ def test_A_BF18_un_chiffre_de_mise_a_jour_doit_venir_de_l_agent(erp):
         SECOURS: [texte("C'est noté.")]})
     r = afif.repondre(requete("Mets à jour le projet de Kef avec le dernier rapport"))
     assert erp.propositions == [] and r.propositions == []
-    assert any(n == "propose_update" and "actual_scope_pct" not in a for n, a in erp.appels)
+    assert "propose_update" not in erp.noms_appeles()                  # Q100 : un appel incomplet ne part pas
+    assert any("actual_scope_pct" in n and "retiré" in n for n in r.notes)
 
 
 def test_A_BF18_une_mise_a_jour_dite_par_l_agent_devient_une_proposition(erp):
@@ -109,14 +110,6 @@ def test_A_BF01_journee_dans_la_langue_de_l_agent(erp, message, langue, mot):
     assert r.langue == langue and mot in r.answer
 
 
-def test_A_BF01_journee_redigee_par_le_llm_et_verifiee(erp):
-    afif, _ = creer_afif(erp, {PRINCIPAL: [texte("Priorité : {F4} — {F1}, échéance {F2}.")], SECOURS: [texte("…")]})
-    r = afif.repondre(requete("Qu'est-ce que je dois faire aujourd'hui ?"))
-    assert r.moteur == "llm"
-    assert TITRE in r.answer and "Checkpoint 2" in r.answer
-    assert "{F" not in r.answer
-
-
 def test_D_BNF1_chiffre_invente_refuse_puis_repli(erp):
     """Le LLM écrit « 42 retards » en clair, deux fois : la réponse ne sort pas, le code écrit la journée."""
     afif, _ = creer_afif(erp, {PRINCIPAL: [texte("Vous avez 42 retards à traiter.")],
@@ -126,12 +119,12 @@ def test_D_BNF1_chiffre_invente_refuse_puis_repli(erp):
     assert TITRE in r.answer
 
 
-def test_D_BNF4_sans_llm_une_question_libre_donne_la_journee(erp):
+def test_D_BNF4_sans_llm_une_question_libre_ne_recoit_pas_la_journee(erp):
+    """Q100 : avant, toute question recevait « votre journée » (et « Rien d'urgent ») ; c'est trompeur."""
     afif, _ = creer_afif(erp)
     r = afif.repondre(requete("Où en est le projet de Kef ?"))
-    assert r.moteur == "sans_ia"
-    assert r.answer.startswith("Je ne peux pas rédiger")
-    assert TITRE in r.answer and r.propositions == []                 # sans LLM : aucune proposition libre
+    assert r.moteur == "sans_ia" and r.answer == INDISPONIBLE["fr"]
+    assert "Rien d'urgent" not in r.answer and r.propositions == []
 
 
 # ---------------------------------------------------------------- A-SEC : jeton et rôle
