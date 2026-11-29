@@ -21,7 +21,8 @@ const MODES: Record<Mode, string> = { barres: 'Histogramme', camembert: 'Camembe
 
 /** « 2 909 », « 38 DT/m² », « 1 823,5 » → nombre ; un texte sans nombre → null. */
 export function nombre(cellule: string): number | null {
-  const t = cellule.replace(/\[\[[^\]]*\]\]/g, '').replace(/[  \s](?=\d{3}\b)/g, '');
+  // séparateur de milliers : espace fine (fr), espace, point (de : « 6.080 »), virgule (en : « 6,080 »)
+  const t = cellule.replace(/\[\[[^\]]*\]\]/g, '').replace(/(?<=\d)[  \s.,](?=\d{3}(?!\d))/g, '');
   const m = t.match(/-?\d+(?:[.,]\d+)?/);
   return m ? Number(m[0].replace(',', '.')) : null;
 }
