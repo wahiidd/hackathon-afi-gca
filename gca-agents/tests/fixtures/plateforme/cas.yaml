@@ -209,3 +209,6 @@
 - {nom: search_zones_figure_sfax, chemin: /tools/search_zones, params: {governorate: Sfax, only_available: "true", limit: "10"}}
 - {nom: search_zones_figure_sousse, chemin: /tools/search_zones, params: {governorate: Sousse, only_available: "true", limit: "10"}}
 - {nom: search_zones_figure_toutes, chemin: /tools/search_zones, params: {only_available: "true", limit: "10"}}
+# Essai du 29/11 : « tableau comparatif entre la zone la moins chère de Sfax, Tunis, Sousse et Kef »
+- {nom: search_zones_figure_tunis, chemin: /tools/search_zones, params: {governorate: Tunis, only_available: "true", limit: "10"}}
+- {nom: search_zones_figure_kef, chemin: /tools/search_zones, params: {governorate: Kef, only_available: "true", limit: "10"}}

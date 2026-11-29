@@ -24,7 +24,12 @@ def arabizi(message: str) -> bool:
     return any(sum(c.isalpha() for c in m.group(0)) >= 2 and m.group(0).lower() not in UNITES
                for m in ARABIZI.finditer(message))
 MARQUEURS = {
-    "tn": {"n7eb", "nheb", "famma", "barcha", "chnowa", "9adech", "3andi", "fama", "mel", "9rib", "behi", "chkoun"},
+    "tn": {"n7eb", "nheb", "famma", "barcha", "chnowa", "9adech", "3andi", "fama", "mel", "9rib", "behi", "chkoun",
+           # salutations et mots courants (essai du 29/11 : « Ahla bik lebes alik ? » lu en allemand)
+           "ahla", "bik", "lebes", "labes", "lebess", "alik", "3lik", "bislema", "beslema", "aslema", "chniya",
+           "chnia", "a7walek", "ahwalek", "chnahwelek", "ya3tik", "yaatik", "sa7a", "saha", "y3aychek", "marhba",
+           "mar7ba", "sahbi", "khouya", "nchallah", "inchallah", "brabbi", "yezzi", "mte3i", "mta3", "ena", "nheb",
+           "n7ebb", "tawa", "kifech", "wa9tech", "3leh", "chbik", "barra", "ya5i", "yekhi"},
     "de": {"ich", "und", "ein", "eine", "grundstück", "suche", "nicht", "wie", "viel", "kostet", "der", "die", "das",
            "ist", "es", "gibt", "mit", "für", "von", "im", "sind", "preis", "zone", "zonen", "kann", "welche",
            "zeig", "sie", "mir", "einer", "tabelle", "nein", "lieber", "diagramm", "preise", "verlangt",
@@ -46,7 +51,13 @@ MARQUEURS = {
            "welcome", "which", "there", "any", "can", "help", "my", "mortgage", "certificate", "registration",
            "document", "bank", "loan", "industrial", "build", "factory", "get", "do", "does",
            "them", "table", "rather", "show", "chart", "bar", "put", "cheapest", "one", "no", "prices", "asking"},
-    "fr": {"je", "un", "une", "le", "la", "de", "terrain", "cherche", "près", "pour", "bonjour", "quel", "est"},
+    "fr": {"je", "un", "une", "le", "la", "de", "terrain", "cherche", "près", "pour", "bonjour", "quel", "est",
+           # mots français courants, absents de l'allemand, de l'anglais et du turc (essai du 29/11 : « Donne moi
+           # les meilleurs lots du kef » gardait l'allemand de la conversation)
+           "moi", "donne", "donnez", "les", "des", "meilleurs", "meilleur", "quels", "quelles", "quelle", "combien",
+           "avec", "dans", "merci", "salut", "veux", "voudrais", "peux", "pouvez", "mon", "mes", "votre", "vous",
+           "et", "entre", "moins", "chère", "cher", "tableau", "graphique", "génère", "genere", "crée", "cree",
+           "fais", "faites", "montre", "montrez", "zones", "lot", "où", "quoi", "comment", "aussi", "plutôt"},
 }
 
 
@@ -54,6 +65,8 @@ def detecter(message: str, choisie: str = "auto", historique: list | None = None
     """La langue et l'écriture du message. `historique` : une relance sans marqueur (« وفي بنزرت؟ ») garde le
     tunisien de la conversation (B10-tn)."""
     lue = _detecter(message, choisie)
+    if re.sub(r"[^\w]+", " ", message.lower()).strip() in SALUTATIONS:   # « bonjour » après de l'allemand : français
+        return lue
     if choisie != "auto" or not historique or lue.code not in ("ar", "fr", "tn"):
         return lue
     precedents = [m.get("content", "") if isinstance(m, dict) else getattr(m, "content", "")
@@ -89,6 +102,11 @@ def _langue_de_la_conversation(precedents: list[str]) -> str | None:
     return None
 
 
+# Une salutation seule dit sa langue (« hallo » : allemand ; essai du 29/11 : « hallo » recevait de l'anglais)
+SALUTATIONS = {"hallo": "de", "servus": "de", "moin": "de", "hello": "en", "hi": "en", "hey": "en", "merhaba": "tr",
+               "selam": "tr", "selamlar": "tr", "bonjour": "fr", "salut": "fr", "bonsoir": "fr", "coucou": "fr"}
+
+
 def _detecter(message: str, choisie: str = "auto") -> LangueDetectee:
     arabes = sum(1 for c in message if "؀" <= c <= "ۿ")
     lettres = sum(1 for c in message if c.isalpha()) or 1
@@ -97,6 +115,8 @@ def _detecter(message: str, choisie: str = "auto") -> LangueDetectee:
                                                             and arabizi(message) else "latine")
         return LangueDetectee(code=choisie, ecriture=ecriture, rtl=ecriture == "arabe", confiance=1.0)
     mots = set(re.findall(r"[^\W\d_]+|\w+", message.lower()))
+    if (seul := re.sub(r"[^\w]+", " ", message.lower()).strip()) in SALUTATIONS:
+        return LangueDetectee(code=SALUTATIONS[seul], ecriture="latine", rtl=False, confiance=0.7)
     if arabes / lettres >= 0.5:
         if mots & marqueurs_arabe():                                     # B10-tn : tunisien en lettres arabes
             return LangueDetectee(code="tn", ecriture="arabe", rtl=True, confiance=0.7)

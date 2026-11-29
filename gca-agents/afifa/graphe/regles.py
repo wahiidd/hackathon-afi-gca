@@ -37,6 +37,17 @@ def gouvernorat(message: str) -> str | None:
     return None
 
 
+
+def gouvernorats(message: str) -> list[str]:
+    """Tous les gouvernorats cités, dans l'ordre du message (« la moins chère de Sfax, Tunis, Sousse et Kef »)."""
+    texte = normaliser(message)
+    trouves = []
+    for nom, variantes in GOUVERNORATS.items():
+        positions = [texte.find(normaliser(v)) for v in [nom, *variantes] if _dans(normaliser(v), texte)]
+        if positions:
+            trouves.append((min(p for p in positions if p >= 0), nom.title()))
+    return [nom for _, nom in sorted(trouves)]
+
 def activite(message: str, vocabulaire: Vocabulaire | None) -> str | None:
     """Le plus long libellé d'activité écrit par le visiteur (la plateforme sait le résoudre)."""
     if vocabulaire is None:

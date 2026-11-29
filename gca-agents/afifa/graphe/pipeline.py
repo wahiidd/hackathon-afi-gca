@@ -169,6 +169,7 @@ class Tour:
     suggestions: list[str] = field(default_factory=list)   # D-GR5 : questions suivantes proposées (boutons)
     contexte_suggestions: str | None = None
     sans_contact: bool = False           # D-GR5 : « merci », « bonjour » : pas de contact de l'AFI ajouté
+    comparaison: dict | None = None      # Q93 : {lieux retenus, lieux sans zone, critère} d'un tableau comparatif
     points_budget: list = field(default_factory=list)   # D-GR6 : (zone, fait du prix, fait du coût) pour le graphique
     durees: dict[str, float] = field(default_factory=lambda: {"llm": 0.0, "outils": 0.0})
 
@@ -636,6 +637,13 @@ class Afifa:
         criteres = {} if national else {k: v for k, v in regles.criteres(tour.requete.message, tour.langue.code,
                                                                          self.vocabulaire).items()}
         t0 = self._horloge()
+        lieux = [] if national else regles.gouvernorats(tour.requete.message)
+        if len(lieux) >= 2:                                                # comparaison : une zone par lieu cité
+            try:
+                codes = self._une_zone_par_lieu(tour, demande, criteres, lieux)
+            finally:
+                tour.durees["outils"] += (self._horloge() - t0) * 1000
+            return self._rendre(tour, debut, demande, codes) if codes else None
         try:
             self._executer("search_zones", {**criteres, "only_available": True, "limit": 2 * presentation.ZONES_MAX}, tour)
             if not zones_des_enveloppes(tour.enveloppes) and "min_area_m2" in criteres:
@@ -650,11 +658,51 @@ class Afifa:
         codes = zones_des_enveloppes(tour.enveloppes)
         return self._rendre(tour, debut, demande, codes) if codes else None
 
+    def _une_zone_par_lieu(self, tour: Tour, demande, criteres: dict, lieux: list[str]) -> list[str]:
+        """Pour chaque gouvernorat cité, la zone qui répond à la demande : la moins chère (par défaut), la plus chère,
+        ou celle qui a le plus grand lot libre (« la plus grande »). Un lieu sans zone disponible est sauté."""
+        autres = {k: v for k, v in criteres.items() if k not in ("governorate", "near")}
+        cle, plus_grand = (("largest_available_m2", True) if demande.mesure == "surface" else
+                           ("price_m2", demande.sens == "max"))
+        codes, sans = [], []
+        for lieu in lieux:
+            avant = set(zones_des_enveloppes(tour.enveloppes))
+            try:
+                self._executer("search_zones", {**autres, "governorate": lieu, "only_available": True, "limit": 10}, tour)
+            except Exception:                                              # noqa: BLE001 - lieu inconnu : sauté
+                continue
+            nouvelles = [c for c in zones_des_enveloppes(tour.enveloppes) if c not in avant]
+            notees = []
+            for c in nouvelles:
+                try:
+                    v = tour.table.trouver(f"zone:{c}", cle).valeur
+                except Exception:                                          # noqa: BLE001 - valeur inconnue
+                    continue
+                if isinstance(v, (int, float)) and v > 0:
+                    notees.append((v, c))
+            if notees:
+                codes.append((max if plus_grand else min)(notees)[1])
+            elif nouvelles:
+                codes.append(nouvelles[0])
+            else:
+                sans.append(lieu)
+        critere = ("le plus grand lot libre" if demande.mesure == "surface" else
+                   "la plus chère" if demande.sens == "max" else "la moins chère")
+        tour.comparaison = {"lieux": [l for l in lieux if l not in sans], "sans": sans, "critere": critere}
+        return codes
+
     @staticmethod
     def _ce_qui_suit(tour: Tour) -> str:
         """Ce que le code affiche sous l'introduction du LLM (pour qu'il l'annonce sans se tromper)."""
         g, t = tour.graphique, tour.tableau
         noms = {"barres": "un histogramme", "camembert": "un camembert", "courbe": "une courbe"}
+        if tour.comparaison:                                               # « la moins chère de Sfax, Tunis… »
+            c = tour.comparaison
+            quoi = (f"{noms.get(g.get('type'), 'un graphique') if g else 'un tableau'} comparatif : pour chaque lieu "
+                    f"demandé ({', '.join(c['lieux'])}), la zone {c['critere']} ayant des lots libres")
+            if c["sans"]:
+                quoi += f". Dis aussi qu'aucune zone de l'AFI n'a de lot libre à {', '.join(c['sans'])}"
+            return quoi
         if g:
             quoi = f"{noms.get(g.get('type'), 'un graphique')} « {g.get('titre')} » de {len(g.get('labels') or [])} zone(s)"
             if g.get("reference"):
@@ -677,6 +725,7 @@ class Afifa:
         if mode == "intro" and (not tete.strip() or "{" in tete or tete.lstrip().startswith(("-", "|"))):
             return brouillon, "base_connaissances"                         # la 1re ligne porte des chiffres
         arabe = tour.langue.ecriture == "arabe"
+        dialecte = mode != "intro" and tour.langue.code in MAGHREB
         ecriture = "en lettres arabes" if arabe else ("en arabizi (lettres latines et chiffres 3, 7, 9…)"
                                                      if tour.langue.ecriture == "arabizi" else "en lettres latines")
         consigne = REDACTION.format(langue=NOMS_LANGUES.get(tour.langue.code, tour.langue.code), ecriture=ecriture,
@@ -685,12 +734,15 @@ class Afifa:
                     *({"role": h.role, "content": BALISE_HISTORIQUE.sub(lambda m: m.group(1) or "", h.content)[:600]}
                       for h in tour.requete.history[-4:]),
                     {"role": "user", "content": f"Message du visiteur : {tour.requete.message}\n\n" + (
-                        f"À transmettre : {contenu}" if contenu else f"Brouillon : {tete}")}]
+                        f"À transmettre : {contenu}" if contenu else f"Brouillon : {tete}") + (
+                        # le 14B écrit mal la darija (essai du 29/11) : il s'appuie sur les phrases relues par l'équipe
+                        f"\n\nModèle de {NOMS_LANGUES[tour.langue.code]} correct (garde son vocabulaire et ses "
+                        f"tournures, tu peux le varier un peu) : {tete}" if dialecte else "")}]
         maximum = 320 if mode == "intro" else 700
 
         def valider(texte: str) -> list[str]:
             motifs = []
-            if mode != "intro" and SequenceMatcher(None, texte.lower(), tete.lower()).ratio() > 0.75:
+            if mode != "intro" and not dialecte and SequenceMatcher(None, texte.lower(), tete.lower()).ratio() > 0.75:
                 motifs.append("tu as recopié le brouillon : dis-le avec tes propres mots")
             if mode == "intro" and IMPOSSIBLE.search(texte):
                 motifs.append("le contenu demandé EST affiché sous ta phrase : ne dis pas que tu ne peux pas le faire")

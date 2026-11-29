@@ -1,0 +1,95 @@
+{
+ "chemin": "/tools/search_zones",
+ "params": {
+  "governorate": "Kef",
+  "only_available": "true",
+  "limit": "10"
+ },
+ "statut": 200,
+ "reponse": {
+  "tool": "search_zones",
+  "data": {
+   "activity": null,
+   "zones": [
+    {
+     "code_zone": "931804",
+     "name_fr": "El Kef Extension",
+     "name_ar": "الكاف توسعة",
+     "governorate_fr": "Le Kef",
+     "governorate_ar": "الكاف",
+     "regional_dev": true,
+     "price_m2": 32,
+     "lots_available": 7,
+     "largest_available_m2": 3987,
+     "has_zone_spec": true,
+     "lat": 36.154295,
+     "lon": 8.710288,
+     "distance_km": null,
+     "ban_rule": null,
+     "ban_verified": null,
+     "ban_conditional": null
+    },
+    {
+     "code_zone": "9318300",
+     "name_fr": "El Kef Oued Errmal",
+     "name_ar": "واد الرمل الكاف",
+     "governorate_fr": "Le Kef",
+     "governorate_ar": "الكاف",
+     "regional_dev": true,
+     "price_m2": 32,
+     "lots_available": 6,
+     "largest_available_m2": 2625,
+     "has_zone_spec": true,
+     "lat": 36.105628507,
+     "lon": 8.6273375045,
+     "distance_km": null,
+     "ban_rule": null,
+     "ban_verified": null,
+     "ban_conditional": null
+    },
+    {
+     "code_zone": "931801",
+     "name_fr": "EL KEF",
+     "name_ar": "الكاف",
+     "governorate_fr": "Le Kef",
+     "governorate_ar": "الكاف",
+     "regional_dev": true,
+     "price_m2": 32,
+     "lots_available": 1,
+     "largest_available_m2": 2560,
+     "has_zone_spec": false,
+     "lat": 36.15722662907984,
+     "lon": 8.710022770692479,
+     "distance_km": null,
+     "ban_rule": null,
+     "ban_verified": null,
+     "ban_conditional": null
+    }
+   ]
+  },
+  "sources": [
+   {
+    "source_id": "afi_dump",
+    "last_success": "2026-11-26T22:18:13.542272+00:00",
+    "data_as_of": "2026-11-13T07:10:00+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "vocabulary",
+    "last_success": "2026-11-26T22:18:17.293246+00:00",
+    "data_as_of": "2026-11-26T22:18:17.293246+00:00",
+    "state": "ok"
+   },
+   {
+    "source_id": "zone_specs",
+    "last_success": "2026-11-26T22:18:17.563660+00:00",
+    "data_as_of": "2026-11-26T22:18:17.563660+00:00",
+    "state": "ok"
+   }
+  ],
+  "notes": [
+   "available plot = LOT_ETAPE 1 and LOT_NATURE 1: matches AFI's public map on 14 zones, awaiting AFI's confirmation",
+   "price_m2 null = no price in AFI's data: say you don't know, never estimate"
+  ]
+ }
+}
