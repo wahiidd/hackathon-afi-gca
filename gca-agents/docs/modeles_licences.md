@@ -37,7 +37,8 @@ service).
 | `qwen3:8b` | Banc ; LLM pour une machine de 16 Go | Qwen3 8B, 5,2 Go | Apache-2.0 | 0 € | banc | huggingface.co/Qwen/Qwen3-8B |
 | `qwen3:4b` | Banc (réfléchit toujours, écarté, R16) | Qwen3 4B, 2,5 Go | Apache-2.0 | 0 € | banc | huggingface.co/Qwen/Qwen3-4B |
 | `bge-m3` | Embeddings (recherche par le sens) | BAAI bge-m3, 1,2 Go, vecteurs de 1 024 | MIT | 0 € | prévu (B17) | huggingface.co/BAAI/bge-m3 |
-| `large-v3-turbo` | Reconnaissance vocale des 7 langues (whisper.cpp) | Whisper large-v3-turbo, 1,6 Go | MIT | 0 € | prévu (B18) | huggingface.co/openai/whisper-large-v3-turbo |
+| `faster-whisper-small` | Reconnaissance vocale (service `afi-data-platform/voix`, int8, CPU) | Whisper small converti pour CTranslate2 (Systran), 460 Mo | MIT | 0 € | utilisé (29/11) | huggingface.co/Systran/faster-whisper-small |
+| `large-v3-turbo` | Reconnaissance vocale des 7 langues (whisper.cpp) : variante plus précise, plus lente sur CPU | Whisper large-v3-turbo, 1,6 Go | MIT | 0 € | possible (voix.toml) | huggingface.co/openai/whisper-large-v3-turbo |
 | `whisper-tn-ct2` | Reconnaissance vocale du tunisien (faster-whisper) | 250 Mo | Apache-2.0 | 0 € | prévu (B18) | cahier [01], annexe III (dépôt exact à noter au téléchargement) |
 
 ## 3. Voix de synthèse (Piper)
