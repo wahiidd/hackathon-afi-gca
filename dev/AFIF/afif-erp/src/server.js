@@ -328,10 +328,11 @@ app.post('/api/chat', allow('agent', 'admin'), wrap(async (req, res) => {
   const message = String(req.body?.message || '').trim().slice(0, 2000);
   if (!message) return bad(res, 'Message is empty');
   const history = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
+  const lang = ['fr', 'ar', 'en'].includes(req.body?.lang) ? req.body.lang : undefined;   // the language picked in the profile menu
   try {
     const r = await fetch(`${AFIF_URL}/afif/chat`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(120000),
-      body: JSON.stringify({ message, history, user: { id: req.user.id, role: req.user.role, display_name: req.user.display_name },
+      body: JSON.stringify({ message, history, lang, user: { id: req.user.id, role: req.user.role, display_name: req.user.display_name },
         erp: { token: mintToken(req.user) } }),
     });
     const out = await r.json().catch(() => null);

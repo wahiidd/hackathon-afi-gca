@@ -181,3 +181,26 @@ def test_client_mcp_erreurs(erp):
                                              ("ما هي مهامي؟", "ar"), ("chnowa famma lyoum?", "tn")])
 def test_langue(message, langue):
     assert detecter_langue(message) == langue
+
+
+@pytest.mark.parametrize("message, choisie, langue", [
+    ("Qu'est-ce que je dois faire ?", "ar", "ar"),            # interface en arabe : réponse en arabe
+    ("What should I do today?", "fr", "fr"),                  # le choix du menu prime sur les lettres latines
+    ("Qu'est-ce que je dois faire ?", "en", "en"),
+    ("ما هي مهامي؟", "fr", "ar"),                             # écrit en arabe : réponse en arabe
+    ("chnowa famma lyoum?", "en", "tn"),                      # arabizi : tunisien
+])
+def test_langue_choisie_dans_le_profil(message, choisie, langue):
+    """A-UI : la langue choisie dans le menu du profil de l'ERP guide la réponse, sauf message écrit en arabe ou arabizi."""
+    assert detecter_langue(message, choisie) == langue
+
+
+def test_A_UI_journee_en_anglais_boutons_et_raison_en_anglais():
+    """A-UI : interface en anglais → la journée, la raison de la proposition et les boutons cités sont en anglais."""
+    erp = ERPFactice()
+    afif, _ = creer_afif(erp)
+    r = afif.repondre(requete("What should I do today?", lang="en"))
+    assert r.langue == "en"
+    assert "« Apply »" in r.answer and "Appliquer" not in r.answer
+    appels = [args for nom, args in erp.appels if nom == "propose_alert_decision"]
+    assert appels and all(a["rationale"] == "The ERP detected a deadline danger on this project." for a in appels)

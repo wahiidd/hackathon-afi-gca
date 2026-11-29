@@ -1,5 +1,7 @@
 // AFIF front end: VS Code-like workbench. Features on the left, content (tabs) in the middle, chat shell on the right.
 
+import { t, tInline, LANG, LANGS, setLang, startI18n } from './i18n.js';
+
 // ---------- tiny helpers ----------
 class Raw { constructor(s) { this.s = s; } }
 const raw = (s) => new Raw(s);
@@ -172,6 +174,9 @@ function renderWorkbench() {
               <div class="menu" id="meMenu" role="menu" hidden>
                 <div class="menu-h"><span class="av">${initials(u.display_name)}</span><div><b>${u.display_name}</b><small>${u.email}</small><small>${ROLE_LABEL[u.role]}</small></div></div>
                 <button role="menuitem" data-menu="theme">${icon('sun', 17)} Thème clair / sombre</button>
+                <div class="menu-lang" role="group" aria-label="Langue"><small>Langue</small><div class="row">
+                  ${Object.entries(LANGS).map(([k, name]) => html`<button role="menuitemradio" data-menu="lang" data-lang="${k}" data-i18n-skip lang="${k}" aria-checked="${k === LANG}">${name}</button>`)}
+                </div></div>
                 <button role="menuitem" class="out" data-menu="logout">${icon('out', 17)} Se déconnecter</button>
               </div>
             </div>
@@ -232,7 +237,7 @@ function renderTabs() {
   const m = state.active ? tabMeta(state.active) : null;
   const f = FEATURES[state.user.role].find((x) => x.id === state.active);
   $('#crumb').innerHTML = m ? html`<small>${f?.group || ROLE_LABEL[state.user.role]}</small><b dir="auto">${m.title}</b>`.s : '';
-  document.title = m ? `${m.title} — AFIF` : 'AFIF';
+  document.title = m ? `${t(m.title)} — AFIF` : 'AFIF';
 }
 async function renderContent() {
   const el = $('#content');
@@ -300,21 +305,39 @@ async function refreshStatus() {
 
 // ---------- chat with Afif (LLM agent, gca-agents/afif): reads the ERP through /mcp, only PROPOSES ----------
 const CHAT_INTRO = {
-  agent: "Bonjour, je suis Afif. Demandez-moi par exemple « Qu'est-ce que je dois faire aujourd'hui ? ». "
-    + "Je lis l'ERP et je prépare des propositions ; vous seul les appliquez.",
-  admin: "Bonjour, je suis Afif. Je peux résumer les projets, les échéances et les alertes. Je ne décide jamais : "
-    + "l'attribution d'un marché reste votre choix.",
+  fr: {
+    agent: "Bonjour, je suis Afif. Demandez-moi par exemple « Qu'est-ce que je dois faire aujourd'hui ? ». "
+      + "Je lis l'ERP et je prépare des propositions ; vous seul les appliquez.",
+    admin: "Bonjour, je suis Afif. Je peux résumer les projets, les échéances et les alertes. Je ne décide jamais : "
+      + "l'attribution d'un marché reste votre choix.",
+  },
+  ar: {
+    agent: 'مرحبًا، أنا عفيف. اسألني مثلًا « ماذا عليّ أن أفعل اليوم؟ ». أقرأ النظام وأُعدّ مقترحات؛ أنت وحدك من يطبّقها.',
+    admin: 'مرحبًا، أنا عفيف. أستطيع تلخيص المشاريع والآجال والتنبيهات. لا أقرّر أبدًا: إسناد الصفقة يبقى اختيارك.',
+  },
+  en: {
+    agent: "Hello, I'm Afif. Ask me for example \"What should I do today?\". I read the ERP and prepare proposals; only you apply them.",
+    admin: "Hello, I'm Afif. I can sum up projects, deadlines and alerts. I never decide: awarding a contract stays your choice.",
+  },
 };
+const chatIntro = () => CHAT_INTRO[LANG][state.user?.role];
+function changeLang(l) {
+  setLang(l);
+  document.querySelectorAll('[data-menu="lang"]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === LANG)));
+  const intro = document.querySelector('#chatLog .bub.intro .tx');           // Afif's greeting follows the language
+  if (intro && chatIntro()) intro.innerHTML = html`<div dir="auto">${chatIntro()}</div>`.s;
+  renderTabs();
+}
 function initChat() {
   state.chat = [];
   const log = $('#chatLog'), form = $('#chatForm');
-  const intro = CHAT_INTRO[state.user.role];
+  const intro = chatIntro();
   if (!intro) {                                          // super admin: Afif serves agents and admins
     log.innerHTML = html`<div class="chat-empty">${icon('chat')}<p>Afif est réservé aux agents et aux administrateurs.</p></div>`.s;
     form.hidden = true;
     return;
   }
-  chatBubble('a', { answer: intro });
+  chatBubble('a', { answer: intro }, 'intro');
   const ta = form.querySelector('textarea');
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
   form.addEventListener('submit', async (e) => {
@@ -326,14 +349,14 @@ function initChat() {
     const wait = chatBubble('a', { answer: '…' }, 'typing');
     const btn = form.querySelector('[type=submit]'); btn.disabled = true;
     try {
-      const r = await api('/chat', { body: { message, history: state.chat.slice(-10) } });
+      const r = await api('/chat', { body: { message, history: state.chat.slice(-10), lang: LANG } });
       wait.remove();
       chatBubble('a', r);
       state.chat.push({ role: 'u', text: message }, { role: 'a', text: r.answer });
     } catch (err) {
       wait.remove();
       chatBubble('a', { answer: err.data?.error === 'Afif indisponible'
-        ? "Afif est indisponible pour le moment (service arrêté). L'ERP reste utilisable normalement." : err.message }, 'err');
+        ? t("Afif est indisponible pour le moment (service arrêté). L'ERP reste utilisable normalement.") : err.message }, 'err');
     } finally { btn.disabled = false; ta.focus(); }
   });
   log.addEventListener('click', onProposal);
@@ -347,7 +370,7 @@ function chatBubble(who, r, cls = '') {
       <b dir="auto">${p.label}</b>${p.rationale ? html`<small dir="auto">${p.rationale}</small>` : ''}
       <div class="acts"><button type="button" class="btn pri sm" data-papply="${p.id}">Appliquer</button>
         <button type="button" class="btn sm" data-preject="${p.id}">Ignorer</button></div></div>`);
-  const lines = String(r.answer).split('\n').map((l) => html`<div dir="auto">${l || '\u00a0'}</div>`);
+  const lines = String(r.answer).split('\n').map((l) => html`<div dir="auto">${tInline(l) || '\u00a0'}</div>`);
   div.innerHTML = html`<div class="tx">${lines}</div>${cards}
     ${srcs.length ? html`<details class="srcs"><summary>Sources (${srcs.length})</summary><ul>${srcs}</ul></details>` : ''}
     ${r.moteur === 'sans_ia' ? html`<small class="eng">Réponse écrite sans IA (modèle indisponible)</small>` : ''}`.s;
@@ -434,6 +457,7 @@ async function onClick(e) {
   if (mi) {
     setMenu(false);
     if (mi.dataset.menu === 'theme') toggleTheme();
+    if (mi.dataset.menu === 'lang') changeLang(mi.dataset.lang);
     if (mi.dataset.menu === 'logout') { await flushUndo(); await api('/logout', { method: 'POST' }).catch(() => {}); state.user = null; renderLogin(); }
     return;
   }
@@ -766,7 +790,7 @@ function downloadCsv(name) {
   const d = DASH[name];
   if (!d) return;
   const cell = (v) => { const s = String(v ?? ''); return /[";\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
-  const body = CSV[name](d).map((row) => row.map(cell).join(';')).join('\r\n');
+  const body = CSV[name](d).map((row, i) => (i ? row : row.map(t)).map(cell).join(';')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['﻿', body], { type: 'text/csv;charset=utf-8' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: `afif-${name}-${today()}.csv` });
   document.body.append(a); a.click(); a.remove();
@@ -1055,4 +1079,5 @@ const CHANGES = {
   },
 };
 
+startI18n();
 boot();

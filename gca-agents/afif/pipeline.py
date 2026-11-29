@@ -25,7 +25,7 @@ from datetime import date
 from afif.config import ConfigAfif, charger_config_afif
 from afif.contrat import Proposition, ReponseChat, RequeteChat, SourceReponse
 from afif.erp_mcp import ClientERP, ErreurOutil, ERPIndisponible
-from afif.textes import ERP_INJOIGNABLE, JOURNEE, NOMS, REFUS_DECISION, SANS_LLM, detecter_langue
+from afif.textes import BOUTONS, ERP_INJOIGNABLE, JOURNEE, NOMS, RAISON_ALERTE, REFUS_DECISION, SANS_LLM, detecter_langue
 from commun.contrats import EnveloppeOutil, ReponseAgent
 from commun.llm.passerelle import Passerelle
 from commun.verificateur.faits import GabaritInvalide, TableFaits, controler_gabarit, remplir
@@ -104,12 +104,12 @@ class Afif:
         journee = bool(JOURNEE_DEMANDEE.search(_sans_accents(requete.message)))
 
         if journee:
-            enveloppes = self._journee(client, noms)
+            enveloppes = self._journee(client, noms, langue)
             moteur_outils = "regle"
         else:
             moteur_outils = self._boucle_outils(requete, langue, client, outils, enveloppes, notes, echeance)
             if moteur_outils == "sans_ia":                 # pas de LLM pour choisir : la journée, par le code
-                enveloppes = self._journee(client, noms, proposer=False)
+                enveloppes = self._journee(client, noms, langue, proposer=False)
 
         propositions = [Proposition(id=e.data["id"], kind=e.data["kind"], label=e.data["label"],
                                     rationale=e.data.get("rationale"))
@@ -130,7 +130,7 @@ class Afif:
 
     # -------------------------------------------------- outils
 
-    def _journee(self, client: ClientERP, noms: set[str], proposer: bool = True) -> list[EnveloppeOutil]:
+    def _journee(self, client: ClientERP, noms: set[str], langue: str = "fr", proposer: bool = True) -> list[EnveloppeOutil]:
         """Ce que l'agent doit faire : points de contrôle, alertes à confirmer, tâches ; et, pour chaque alerte
         que l'ERP a préparée, une proposition de l'envoyer (l'agent l'applique ou l'ignore)."""
         enveloppes = []
@@ -143,7 +143,7 @@ class Afif:
                 try:
                     enveloppes.append(client.appeler("propose_alert_decision", {
                         "alert_id": a["alert_id"], "action": "send",
-                        "rationale": "L'ERP a détecté un danger sur l'échéance de ce projet."}))
+                        "rationale": RAISON_ALERTE.get(langue, RAISON_ALERTE["fr"])}))
                 except ErreurOutil:
                     continue
         return enveloppes
@@ -228,7 +228,7 @@ class Afif:
             "entre accolades (ex. {F1}), jamais en clair. Sans fait utile, dis simplement que l'ERP ne contient pas "
             "l'information. Ne promets rien."
             + (f"\n{propositions} proposition(s) ont été préparées : dis à l'agent de les vérifier puis de cliquer "
-               "sur « Appliquer » ou « Ignorer »." if propositions else "")
+               f"sur « {BOUTONS[langue][0]} » ou « {BOUTONS[langue][1]} »." if propositions else "")
             + "\n\n" + table.pour_llm())
         messages = ([{"role": "system", "content": consigne}] + self._historique(requete)
                     + [{"role": "user", "content": requete.message}])
