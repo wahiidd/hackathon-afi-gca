@@ -1,4 +1,5 @@
-"""Faux ERP (serveur MCP rejoué depuis tests/fixtures/erp_mcp/) et Afif branché dessus, avec un faux Ollama.
+"""Faux ERP (serveur MCP rejoué depuis tests/fixtures/erp_mcp/) et Afif branché dessus, avec un faux Ollama et la
+plateforme rejouée (tests/fixtures/plateforme/, réponses réelles, Q101).
 
 Les fixtures sont des réponses réelles du serveur MCP de l'ERP AFIF (dev/AFIF/afif-erp/src/mcp.js), comptes de
 démo, enregistrées le 29/11/2026. Aucun ERP, aucun Ollama, aucun réseau : les tests tournent sur tous les postes.
@@ -19,6 +20,8 @@ from afif.pipeline import Afif
 from commun.config import charger_config
 from commun.llm.factice import OllamaFactice, panne
 from commun.llm.passerelle import Passerelle
+from commun.plateforme import ClientPlateforme
+from tests.conftest import PlateformeEnregistree
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "erp_mcp"
 MOTEURS = charger_config(env={}).moteurs
@@ -78,13 +81,18 @@ class ERPFactice:
         return [n for n, _ in self.appels]
 
 
-def creer_afif(erp: ERPFactice, scenario: dict | None = None) -> tuple[Afif, OllamaFactice]:
-    """Afif sur le faux ERP ; sans scénario, Ollama est en panne (repli sans IA)."""
+def creer_afif(erp: ERPFactice, scenario: dict | None = None,
+               plateforme: PlateformeEnregistree | httpx.MockTransport | None = None) -> tuple[Afif, OllamaFactice]:
+    """Afif sur le faux ERP et la plateforme rejouée ; sans scénario, Ollama est en panne (repli sans IA)."""
     faux = OllamaFactice(scenario or {PRINCIPAL: [panne()], SECOURS: [panne()]})
     config = charger_config_afif(env={})
+    plateforme = plateforme or PlateformeEnregistree()
+    transport = plateforme if isinstance(plateforme, httpx.MockTransport) else plateforme.transport()
     afif = Afif(config, Passerelle(MOTEURS, transport=faux.transport()),
                 fabrique_client=lambda jeton: ClientERP(config.erp.mcp_url, jeton, transport=httpx.MockTransport(erp)),
-                aujourd_hui=lambda: date(2026, 11, 29))
+                aujourd_hui=lambda: date(2026, 11, 29),
+                fabrique_plateforme=lambda: ClientPlateforme("afif", url="http://127.0.0.1:8800", delai_s=5,
+                                                             transport=transport))
     return afif, faux
 
 

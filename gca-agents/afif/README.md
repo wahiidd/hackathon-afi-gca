@@ -36,6 +36,14 @@ Sans Afif, le chat de l'ERP affiche « Afif est indisponible » et le reste de l
   `alerts_to_confirm` et `my_tasks`, puis propose d'envoyer chaque alerte que l'ERP a préparée. Le LLM rédige la
   réponse avec des étiquettes `{F1}` ; le vérificateur contrôle chaque chiffre.
 - **Autres questions** : le LLM choisit parmi les outils MCP accordés au rôle (3 tours au plus).
+- **Droit et procédures des marchés** (Q101) : Afif lit aussi la plateforme de données (`afi-data-platform`,
+  profil « afif », lecture seule). `search_texts` trouve les passages à citer (décret 2014-1039, règles et guides
+  de l'AFI, ONMP) ; `procedure_for_amount`, `late_penalty`, `deadline_rules`, `deadline`, `tender_deadlines`
+  calculent. Chaque texte lu devient une source (texte, article, date, « à vérifier sur l'original » s'il n'est pas
+  vérifié). Un chiffre ne vient jamais d'un passage : si les passages sont des règles de délai, le code lit ces
+  règles avec `deadline_rules`. Un montant doit être écrit comme tel par l'agent (« 800 000 DT », « 500 mille
+  dinars ») : « 50 ordinateurs » n'est pas un achat de 50 DT. Plateforme arrêtée : Afif répond avec l'ERP seul.
+  Outils par rôle : `plateforme.outils_par_role` dans `config/afif.yaml` (le super admin a ceux-ci seulement).
 - **Demande de décision** (« attribue le marché à… », « approuve… », « أرسِ الصفقة… ») : refus poli, codé, sans
   appeler ni l'ERP ni le LLM (`decisions_interdites` dans `config/afif.yaml`).
 - **Une mise à jour proposée** ne reprend que les chiffres écrits par l'agent : un chiffre ajouté par le modèle
@@ -50,8 +58,9 @@ afif/erp_mcp.py     client MCP de l'ERP (JSON-RPC sur httpx), résultats en Enve
 afif/contrat.py     requête et réponse (reprend AfifResponse d'Angular + propositions)
 afif/textes.py      détection de la langue, textes écrits par le code (fr, ar, en, tn)
 afif/config.py      lecture de config/afif.yaml
-config/afif.yaml    adresse d'écoute, adresse de l'ERP, outils par rôle, demandes de décision refusées
-tests/afif/         tests avec un faux ERP (réponses MCP réelles dans tests/fixtures/erp_mcp/) et un faux Ollama
+config/afif.yaml    adresse d'écoute, adresse de l'ERP, outils par rôle (ERP et plateforme), demandes de décision refusées
+tests/afif/         tests avec un faux ERP (réponses MCP réelles dans tests/fixtures/erp_mcp/), la plateforme rejouée
+                    (tests/fixtures/plateforme/) et un faux Ollama
 ```
 
-Tests : `pytest tests/afif` (aucun ERP, aucun Ollama nécessaire).
+Tests : `pytest tests/afif` (aucun ERP, aucune plateforme, aucun Ollama nécessaire).

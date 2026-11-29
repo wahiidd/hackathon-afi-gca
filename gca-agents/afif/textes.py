@@ -94,10 +94,10 @@ JOURNEE = {
 
 # Q100 : la boucle d'agent. Sans LLM, hors de la journée : les données lues, ou un message clair (jamais « rien d'urgent »)
 DONNEES = {
-    "fr": "Je ne peux pas rédiger de réponse détaillée pour le moment. Voici ce que j'ai lu dans l'ERP :",
-    "en": "I can't write a detailed answer right now. Here is what I read in the ERP:",
-    "ar": "لا يمكنني تحرير إجابة مفصّلة حاليًا. إليك ما قرأته في المنظومة:",
-    "tn": "Ma najjemch nekteb ijeba mfassla tawa. Hedha elli 9rit fil ERP:",
+    "fr": "Je ne peux pas rédiger de réponse détaillée pour le moment. Voici ce que j'ai lu (ERP et données de l'AFI) :",
+    "en": "I can't write a detailed answer right now. Here is what I read (ERP and AFI data):",
+    "ar": "لا يمكنني تحرير إجابة مفصّلة حاليًا. إليك ما قرأته (المنظومة وبيانات الوكالة):",
+    "tn": "Ma najjemch nekteb ijeba mfassla tawa. Hedha elli 9rit (ERP w donnees AFI):",
 }
 INDISPONIBLE = {
     "fr": "Le modèle de langage ne répond pas pour le moment : je ne peux pas traiter cette question. Réessayez dans "
@@ -113,3 +113,22 @@ INDISPONIBLE = {
 CORRECTION_CHIFFRES = ("Ta réponse contient des chiffres qui ne figurent ni dans les résultats des outils ni dans la "
                        "conversation : {chiffres}. Réécris-la en n'utilisant que les chiffres lus, tels quels, "
                        "sans en calculer de nouveaux.")
+
+# Q101 : la garde a retiré un appel d'outil (montant, critère ou identifiant que l'utilisateur n'a pas donné)
+APPEL_RETIRE = {
+    "fr": "L'appel d'outil n'a pas été fait : il lui manque une information que l'utilisateur n'a pas donnée (un "
+          "montant, une catégorie, une date, un identifiant). Demande-la-lui en une phrase ; n'invente aucune valeur.",
+    "en": "The tool call was not made: it lacks information the user did not give (an amount, a category, a date, "
+          "an identifier). Ask the user for it in one sentence; never invent a value.",
+    "ar": "لم يُنفَّذ استدعاء الأداة: تنقصه معلومة لم يقدّمها المستخدم (مبلغ، صنف، تاريخ، معرّف). اطلبها منه في جملة "
+          "واحدة ولا تخترع أي قيمة.",
+}
+APPEL_RETIRE["tn"] = APPEL_RETIRE["fr"]          # consigne au LLM ; la langue de la réponse est dans la consigne
+
+# Q101 : titre d'une recherche dans les textes, dans le repli sans IA
+TEXTES_JURIDIQUES = {"fr": "Textes de l'AFI consultés", "en": "AFI texts consulted", "ar": "نصوص الوكالة التي تمت مراجعتها",
+                     "tn": "Textes de l'AFI consultés"}
+
+# Q101, règle 2 : un texte cité qui n'a pas été vérifié sur l'original, quand le LLM ne l'a pas dit
+A_VERIFIER = {"fr": "ℹ️ Texte(s) cité(s) à vérifier sur l'original.", "en": "ℹ️ Cited text(s) to be checked against the original.",
+              "ar": "ℹ️ النصوص المذكورة يجب التحقق منها في الأصل.", "tn": "ℹ️ Texte(s) cité(s) à vérifier sur l'original."}
