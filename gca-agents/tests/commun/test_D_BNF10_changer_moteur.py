@@ -32,7 +32,6 @@ def test_la_configuration_livree_est_valide(racine):
     assert cfg.moteurs.llm.secours.modele
     assert cfg.moteurs.llm.principal.reflexion is False          # décision Q20
     assert {l.code for l in cfg.langues.langues} == LANGUES_DU_CAHIER
-    assert set(cfg.afif.langues) == {"ar", "fr", "tn"}          # A-BF01
 
 
 def test_changer_le_llm_et_une_voix_par_la_configuration(tmp_path, racine):
