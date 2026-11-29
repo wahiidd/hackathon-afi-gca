@@ -25,12 +25,14 @@ def vocabulaire(racine):
 @pytest.fixture
 def fabriquer(plateforme_enregistree, vocabulaire):
     """fabriquer(scenario) -> (afifa, faux_llm) ; la plateforme rejoue tests/fixtures/plateforme/."""
-    def _fabriquer(scenario):
+    def _fabriquer(scenario, redaction=False):
+        # Q93 : par défaut, les tests vérifient le brouillon du code (repli) ; redaction=True : le LLM le rédige
+        config = CONFIG.model_copy(update={"afifa": CONFIG.afifa.model_copy(update={"redaction_llm": redaction})})
         faux = OllamaFactice(scenario)
         passerelle = Passerelle(CONFIG.moteurs, transport=faux.transport())
         plateforme = ClientPlateforme("afifa", url="http://127.0.0.1:8800", delai_s=5,
                                       transport=plateforme_enregistree.transport())
-        return Afifa(config=CONFIG, passerelle=passerelle, plateforme=plateforme, vocabulaire=vocabulaire), faux
+        return Afifa(config=config, passerelle=passerelle, plateforme=plateforme, vocabulaire=vocabulaire), faux
     return _fabriquer
 
 

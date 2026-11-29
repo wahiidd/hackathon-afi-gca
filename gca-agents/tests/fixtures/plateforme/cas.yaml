@@ -204,3 +204,8 @@
 - {nom: paf_fraction_studies_other_320000, chemin: /tools/procedure_for_amount, params: {category: studies_other, amount_tnd: "320000", tax: TTC}}
 # D-GR6 (budget) : un budget trop bas dans une région : le code cherche ailleurs, avec la surface demandée
 - {nom: search_zones_disponibles_3000, chemin: /tools/search_zones, params: {min_area_m2: "3000", only_available: "true", limit: "50"}}
+# Q93 (figure à la demande) : « génère un graphique des prix des zones de Sfax », « crée un camembert … à Sousse »,
+# « fais un histogramme des prix » (sans lieu : toutes les zones avec des lots libres)
+- {nom: search_zones_figure_sfax, chemin: /tools/search_zones, params: {governorate: Sfax, only_available: "true", limit: "10"}}
+- {nom: search_zones_figure_sousse, chemin: /tools/search_zones, params: {governorate: Sousse, only_available: "true", limit: "10"}}
+- {nom: search_zones_figure_toutes, chemin: /tools/search_zones, params: {only_available: "true", limit: "10"}}
