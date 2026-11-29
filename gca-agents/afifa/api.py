@@ -11,13 +11,14 @@ from contextlib import asynccontextmanager
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from afifa.communication.admin import Chemins, routes_admin
 from afifa.communication.contrat import ReponseChat, RequeteChat
 from afifa.communication.graphe import routes_graphe
+from afifa.communication.limites import Limiteur
 from afifa.graphe.pipeline import Afifa
 from commun.config import charger_config
 
@@ -46,10 +47,21 @@ def creer_app(afifa: Afifa | None = None, chemins_backoffice: Chemins | None = N
     if origines:                                     # front de la carte (Walid) : appels depuis le navigateur
         app.add_middleware(CORSMiddleware, allow_origins=origines, allow_methods=["GET", "POST"],
                            allow_headers=["Authorization", "Content-Type"])
-    app.include_router(routes_admin(lambda: etat["afifa"], chemins_backoffice))
+    limites = (afifa.config if afifa is not None else charger_config()).afifa.limites      # D-SEC
+    par_conversation = Limiteur(limites.messages_par_minute_conversation)
+    pour_le_poste = Limiteur(limites.messages_par_minute_total)
+    app.include_router(routes_admin(lambda: etat["afifa"], chemins_backoffice,
+                                    Limiteur(limites.essais_admin_par_minute)))
     app.include_router(routes_graphe(lambda: etat["afifa"]))
 
-    def discuter(requete: RequeteChat) -> ReponseChat:
+    def discuter(requete: RequeteChat, http: Request) -> ReponseChat:
+        cle = requete.session_id or (http.client.host if http.client else "inconnu")
+        attente = par_conversation.attente(cle) or pour_le_poste.attente("poste")
+        if attente:                                   # D-SEC : rien n'est compté ni envoyé au modèle
+            raise HTTPException(429, f"Trop de messages en peu de temps : réessayez dans {attente} s.",
+                                headers={"Retry-After": str(attente)})
+        par_conversation.compter(cle)
+        pour_le_poste.compter("poste")
         return etat["afifa"].repondre(requete)
 
     app.post("/carte/chatbot", response_model=ReponseChat, summary="Contrat de Dalila (D-BNF11)")(discuter)

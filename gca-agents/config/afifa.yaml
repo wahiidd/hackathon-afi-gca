@@ -25,3 +25,9 @@ redaction_llm: true
 # Le modèle principal est réveillé toutes les N minutes : un rechargement (plus de 25 s) faisait tomber Afifa
 # dans sa réponse de secours sans IA (essai du 29/11).
 rechauffage_minutes: 15
+
+# D-SEC : limite du nombre de requêtes, par minute (0 : pas de limite). Au-delà : HTTP 429 et le délai à attendre.
+limites:
+  messages_par_minute_conversation: 12   # un visiteur écrit rarement plus d'un message toutes les 5 s
+  messages_par_minute_total: 60          # tout le poste : Ollama est partagé, un message l'occupe plusieurs secondes
+  essais_admin_par_minute: 5             # mots de passe faux du back-office, par adresse

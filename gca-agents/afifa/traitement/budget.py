@@ -93,6 +93,11 @@ def nombre(v: Decimal | int) -> str:
 
 
 # ---------------------------------------------------------------------- textes (de, tr, tunisien : à relire)
+# D-BNF1 : « pouvez-vous me garantir un prix ? » : la réponse donne les zones du budget et dit qu'aucun prix n'est garanti
+GARANTIE_PRIX = re.compile(r"\b(garanti\w*|guarante\w*|promet\w*|promis\w*|promise\w*|zusicher\w*|madhmoun\w*|"
+                           r"madmoun\w*|tadhmen\w*|tdhmen\w*)\b|مضمون|تضمن|يضمن|ضمان", re.IGNORECASE)
+
+
 TEXTES = {
     "fr": {"budget_total": "Avec un budget de {B} DT pour {S} m², voici les zones de l'AFI dont le prix au m² entre dans votre budget, de la moins chère à la plus chère :",
            "budget_m2": "Zones de l'AFI à {B} DT/m² au plus, de la moins chère à la plus chère :",
@@ -102,6 +107,7 @@ TEXTES = {
            "aucune": "Aucune zone de l'AFI de cette recherche n'entre dans ce budget. La moins chère : {Z} à {P} DT/m².",
            "ailleurs": "Ailleurs, ces zones entrent dans votre budget :",
            "avertissement": "Estimation indicative (prix du m² × surface), hors frais et taxes : le prix définitif est fixé par l'AFI dans la lettre d'attribution.",
+           "garantie": "Aucun prix n'est garanti à l'avance : l'AFI fixe le prix définitif dans la lettre d'attribution.",
            "surface": "Pour estimer le coût total, quelle surface vous faut-il ?"},
     "en": {"budget_total": "With a budget of {B} TND for {S} m², here are the AFI zones whose price per m² fits your budget, cheapest first:",
            "budget_m2": "AFI zones at {B} TND/m² at most, cheapest first:",
@@ -111,6 +117,7 @@ TEXTES = {
            "aucune": "No AFI zone in this search fits this budget. The cheapest: {Z} at {P} TND/m².",
            "ailleurs": "Elsewhere, these zones fit your budget:",
            "avertissement": "Indicative estimate (price per m² × area), excluding fees and taxes: the final price is set by AFI in the allocation letter.",
+           "garantie": "No price is guaranteed in advance: AFI sets the final price in the allocation letter.",
            "surface": "To estimate the total cost, how much land do you need?"},
     "ar": {"budget_total": "بميزانية {B} دينار لمساحة {S} متر مربع، هذه مناطق الوكالة التي يدخل سعر المتر المربع فيها ضمن ميزانيتك، من الأرخص إلى الأغلى :",
            "budget_m2": "مناطق الوكالة بسعر {B} دينار للمتر المربع على الأكثر، من الأرخص إلى الأغلى :",
@@ -120,6 +127,7 @@ TEXTES = {
            "aucune": "لا توجد منطقة في هذا البحث ضمن هذه الميزانية. الأرخص : {Z} بـ {P} دينار للمتر المربع.",
            "ailleurs": "في أماكن أخرى، هذه المناطق ضمن ميزانيتك :",
            "avertissement": "تقدير تقريبي (سعر المتر المربع × المساحة)، دون المعاليم والأداءات : السعر النهائي تحدده الوكالة في رسالة الإسناد.",
+           "garantie": "لا يوجد سعر مضمون مسبقا : تحدد الوكالة السعر النهائي في رسالة الإسناد.",
            "surface": "لتقدير الكلفة الجملية، ما هي المساحة التي تحتاجها ؟"},
     "de": {"budget_total": "Mit einem Budget von {B} TND für {S} m² sind dies die AFI-Zonen, deren Preis pro m² in Ihr Budget passt, die günstigste zuerst:",
            "budget_m2": "AFI-Zonen mit höchstens {B} TND/m², die günstigste zuerst:",
@@ -129,6 +137,7 @@ TEXTES = {
            "aucune": "Keine AFI-Zone dieser Suche passt in dieses Budget. Am günstigsten: {Z} mit {P} TND/m².",
            "ailleurs": "Anderswo passen diese Zonen in Ihr Budget:",
            "avertissement": "Unverbindliche Schätzung (Preis pro m² × Fläche), ohne Gebühren und Steuern: den endgültigen Preis legt die AFI im Zuteilungsschreiben fest.",
+           "garantie": "Kein Preis ist im Voraus garantiert: den endgültigen Preis legt die AFI im Zuteilungsschreiben fest.",
            "surface": "Wie viel Fläche brauchen Sie, um die Gesamtkosten zu schätzen?"},
     "tr": {"budget_total": "{S} m² için {B} TND bütçeyle, m² fiyatı bütçenize uyan AFI bölgeleri, en ucuzdan başlayarak:",
            "budget_m2": "m² fiyatı en fazla {B} TND olan AFI bölgeleri, en ucuzdan başlayarak:",
@@ -138,6 +147,7 @@ TEXTES = {
            "aucune": "Bu aramadaki hiçbir AFI bölgesi bu bütçeye uymuyor. En ucuzu: {Z}, {P} TND/m².",
            "ailleurs": "Başka yerlerde bu bölgeler bütçenize uyuyor:",
            "avertissement": "Yaklaşık tahmin (m² fiyatı × alan), harç ve vergiler hariç: kesin fiyatı AFI tahsis yazısında belirler.",
+           "garantie": "Hiçbir fiyat önceden garanti edilmez: kesin fiyatı AFI tahsis yazısında belirler.",
            "surface": "Toplam maliyeti tahmin etmek için ne kadar alana ihtiyacınız var?"},
     "tn": {"budget_total": "B budget {B} DT l {S} m², hedhom el zones mta3 l'AFI elli soum el metre fihom yodkhol fil budget mte3ek, mel ar5es lel a8la :",
            "budget_m2": "El zones mta3 l'AFI b {B} DT/m² 3al akther, mel ar5es lel a8la :",
@@ -147,6 +157,7 @@ TEXTES = {
            "aucune": "7atta zone fil recherche hedhi ma todkhol fil budget hedha. El ar5es : {Z} b {P} DT/m².",
            "ailleurs": "Fi blayes okhrin, el zones hedhom yodkhlou fil budget mte3ek :",
            "avertissement": "Ta9dir ta9ribi (soum el metre × el mesa7a), bla les frais wel ada2at : el soum el ne2i el AFI hiya elli t7addou fi lettre d'attribution.",
+           "garantie": "7atta soum mouch madhmoun mel 9bal : el AFI hiya elli t7added el soum el ne2i fi lettre d'attribution.",
            "surface": "Bech n9addar el klefa el kol, 9adech men metre t7eb ?"},
     "tn_ar": {"budget_total": "بميزانية {B} دينار لـ {S} متر مربع، هاذم المناطق متاع الوكالة اللي سوم المتر فيهم يدخل في الميزانية متاعك، من الأرخص للأغلى :",
               "budget_m2": "المناطق متاع الوكالة بـ {B} دينار للمتر على الأكثر، من الأرخص للأغلى :",
@@ -156,6 +167,7 @@ TEXTES = {
               "aucune": "حتى منطقة في البحث هذا ما تدخل في الميزانية هاذي. الأرخص : {Z} بـ {P} دينار للمتر.",
               "ailleurs": "في بلايص أخرين، المناطق هاذم يدخلو في الميزانية متاعك :",
               "avertissement": "تقدير تقريبي (سوم المتر × المساحة)، بلا المعاليم والأداءات : السوم النهائي تحددو الوكالة في رسالة الإسناد.",
+              "garantie": "حتى سوم موش مضمون من قبل : الوكالة هي اللي تحدد السوم النهائي في رسالة الإسناد.",
               "surface": "باش نقدّر الكلفة الكل، قداش من متر تحب ؟"},
 }
 

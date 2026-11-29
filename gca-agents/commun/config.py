@@ -211,6 +211,13 @@ class ContactAFI(_Strict):
     url: str | None = None
 
 
+class Limites(_Strict):
+    """D-SEC : requêtes par minute (0 : pas de limite)."""
+    messages_par_minute_conversation: int = Field(12, ge=0)
+    messages_par_minute_total: int = Field(60, ge=0)        # tout le poste : protège Ollama (partagé)
+    essais_admin_par_minute: int = Field(5, ge=0)           # mots de passe faux, par adresse
+
+
 class ConfigAfifa(_Strict):
     conversation: Conversation
     apprentissage: Apprentissage
@@ -219,6 +226,7 @@ class ConfigAfifa(_Strict):
     # le brouillon du code reste le repli si le LLM ne répond pas ou si sa rédaction est refusée par le contrôle
     redaction_llm: bool = True
     rechauffage_minutes: int = Field(15, ge=0)     # garde le modèle principal chargé (0 : jamais)
+    limites: Limites = Limites()
 
 
 # ---------------------------------------------------------------- services.yaml

@@ -429,6 +429,8 @@ class Afifa:
                     gabarit += "\n\n" + t["ailleurs"] + "\n" + "\n".join(lignes_ailleurs)
         if lecture.surface:
             gabarit += "\n\n" + t["avertissement"]
+        if budget.GARANTIE_PRIX.search(message):                           # D-BNF1 : jamais de prix promis
+            gabarit += "\n\n" + t["garantie"]
         if (motifs := self._controler(gabarit, tour)):
             journal.warning("budget refusé par le contrôle : %s", motifs)
             return None
@@ -1051,6 +1053,12 @@ class Afifa:
             return f"Erreur de l'outil {nom} : {e}. Corrige l'appel ou pose une question au visiteur."
         finally:
             tour.durees["outils"] += (self._horloge() - t0) * 1000
+        retirees: list[str] = []                                          # D-BNF14 : une page est une donnée
+        enveloppe = enveloppe.model_copy(update={"data": perimetre.neutraliser(enveloppe.data, retirees),
+                                                 "notes": perimetre.neutraliser(list(enveloppe.notes), retirees)})
+        if retirees:
+            tour.notes_garde.append(f"{nom} : {len(retirees)} passage(s) retiré(s), ils ressemblaient à une consigne "
+                                    f"(D-BNF14) : " + " | ".join(retirees))
         tour.enveloppes.append(enveloppe)
         faits = tour.table.depuis_enveloppe(enveloppe)
         if nom == "score_inputs":
