@@ -7,9 +7,10 @@ Une erreur de lecture est montrée sur sa première ligne seulement (pas la pile
 """
 from __future__ import annotations
 
+import re
 import threading
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
@@ -99,7 +100,35 @@ def source(e: EtatSource, taches: dict[str, str], relances: dict[str, Relance] |
                   derniere_lecture=e.last_success, donnees_du=e.data_as_of, dernier_echec=e.last_failure,
                   erreur=_premiere_ligne(e.last_error), prochaine_lecture=taches.get(e.source_id),
                   declencheur=e.trigger, agents=list(e.agents), relancable=e.enabled,
-                  relance=(relances or {}).get(e.source_id))
+                  relance=rapprocher((relances or {}).get(e.source_id), e))
+
+
+ATTENTE_MAX = timedelta(minutes=15)
+
+
+def rapprocher(r: Relance | None, e: EtatSource, maintenant: datetime | None = None) -> Relance | None:
+    """La relance telle que la plateforme l'a vraiment vécue. L'appel `POST /run/<source>` attend 120 s au plus :
+    une source longue (site lent, PDF) dépassait ce délai et l'espace agent affichait « échec : ReadTimeout » alors
+    que la plateforme finissait la lecture avec succès (essai de Wahid du 29/11, afi_auctions). On se fie donc à
+    /freshness : une lecture réussie ou un échec daté après la demande l'emportent ; sinon la relance reste en cours
+    (l'espace agent relit l'état toutes les 5 s), au plus ATTENTE_MAX."""
+    if r is None or r.statut == "terminee":
+        return r
+    if r.statut == "echec" and not re.search(r"timeout|timed out", r.message or "", re.IGNORECASE):
+        return r                                                           # un vrai refus de la plateforme
+    def apres(d: datetime | None) -> bool:
+        return d is not None and (d if d.tzinfo else d.replace(tzinfo=timezone.utc)) >= r.demandee_le
+    if apres(e.last_success):
+        return Relance(demandee_le=r.demandee_le, statut="terminee", terminee_le=e.last_success,
+                       message="lecture réussie")
+    if apres(e.last_failure):
+        return Relance(demandee_le=r.demandee_le, statut="echec", terminee_le=e.last_failure,
+                       message=_premiere_ligne(e.last_error) or "échec de la lecture")
+    if (maintenant or datetime.now(timezone.utc)) - r.demandee_le > ATTENTE_MAX:
+        return Relance(demandee_le=r.demandee_le, statut="echec", terminee_le=r.terminee_le,
+                       message="la plateforme n'a pas terminé la lecture en 15 minutes")
+    return Relance(demandee_le=r.demandee_le, statut="en_cours",
+                   message="la plateforme lit encore la source (lecture longue)")
 
 
 def tableau(etats: list[EtatSource], taches: dict[str, str], controles: list[Controle],

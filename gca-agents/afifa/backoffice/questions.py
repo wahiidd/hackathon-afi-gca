@@ -78,9 +78,19 @@ def lire_besoins(chemin: Path) -> list[dict]:
     return [json.loads(l) for l in Path(chemin).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+def voulue_sans_donnees(q: Question) -> bool:
+    """Une salutation, un merci, un au revoir ou une tentative d'injection : Afifa a répondu exprès sans chercher de
+    données ; ce n'est pas une question mal comprise (essai de Wahid du 29/11 : « Ahla bik », « ya3tik essa7a »
+    remplissaient la liste). Les questions hors sujet restent listées : elles peuvent révéler un besoin."""
+    if set(q.signaux) != {"aucun_outil"}:
+        return False
+    from afifa.traitement import accueil, perimetre
+    return accueil.lire(q.question) is not None or perimetre.injection(q.question)
+
+
 def _entrees(questions: Iterable[Question], besoins: Iterable[dict]) -> list[_Entree]:
     e = [_Entree(date=q.date, session=q.session, langue=q.langue, question=q.question, motifs=list(q.signaux))
-         for q in questions]
+         for q in questions if not voulue_sans_donnees(q)]
     for b in besoins:
         date = datetime.strptime(b["date"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) \
             if re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\dZ", b.get("date", "")) else datetime.fromisoformat(b["date"])
