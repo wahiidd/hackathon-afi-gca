@@ -52,7 +52,7 @@ DOMAINE = _mots(
     "entreprise", "societe", "attestation", "implanter", "installer", "acheter", "louer", "apii", "apia", "tia",
     "land", "plot", "plots", "factory", "project", "invest", "investment", "industrial", "company", "price",
     "grundstuck", "fabrik", "industriegebiet", "projekt", "arsa", "fabrika", "proje", "yatirim", "sanayi",
-    "ardh", "ma9sam", "masna3", "mashrou3", "machrou3", "projet", "أرض", "ارض", "مقسم", "مقاسم", "مصنع", "مشروع",
+    "ardh", "aradi", "aradhi", "aradhy", "ardhiya", "ma9sam", "ma9asem", "mqasem", "masna3", "mashrou3", "machrou3", "projet", "أرض", "ارض", "أراضي", "اراضي", "مقسم", "مقاسم", "مصنع", "مشروع",
     "منطقة", "المنطقة", "استثمار", "الوكالة", "صناعية", "صناعي", "سعر", "المتر",
     # Grille (28/11) : ce qu'un investisseur demande aussi à l'AFI ; une de ces questions n'est jamais refusée
     "contact", "contacter", "adresse", "horaires", "telephone", "rendez-vous", "dossier", "demande", "conseiller",

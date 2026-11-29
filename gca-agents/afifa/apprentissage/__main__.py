@@ -14,6 +14,22 @@ def _vocabulaires():
     return avant, appliquer(avant, charger().publies())
 
 
+def rapport_mesure(res: dict, publies: list, n: int) -> str:
+    """D-BNF17 : le tableau avant / après, langue par langue, sur le même jeu de questions."""
+    from datetime import datetime
+    l = [f"# Gain de l'apprentissage ({datetime.now():%d/%m/%Y %H:%M})", "",
+         f"Jeu de questions : {n} questions réelles notées comme mal comprises (journal anonymisé, "
+         "`var/apprentissage/questions.jsonl`). Compréhension par le code seul, sans LLM : au moins un critère reconnu "
+         "(une activité hors du vocabulaire ne compte pas). Avant = vocabulaire de la plateforme ; après = avec les "
+         f"ajouts publiés ({len(publies)} : {', '.join(f'« {x.terme} »' for x in publies) or 'aucun'}).", "",
+         "| Langue | Questions | Comprises avant | Comprises après | Gain |", "|---|---|---|---|---|"]
+    for lg, r in sorted(res.items()):
+        l.append(f"| {lg} | {r['questions']} | {r['avant']} | {r['apres']} | {r['apres'] - r['avant']:+d} |")
+    t = {k: sum(r[k] for r in res.values()) for k in ("questions", "avant", "apres")}
+    l.append(f"| **Total** | {t['questions']} | {t['avant']} | {t['apres']} | {t['apres'] - t['avant']:+d} |")
+    return "\n".join(l) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m afifa.apprentissage")
     sous = p.add_subparsers(dest="commande", required=True)
@@ -24,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     sous.add_parser("revenir").add_argument("version", type=int)
     m = sous.add_parser("mesurer")
     m.add_argument("--questions", help="journal des questions à mesurer")
+    m.add_argument("--sortie", help="écrit aussi le tableau dans ce fichier Markdown (ex. docs/mesures_apprentissage.md)")
     a = p.parse_args(argv)
 
     from afifa import apprentissage as ap
@@ -63,6 +80,10 @@ def main(argv: list[str] | None = None) -> int:
         res = ap.mesurer([q.question for q in questions], [q.langue for q in questions], avant, apres)
         for lg, r in sorted(res.items()):
             print(f"{lg:3} {r['questions']:4} questions : comprises {r['avant']} → {r['apres']}")
+        if a.sortie:
+            from afifa.apprentissage import charger
+            Path(a.sortie).write_text(rapport_mesure(res, charger().publies(), len(questions)), encoding="utf-8")
+            print(f"écrit : {a.sortie}")
         return 0
     return 2
 

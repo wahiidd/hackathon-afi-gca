@@ -1,0 +1,542 @@
+[
+ {
+  "langue": "fr",
+  "phrase": "Je cherche un terrain industriel à Sousse.",
+  "essai": 1,
+  "transcription": "Je cherche en terrain industriel à Sousse.",
+  "duree_audio_s": 2.5,
+  "temps_s": 1.15,
+  "wer": 0.143
+ },
+ {
+  "langue": "fr",
+  "phrase": "Je cherche un terrain industriel à Sousse.",
+  "essai": 2,
+  "transcription": "Je cherche en terrain industriel à Sousse.",
+  "duree_audio_s": 2.5,
+  "temps_s": 1.03,
+  "wer": 0.143
+ },
+ {
+  "langue": "fr",
+  "phrase": "Quel est le prix du mètre carré à Monastir ?",
+  "essai": 1,
+  "transcription": "Quel est le prix du mètre carré à Monastir ?",
+  "duree_audio_s": 2.21,
+  "temps_s": 1.09,
+  "wer": 0.0
+ },
+ {
+  "langue": "fr",
+  "phrase": "Quel est le prix du mètre carré à Monastir ?",
+  "essai": 2,
+  "transcription": "Quel est le prix du mètre carré à Monastir ?",
+  "duree_audio_s": 2.21,
+  "temps_s": 1.11,
+  "wer": 0.0
+ },
+ {
+  "langue": "fr",
+  "phrase": "J'ai besoin de trois mille mètres carrés pour une usine de plastique.",
+  "essai": 1,
+  "transcription": "J'ai besoin de 3000 mètres carré pour une usine de plastique.",
+  "duree_audio_s": 3.18,
+  "temps_s": 1.16,
+  "wer": 0.083
+ },
+ {
+  "langue": "fr",
+  "phrase": "J'ai besoin de trois mille mètres carrés pour une usine de plastique.",
+  "essai": 2,
+  "transcription": "J'ai besoin de 3000 mètres carré pour une usine de plastique.",
+  "duree_audio_s": 3.18,
+  "temps_s": 1.15,
+  "wer": 0.083
+ },
+ {
+  "langue": "fr",
+  "phrase": "Quelles zones ont encore des lots libres à Bizerte ?",
+  "essai": 1,
+  "transcription": "Quelles zones ont encore des lots libres à Bizerte ?",
+  "duree_audio_s": 2.26,
+  "temps_s": 1.06,
+  "wer": 0.0
+ },
+ {
+  "langue": "fr",
+  "phrase": "Quelles zones ont encore des lots libres à Bizerte ?",
+  "essai": 2,
+  "transcription": "Quelles zones ont encore des lots libres à Bizerte ?",
+  "duree_audio_s": 2.26,
+  "temps_s": 1.06,
+  "wer": 0.0
+ },
+ {
+  "langue": "fr",
+  "phrase": "Comment acheter un lot à l'Agence Foncière Industrielle ?",
+  "essai": 1,
+  "transcription": "Comment acheter un lot à l'agence foncière industrielle ?",
+  "duree_audio_s": 2.72,
+  "temps_s": 1.12,
+  "wer": 0.0
+ },
+ {
+  "langue": "fr",
+  "phrase": "Comment acheter un lot à l'Agence Foncière Industrielle ?",
+  "essai": 2,
+  "transcription": "Comment acheter un lot à l'agence foncière industrielle ?",
+  "duree_audio_s": 2.72,
+  "temps_s": 1.12,
+  "wer": 0.0
+ },
+ {
+  "langue": "fr",
+  "phrase": "Mets les zones dans un tableau.",
+  "essai": 1,
+  "transcription": "Mets les zones dans un tableau.",
+  "duree_audio_s": 1.61,
+  "temps_s": 0.97,
+  "wer": 0.0
+ },
+ {
+  "langue": "fr",
+  "phrase": "Mets les zones dans un tableau.",
+  "essai": 2,
+  "transcription": "Mets les zones dans un tableau.",
+  "duree_audio_s": 1.61,
+  "temps_s": 0.97,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "I am looking for industrial land in Sfax.",
+  "essai": 1,
+  "transcription": "I am looking for industrial land in Sfax.",
+  "duree_audio_s": 2.64,
+  "temps_s": 1.0,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "I am looking for industrial land in Sfax.",
+  "essai": 2,
+  "transcription": "I am looking for industrial land in Sfax.",
+  "duree_audio_s": 2.64,
+  "temps_s": 1.01,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "What is the price per square meter in Monastir?",
+  "essai": 1,
+  "transcription": "What is the price per square metre in Monastir?",
+  "duree_audio_s": 2.57,
+  "temps_s": 1.03,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "What is the price per square meter in Monastir?",
+  "essai": 2,
+  "transcription": "What is the price per square metre in Monastir?",
+  "duree_audio_s": 2.57,
+  "temps_s": 1.02,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "I need three thousand square meters for a food factory.",
+  "essai": 1,
+  "transcription": "I need 3000 square metres for a food factory.",
+  "duree_audio_s": 3.13,
+  "temps_s": 1.03,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "I need three thousand square meters for a food factory.",
+  "essai": 2,
+  "transcription": "I need 3000 square metres for a food factory.",
+  "duree_audio_s": 3.13,
+  "temps_s": 1.02,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "Which zones still have free plots in Bizerte?",
+  "essai": 1,
+  "transcription": "Which zones still have free plots and Bizerte.",
+  "duree_audio_s": 2.54,
+  "temps_s": 0.98,
+  "wer": 0.125
+ },
+ {
+  "langue": "en",
+  "phrase": "Which zones still have free plots in Bizerte?",
+  "essai": 2,
+  "transcription": "Which zones still have free plots and Bizerte.",
+  "duree_audio_s": 2.54,
+  "temps_s": 0.98,
+  "wer": 0.125
+ },
+ {
+  "langue": "en",
+  "phrase": "How do I buy a plot from the industrial land agency?",
+  "essai": 1,
+  "transcription": "How do I buy a plot from the industrial land agency?",
+  "duree_audio_s": 3.08,
+  "temps_s": 1.01,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "How do I buy a plot from the industrial land agency?",
+  "essai": 2,
+  "transcription": "How do I buy a plot from the industrial land agency?",
+  "duree_audio_s": 3.08,
+  "temps_s": 1.01,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "Put the zones in a table.",
+  "essai": 1,
+  "transcription": "Put the zones in a table.",
+  "duree_audio_s": 1.66,
+  "temps_s": 0.93,
+  "wer": 0.0
+ },
+ {
+  "langue": "en",
+  "phrase": "Put the zones in a table.",
+  "essai": 2,
+  "transcription": "Put the zones in a table.",
+  "duree_audio_s": 1.66,
+  "temps_s": 0.93,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "أبحث عن أرض صناعية في سوسة.",
+  "essai": 1,
+  "transcription": "أبحث عن أرض صناعية في سوسة.",
+  "duree_audio_s": 3.53,
+  "temps_s": 1.13,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "أبحث عن أرض صناعية في سوسة.",
+  "essai": 2,
+  "transcription": "أبحث عن أرض صناعية في سوسة.",
+  "duree_audio_s": 3.53,
+  "temps_s": 1.11,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "كم سعر المتر المربع في المنستير؟",
+  "essai": 1,
+  "transcription": "كم سعر المتر المربع في المنستير؟",
+  "duree_audio_s": 3.25,
+  "temps_s": 1.13,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "كم سعر المتر المربع في المنستير؟",
+  "essai": 2,
+  "transcription": "كم سعر المتر المربع في المنستير؟",
+  "duree_audio_s": 3.25,
+  "temps_s": 1.11,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "أحتاج ثلاثة آلاف متر مربع لمصنع بلاستيك.",
+  "essai": 1,
+  "transcription": "أحتاج ثلاثة آلاف متر مربع لمصنع بلستي.",
+  "duree_audio_s": 5.12,
+  "temps_s": 1.27,
+  "wer": 0.143
+ },
+ {
+  "langue": "ar",
+  "phrase": "أحتاج ثلاثة آلاف متر مربع لمصنع بلاستيك.",
+  "essai": 2,
+  "transcription": "أحتاج ثلاثة آلاف متر مربع لمصنع بلستي.",
+  "duree_audio_s": 5.12,
+  "temps_s": 1.58,
+  "wer": 0.143
+ },
+ {
+  "langue": "ar",
+  "phrase": "ما هي المناطق التي فيها مقاسم شاغرة في بنزرت؟",
+  "essai": 1,
+  "transcription": "ما هي المناطق التي فيها مقاسم شاغرة في بنزرت؟",
+  "duree_audio_s": 5.38,
+  "temps_s": 1.23,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "ما هي المناطق التي فيها مقاسم شاغرة في بنزرت؟",
+  "essai": 2,
+  "transcription": "ما هي المناطق التي فيها مقاسم شاغرة في بنزرت؟",
+  "duree_audio_s": 5.38,
+  "temps_s": 1.22,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "كيف أقتني مقسما من الوكالة العقارية الصناعية؟",
+  "essai": 1,
+  "transcription": "كيف أقتني مقسما من الوكالة العقارية الصناعية؟",
+  "duree_audio_s": 5.25,
+  "temps_s": 1.25,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "كيف أقتني مقسما من الوكالة العقارية الصناعية؟",
+  "essai": 2,
+  "transcription": "كيف أقتني مقسما من الوكالة العقارية الصناعية؟",
+  "duree_audio_s": 5.25,
+  "temps_s": 1.24,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "ضع المناطق في جدول.",
+  "essai": 1,
+  "transcription": "ضع المناطق في جدول.",
+  "duree_audio_s": 2.4,
+  "temps_s": 1.0,
+  "wer": 0.0
+ },
+ {
+  "langue": "ar",
+  "phrase": "ضع المناطق في جدول.",
+  "essai": 2,
+  "transcription": "ضع المناطق في جدول.",
+  "duree_audio_s": 2.4,
+  "temps_s": 1.0,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Ich suche ein Industriegrundstück in Sousse.",
+  "essai": 1,
+  "transcription": "Ich suche ein Industriegrundstück in Sousse.",
+  "duree_audio_s": 2.12,
+  "temps_s": 1.07,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Ich suche ein Industriegrundstück in Sousse.",
+  "essai": 2,
+  "transcription": "Ich suche ein Industriegrundstück in Sousse.",
+  "duree_audio_s": 2.12,
+  "temps_s": 1.07,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Wie viel kostet der Quadratmeter in Monastir?",
+  "essai": 1,
+  "transcription": "Wie viel kostet der Quadratmeter in Monastir?",
+  "duree_audio_s": 2.88,
+  "temps_s": 1.02,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Wie viel kostet der Quadratmeter in Monastir?",
+  "essai": 2,
+  "transcription": "Wie viel kostet der Quadratmeter in Monastir?",
+  "duree_audio_s": 2.88,
+  "temps_s": 1.04,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Ich brauche dreitausend Quadratmeter für eine Fabrik.",
+  "essai": 1,
+  "transcription": "Ich brauche 3000 Quadratmeter für eine Fabrik.",
+  "duree_audio_s": 2.98,
+  "temps_s": 1.04,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Ich brauche dreitausend Quadratmeter für eine Fabrik.",
+  "essai": 2,
+  "transcription": "Ich brauche 3000 Quadratmeter für eine Fabrik.",
+  "duree_audio_s": 2.98,
+  "temps_s": 1.45,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Welche Zonen haben noch freie Grundstücke in Bizerte?",
+  "essai": 1,
+  "transcription": "Welche Zonen haben noch freie Grundstücke in Bizerte?",
+  "duree_audio_s": 2.97,
+  "temps_s": 1.22,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Welche Zonen haben noch freie Grundstücke in Bizerte?",
+  "essai": 2,
+  "transcription": "Welche Zonen haben noch freie Grundstücke in Bizerte?",
+  "duree_audio_s": 2.97,
+  "temps_s": 1.16,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Wie kaufe ich ein Grundstück bei der Agentur?",
+  "essai": 1,
+  "transcription": "Wie kaufe ich ein Grundstück bei der Agentur?",
+  "duree_audio_s": 2.03,
+  "temps_s": 1.04,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Wie kaufe ich ein Grundstück bei der Agentur?",
+  "essai": 2,
+  "transcription": "Wie kaufe ich ein Grundstück bei der Agentur?",
+  "duree_audio_s": 2.03,
+  "temps_s": 1.03,
+  "wer": 0.0
+ },
+ {
+  "langue": "de",
+  "phrase": "Zeig mir die Zonen in einer Tabelle.",
+  "essai": 1,
+  "transcription": "Zeitmedizonen in eine Tabelle.",
+  "duree_audio_s": 2.26,
+  "temps_s": 0.99,
+  "wer": 0.714
+ },
+ {
+  "langue": "de",
+  "phrase": "Zeig mir die Zonen in einer Tabelle.",
+  "essai": 2,
+  "transcription": "Zeitmedizonen in eine Tabelle.",
+  "duree_audio_s": 2.26,
+  "temps_s": 0.99,
+  "wer": 0.714
+ },
+ {
+  "langue": "tr",
+  "phrase": "Sousse'ta sanayi arsası arıyorum.",
+  "essai": 1,
+  "transcription": "Sosyeta Sanayi arsası arıyorum.",
+  "duree_audio_s": 2.37,
+  "temps_s": 1.07,
+  "wer": 0.4
+ },
+ {
+  "langue": "tr",
+  "phrase": "Sousse'ta sanayi arsası arıyorum.",
+  "essai": 2,
+  "transcription": "Sosyeta Sanayi arsası arıyorum.",
+  "duree_audio_s": 2.37,
+  "temps_s": 1.06,
+  "wer": 0.4
+ },
+ {
+  "langue": "tr",
+  "phrase": "Monastir'de metrekare fiyatı ne kadar?",
+  "essai": 1,
+  "transcription": "Monastir'de metrekare fiyatı ne kadar?",
+  "duree_audio_s": 2.52,
+  "temps_s": 1.08,
+  "wer": 0.0
+ },
+ {
+  "langue": "tr",
+  "phrase": "Monastir'de metrekare fiyatı ne kadar?",
+  "essai": 2,
+  "transcription": "Monastir'de metrekare fiyatı ne kadar?",
+  "duree_audio_s": 2.52,
+  "temps_s": 1.08,
+  "wer": 0.0
+ },
+ {
+  "langue": "tr",
+  "phrase": "Plastik fabrikası için üç bin metrekare lazım.",
+  "essai": 1,
+  "transcription": "Plastik fabrikası için 3.000 metrekare lazım.",
+  "duree_audio_s": 3.27,
+  "temps_s": 1.09,
+  "wer": 0.0
+ },
+ {
+  "langue": "tr",
+  "phrase": "Plastik fabrikası için üç bin metrekare lazım.",
+  "essai": 2,
+  "transcription": "Plastik fabrikası için 3.000 metrekare lazım.",
+  "duree_audio_s": 3.27,
+  "temps_s": 1.07,
+  "wer": 0.0
+ },
+ {
+  "langue": "tr",
+  "phrase": "Bizerte'de hangi bölgelerde boş arsa var?",
+  "essai": 1,
+  "transcription": "Bizerte'de hangi bölgelerde boş arsa var?",
+  "duree_audio_s": 2.71,
+  "temps_s": 1.06,
+  "wer": 0.0
+ },
+ {
+  "langue": "tr",
+  "phrase": "Bizerte'de hangi bölgelerde boş arsa var?",
+  "essai": 2,
+  "transcription": "Bizerte'de hangi bölgelerde boş arsa var?",
+  "duree_audio_s": 2.71,
+  "temps_s": 1.06,
+  "wer": 0.0
+ },
+ {
+  "langue": "tr",
+  "phrase": "Ajanstan nasıl arsa satın alırım?",
+  "essai": 1,
+  "transcription": "Aranstan nasıl arsa satın alırım.",
+  "duree_audio_s": 2.43,
+  "temps_s": 1.01,
+  "wer": 0.2
+ },
+ {
+  "langue": "tr",
+  "phrase": "Ajanstan nasıl arsa satın alırım?",
+  "essai": 2,
+  "transcription": "Aranstan nasıl arsa satın alırım.",
+  "duree_audio_s": 2.43,
+  "temps_s": 1.0,
+  "wer": 0.2
+ },
+ {
+  "langue": "tr",
+  "phrase": "Bölgeleri tablo halinde göster.",
+  "essai": 1,
+  "transcription": "Bölgeleri tabla halinde göster.",
+  "duree_audio_s": 2.23,
+  "temps_s": 0.99,
+  "wer": 0.25
+ },
+ {
+  "langue": "tr",
+  "phrase": "Bölgeleri tablo halinde göster.",
+  "essai": 2,
+  "transcription": "Bölgeleri tabla halinde göster.",
+  "duree_audio_s": 2.23,
+  "temps_s": 0.99,
+  "wer": 0.25
+ }
+]

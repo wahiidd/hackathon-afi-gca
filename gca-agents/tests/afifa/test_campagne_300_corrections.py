@@ -53,3 +53,12 @@ def test_un_prix_maximal_au_m2_du_visiteur_passe_le_controle(fabriquer):
     r = afifa.repondre(_req("Je veux 3000 m² pour moins de 40 DT le m²", ("assistant", ZONES)))
     assert faux.requetes == [] and r.intention == "recommandation" and r.verification.ok
     assert r.message.startswith("Zones de l'AFI à 40 DT/m² au plus")
+
+
+@pytest.mark.parametrize("message", ["shni el aradi el mawjouda f Kairouan?", "chnowa el aradi f Sfax",
+                                     "ما هي الأراضي المتوفرة في القيروان؟"])
+def test_les_terrains_au_pluriel_aradi_sont_du_domaine(message):
+    """Mesure du 29/11 (T-D-BF1-ly-arabizi-01) : « aradi » (أراضي, des terrains) n'était pas un mot du domaine,
+    « shni el… » passait pour une question générale et la recherche était refusée."""
+    from afifa.traitement import perimetre
+    assert not perimetre.hors_domaine(message, False)
