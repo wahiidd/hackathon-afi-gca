@@ -1,0 +1,22 @@
+# AFIF on the AFI data pool's Docker network.
+# Start the pool first (docker compose up -d in afi-data-platform/), then: docker compose up -d --build
+services:
+  afif:
+    build: .
+    image: afif-erp
+    container_name: afif-erp
+    environment:
+      # service names of the pool's compose file: db (PostgreSQL) and scheduler (pipelines API)
+      DATABASE_URL: postgresql://afi_admin:${PG_ADMIN_PASSWORD:-change-me-local}@db:5432/afi
+      PIPELINES_URL: http://scheduler:8800
+      PORT: 3300
+      READ_CACHE_MS: ${READ_CACHE_MS:-10000}
+    ports:
+      - "127.0.0.1:3300:3300"          # local only. Open http://127.0.0.1:3300: "localhost" tries IPv6 first and waits ~0.2 s per request
+    networks: [pool]
+    restart: unless-stopped
+
+networks:
+  pool:
+    external: true
+    name: ${AFI_POOL_NETWORK:-afi-data-platform_default}
