@@ -116,7 +116,21 @@ def transcrire(audio: bytes, langue: str, content_type: str) -> str:
             if "metadata_errors" not in str(erreur):
                 raise
             segments, _ = modele.transcribe(_decoder(chemin_audio), **options)
-        return " ".join(segment.text.strip() for segment in segments).strip()
+        # Whisper invente des phrases de sous-titres sur du bruit ou du silence (essai du 29/11 : un bip donnait
+        # « Sous-titres réalisés par la communauté d'Amara.org ») : on écarte les passages sans parole et ces phrases.
+        gardes = [s.text.strip() for s in segments if getattr(s, "no_speech_prob", 0.0) < 0.6]
+        texte = " ".join(g for g in gardes if g and not _hallucination(g)).strip()
+        return texte
+
+
+HALLUCINATIONS = ("amara.org", "sous-titres réalisés", "sous-titrage", "merci d'avoir regardé", "thanks for watching",
+                  "thank you for watching", "subtitles by", "untertitel", "abonnez-vous", "like and subscribe",
+                  "ترجمة نانسي", "اشتركوا في القناة", "شكرا للمشاهدة")
+
+
+def _hallucination(texte: str) -> bool:
+    bas = texte.lower()
+    return any(h in bas for h in HALLUCINATIONS)
 
 
 def _decoder(chemin: Path):

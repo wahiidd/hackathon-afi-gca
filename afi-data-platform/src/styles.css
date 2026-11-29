@@ -3318,6 +3318,9 @@ app-site-header, app-site-footer, app-sidebar, app-map-view, app-favorites-panel
   position: fixed;
   inset: 0;
   z-index: 2000;
+  /* le chat est dans un conteneur qui laisse passer les clics vers la carte (pointer-events: none) : sans cette ligne,
+     « Autoriser » ne recevait jamais le clic et le micro ne démarrait pas (essai de Wahid, 29/11) */
+  pointer-events: auto;
   display: grid;
   place-items: center;
   background: rgba(16, 42, 67, 0.55);

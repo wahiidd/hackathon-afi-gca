@@ -120,3 +120,20 @@ class VoiceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HallucinationsTest(unittest.TestCase):
+    """Essai du 29/11 : un bip (aucune parole) était transcrit « Sous-titres réalisés par la communauté d'Amara.org »."""
+
+    def test_phrases_de_sous_titres_ecartees(self):
+        self.assertTrue(voix._hallucination("Sous-titres réalisés par la communauté d'Amara.org"))
+        self.assertTrue(voix._hallucination("Thanks for watching!"))
+        self.assertFalse(voix._hallucination("Je cherche un terrain industriel à Sousse"))
+
+    def test_passage_sans_parole_ecarte(self):
+        modele = SimpleNamespace(transcribe=lambda *_a, **_k: (iter([
+            SimpleNamespace(text=" Sous-titres réalisés par la communauté d'Amara.org ", no_speech_prob=0.2),
+            SimpleNamespace(text=" bruit ", no_speech_prob=0.9),
+            SimpleNamespace(text=" Je cherche un terrain à Sfax ", no_speech_prob=0.05)]), None))
+        with patch.object(voix, "_charger_whisper", return_value=modele):
+            self.assertEqual(voix.transcrire(b"RIFF", "fr", "audio/wav"), "Je cherche un terrain à Sfax")
