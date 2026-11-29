@@ -108,11 +108,14 @@ export class AfifaService {
 
   async chat(message: string, history: AfifaHistory[], sessionId: string, contexte: Record<string, unknown>): Promise<AfifaReply> {
     try {
-      return await firstValueFrom(this.http.post<AfifaReply>(`${AFIFA_BASE}/afifa/chat`, {
+      const r = await firstValueFrom(this.http.post<AfifaReply>(`${AFIFA_BASE}/afifa/chat`, {
         message: message.slice(0, 500),
         history: history.slice(-20).map((h) => ({ role: h.role, content: h.content.slice(0, 4000) })),
         lang: 'auto', session_id: sessionId.slice(0, 64), contexte,
       }).pipe(timeout(90_000)));
+      this.online.set(true);
+      this.lastCheck = Date.now();
+      return r;
     } catch (e) {
       this.online.set(false);
       this.lastCheck = Date.now();

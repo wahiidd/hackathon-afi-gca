@@ -6,7 +6,7 @@
         <strong>Afifa</strong>
         <small class="afifa-status" [class.on]="afifa.online()" [class.off]="afifa.online() === false"><i></i>
           @if (afifa.online()) { {{ i18n.tr('Réponses sourcées AFI') }} }
-          @else if (afifa.online() === false) { {{ i18n.tr('Réponses par défaut') }} <button type="button" class="link-btn" (click)="afifa.check(true)">{{ i18n.tr('Réessayer') }}</button> }
+          @else if (afifa.online() === false) { {{ i18n.tr('Afifa injoignable') }} <button type="button" class="link-btn" (click)="afifa.check(true)">{{ i18n.tr('Réessayer') }}</button> }
           @else { {{ i18n.tr('Connexion à Afifa…') }} }
         </small>
       </div>

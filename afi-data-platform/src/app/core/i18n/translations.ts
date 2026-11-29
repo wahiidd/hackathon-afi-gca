@@ -950,6 +950,8 @@ const T: Record<string, Row> = {
   'Arrêter': ['Stop', 'إيقاف'],
   'Réécouter le message vocal': ['Play the voice message again', 'إعادة الاستماع إلى الرسالة الصوتية'],
   'Transcription locale': ['Local transcription', 'تفريغ محلي'],
+  'Afifa ne répond pas pour le moment (service gca-agents, port 8810). Réessayez dans un instant.': ['Afifa is not answering right now (gca-agents service, port 8810). Please try again in a moment.', 'عفيفة لا تجيب حاليا (خدمة gca-agents، المنفذ 8810). أعد المحاولة بعد لحظات.'],
+  'Afifa injoignable': ['Afifa unreachable', 'عفيفة غير متاحة'],
 };
 
 export type TrLang = 'en' | 'ar';
