@@ -589,6 +589,9 @@ class Afifa:
                 tour.outils_appeles.append("zone_details")
                 tour.table.depuis_enveloppe(enveloppe)
             tour.durees["outils"] += (self._horloge() - t0) * 1000
+            if not tour.enveloppes:                                        # D-BNF4 : plateforme injoignable
+                tour.panne_plateforme = True
+                return self._reponse(tour, debut, self._texte_secours(tour), "sans_ia", VerificationReponse(ok=True))
             if (reponse := self._rendre(tour, debut, demande, codes)) is not None:
                 return reponse
         code_service = services.service_de_la_reponse(derniere)

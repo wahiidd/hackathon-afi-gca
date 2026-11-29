@@ -27,7 +27,7 @@ def _mots(*mots: str) -> list[str]:
 
 
 TABLEAU = _mots("tableau", "tableaux", "sous forme de tableau", "en tableau", "table", "tabular", "tabelle",
-                "tablo", "tablosu", "tabloda", "jadwel", "jadoul", "جدول", "جدولا", "شكل جدول")
+                "tablo", "tablosu", "tabloda", "jadwel", "jadoul", "jadwal", "jedwel", "جدول", "جدولا", "شكل جدول")
 GRAPHIQUE = _mots("graphique", "graphiques", "graphe", "diagramme", "histogramme", "camembert", "courbe", "schema",
                   "schéma", "visualiser", "visualisation", "chart", "graph", "bar chart", "pie chart", "histogram",
                   "diagram", "diagramm", "grafik", "kreisdiagramm", "balkendiagramm", "grafigi", "grafiği", "grafigini", "grafiğini", "grafigin",
