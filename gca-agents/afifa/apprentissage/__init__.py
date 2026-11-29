@@ -143,11 +143,27 @@ def cycle_complet(questions: list[Question], vocabulaire: Vocabulaire, sessions_
 
 
 def mesurer(questions: list[str], langues: list[str], avant: Vocabulaire, apres: Vocabulaire) -> dict:
-    """BNF17 : par langue, la part des questions comprises par le code avant et après l'apprentissage."""
+    """BNF17 : par langue, la part des questions comprises par le code avant et après l'apprentissage.
+
+    Une question est comprise quand le code en tire au moins un critère reconnu. Une activité recopiée telle quelle
+    (« masna3 » après « bech na3mel ») n'est pas comprise : la plateforme la refuserait (« activité non reconnue »).
+    """
     par_langue: dict[str, dict[str, int]] = defaultdict(lambda: {"questions": 0, "avant": 0, "apres": 0})
     for q, lg in zip(questions, langues):
         m = par_langue[lg]
         m["questions"] += 1
-        m["avant"] += bool(comprendre(q, avant))
-        m["apres"] += bool(comprendre(q, apres))
+        m["avant"] += comprise(q, avant)
+        m["apres"] += comprise(q, apres)
     return dict(par_langue)
+
+
+def comprise(message: str, vocabulaire: Vocabulaire) -> bool:
+    """Au moins un critère reconnu (une activité hors du vocabulaire ne compte pas)."""
+    from commun.llm.garde_arguments import normaliser
+    c = comprendre(message, vocabulaire)
+    if "activity" in c:
+        connues = {normaliser(x).strip() for a in vocabulaire.activites
+                   for x in [a.code, *a.libelles, *a.synonymes, a.canonique or ""] if x}
+        if normaliser(c["activity"]).strip() not in connues:
+            c.pop("activity")
+    return bool(c)

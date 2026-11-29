@@ -158,3 +158,19 @@ def test_afifa_note_en_production_et_pas_dans_les_tests(fabriquer, tmp_path, voc
     afifa.repondre(RequeteChat(message="je cherche quelque chose a jkendouba", session_id="s-42"))
     notees = ap.lire(tmp_path / "questions.jsonl")
     assert len(notees) == 1 and "mot_inconnu" in notees[0].signaux and notees[0].session == empreinte("s-42")
+
+
+def test_un_mot_d_arabizi_garde_ses_chiffres_et_n_est_pas_appris_s_il_est_deja_connu(vocabulaire):
+    """« masna3 » (3 = ع) est déjà un libellé de l'usine : avant, les chiffres étaient retirés, « masna » était proposé
+    comme un mot nouveau (faux apprentissage du 29/11). Un nombre (« 2000m », « lot12 ») n'est jamais un mot."""
+    from afifa.apprentissage.proposer import Index, _mots
+    assert _mots("n7eb terrain bech na3mel masna3 f Sousse") == ["terrain", "na3mel", "masna3", "sousse"]
+    assert _mots("lot12 de 2000m3 a jkendouba") == ["jkendouba"]
+    assert Index(vocabulaire).proches("n7eb na3mel masna3 f Sousse", 0.85) == []
+    assert ap.comprise("n7eb na3mel masna3 f Sousse", vocabulaire)
+
+
+def test_bnf17_une_activite_recopiee_sans_etre_reconnue_n_est_pas_comprise(vocabulaire):
+    assert regles.criteres("bech na3mel blorbuxa", "tn", vocabulaire).get("activity") in (None, "blorbuxa")
+    assert not ap.comprise("bech na3mel blorbuxa", vocabulaire)
+    assert ap.comprise("Je cherche une usine à Sousse", vocabulaire)

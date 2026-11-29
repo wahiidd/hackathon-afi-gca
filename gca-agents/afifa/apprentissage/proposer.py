@@ -58,8 +58,13 @@ def noms_connus(vocabulaire: Vocabulaire) -> dict[str, Cible]:
     return connus
 
 
+# un mot d'au moins 5 signes, dont au moins 4 lettres ; un chiffre seul entre des lettres est une lettre d'arabizi
+# (« masna3 », « 7anout » : 3 = ع, 7 = ح), jamais un nombre (« 2000m », « lot12 » ne sont pas des mots)
+_MOT = re.compile(r"(?<![^\W_])(?:[^\W\d_]|(?<!\d)\d(?!\d))+(?![^\W_])")
+
+
 def _mots(question: str) -> list[str]:
-    return [forme(m) for m in re.findall(r"[^\W\d_]{5,}", question)]
+    return [forme(m) for m in _MOT.findall(question) if len(m) >= 5 and sum(c.isalpha() for c in m) >= 4]
 
 
 class Index:
