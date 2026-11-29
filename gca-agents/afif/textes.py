@@ -19,19 +19,18 @@ MOTS_FR = {"je", "quoi", "que", "mes", "le", "la", "les", "aujourd'hui", "faire"
 
 
 def detecter_langue(message: str, choisie: str | None = None) -> str:
-    """Langue de la réponse. Un message écrit en lettres arabes reçoit ar (tn si marqueurs tunisiens), et un message
-    en arabizi reçoit tn, quelle que soit la langue de l'interface. Sinon la langue choisie dans le menu du profil de
-    l'ERP (fr, ar, en) prime ; sans choix : plus de mots anglais que français → en, sinon fr."""
+    """La langue choisie dans l'ERP prime ; sinon lettres arabes → ar (tn si marqueurs tunisiens) ;
+    arabizi → tn ; plus de mots anglais que français → en ; sinon fr."""
+    if choisie:
+        choisie = "tn" if choisie == "tnh" else choisie
+        if choisie in LANGUES:
+            return choisie
     if ARABE.search(message):
         mots = set(re.findall(r"[؀-ۿ]+", message))
         return "tn" if mots & marqueurs_arabe() else "ar"
     mots = [m.lower() for m in re.findall(r"[\w']+", message)]
     if ARABIZI.search(message) or set(mots) & marqueurs_arabizi():
         return "tn"
-    if choisie:
-        choisie = "tn" if choisie == "tnh" else choisie
-        if choisie in LANGUES:
-            return choisie
     en, fr = sum(m in MOTS_EN for m in mots), sum(m in MOTS_FR for m in mots)
     return "en" if en > fr else "fr"
 
@@ -77,24 +76,13 @@ JOURNEE = {
     "en": {"titre": "Your day:", "points": "Checkpoints overdue or due within 7 days:",
            "retard": "{n} days late", "dans": "due on {d}", "alertes": "Alerts to confirm (send or dismiss):",
            "taches": "Open tasks:", "rien": "Nothing urgent in the ERP today.",
-           "props": "I prepared {n} proposal(s): check them and click « Apply » or « Ignore »."},
+           "props": "I prepared {n} proposal(s): check them and click « Appliquer » or « Ignorer »."},
     "ar": {"titre": "يومك:", "points": "نقاط المراقبة المتأخرة أو القادمة (7 أيام):",
            "retard": "تأخير {n} يوم", "dans": "الأجل {d}", "alertes": "تنبيهات تنتظر التأكيد (إرسال أو استبعاد):",
            "taches": "المهام المفتوحة:", "rien": "لا شيء عاجل في المنظومة اليوم.",
-           "props": "أعددت {n} مقترح(ات): راجعها ثم اضغط « تطبيق » أو « تجاهل »."},
+           "props": "أعددت {n} مقترح(ات): راجعها ثم اضغط « Appliquer » أو « Ignorer »."},
     "tn": {"titre": "Nharek:", "points": "Points de contrôle m2akhra walla jeya (7 ayem):",
            "retard": "m2akhra {n} jour", "dans": "el ajal {d}", "alertes": "Alertes lezemhom confirmation (ab3ath walla ma tab3athch):",
            "taches": "Taches mahloula:", "rien": "Ma famma chay urgent fil ERP lyoum.",
            "props": "Hadharetlek {n} proposition(s): chouf-hom w enzel « Appliquer » walla « Ignorer »."},
-}
-
-# Boutons des cartes de proposition, dans la langue de l'interface de l'ERP
-BOUTONS = {"fr": ("Appliquer", "Ignorer"), "en": ("Apply", "Ignore"), "ar": ("تطبيق", "تجاهل"), "tn": ("Appliquer", "Ignorer")}
-
-# Raison écrite par le code pour une alerte que l'ERP a préparée
-RAISON_ALERTE = {
-    "fr": "L'ERP a détecté un danger sur l'échéance de ce projet.",
-    "en": "The ERP detected a deadline danger on this project.",
-    "ar": "رصدت المنظومة خطرًا على أجل هذا المشروع.",
-    "tn": "El ERP l9a khatar 3al ajal mta3 el projet hedha.",
 }
