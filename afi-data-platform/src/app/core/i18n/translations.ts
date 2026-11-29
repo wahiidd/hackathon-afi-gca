@@ -952,6 +952,7 @@ const T: Record<string, Row> = {
   'Transcription locale': ['Local transcription', 'تفريغ محلي'],
   'Afifa ne répond pas pour le moment (service gca-agents, port 8810). Réessayez dans un instant.': ['Afifa is not answering right now (gca-agents service, port 8810). Please try again in a moment.', 'عفيفة لا تجيب حاليا (خدمة gca-agents، المنفذ 8810). أعد المحاولة بعد لحظات.'],
   'Afifa injoignable': ['Afifa unreachable', 'عفيفة غير متاحة'],
+  'Vous avez envoyé beaucoup de messages en peu de temps. Réessayez dans quelques secondes.': ['You sent many messages in a short time. Please try again in a few seconds.', 'أرسلت رسائل كثيرة في وقت قصير. أعد المحاولة بعد بضع ثوان.'],
 };
 
 export type TrLang = 'en' | 'ar';

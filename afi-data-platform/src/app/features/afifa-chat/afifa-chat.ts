@@ -161,13 +161,17 @@ export class AfifaChat {
       this.scrollToBottom();
       if (this.voice.autoRead() || this.replyByVoice) this.speakMessage(msg);
       this.replyByVoice = false;
-    } catch {
+    } catch (e) {
       // Plus aucune réponse écrite d'avance (demande de Wahid, 29/11) : on le dit, et on propose de réessayer.
       this.isTyping.set(false);
       this.lastFailed = text;
+      const err = e as { status?: number; headers?: { get(n: string): string | null } };
+      const attente = err?.status === 429 ? Number(err.headers?.get('Retry-After') ?? 0) || 0 : 0;
+      const texte = err?.status === 429                                  // D-SEC : limite de messages par minute
+        ? this.i18n.tr('Vous avez envoyé beaucoup de messages en peu de temps. Réessayez dans quelques secondes.') + (attente ? ` (${attente} s)` : '')
+        : this.i18n.tr('Afifa ne répond pas pour le moment (service gca-agents, port 8810). Réessayez dans un instant.');
       this.messages.update((list) => [...list, { id: `afifa-err-${Date.now()}`, sender: 'afifa', timestamp: new Date(),
-        texts: [this.i18n.tr('Afifa ne répond pas pour le moment (service gca-agents, port 8810). Réessayez dans un instant.')],
-        chips: [RETRY_CHIP] }]);
+        texts: [texte], chips: [RETRY_CHIP] }]);
       this.scrollToBottom();
     }
   }

@@ -117,7 +117,8 @@ export class AfifaService {
       this.lastCheck = Date.now();
       return r;
     } catch (e) {
-      this.online.set(false);
+      // D-SEC : 429 = trop de messages d'affilée ; Afifa est en ligne, il faut seulement attendre
+      if ((e as { status?: number })?.status !== 429) this.online.set(false);
       this.lastCheck = Date.now();
       throw e;
     }
