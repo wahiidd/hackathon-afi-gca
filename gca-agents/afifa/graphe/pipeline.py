@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from difflib import SequenceMatcher
 from decimal import Decimal
 import time
 import uuid
@@ -98,6 +99,43 @@ def conversation_initiale(requete: RequeteChat, langue: LangueDetectee) -> list[
     systeme = f"{CONSIGNE}\nLe visiteur écrit en {nom}, {ecriture} : réponds de la même façon."
     historique = [m.model_dump() for m in requete.history]
     return [{"role": "system", "content": systeme}, *historique, {"role": "user", "content": requete.message}]
+
+
+# Q93 : rédaction par le LLM des réponses préparées par le code
+REDACTION = (Path(__file__).resolve().parents[1] / "consignes" / "redaction.md").read_text(encoding="utf-8")
+MODES_REDACTION = {
+    "complet": "Réponds avec tes propres mots à ce que le visiteur vient de dire, en transmettant ce qui est indiqué. "
+               "60 mots au plus.",
+    "refus": "Sa question sort de ton domaine : avec tes propres mots, dis-le gentiment en une phrase sans y répondre, "
+             "rappelle ce que tu sais faire, et propose de revenir à son projet. 50 mots au plus.",
+    "intro": "Écris seulement une ou deux phrases (35 mots au plus) qui introduisent ce qui sera affiché juste sous ta "
+             "phrase et que le visiteur a demandé : {suite}. Ce contenu EST affiché : ne dis jamais que tu ne peux pas "
+             "le faire. Ne cite ni zone ni chiffre : ils suivent.",
+}
+IMPOSSIBLE = re.compile(r"ne (?:peux|peut|sais) pas|je ne suis pas en mesure|can ?not|can't|unable|"
+                        r"kann (?:ich )?(?:keine|nicht)|yapamam|لا يمكنني|لا أستطيع|ma najjemch|ma n9edch", re.IGNORECASE)
+CAPACITES = ("tu aides à trouver un terrain dans les zones industrielles de l'AFI (prix au m², lots libres, surfaces), "
+             "à connaître les aides à l'investissement et les démarches pour acheter un lot")
+CONTENU_REFUS = f"tu ne réponds pas à cette question ; {CAPACITES} ; propose de parler de son projet"
+
+
+def contenu_accueil(formules: set[str]) -> str:
+    """Ce que la réponse à une formule de politesse doit dire (le LLM l'écrit avec ses mots)."""
+    points = []
+    if "salut" in formules or "ca_va" in formules:
+        points.append("salue-le chaleureusement" + (" et dis que tu vas bien, merci" if "ca_va" in formules else ""))
+    if "merci" in formules:
+        points.append("réponds à son merci avec plaisir")
+    if "au_revoir" in formules:
+        return "; ".join(points + ["dis-lui au revoir et souhaite-lui bonne chance pour son projet industriel"])
+    if not formules & {"merci"} or formules & {"qui", "capacites"}:
+        points.append("présente-toi : Afifa, la conseillère des investisseurs de l'Agence Foncière Industrielle (AFI)")
+    points.append(CAPACITES if formules & {"capacites", "qui", "salut", "ca_va"} else "propose la suite")
+    points.append("termine par une seule question sur son projet (activité, région, surface)")
+    return "; ".join(points)
+
+
+BALISE_HISTORIQUE = re.compile(r"\[\[(?:ZONE|LOT):[^:\]]*:?([^\]]*)\]\]|\[\[(?:CHOIX|PDF):[^\]]*\]\]")
 
 
 @dataclass
@@ -228,6 +266,9 @@ class Afifa:
             return reponse
         if (demande := presentation.lire(tour.requete.message)) is not None:
             if self._a_des_criteres(tour):
+                if demande.format in ("tableau", "graphique") and \
+                        (reponse := self._figure_sur_demande(tour, debut, demande)) is not None:
+                    return reponse                                        # « génère un graphique … à Sfax »
                 tour.presentation = demande                               # D-GR2 : après la recherche du tour
             elif (reponse := self._presenter(tour, debut, demande)) is not None:   # D-GR2 : réponse précédente
                 return reponse
@@ -281,10 +322,11 @@ class Afifa:
         """D-GR5 : une formule de conversation reçoit une réponse naturelle qui rappelle le rôle d'Afifa."""
         if (formules := accueil.lire(tour.requete.message)) is None:
             return None
-        texte = accueil.repondre(formules, tour.langue.code, tour.langue.ecriture)
+        texte, source = self._rediger(tour, accueil.repondre(formules, tour.langue.code, tour.langue.ecriture), "complet",
+                                      contenu=contenu_accueil(formules))
         tour.contexte_suggestions = None if formules <= {"au_revoir"} else "debut"
         tour.sans_contact = True
-        reponse = self._reponse(tour, debut, texte, "base_connaissances", VerificationReponse(ok=True))
+        reponse = self._reponse(tour, debut, texte, source, VerificationReponse(ok=True))
         return reponse.model_copy(update={"intention": "conversation"})
 
     def _zones_nommees(self, message: str) -> list[str]:
@@ -389,10 +431,11 @@ class Afifa:
         if (motifs := self._controler(gabarit, tour)):
             journal.warning("budget refusé par le contrôle : %s", motifs)
             return None
-        texte, verification = self._finaliser(gabarit, tour)
         tour.graphique = self._graphique_budget(tour, lecture)
+        gabarit, source = self._rediger(tour, gabarit, "intro")                # Q93 : l'introduction par le LLM
+        texte, verification = self._finaliser(gabarit, tour)
         tour.contexte_suggestions = "budget" if tour.graphique else "zones"
-        reponse = self._reponse(tour, debut, texte, "base_connaissances", verification, gabarit=gabarit)
+        reponse = self._reponse(tour, debut, texte, source, verification, gabarit=gabarit)
         return reponse.model_copy(update={"intention": "recommandation"})
 
     def _graphique_budget(self, tour: Tour, lecture) -> dict | None:
@@ -514,9 +557,10 @@ class Afifa:
         if not perimetre.hors_domaine(message, bool(utiles)):
             return None
         texte, boutons = perimetre.refus(tour.langue.code, tour.langue.ecriture)
+        texte, source = self._rediger(tour, texte, "refus", contenu=CONTENU_REFUS)   # Q93 : le LLM rédige le refus
         tour.choix, tour.orienter = boutons, True                      # D-BF6 : le contact de l'AFI aussi
         reponse = self._reponse(tour, debut, texte + "\n" + " ".join(f"[[CHOIX:{b}]]" for b in boutons),
-                                "base_connaissances", VerificationReponse(ok=True))
+                                source, VerificationReponse(ok=True))
         return reponse.model_copy(update={"intention": "hors_domaine"})
 
     def _zones_du_contexte(self, tour: Tour) -> list[str]:
@@ -561,6 +605,9 @@ class Afifa:
                 fiches = [SourceReponse(source_id=e.sources[0].source_id, citation=c, url=u, date=e.sources[0].data_as_of)
                           for e, (c, u) in zip(r.enveloppes, r.citations)]
                 return reponse.model_copy(update={"intention": "service_afi", "sources": fiches})
+        if (demande.format == "graphique" or (demande.format == "tableau" and demande.mesure)) and not codes and \
+                not code_service and (reponse := self._figure_sur_demande(tour, debut, demande, national=True)) is not None:
+            return reponse                                                # « crée un histogramme des prix »
         if demande.format in ("tableau", "graphique"):
             tour.choix = []
             return self._reponse(tour, debut, presentation.rien_a_presenter(tour.langue.code, tour.langue.ecriture),
@@ -576,9 +623,90 @@ class Afifa:
             journal.warning("présentation refusée par le contrôle : %s", motifs)
             return None
         self._remplir_presentation(tour, rendu)
-        texte, verification = self._finaliser(rendu.gabarit, tour)
-        reponse = self._reponse(tour, debut, texte, "base_connaissances", verification, gabarit=rendu.gabarit)
+        gabarit, source = (self._rediger(tour, rendu.gabarit, "intro") if demande.format in ("tableau", "graphique")
+                           else (rendu.gabarit, "base_connaissances"))    # Q93 : l'introduction par le LLM
+        texte, verification = self._finaliser(gabarit, tour)
+        reponse = self._reponse(tour, debut, texte, source, verification, gabarit=gabarit)
         return reponse.model_copy(update={"intention": "presentation"})
+
+    def _figure_sur_demande(self, tour: Tour, debut: float, demande, national: bool = False) -> ReponseChat | None:
+        """« Génère un graphique des prix des zones de Sfax », « crée un camembert des lots libres à Sousse » : le code
+        cherche lui-même les zones demandées (le LLM refusait ou ne cherchait pas), puis dessine la figure dans la forme
+        et la mesure demandées. Sans lieu ni zone dans la conversation : les zones de l'AFI qui ont des lots libres."""
+        criteres = {} if national else {k: v for k, v in regles.criteres(tour.requete.message, tour.langue.code,
+                                                                         self.vocabulaire).items()}
+        t0 = self._horloge()
+        try:
+            self._executer("search_zones", {**criteres, "only_available": True, "limit": 2 * presentation.ZONES_MAX}, tour)
+            if not zones_des_enveloppes(tour.enveloppes) and "min_area_m2" in criteres:
+                criteres.pop("min_area_m2")
+                self._executer("search_zones", {**criteres, "only_available": True,
+                                                "limit": 2 * presentation.ZONES_MAX}, tour)
+        except Exception:                                                  # noqa: BLE001 - le LLM prendra la main
+            journal.warning("figure : recherche impossible")
+            return None
+        finally:
+            tour.durees["outils"] += (self._horloge() - t0) * 1000
+        codes = zones_des_enveloppes(tour.enveloppes)
+        return self._rendre(tour, debut, demande, codes) if codes else None
+
+    @staticmethod
+    def _ce_qui_suit(tour: Tour) -> str:
+        """Ce que le code affiche sous l'introduction du LLM (pour qu'il l'annonce sans se tromper)."""
+        g, t = tour.graphique, tour.tableau
+        noms = {"barres": "un histogramme", "camembert": "un camembert", "courbe": "une courbe"}
+        if g:
+            quoi = f"{noms.get(g.get('type'), 'un graphique')} « {g.get('titre')} » de {len(g.get('labels') or [])} zone(s)"
+            if g.get("reference"):
+                quoi += " avec son budget en ligne de référence"
+            return quoi + (", puis le tableau des valeurs" if t else "") + ", et la liste des zones"
+        if t:
+            return f"un tableau ({', '.join(t['colonnes'])})"
+        return "la liste des zones de l'AFI avec leurs chiffres, de la moins chère à la plus chère"
+
+    def _rediger(self, tour: Tour, brouillon: str, mode: str, contenu: str | None = None) -> tuple[str, str]:
+        """Q93 : le LLM rédige la réponse que le code a préparée ; le brouillon du code est le repli.
+        - « complet » (salutation) et « refus » (hors domaine) : tout le texte, sans chiffre ;
+        - « intro » (budget, figure) : la 1re ligne du brouillon est remplacée par une ou deux phrases du LLM, adaptées
+          à la demande ; les lignes chiffrées (étiquettes des outils) et les avertissements restent ceux du code.
+        La rédaction passe le même contrôle que toute réponse (langue, écriture, chiffres) ; refusée ou absente : le
+        brouillon. Rend (texte, source)."""
+        if not self.config.afifa.redaction_llm:
+            return brouillon, "base_connaissances"
+        tete, _, reste = brouillon.partition("\n") if mode == "intro" else (brouillon, "", "")
+        if mode == "intro" and (not tete.strip() or "{" in tete or tete.lstrip().startswith(("-", "|"))):
+            return brouillon, "base_connaissances"                         # la 1re ligne porte des chiffres
+        arabe = tour.langue.ecriture == "arabe"
+        ecriture = "en lettres arabes" if arabe else ("en arabizi (lettres latines et chiffres 3, 7, 9…)"
+                                                     if tour.langue.ecriture == "arabizi" else "en lettres latines")
+        consigne = REDACTION.format(langue=NOMS_LANGUES.get(tour.langue.code, tour.langue.code), ecriture=ecriture,
+                                    mode=MODES_REDACTION[mode].replace("{suite}", self._ce_qui_suit(tour)))
+        messages = [{"role": "system", "content": consigne},
+                    *({"role": h.role, "content": BALISE_HISTORIQUE.sub(lambda m: m.group(1) or "", h.content)[:600]}
+                      for h in tour.requete.history[-4:]),
+                    {"role": "user", "content": f"Message du visiteur : {tour.requete.message}\n\n" + (
+                        f"À transmettre : {contenu}" if contenu else f"Brouillon : {tete}")}]
+        maximum = 320 if mode == "intro" else 700
+
+        def valider(texte: str) -> list[str]:
+            motifs = []
+            if mode != "intro" and SequenceMatcher(None, texte.lower(), tete.lower()).ratio() > 0.75:
+                motifs.append("tu as recopié le brouillon : dis-le avec tes propres mots")
+            if mode == "intro" and IMPOSSIBLE.search(texte):
+                motifs.append("le contenu demandé EST affiché sous ta phrase : ne dis pas que tu ne peux pas le faire")
+            if re.search(r"[{}\[\]|]|\*\*|^#", texte):
+                motifs.append("n'écris ni étiquette, ni balise, ni tableau, ni gras")
+            if len(texte) > maximum:
+                motifs.append(f"trop long : {maximum} caractères au plus")
+            return motifs + self._controler(texte, tour)
+
+        sortie = self.passerelle.generer("redaction_naturelle", messages, langue=tour.langue.code, valider=valider,
+                                         essais=2, echeance=tour.echeance)
+        tour.durees["llm"] += sortie.duree_ms
+        if sortie.source == "sans_ia":
+            return brouillon, "base_connaissances"
+        texte = sortie.texte.strip().strip('"«» ')
+        return (texte + ("\n" + reste if reste else "")), sortie.source
 
     def _remplir_presentation(self, tour: Tour, rendu) -> None:
         langue = tour.langue.code

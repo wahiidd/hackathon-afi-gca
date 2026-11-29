@@ -6,6 +6,7 @@ Au démarrage, le modèle principal est préchargé en arrière-plan (décision 
 from __future__ import annotations
 
 import threading
+import time
 from contextlib import asynccontextmanager
 
 from pathlib import Path
@@ -29,6 +30,13 @@ def creer_app(afifa: Afifa | None = None, chemins_backoffice: Chemins | None = N
         if etat["afifa"] is None:
             etat["afifa"] = Afifa.depuis_config()
             threading.Thread(target=etat["afifa"].passerelle.prechauffer, daemon=True).start()
+            minutes = etat["afifa"].config.afifa.rechauffage_minutes
+            if minutes:                                  # Q93 : le modèle principal reste chargé (essai du 29/11)
+                def rechauffer(agent=etat["afifa"], pause=minutes * 60) -> None:
+                    while True:
+                        time.sleep(pause)
+                        agent.passerelle.prechauffer()
+                threading.Thread(target=rechauffer, daemon=True).start()
         yield
 
     app = FastAPI(title="Afifa", description="Agente des investisseurs de l'AFI (cahier [01]). Chat : "

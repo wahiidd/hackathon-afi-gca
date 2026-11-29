@@ -216,6 +216,10 @@ class ConfigAfifa(_Strict):
     conversation: Conversation
     apprentissage: Apprentissage
     contact_afi: ContactAFI | None = None
+    # Q93 : les réponses préparées par le code (salutation, refus, budget, graphique) sont rédigées par le LLM ;
+    # le brouillon du code reste le repli si le LLM ne répond pas ou si sa rédaction est refusée par le contrôle
+    redaction_llm: bool = True
+    rechauffage_minutes: int = Field(15, ge=0)     # garde le modèle principal chargé (0 : jamais)
 
 
 class Alertes(_Strict):

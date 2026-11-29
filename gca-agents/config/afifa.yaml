@@ -18,3 +18,10 @@ contact_afi:
   texte: "Agence Foncière Industrielle : 9 et 13 rue Chott Mariem, Montplaisir, 1002 Tunis Belvédère ; téléphone +216 71 124 260 ; site www.afi.nat.tn (rubrique Contact)"
   source: "Base de connaissances de l'AFI, fiche kb_qa n° 26 (site officiel de l'AFI, rubrique « Nos services »), mise à jour le 23/09/2026"
   url: null
+
+# Q93 (29/11) : le LLM rédige aussi les réponses préparées par le code (salutation, refus, budget, graphique) ;
+# le brouillon du code n'est plus qu'un repli. Les chiffres restent ceux des outils, vérifiés.
+redaction_llm: true
+# Le modèle principal est réveillé toutes les N minutes : un rechargement (plus de 25 s) faisait tomber Afifa
+# dans sa réponse de secours sans IA (essai du 29/11).
+rechauffage_minutes: 15
