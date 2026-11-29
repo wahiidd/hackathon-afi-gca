@@ -14,7 +14,6 @@ const E = {
   'Username or email': ["Nom d'utilisateur ou e-mail", 'اسم المستخدم أو البريد الإلكتروني'],
   Password: ['Mot de passe', 'كلمة المرور'],
   'Sign in': ['Se connecter', 'تسجيل الدخول'],
-  'Demo accounts (password = role name)': ['Comptes de démonstration (mot de passe = nom du rôle)', 'حسابات تجريبية (كلمة المرور = اسم الدور)'],
   'Wrong username or password': ["Nom d'utilisateur ou mot de passe incorrect", 'اسم المستخدم أو كلمة المرور غير صحيحة'],
   'Not signed in': ['Non connecté', 'لم يتم تسجيل الدخول'],
   Agent: ['Agent', 'عون'],
@@ -40,8 +39,8 @@ const E = {
   Declarations: ['Déclarations', 'التصريحات'],
   Opportunities: ['Opportunités', 'الفرص'],
   // super admin
-  "Manual trigger of the dedicated pipelines: العروض و المصادقات (annual plan + tender tracker) and the legal data. Each run re-reads AFI's files into the data pool.":
-    ["Lancement manuel des pipelines dédiés : العروض و المصادقات (plan annuel + suivi des appels d'offres) et les données juridiques. Chaque exécution relit les fichiers de l'AFI dans le data pool.",
+  "Manual trigger of the dedicated pipelines: Offers and approvals (annual plan + tender tracker) and the legal data. Each run re-reads AFI's files into the data pool.":
+    ["Lancement manuel des pipelines dédiés : Offres et approbations (plan annuel + suivi des appels d'offres) et les données juridiques. Chaque exécution relit les fichiers de l'AFI dans le data pool.",
       'تشغيل يدوي للمسارات المخصصة: العروض و المصادقات (المخطط السنوي + متابعة طلبات العروض) والبيانات القانونية. كل تشغيل يعيد قراءة ملفات الوكالة في مستودع البيانات.'],
   Pipeline: ['Pipeline', 'المسار'],
   'Source id': ['Source', 'المصدر'],
@@ -60,12 +59,13 @@ const E = {
   'never run': ['jamais lancé', 'لم يُشغَّل'],
   'No manual run yet.': ['Aucune exécution manuelle.', 'لا يوجد تشغيل يدوي بعد.'],
   'Unknown pipeline': ['Pipeline inconnu', 'مسار غير معروف'],
-  'العروض و المصادقات: annual plan 2026': ['العروض و المصادقات : plan annuel 2026', 'العروض و المصادقات: المخطط السنوي 2026'],
-  'العروض و المصادقات: tender tracker': ["العروض و المصادقات : suivi des appels d'offres", 'العروض و المصادقات: متابعة طلبات العروض'],
+  'Offers and approvals': ['Offres et approbations', 'العروض و المصادقات'],
+  'Offers and approvals: annual plan 2026': ['Offres et approbations : plan annuel 2026', 'العروض و المصادقات: المخطط السنوي 2026'],
+  'Offers and approvals: tender tracker': ["Offres et approbations : suivi des appels d'offres", 'العروض و المصادقات: متابعة طلبات العروض'],
   'Legal data (thresholds, deadlines, penalties)': ['Données juridiques (seuils, délais, pénalités)', 'البيانات القانونية (العتبات، الآجال، الخطايا)'],
-  'Offers and approvals: the 2026 annual procurement plan and the tender tracker, as loaded in the data pool.':
-    ["Offres et approbations : le plan annuel de passation 2026 et le suivi des appels d'offres, tels que chargés dans le data pool.",
-      'العروض والمصادقات: المخطط السنوي للشراءات 2026 ومتابعة طلبات العروض كما هي في مستودع البيانات.'],
+  'The 2026 annual procurement plan and the tender tracker, as loaded in the data pool.':
+    ["Le plan annuel de passation 2026 et le suivi des appels d'offres, tels que chargés dans le data pool.",
+      'المخطط السنوي للشراءات 2026 ومتابعة طلبات العروض كما هي في مستودع البيانات.'],
   Id: ['Id', 'المعرّف'],
   ID: ['ID', 'المعرّف'],
   Subject: ['Objet', 'الموضوع'],
@@ -324,12 +324,12 @@ const F = {
   "Écrivez à Afif… (Entrée pour envoyer)": ['Write to Afif… (Enter to send)', 'اكتب إلى عفيف… (Enter للإرسال)'],
   'Message à Afif': ['Message to Afif', 'رسالة إلى عفيف'],
   Envoyer: ['Send', 'إرسال'],
+  'Message vocal': ['Voice message', 'رسالة صوتية'],
   Appliquer: ['Apply', 'تطبيق'],
   Ignorer: ['Ignore', 'تجاهل'],
   Ignorée: ['Ignored', 'تم التجاهل'],
   'Appliquée ✓': ['Applied ✓', 'طُبّق ✓'],
   'Réponse écrite sans IA (modèle indisponible)': ['Answer written without AI (model unavailable)', 'إجابة مكتوبة دون ذكاء اصطناعي (النموذج غير متاح)'],
-  'Afif est réservé aux agents et aux administrateurs.': ['Afif is for agents and administrators.', 'عفيف مخصّص للأعوان والمشرفين.'],
   "Afif est indisponible pour le moment (service arrêté). L'ERP reste utilisable normalement.":
     ['Afif is unavailable right now (service stopped). The ERP still works normally.', 'عفيف غير متاح حاليًا (الخدمة متوقفة). يبقى النظام قابلًا للاستعمال بشكل عادي.'],
   'Afif indisponible': ['Afif unavailable', 'عفيف غير متاح'],

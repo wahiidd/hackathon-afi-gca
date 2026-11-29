@@ -40,6 +40,8 @@ const formData = (form) => Object.fromEntries(new FormData(form).entries());
 
 // ---------- icons (codicon-like strokes) ----------
 const I = {
+  send: '<path d="M5 12h13M13 6l6 6-6 6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
   dash: '<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>',
   pipe: '<path d="M4 6h10M4 12h16M4 18h10"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',
   offers: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
@@ -74,7 +76,7 @@ const state = { user: null, tabs: [], active: null, freshness: [], sideData: {} 
 const FEATURES = {
   superadmin: [
     { id: 'pipelines', title: 'Data pipelines', icon: 'pipe' },
-    { id: 'offers', title: 'العروض و المصادقات', icon: 'offers' },
+    { id: 'offers', title: 'Offers and approvals', icon: 'offers' },
     { id: 'legal', title: 'Legal data', icon: 'legal' },
     { id: 'declarations', title: 'Declarations', icon: 'decl' },
   ],
@@ -119,38 +121,39 @@ async function boot() {
   catch { renderLogin(); }
 }
 
-function renderLogin(error) {
-  const accounts = ['superadmin', 'admin', 'agent'];
+// The sign-in fields always start empty (after sign-out too): no browser autofill of the last account.
+// Only a failed attempt keeps the username that was typed.
+function renderLogin(error, keepLogin = '') {
   $('#app').innerHTML = html`
-    <div class="login"><form class="login-box" id="loginForm">
+    <div class="login"><form class="login-box" id="loginForm" autocomplete="off">
       <h1>AFIF</h1>
       <p>AFI · appels d'offres, project follow-up and dashboard</p>
       ${error ? html`<div class="msg err">${error}</div>` : ''}
       <label for="login">Username or email</label>
-      <input id="login" name="login" autocomplete="username" required autofocus>
+      <input id="login" name="login" autocomplete="off" autocapitalize="none" spellcheck="false" required readonly>
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <input id="password" name="password" type="password" autocomplete="off" required readonly>
       <button class="btn" type="submit">Sign in</button>
-      <div class="login-hint">Demo accounts (password = role name)
-        <table>${accounts.map((r) => html`<tr><td>${ROLE_LABEL[r]}</td><td>${[1, 2, 3].map((i) => {
-          const u = i === 1 ? r : `${r}${i}`;
-          return html`<button type="button" data-fill="${u}" data-pw="${r}">${u}</button> `;
-        })}</td></tr>`)}</table>
-      </div>
     </form></div>`.s;
-  $('#loginForm').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-fill]');
-    if (!b) return;
-    $('#login').value = b.dataset.fill;
-    $('#password').value = b.dataset.pw;
-  });
+  const login = $('#login'), pw = $('#password');
+  let typed = false;                                        // a real key press: the person is typing, stop clearing
+  for (const el of [login, pw]) {
+    el.addEventListener('focus', () => el.removeAttribute('readonly'));
+    el.addEventListener('pointerdown', () => el.removeAttribute('readonly'));
+    el.addEventListener('keydown', (e) => { if (e.isTrusted) typed = true; });
+  }
+  const clear = () => { if (!typed) { login.value = keepLogin; pw.value = ''; } };
+  clear();
+  [50, 300, 800].forEach((ms) => setTimeout(clear, ms));   // browsers autofill a moment after the form appears
+  (keepLogin ? pw : login).focus();
   $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const typedLogin = login.value;
     try {
       state.user = await api('/login', { body: formData(e.target) });
       state.tabs = []; state.active = null;
       renderWorkbench();
-    } catch (err) { renderLogin(err.message); }
+    } catch (err) { renderLogin(err.message, typedLogin); }
   });
 }
 
@@ -159,7 +162,7 @@ function renderWorkbench() {
   $('#app').innerHTML = html`
     <div class="wb">
       <aside class="sidebar" aria-label="Explorer">
-        <div class="brand"><span class="logo">AFI</span><div><b>AFIF</b><small>${ROLE_LABEL[u.role]}</small></div></div>
+        <div class="brand"><img class="logo" src="img/afi-logo-blanc.png" alt="AFI – Agence Foncière Industrielle"><div><b>AFIF</b><small>${ROLE_LABEL[u.role]}</small></div></div>
         <nav class="side-body" id="side"></nav>
       </aside>
       <section class="center">
@@ -186,11 +189,14 @@ function renderWorkbench() {
         <div class="content" id="content"></div>
       </section>
       <aside class="chat" aria-label="Chat">
-        <div class="chat-h"><span class="av">AF</span>Afif agent</div>
+        <div class="chat-h"><img class="av" src="img/afif-bulle.svg" alt="" width="34" height="34">Afif agent</div>
         <div class="chat-log" id="chatLog" aria-live="polite"></div>
         <form class="chat-foot" id="chatForm">
-          <textarea name="message" rows="3" placeholder="Écrivez à Afif… (Entrée pour envoyer)" aria-label="Message à Afif" dir="auto"></textarea>
-          <button class="btn pri" type="submit">Envoyer</button>
+          <div class="chat-box">
+            <button class="ic mic" type="button" id="micBtn" title="Message vocal" aria-label="Message vocal">${icon('mic', 18)}</button>
+            <textarea name="message" rows="1" placeholder="Écrivez à Afif… (Entrée pour envoyer)" aria-label="Message à Afif" dir="auto"></textarea>
+            <button class="ic send" type="submit" title="Envoyer" aria-label="Envoyer">${icon('send', 18)}</button>
+          </div>
         </form>
       </aside>
       <footer class="statusbar" id="status"></footer>
@@ -310,14 +316,18 @@ const CHAT_INTRO = {
       + "Je lis l'ERP et je prépare des propositions ; vous seul les appliquez.",
     admin: "Bonjour, je suis Afif. Je peux résumer les projets, les échéances et les alertes. Je ne décide jamais : "
       + "l'attribution d'un marché reste votre choix.",
+    superadmin: "Bonjour, je suis Afif. Posez-moi vos questions sur les marchés publics et leurs règles "
+      + "(seuils, délais, pénalités). Je ne décide jamais.",
   },
   ar: {
     agent: 'مرحبًا، أنا عفيف. اسألني مثلًا « ماذا عليّ أن أفعل اليوم؟ ». أقرأ النظام وأُعدّ مقترحات؛ أنت وحدك من يطبّقها.',
     admin: 'مرحبًا، أنا عفيف. أستطيع تلخيص المشاريع والآجال والتنبيهات. لا أقرّر أبدًا: إسناد الصفقة يبقى اختيارك.',
+    superadmin: 'مرحبًا، أنا عفيف. اسألني عن الصفقات العمومية وقواعدها (العتبات، الآجال، الخطايا). لا أقرّر أبدًا.',
   },
   en: {
     agent: "Hello, I'm Afif. Ask me for example \"What should I do today?\". I read the ERP and prepare proposals; only you apply them.",
     admin: "Hello, I'm Afif. I can sum up projects, deadlines and alerts. I never decide: awarding a contract stays your choice.",
+    superadmin: "Hello, I'm Afif. Ask me about public procurement and its rules (thresholds, deadlines, penalties). I never decide.",
   },
 };
 const chatIntro = () => CHAT_INTRO[LANG][state.user?.role];
@@ -332,11 +342,6 @@ function initChat() {
   state.chat = [];
   const log = $('#chatLog'), form = $('#chatForm');
   const intro = chatIntro();
-  if (!intro) {                                          // super admin: Afif serves agents and admins
-    log.innerHTML = html`<div class="chat-empty">${icon('chat')}<p>Afif est réservé aux agents et aux administrateurs.</p></div>`.s;
-    form.hidden = true;
-    return;
-  }
   chatBubble('a', { answer: intro }, 'intro');
   const ta = form.querySelector('textarea');
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
@@ -523,7 +528,7 @@ const src = (id) => {
 VIEWS.pipelines = async () => {
   const d = await api('/pipelines');
   return html`<h2>Data pipelines</h2>
-    <p class="lede">Manual trigger of the dedicated pipelines: العروض و المصادقات (annual plan + tender tracker) and the legal data. Each run re-reads AFI's files into the data pool.</p>
+    <p class="lede">Manual trigger of the dedicated pipelines: Offers and approvals (annual plan + tender tracker) and the legal data. Each run re-reads AFI's files into the data pool.</p>
     <div class="tbl-wrap"><table class="t"><thead><tr><th>Pipeline</th><th>Source id</th><th>Last success</th><th>State</th><th></th></tr></thead><tbody>
     ${d.pipelines.map((p) => html`<tr><td>${txt(p.label)}</td><td class="mono">${p.id}</td><td>${when(p.last_success)}</td>
       <td><span class="badge ${p.state === 'ok' ? 'ok' : 'warn'}">${p.state || 'never run'}</span>${p.last_error ? html`<div class="dim">${p.last_error}</div>` : ''}</td>
@@ -546,8 +551,8 @@ VIEWS.offers = async () => {
       <td class="num">${kdt(p.cost_kdt)}</td><td class="num">${p.duration_days ? `${p.duration_days} d` : '—'}</td><td>${p.procedure || '—'}</td><td>${p.funding || '—'}</td><td class="mono">${p.code_zone || '—'}</td></tr>`)}
     </tbody></table></div>`;
   const stBadge = (s) => html`<span class="badge ${s === 'signed' ? 'ok' : s === 'unsuccessful' ? 'bad' : s === 'not_started' ? '' : 'info'}">${s.replaceAll('_', ' ')}</span>`;
-  return html`<h2 dir="auto">العروض و المصادقات</h2>
-    <p class="lede">Offers and approvals: the 2026 annual procurement plan and the tender tracker, as loaded in the data pool.</p>
+  return html`<h2>Offers and approvals</h2>
+    <p class="lede">The 2026 annual procurement plan and the tender tracker, as loaded in the data pool.</p>
     <h3>Annual plan 2026 · appels d'offres (${ao.length})</h3>${planTable(ao)}
     <h3>Annual plan 2026 · consultations (${cs.length})</h3>${planTable(cs)}${src('annual_plan')}
     <h3>Tender tracker (${tenders.length})</h3>

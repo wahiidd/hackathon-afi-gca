@@ -17,10 +17,10 @@ const PORT = Number(process.env.PORT || 3300);
 const PIPELINES_URL = process.env.PIPELINES_URL || 'http://127.0.0.1:8800';
 // Afif, the LLM agent (gca-agents/afif, Python). From the container it runs on the host, next to Ollama.
 const AFIF_URL = process.env.AFIF_URL || 'http://127.0.0.1:8820';
-// Super admin's manual triggers: العروض و المصادقات (annual plan + tender tracker) and the legal data
+// Super admin's manual triggers: Offers and approvals / العروض و المصادقات (annual plan + tender tracker) and the legal data
 const SA_PIPELINES = {
-  annual_plan: 'العروض و المصادقات: annual plan 2026',
-  tender_tracker: 'العروض و المصادقات: tender tracker',
+  annual_plan: 'Offers and approvals: annual plan 2026',
+  tender_tracker: 'Offers and approvals: tender tracker',
   legal_seed: 'Legal data (thresholds, deadlines, penalties)',
 };
 
@@ -324,7 +324,7 @@ app.post('/api/proposals/:id/apply', allow('agent'), wrap(async (req, res) => re
 app.post('/api/proposals/:id/reject', allow('agent', 'admin'), wrap(async (req, res) => res.json(await A.rejectProposal(req.user, req.params.id))));
 
 // The ERP forwards the message to Afif with a 10-minute token; Afif calls back /mcp with it, as this user.
-app.post('/api/chat', allow('agent', 'admin'), wrap(async (req, res) => {
+app.post('/api/chat', allow('agent', 'admin', 'superadmin'), wrap(async (req, res) => {
   const message = String(req.body?.message || '').trim().slice(0, 2000);
   if (!message) return bad(res, 'Message is empty');
   const history = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
