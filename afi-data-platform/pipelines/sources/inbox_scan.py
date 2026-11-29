@@ -23,12 +23,20 @@ WIN_TESS = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 TESS = setting("TESSERACT") or shutil.which("tesseract") or WIN_TESS
 
 
-def ocr_pdf(pdf, out_txt):
+def tesseract_env():
+    """Environment for the Tesseract process (also used by procurement_guides)."""
     env = dict(os.environ)
-    tessdata = setting("TESSDATA_PREFIX") or (os.path.join(os.environ["LOCALAPPDATA"], "tessdata")
-                                              if os.name == "nt" and os.environ.get("LOCALAPPDATA") else None)
+    user_dir = (os.path.join(os.environ["LOCALAPPDATA"], "tessdata")
+                if os.name == "nt" and os.environ.get("LOCALAPPDATA") else None)
+    # only when that folder exists: otherwise Tesseract keeps its own tessdata (installer's language packs)
+    tessdata = setting("TESSDATA_PREFIX") or (user_dir if user_dir and os.path.isdir(user_dir) else None)
     if tessdata:                          # Windows: language files (ara, fra) in a user folder; elsewhere the default
         env["TESSDATA_PREFIX"] = tessdata
+    return env
+
+
+def ocr_pdf(pdf, out_txt):
+    env = tesseract_env()
     doc = pymupdf.open(pdf)
     parts = []
     with tempfile.TemporaryDirectory() as tmp:

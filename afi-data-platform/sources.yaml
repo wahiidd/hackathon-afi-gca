@@ -46,6 +46,13 @@ static:
     location: "Cycle de vie des marchés publics/use case 2/- version 1.1.xlsx"
     agents: [afif]
     description: AFI tender tracking sheet; deadlines recomputed in SQL (procurement.tender_deadlines)
+  procurement_guides:
+    category: legal
+    module: procurement_guides
+    trigger: manual
+    location: data                 # AFI_SOURCE_DIR/data (or PROCUREMENT_GUIDES_DIR); PDFs never in Git
+    agents: [afif]
+    description: 6 public procurement guides (HAICOP, ONMP, OECD) -> legal.texts (doctrine rank 2 / reference rank 5), one legal.articles row per page; text layer, Tesseract ara+fra for unreadable pages; cache in resources/_ocr_raw/guides
   chunks:
     category: knowledge
     module: chunks

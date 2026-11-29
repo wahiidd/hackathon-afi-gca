@@ -149,6 +149,7 @@ Other commands:
 | `vocabulary` | territory | manual | Zone aliases, places (incl. Carthage = not industrial), activities, FR/AR/EN/arabizi labels (`seed/vocabulary.yaml`) |
 | `zone_specs` | legal | manual / new PDF in `inbox/` | 23 zone specs: 1,413 articles as is, ban / obligation / urbanism rules |
 | `annual_plan`, `tender_tracker` | procurement | manual / new xlsx in `inbox/` | 2026 plan (26 + 5) and tracker (39 rows); deadlines recomputed, alerts |
+| `procurement_guides` | legal | manual | 6 public procurement guides from `AFI_SOURCE_DIR/data` (`seed/procurement_guides.yaml`): HAICOP general, TUNEPS and supplies guides, ONMP SME guide (doctrine, rank 2); OECD SME and risk guides (reference, rank 5). One `legal.articles` row per page (`number` = `p. N`), text layer or Tesseract ara+fra when a page is unreadable; cache in `resources/_ocr_raw/guides/`. Build the cache: `python -m pipelines.sources.procurement_guides` (see its docstring) |
 | `chunks` | knowledge | after any text change | Search index (about 3,200 chunks, incl. one per legal rule) |
 | `afi_site` | territory | daily 05:00 | www.afi.nat.tn |
 | `afi_map` | territory | every 6 h | afi.e-industrie.gov.tn (availability) |
@@ -175,6 +176,7 @@ Other commands:
   - **Checked on 2026-11-26 for the 10 demo zones** (Kef extension, Kef Oued Rmal, Ras El Marj, Staftimi, Kasserine, Kastilia, Béni Khalled, Mghira 1/2/3): fence and build deadlines and the activity bans. COS, height and CUF are still unverified.
   - **A ban list that starts with "toutes les activités industrielles"** belongs to a *centre de vie* sub-zone and is ignored. So oil mills are **not** banned in the industrial parts of Kef Oued Rmal, Kasserine and Kastilia.
   - **Storage** counts as banned only in a "forbidden" list. Where the list says "en dehors de la zone …", the ban is marked `conditional`.
+- **Procurement guides are not law:** HAICOP/ONMP guides (rank 2) explain the decree and OECD studies (rank 5) give context; neither overrides a JORT text (rank 1). Their pages are `verified = false`; OCR'd pages (tag `ocr`) may misread Arabic letters, figures and tables: check the PDF page before quoting a figure.
 - **Article texts are summaries:** the bodies for Decree 2014-1039 in `seed/legal.yaml` are summaries from AFI's spec [06], not the JORT text.
 - **Available plot = `LOT_ETAPE = 1` and `LOT_NATURE = 1`**, defined once in `territory.lot_is_available()` and used by `public_lots.available`, `public_zones.lots_available` and the score.
   - It matches AFI's public map on 14 zones (e.g. Oueslatia 17 of 19, Gabès I & II & III 159 of 336), but **AFI still has to confirm the codes**.

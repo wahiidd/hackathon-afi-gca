@@ -87,7 +87,7 @@ class Src(Source):
         for a in cur.fetchall():
             agents = ["afifa"] if a["scope"].startswith("zone:") or a["scope"] == "land" else ["afif", "afifa"]
             cite = f"{a['ttitle']} — {a['number']}" + (f" (zone {a['subzone']})" if a["subzone"] else "") \
-                + (f", p. {a['page']}" if a["page"] else "")
+                + (f", p. {a['page']}" if a["page"] and not str(a["number"]).startswith("p. ") else "")  # guides: number is the page
             if a['scope'] == 'jort':
                 cite += f" — {a['location']} (extrait non vérifié ; consulter l'original)"
             head = cite + (f" : {a['title']}" if a["title"] else "")
