@@ -20,7 +20,7 @@ export type { Segment } from './afifa-answer-segments';
   imports: [DatePipe, DecimalPipe, ReasoningGraph, AfifaVisual],
   template: `
     @let r = reply();
-    <div class="afa" [attr.dir]="r.langue.rtl ? 'rtl' : null">
+    <div class="afa" [attr.dir]="r.langue.rtl ? 'rtl' : 'ltr'">
       <div class="afifa-bubble">
         @for (line of lines(); track $index) {
           <p class="bubble-text afa-line" [class.afa-li]="line.li">

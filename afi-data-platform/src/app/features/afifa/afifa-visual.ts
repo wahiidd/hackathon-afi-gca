@@ -255,7 +255,8 @@ export class AfifaVisual {
   protected readonly titre = computed(() => {
     const s = this.serie();
     if (this.mode() === 'tableau' || this.mode() === 'parcours' || !s) return this.graphique()?.titre ?? '';
-    return s.unite && !s.titre.includes(s.unite) ? `${s.titre} (${s.unite})` : s.titre;
+    // l'unité une seule fois : « Prix au m² (DT) » a déjà la sienne entre parenthèses
+    return s.unite && !s.titre.includes(s.unite) && !/\)\s*$/.test(s.titre) ? `${s.titre} (${s.unite})` : s.titre;
   });
 
   private readonly max = computed(() => {

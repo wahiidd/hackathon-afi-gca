@@ -13,9 +13,10 @@ from voix_config import (
     PIPER_REVISION,
     PIPER_VOICES,
     WHISPER_MODEL_PATH,
+    WHISPER_THREADS,
 )
 
-LANGUES = {"fr", "en", "ar", "de", "tr"}
+LANGUES = set(PIPER_VOICES)                     # D-BNF10 : les langues des voix de voix.toml
 # Vocabulaire du domaine donné à Whisper : il reconnaît mieux les noms de zones et de gouvernorats.
 INVITES = {
     "fr": "Zone industrielle, lot, terrain, AFI, Sfax, Sousse, Monastir, Nabeul, Bizerte, Gabès, Kairouan, Ben Arous, Ariana, Zaghouan, Béja, Médenine, prix au mètre carré.",
@@ -25,7 +26,7 @@ INVITES = {
     "tr": "Sanayi bölgesi, arsa, AFI, Sfax, Sousse, Monastir, Nabeul, Bizerte, Gabès, Kairouan, metrekare fiyatı.",
 }
 # Whisper partage la machine avec Ollama (le LLM d'Afifa) : quelques cœurs suffisent pour une phrase de 5 à 10 s.
-CPU_THREADS = 4
+CPU_THREADS = WHISPER_THREADS                  # voix.toml, [reconnaissance] fils
 _TYPES_AUDIO = {
     "audio/mp4": ".mp4",
     "audio/ogg": ".ogg",

@@ -184,9 +184,18 @@ export class AfifaChat {
   protected openZone(code: string): void { void this.tour.openZone(code); }
   protected playTour(r: AfifaReply): void { void this.tour.play(r.etapes); }
 
+  /** D-BNF8 : les enregistrements vocaux ne vivent qu'en mémoire, le temps de la conversation ; on les libère en la
+   *  quittant (ils ne sont jamais envoyés ailleurs qu'au service local, ni gardés dans l'historique). */
+  private oublierLesEnregistrements(): void {
+    this.voiceAudio?.pause();
+    this.playingVoice.set(null);
+    for (const m of this.messages()) if (m.voice?.url) URL.revokeObjectURL(m.voice.url);
+  }
+
   protected loadConversation(id: string): void {
     const c = this.history$.get(id);
     if (!c) return;
+    this.oublierLesEnregistrements();
     this.assistant.stop();
     this.convId = c.id;
     this.sessionId = c.sessionId;
@@ -203,6 +212,7 @@ export class AfifaChat {
   }
 
   protected startNewConversation(): void {
+    this.oublierLesEnregistrements();
     this.convId = this.history$.newId();
     this.history$.currentId.set(null);
     this.sessionId = crypto.randomUUID().replace(/-/g, '').slice(0, 24);

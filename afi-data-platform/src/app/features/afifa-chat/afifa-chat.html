@@ -13,10 +13,12 @@
       <button type="button" class="dchat-head-btn dchat-autoread" [class.on]="voice.autoRead()" [attr.aria-pressed]="voice.autoRead()"
               (click)="voice.setAutoRead(!voice.autoRead())" [attr.title]="i18n.tr('Lire les réponses à voix haute (voix locale)')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>@if (voice.autoRead()) { <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/> } @else { <path d="M16 9l5 6M21 9l-5 6"/> }</svg>
-        {{ i18n.tr('Lecture auto') }}
+        <span>{{ i18n.tr('Lecture auto') }}</span>
       </button>
       <button type="button" class="dchat-head-btn" [class.on]="showHistory()" (click)="showHistory.set(!showHistory())" [attr.aria-expanded]="showHistory()">{{ i18n.tr('Conversations') }}</button>
-      <button type="button" class="dchat-head-btn" (click)="startNewConversation()">{{ i18n.tr('Nouvelle conversation') }}</button>
+      <button type="button" class="dchat-head-btn dchat-new" (click)="startNewConversation()" [attr.title]="i18n.tr('Nouvelle conversation')" [attr.aria-label]="i18n.tr('Nouvelle conversation')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ i18n.tr('Nouvelle conversation') }}</span>
+      </button>
       <button type="button" class="dchat-close" (click)="goToMap()" [attr.aria-label]="i18n.tr('Fermer')">✕</button>
     </header>
     @if (showHistory()) {
@@ -53,7 +55,7 @@
         <!-- User Message -->
         @if (msg.sender === 'user') {
           <div class="chat-row user-row">
-            <div class="user-text">
+            <div class="user-text" dir="auto">
               @if (msg.voice) {
                 <div class="voice-note" [class.playing]="playingVoice() === msg.id">
                   <button type="button" class="voice-note-play" (click)="playVoice(msg)" [disabled]="!msg.voice.url"

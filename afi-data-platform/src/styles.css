@@ -4154,7 +4154,7 @@ body { background: var(--grad-page); }
   .site-nav .nav-auctions-btn span { display: none; }
   .float-left { width: calc(100vw - 60px); }
   .workspace.is-map:has(.float-left:not(.collapsed)) { --left-inset: 52px; }
-  .float-left:not(.collapsed) ~ .dchat-dock { display: none; }
+  /* D-BNF6 (29/11) : le chat n'est plus caché quand le panneau est ouvert : seule la bulle reste, dans le coin */
 }
 @media (prefers-reduced-motion: reduce) { .float-panel, .float-toggle, .dchat-dock { transition: none; animation: none; } }
 
@@ -4549,4 +4549,41 @@ button, a, .custom-select-trigger { -webkit-tap-highlight-color: transparent; }
 @keyframes afifa-halo { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
 @keyframes afifa-pop { from { transform: scale(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .afifa-launcher-ring, .afifa-launcher-ring::after { animation: none; } }
-[dir=rtl] .dchat:not(.open) { align-items: flex-start; }
+
+/* ---------- D-BNF6 : ordinateur, tablette, téléphone ; arabe de droite à gauche (captures du 29/11) ---------- */
+/* La bulle d'Afifa est posée dans le coin de l'écran, opposé au panneau (à droite, à gauche en arabe), quelle que soit
+   la largeur de la zone du chat ; elle reste au-dessus du pied de page et des bords arrondis des téléphones. */
+.dchat > .afifa-launcher { position: fixed; z-index: 45; right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+[dir=rtl] .dchat > .afifa-launcher { right: auto; left: max(18px, env(safe-area-inset-left, 0px)); }
+[dir=rtl] .afifa-launcher-label { transform: translateX(-8px); }
+@media (max-width: 520px) {
+  .site-nav { height: 52px; padding: 0 8px; gap: 6px; }
+  .nav-left, .nav-right { gap: 6px; }
+  .nav-right { min-width: 0; flex-wrap: nowrap; }
+  .nav-right > * { flex: none; }
+  .site-nav .nav-auctions-btn, .site-nav .nav-favorites-round, .site-nav .lang-trigger-btn, .site-nav .nav-login-link {
+    height: 34px; min-width: 34px; padding: 0 8px; gap: 4px; }
+  .site-nav .nav-auctions-btn span, .site-nav .nav-login-link span, .site-nav .lang-trigger-btn .chevron-icon,
+  .site-nav .nav-help-btn { display: none; }
+  .brand-logo b { font-size: 18px; }
+  .site-footer { height: 30px; padding: 0 10px; font-size: 10.5px; }
+  .footer-left { display: none; }
+  .footer-right { gap: 12px; margin-inline-start: auto; white-space: nowrap; }
+  .afifa-launcher-ring { width: 56px; height: 56px; }
+  .dchat > .afifa-launcher { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+}
+.dchat-new { display: inline-flex; align-items: center; gap: 5px; }
+.dchat-new svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 720px) {
+  /* chat plein écran sur téléphone et petite tablette : fond opaque (la carte ne transparaît plus sous le texte) */
+  .dchat.open { background: linear-gradient(to top, rgba(13,47,71,.99), rgba(11,74,104,.97)); }
+}
+@media (max-width: 520px) {
+  .site-nav .nav-back-btn span { display: none; }
+  .dchat-head { gap: 6px; }
+  .dchat .afifa-status { display: none; }
+  .dchat-head-btn { padding: 6px 9px; font-size: 12px; }
+  .dchat-autoread span, .dchat-new span { display: none; }
+  .dchat.open { padding-inline: 12px; }
+}
